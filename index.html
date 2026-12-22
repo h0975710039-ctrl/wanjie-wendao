@@ -2875,6 +2875,7 @@ function martialInput(g,i,u,dt){
  const follow=!!((p.evade||p.pursue)&&!heavy&&p.style!==2)
  if(r>w.reach+(p.style===2?0:follow?125:47)&&!(p.arts&&p.aimMode===2)){
   if(len<.05&&!p.manual&&!p.root)slide(p,(q.x-p.x)/r*dt*310,(q.y-p.y)/r*dt*310)
+  if(p.manual&&!(p.farSaid26>g.time)){p.farSaid26=g.time+1.2;effect(g,'remedy',p.x,p.y,i,.6,{text:'距離太遠'})}
   return
  }
  p.heading=p.arts&&p.aimMode===2?p.bearing:Math.atan2(q.y-p.y,q.x-p.x)
@@ -3648,7 +3649,7 @@ for(let j=0;j<6;j++){
  field.append(b)
  b.onpointerdown=e=>{
   if(!fight||paused||G.lesson?.halt)return
-  if(Object.values(finger).includes(j))return
+  for(const id in finger)if(finger[id]===j||j===1&&finger[id]===6)delete finger[id] // 手機系統偶爾吃掉放開訊號：以新的手指為準，不然這顆鍵從此失靈
   b.setPointerCapture(e.pointerId)
   b.classList.add('on')
   const quick=j===1&&s.touch.quick&&!fight.net
@@ -4201,7 +4202,8 @@ function usePad(id,knobId){
   knob.style.transform='translate3d('+desired.x*60+'px,'+desired.y*60+'px,0)'
  }
  pad.onpointerdown=e=>{
-  if(padContact||e.button!==0)return
+  if(e.button!==0)return
+  if(padContact)stopPad() // 同普攻鍵：遺失放開訊號時以新的手指為準
   e.preventDefault()
   const box=pad.getBoundingClientRect()
   const home=point({clientX:box.left+box.width/2,clientY:box.top+box.height/2})
@@ -17113,7 +17115,7 @@ field.addEventListener('pointerdown',e=>{
  const mask=deckSpec[id][4],mode=chosen23()?.btns[id]?.mode||0
  if(!el.classList.contains('extra23')&&id!=='cycleKey'&&id!=='k5'&&id!=='relic'&&!(mode&&mask))return
  e.stopPropagation();e.preventDefault()
- if([...pointers23.values()].some(v=>v.id===id))return
+ for(const [k,v] of pointers23)if(v.id===id){clearTimeout(v.timer);pointers23.delete(k)} // 同普攻鍵：遺失放開訊號時以新的手指為準
  el.setPointerCapture(e.pointerId)
  const t={id,el,mode,mask,p:point(e)}
  pointers23.set(e.pointerId,t);el.classList.add('on')
