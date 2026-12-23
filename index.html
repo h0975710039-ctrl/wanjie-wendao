@@ -863,9 +863,9 @@ html,body{overflow:hidden;overscroll-behavior:none;height:100%;width:100%;-webki
 #shell #field #manaKey{left:577px;background:linear-gradient(145deg,#1d646f,#102634)}
 #shell #field #charmKey{left:711px;background:linear-gradient(145deg,#795d2f,#372a1a)}
 #shell #field #lockKey{top:163px;width:95px;height:66px;background:#0c272dee}
-#shell #field #bot{left:155px;top:168px;bottom:auto}
+#shell #field #bot{left:217px;top:168px;bottom:auto;width:120px}
 #shell.mirror #field #pad{left:auto;right:52px}
-#shell.mirror #field #bot{left:auto;right:155px;top:168px}
+#shell.mirror #field #bot{left:auto;right:217px;top:168px}
 #shell .loadout{color:#e3c992;display:flex;gap:10px;align-items:center;justify-content:center;text-align:center;padding:7px;background:#091f24}
 #shell #panel.scene31 .caseTabs{display:flex;gap:5px;flex-wrap:wrap}
 #shell #panel.scene31 .caseTabs button{flex:auto;min-width:0;font-size:20px;white-space:nowrap;padding:6px 10px}
@@ -1398,6 +1398,38 @@ html #shell #field.trial28 #stick:not(#_){background:radial-gradient(circle at 5
 @media(prefers-reduced-motion:reduce){#inkNote42{transition:none}}
 /* 輪迴轉世台：龍首下的說明字提亮、往下讓一點 */
 #shell #panel#panel.scene60 .note26{color:#b8b2a6!important;padding-top:8px}
+/* 尺寸適配：--u＝螢幕 1px 等於幾個設計單位（viewport.js）。小手機整體縮小時，字與按鍵不得小過看得清、按得到的下限；iPad 與電腦取到原本的值，外觀不變 */
+#field :is(.nm26,#support>span){font-size:max(12px,calc(8.6px*var(--u)));letter-spacing:0}
+#field #k0 .nm26{font-size:max(14px,calc(9.5px*var(--u)))}
+#shell.phone60 #field#field :is(#battleView,#cycleKey,#escape,#lockKey,#robe28,#tacticKey,#sense26,#burn26,#shenBtn38,#yuBtn26,#revBtn29,#bot):not(#_){font-size:calc(9px*var(--u))!important;letter-spacing:0!important}
+#shell #profile :is(.tag,.seal57){position:relative;font-size:max(15px,calc(8.6px*var(--u)));flex:none}
+#shell #profile .seal57{width:max(22px,calc(12px*var(--u)));height:auto;min-height:38px;line-height:max(20px,calc(11px*var(--u)))}
+#shell #profile :is(.tag,.seal57)::after{content:'';position:absolute;inset:calc(-6px*var(--u)) calc(-5px*var(--u))}
+#shell.phone60 #panel#panel :is(li,dt,dd,.info26 dd span,.menu26 span,.purse26>span,.purse26 b,.slotS26 b,.person em,.card26 span,.between span,.bar b){font-size:calc(9px*var(--u))}
+#shell.phone60 #panel#panel :is(small,.menu26 span,.slotS26 em){font-size:max(20px,calc(9px*var(--u)))}
+#shell.phone60 #panel#panel .slotS26 em{font-size:calc(8.6px*var(--u))}
+#shell.phone60 #panel#panel :is(p,h3,.btn,.mountIntro b){font-size:max(20px,calc(9.4px*var(--u)))}
+#shell.phone60 #panel#panel .bar{height:auto;min-height:calc(11px*var(--u))}
+#shell.phone60 #panel#panel .info26 dl{grid-template-columns:max-content 1fr}
+#shell.phone60 #panel#panel .btn:not(.bindTip41 *){min-height:calc(32px*var(--u))}
+#shell.phone60 #panel#panel #close{width:calc(32px*var(--u));height:calc(32px*var(--u))}
+#shell.phone60 #train{height:calc(30px*var(--u))}
+#shell.phone60 #fund .circle{width:calc(30px*var(--u));height:calc(30px*var(--u))}
+#shell.phone60 :is(#fund .money,#mapCaption,#guide,#school small,#routes b,#gates26,#gates26 b,.pin,#toast){font-size:max(19px,calc(9px*var(--u)))}
+#shell.phone60 #field#field :is(.t26,.n26){font-size:calc(8.6px*var(--u))}
+#shell.phone60 #gates26{letter-spacing:.12em}
+/* 配招頁：手機改成單欄清單，字放大後才放得下 */
+#shell.phone60 .bindList41{grid-template-columns:1fr;grid-auto-rows:max-content}
+#shell.phone60 #panel#panel .bindItem41{min-height:calc(44px*var(--u))}
+#shell.phone60 .bindCats41{flex-wrap:wrap}
+#shell.phone60 #panel#panel .bindCats41 button{font-size:calc(9px*var(--u));flex:1 0 21%}
+#shell.phone60 #panel#panel :is(.bindTip41 span,.bindTip41 b,.bindTip41 .btn,.bindItem41 b,.wheelOff41){font-size:calc(9px*var(--u))!important}
+#shell.phone60 #panel#panel .bindTip41 .btn{min-height:calc(28px*var(--u))!important}
+#shell.phone60 #panel#panel :is(.bindItem41 em,.bindItem41 small,.bindItem41 .school26,.bindKey41 b,.bindKey41 small){font-size:calc(8.5px*var(--u))!important;letter-spacing:0}
+#shell.phone60 .bindKey41{width:94px;height:94px}
+#shell.phone60 .bindKey41.big{width:112px;height:112px}
+#shell.phone60 .bindKey41.pill41{width:98px;height:50px}
+#shell.phone60 .bindPad41 .bindKey41>:not(b):not(small){width:28px!important;height:28px!important}
 
 </style>
 <body><script type="application/octet-stream" id="asset-yun.glb" data-src="art/5d41305c2879.glb"></script><script type="application/octet-stream" id="asset-wushu.glb" data-src="art/9756b0b996ea.glb"></script><script type="application/octet-stream" id="asset-courtyard.glb" data-src="art/e64eb5eae38d.glb"></script><script type="application/octet-stream" id="asset-moss.glb" data-src="art/7c970aef03af.glb"></script><script type="application/octet-stream" id="asset-slate.jpg" data-src="art/040a01291df2.jpg"></script><script type="application/octet-stream" id="asset-relief.jpg" data-src="art/ff642ad32acd.jpg"></script><script type="application/octet-stream" id="asset-bank.jpg" data-src="art/951306e92abc.jpg"></script><script type="application/octet-stream" id="asset-ford.glb" data-src="art/24cba29fe658.glb"></script><script>/*The MIT License
@@ -3890,6 +3922,8 @@ function resize(){
  shell.style.left=midX+'px';shell.style.top=midY+'px'
  shell.style.transform='translate(-50%,-50%) rotate('+(portrait?90:0)+'deg) scale('+zoom+')'
  shell.classList.toggle('compact',zoom<.8)
+ shell.classList.toggle('phone60',zoom<.6)
+ shell.style.setProperty('--u',Math.min(2.4,1/zoom).toFixed(3))
  const oldW=worldW,oldH=worldH
  worldW=Math.ceil(width/zoom);worldH=Math.ceil(height/zoom)
  safeW24=Math.max(1280,(width-2*(sideways?vertical:horizontal))/zoom)
@@ -16505,7 +16539,7 @@ function drawArts(p,q){
   const u=project(p.x,p.y,68)
   circle3(p,112,'#9efde8',3,'#63ffdd26')
   ring(u.x,u.y,92*u.k,'#86fadd',3,'#62cfc825',1.08)
-  label((p.aura?'護體 ':'真罡 ')+p.shield+' · '+p.ward.toFixed(1)+' 秒',166,201,19,aqua)
+  label((p.aura?'護體 ':'真罡 ')+p.shield+' · '+p.ward.toFixed(1)+' 秒',185,148,19,aqua) // 原位置會被軟鎖、御空鍵蓋住
  }
  for(const a of G.p)if(a.h&&a.chant){
   const z=a.chant
