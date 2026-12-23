@@ -2423,10 +2423,14 @@ const SKY={
  sites:[
   ['雙峰',365,308,76,225],['峽口',950,778,88,195],['靈脈',323,795,122,0],
   ['寒潭',948,309,132,0],['石窟',650,963,128,0]
- ]
+ ],
+ rocks:[['瀑崖',948,172,58,112],['窟左岩',566,898,44,96],['窟右岩',736,900,44,84]] // 寒潭與石窟旁立得住人的岩石，只算碰撞
 }
+SKY.ridges=[...SKY.sites,...SKY.rocks]
 // 秘境與竹林有自己的地形：可以御劍，但不搬來凌雲試劍的山壁、寒潭，也不縮小場地
-const ridges24=g=>g.wild26||g.bamboo?[]:SKY.sites
+const ridges24=g=>g.wild26||g.bamboo?[]:SKY.ridges
+// 山壁越高越窄，和岩山模型的錐形一致：飛高了不會撞到看不見的牆
+const ridgeR=(r,h,lift)=>r*(1-.5*Math.min(1,Math.max(0,lift||0)/h))
 function openSkies(g,trial=false){
  if(g.lesson||g.flying||!trial&&!g.p.some(p=>p.rank>=1&&p.kind==='human'))return
  g.sky=g.flying=true
@@ -2450,10 +2454,10 @@ function altitude(g,p,i,dt){
  for(const k of ['liftCD','diveCD','sealCD','grounded','tumble','manualZ'])p[k]=Math.max(0,(p[k]||0)-dt)
  if(!p.h)return
  for(const [name,x,y,r,h] of ridges24(g)){
-  const d=Math.hypot(p.x-x,p.y-y)
-  if(d>=r)continue
+  const d=Math.hypot(p.x-x,p.y-y),wall=h&&ridgeR(r,h,p.lift)
+  if(d>=(wall||r))continue
   if(h&&p.lift<h){
-   const a=Math.atan2(p.y-y,p.x-x);p.x=x+r*Math.cos(a);p.y=y+r*Math.sin(a)
+   const a=Math.atan2(p.y-y,p.x-x);p.x=x+wall*Math.cos(a);p.y=y+wall*Math.sin(a)
   }else if(name==='靈脈'&&p.lift<60)p.m=Math.min(p.cap,p.m+dt*p.cap*.047)
   else if(name==='寒潭'&&p.lift<60)p.wet=1.5
   else if(name==='石窟')p.grounded=.3
@@ -3780,7 +3784,7 @@ function update(g,dt){
   }
   b.x+=b.vx*dt;b.y+=b.vy*dt
   if(g.fx.some(f=>f.type==='fog26'&&dist(f,b)<f.r)){effect(g,'clash',b.x,b.y,b.team,.2);return false} // 蒸霧中飛術散去
-  if(g.flying&&ridges24(g).some(([,x,y,r,h])=>h&&b.lift+48<h&&Math.hypot(x-b.x,y-b.y)<r)){effect(g,'clash',b.x,b.y,b.team,.28);return false}
+  if(g.flying&&ridges24(g).some(([,x,y,r,h])=>h&&b.lift+48<h&&Math.hypot(x-b.x,y-b.y)<ridgeR(r,h,b.lift))){effect(g,'clash',b.x,b.y,b.team,.28);return false}
   for(const j of victims(g,b.team)){
    const hit=g.p[j]
    if(!hit.h||dist(b,hit)>=55||g.sky&&Math.abs(b.lift-hit.lift)>BAL.flight.reach||b.hit38?.has(j))continue
@@ -12430,7 +12434,7 @@ function ridgePace(x,z){return run?.hard&&stream(z)&&!crossing(x)?.61:1}
 let streamMat
 function blackRidge(g){
  const land=mossFloor(),bridges=group(g),stones=group(g),woods=group(g),S=[],B=[]
- land.color.set('#9cbbc1')
+ land.color.set('#8fa4a6')
  cube(g,land,0,-.32,-2,34,.59,39)
  streamMat=inkSurface(512,128,(c,w,h)=>{
   const gradient=c.createLinearGradient(0,0,0,h)
@@ -12461,11 +12465,11 @@ function blackRidge(g){
   for(const d of [-1,1])solid(stones,stoneForm,'#485961',j,.01,3+d*1.56,.59,random()*.34,.35)
  }
  for(let d of [-1,1]){
-  for(let z of [-14,-6,1,7,13]){bamboo(woods,d*11.96,z,1.05);B.push([d*11.96,z,z*d,4.6])}
+  for(let z of [-14,-6,1,7,13]){bamboo(woods,d*11.96,z,1.05);B.push(pineAt59(d*12.6,z,-d,sn(z*2)*.8,5.2+z%3*.5))}
   for(let z of [6.6,-10.6]){
    const x=d*7.7
    solid(stones,stoneForm,'#31495a',x,.3,z,1.23,1.25,1)
-   bamboo(woods,x,z,.8);S.push([x,z,x,2.6]);B.push([x,z-.6,z,3.8])
+   bamboo(woods,x,z,.8);S.push([x,z,x,2.6]);B.push(pineAt59(x+d*.5,z-.6,-d*.3,-1,3.8))
   }
  }
  for(let i=0;i<15;i++){
@@ -12478,7 +12482,7 @@ function blackRidge(g){
  }
  // 橋面高度照 ridgeY（中央 .24）：stone_bridge.glb 橋面拱高是 .213×高度倍率
  hillArt(bridges,'stone_bridge',[-6,4].map(x=>[x,3,pi/2,[3.5,1.13,6.9]]))
- hillArt(stones,'moss_rock',S);hillArt(woods,'ancient_tree_far',B)
+ hillArt(stones,'moss_rock',S);landArt59(woods,'mountain_pine',B,ENV59.hill.pine)
 }
 
 // Carved blue-stone and brass inlay in arena metres. Baked once and mipmapped.
@@ -12723,7 +12727,7 @@ const renderer=gpu?new T.WebGLRenderer({canvas:display,context:gpu,antialias:tru
 if(renderer){
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
  renderer.shadowMap.enabled=true
- {const draw=renderer.render.bind(renderer);renderer.render=(scene,cam)=>{const t=performance.now();draw(scene,cam);work25+=performance.now()-t}}
+ {const draw=renderer.render.bind(renderer);renderer.render=(scene,cam)=>{const t=performance.now();cam.updateMatrixWorld();lodStep59(scene,cam);draw(scene,cam);work25+=performance.now()-t}}
  if(mobileGPU)renderer.debug.checkShaderErrors=false // 逐支查編譯結果會讓著色程式一支等一支，進場與第一次出招時卡住
  // 手機：陰影每 50 毫秒更新一次（約每秒 20 次），不再每幀重畫全部投影物件
  if(mobileGPU){renderer.shadowMap.autoUpdate=false;setInterval(()=>{renderer.shadowMap.needsUpdate=true},50)}
@@ -12867,6 +12871,7 @@ function walkable(x,z){
 }
 function buildVillage(){
  let g=worldSet
+ const pines=group(g),cherry=group(g),crags=group(g),P=[],C=[] // 程式造型只留給離線頁，模型到了整組換下（crag59.js）
  const fall=group(g,0,0,-18) // 落花橋（木橋備援，模型載入後隱藏）
  for(let side of [-1,1]){
   for(let z of [11,1,-9,-28]){
@@ -12883,12 +12888,13 @@ function buildVillage(){
    for(let j=0;j<d;j+=1.6)cube(g,'#b0b09c',side*4.6,.022,z-d*.5+j,.27,.12,1.51)
   }
   for(let [x,z] of [[5.65,5.86],[6.3,-4.54],[6,-13],[5.6,-23.2],[14.3,-15],[15,6],[14,-3],[16,-24]]){
-   blossom(g,x*side,z,.94+random()*.4,x>10)
+   const k=.94+random()*.4;blossom(x>10?pines:cherry,x*side,z,k,x>10)
+   if(x>10)P.push(pineAt59(x*side,z,side,sn(z),6.2*k));else C.push({x:x*side,z,a:z*1.7+side,w:5.9*k})
    obstacles.push([x*side,z,.57,.6])
   }
   for(let j=0;j<(economical?2:12);j++){
    let x=side*(16+random()*19),z=14-random()*54
-   if(Math.abs(z+18)>3)blossom(g,x,z,1+random(),true)
+   if(Math.abs(z+18)>3){const k=1+random();blossom(pines,x,z,k,true);P.push(pineAt59(x,z,side,sn(x*3),5.4*k))}
   }
   for(let j=0;j<(economical?35:94);j++){
    let x=(random()*10+4.86)*side,z=random()*46-32
@@ -12932,12 +12938,18 @@ function buildVillage(){
   let a=j*tau/17
   const w=5+random()*6,h=8+random()*19
   if(sn(a)*49-8>12)continue // 坊市外側不放巨石，留出遠景雲海
-  solid(g,stoneForm,'#386378',cs(a)*48,-3,sn(a)*49-8,w,h,7)
+  solid(crags,stoneForm,'#386378',cs(a)*48,-3,sn(a)*49-8,w,h,7)
  }
+ // 城外群山：北側與兩側層層拔起，南邊坊市外留出雲海
+ const hills=range59(5901,22,rim59(35,40,0,-6),{w:[11,24],h:[8,27],y:-3.5,skip:(x,z)=>z>12})
+ const far=hills.filter(o=>o.swell>.4).map(o=>perch59(o,-o.nx,-o.nz,o.w*.36,true))
+ landArt59(crags,'cliff_rock',hills,'#9fb0b0','#b3aa95');landArt59(group(g),'mountain_pine',far,'#a8c0b0','#b3aa95');landArt59(pines,'mountain_pine',P,ENV59.town.pine);landArt59(cherry,'cherry_tree',C)
+ g.userData.cherry59=C;env59(town3,'town')
  batch(g)
 }
 function buildTemple(){
  let a=arenaSet
+ const pines=group(a),cherry=group(a),crags=group(a),P=[],C=[]
  const ground25=solid(a,new T.PlaneGeometry(36,23),lotusCourt25(),0,0,0)
  ground25.rotation.x=-pi/2
  for(let e of [-1,1]){
@@ -12947,19 +12959,25 @@ function buildTemple(){
    if(n<8)cube(a,'#afabaa',x+1,.63,z,2,.2,.17)
    if(!(n%2))lantern(a,x,1.16,z)
   }
-  for(let j=-1;j<=1;j++)blossom(a,e*17.8,j*9,1.3,j===0)
+  for(let j=-1;j<=1;j++){blossom(j?cherry:pines,e*17.8,j*9,1.3,j===0);if(j)C.push({x:e*17.8,z:j*9,a:e*j*2,w:7.4});else P.push(pineAt59(e*17.4,0,e,.35,8.4))}
   house(a,e*19,-18,0,3,1.32,'market_building')
-  solid(a,stoneForm,'#3f6269',e*19,-9.3,-18,10.1,10.92,10)
+  solid(crags,stoneForm,'#3f6269',e*19,-9.3,-18,10.1,10.92,10)
  }
+ // 問劍臺立在雲上孤峰：臺沿下一圈崖壁，樓閣各有承托的岩柱
+ const S=range59(5902,20,rim59(16.6,10.4),{w:[8,15],h:[7,12],gap:-2.6,y:-11.2,cap:()=>10.6})
+ for(const e of [-1,1])S.push({x:e*19,z:-18,a:e,w:27,h:19,y:-19.2,d:27},{x:e*22.5,z:-15.5,a:2,w:10,h:9,y:-9.3},{x:e*15.4,z:-20,a:4,w:11,h:9,y:-9.3})
+ landArt59(crags,'cliff_rock',S,ENV59.ring.rock);landArt59(pines,'mountain_pine',P,ENV59.ring.pine);landArt59(cherry,'cherry_tree',C)
+ a.userData.cherry59=C
  gate(a,-11,3.25,null,'market_archway');batch(a)
  buildForge40()
 }
-function petals(scene){
+// trees＝櫻花樹清單：花瓣從樹冠落下，落地後換一棵近處的樹再落；全場共用 330 片
+function petals(scene,trees,color=0xffcf96){
  let xyz=new Float32Array(330*3)
  for(let i=0;i<330;i++){xyz[3*i]=random()*32-16;xyz[3*i+1]=random()*10;xyz[3*i+2]=random()*36-18}
  let geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(xyz,3))
  // Near-camera particles used to expand into solid pink squares.
- const leaves=new T.PointsMaterial({color:0xffcf96,size:.074,depthWrite:false,transparent:true,opacity:.73})
+ const leaves=new T.PointsMaterial({color,size:trees?.105:.074,depthWrite:false,transparent:true,opacity:.73})
  leaves.onBeforeCompile=shader=>{
   shader.vertexShader=shader.vertexShader.replace('#include <logdepthbuf_vertex>',
    'gl_PointSize=min(gl_PointSize,6.);\n#include <logdepthbuf_vertex>')
@@ -12967,11 +12985,15 @@ function petals(scene){
    'vec2 leaf=gl_PointCoord-.5; leaf.x+=.45*leaf.y; diffuseColor.a*=1.-smoothstep(.17,.5,length(leaf*vec2(1.95,1.)));')
  }
  let m=put(scene,new T.Points(geo,leaves))
+ const drop=(j,z,high)=>{let o;for(let n=0;n<4;n++){o=trees[Math.floor(Math.random()*trees.length)];if(Math.abs(o.z-z)<18)break}
+  const a=Math.random()*tau,d=Math.sqrt(Math.random())*o.w*.6;xyz[j]=o.x+Math.cos(a)*d;xyz[j+2]=o.z+Math.sin(a)*d;xyz[j+1]=high?Math.random()*o.w*.8:o.w*(.35+Math.random()*.45)}
+ if(trees)for(let j=0;j<xyz.length;j+=3)drop(j,0,true)
  return (dt,t,z)=>{
-  m.position.z=z
+  if(!trees)m.position.z=z
   for(let j=0;j<xyz.length;j+=3){
    xyz[j]+=(.56+cs(j+t)*.4)*dt
    xyz[j+1]-=(.63+.36*sn(t+j))*dt
+   if(trees){if(xyz[j+1]<0)drop(j,z);continue}
    if(xyz[j+1]<0)xyz[j+1]=10
    if(xyz[j]>16)xyz[j]=-16
   }
@@ -13111,26 +13133,31 @@ function buildRavine24(){
   }
  }
  const stones=['#34424a','#5d6263','#465458','#74756a']
+ // 山壁、松樹的程式造型都放進 walls（離線頁備用）；模型的擺放：每處以碰撞半徑為 1，[x,z,寬,高（佔峰高幾成）,轉角]
+ const walls=group(root),K=[],P=[],red='#c98a63'
+ const PEAK={雙峰:[[.2,-.08,1.62,1,.4],[-.5,.14,1.12,.74,2.6],[.34,.56,.86,.36,1.2],[-.2,-.58,.9,.33,4.1],[-.36,.66,.6,.2,5]],峽口:[[.6,-.1,1.12,1,.3],[-.62,.12,1.04,.78,3.3],[.62,.62,.74,.5,2],[-.6,-.6,.78,.46,5.2],[.56,-.72,.62,.3,1],[-.66,.72,.56,.26,4]]}
  for(const [name,x,y,r,h] of SKY.sites){
-  const g=group(root,atX(x),0,atZ(y)),d=r*battleScale
+  const g=group(root,atX(x),0,atZ(y)),w=group(walls,atX(x),0,atZ(y)),d=r*battleScale
   if(h){
    const pass=name==='峽口'
-   if(pass)g.rotation.y=.38
+   const turn=pass?.38:0;if(pass)g.rotation.y=w.rotation.y=turn
+   for(const [u,v,k,tall,a] of PEAK[name])K.push({x:atX(x)+(u*Math.cos(turn)+v*Math.sin(turn))*d,z:atZ(y)+(v*Math.cos(turn)-u*Math.sin(turn))*d,a:a+turn,w:k*d*1.12,h:tall*h*battleScale,y:-.05,c:pass?red:undefined})
+   P.push(perch59(K[K.length-PEAK[name].length],pass?1:.6,pass?.3:.8,1.5,true),perch59(K[K.length-PEAK[name].length+1],-1,.4,1.25,true))
    for(const side of [-1,1]){
     const peak=h*battleScale*(side===1?1:.76)
-    cliff(g,side*d*.56,0,d*(pass?.38:.53),peak,d*(pass?.91:.65),pass?'#915538':'#475a60')
+    cliff(w,side*d*.56,0,d*(pass?.38:.53),peak,d*(pass?.91:.65),pass?'#915538':'#475a60')
     if(pass){
      for(let k=0;k<17;k++){
       const a=side*(.47+rand()*.53),z=rand()*1.92-.92
-      solid(g,stoneForm,k%2?'#87654e':'#805444',a,.15,z,.2,.14+rand()*.35,.28)
+      solid(w,stoneForm,k%2?'#87654e':'#805444',a,.15,z,.2,.14+rand()*.35,.28)
      }
-     pine(g,side*d*.67,.24,.95,.8)
+     pine(w,side*d*.67,.24,.95,.8)
     }
     for(let i=0;i<6;i++){
      let z=(i-2.5)*.29
-     cliff(g,side*d*(.52+.22*rand()),z,d*.29,peak*(.26+.45*rand()),.37,pass?['#694a38','#bb8456','#986541'][i%3]:stones[i%4])
+     cliff(w,side*d*(.52+.22*rand()),z,d*.29,peak*(.26+.45*rand()),.37,pass?['#694a38','#bb8456','#986541'][i%3]:stones[i%4])
     }
-    pine(g,side*d*.53,peak,0,.64)
+    pine(w,side*d*.53,peak,0,.64)
    }
   }else if(name==='寒潭'){
    const edge=group(g),E=[]
@@ -13141,10 +13168,13 @@ function buildRavine24(){
     if(i%4===0)for(let k=-2;k<=2;k++)beam(g,k?'#849742':'#bbbd74',[t*cs(a),0,t*sn(a)],[t*cs(a)+k*.08,.24+rand()*.24,t*sn(a)+.07],.026,.002)
    }
    for(const side of [-1,1]){
-    cliff(edge,side*.65,-d,.54,1.18,.51,'#425459');E.push([side*.65,-d,side,[1.3,2.6,1.25]])
-    pine(g,side*.73,1.14,-d,.7)
+    cliff(w,side*.65,-d,.54,1.18,.51,'#425459');
+    pine(w,side*.73,1.14,-d,.7)
    }
    hillArt(edge,'moss_rock',E)
+   // 瀑崖：兩塊岩夾著落水
+   K.push({x:atX(x)-.62,z:atZ(y)-d-.12,a:.6,w:1.25,h:1.5,y:-.03},{x:atX(x)+.66,z:atZ(y)-d-.05,a:3.6,w:1.15,h:1.25,y:-.03},{x:atX(x)+.02,z:atZ(y)-d-.42,a:2,w:1.5,h:1.62,y:-.03})
+   P.push(perch59(K[K.length-1],.3,1,1.7,true))
    const water=inkSurface(128,128,c=>{
     c.fillStyle='#57b9c3';c.fillRect(0,0,128,128)
     for(let i=0;i<86;i++){
@@ -13157,9 +13187,12 @@ function buildRavine24(){
   }else if(name==='石窟'){
    for(let i=0;i<9;i++){
     const a=pi+i*pi/8
-    cliff(g,d*.87*cs(a),d*.81*sn(a),.41,.48+sn(a)**2*.92,.41,stones[i%3])
+    cliff(w,d*.87*cs(a),d*.81*sn(a),.41,.48+sn(a)**2*.92,.41,stones[i%3])
    }
-   for(let k=0;k<7;k++)solid(g,stoneForm,'#392f31',1.1*cs(k*pi/6),.45+sn(k*pi/6),-.46,.38,.48,.32)
+   // 石窟：兩側岩柱撐起一道岩楣，後壁略高
+   for(const [u,v,k,tall,a] of [[-1.18,-.88,1.15,1.35,.5],[1.2,-.84,1.1,1.18,3.4],[-.5,-1.36,1.2,1.5,2.2],[.52,-1.4,1.3,1.62,4.6]])K.push({x:atX(x)+u,z:atZ(y)+v,a,w:k,h:tall,y:-.03,c:'#8f8078'})
+   K.push({x:atX(x)+.98,z:atZ(y)-.98,a:0,roll:pi/2,w:.78,h:2,d:.7,y:1.15,c:'#8f8078'})
+   for(let k=0;k<7;k++)solid(w,stoneForm,'#392f31',1.1*cs(k*pi/6),.45+sn(k*pi/6),-.46,.38,.48,.32)
   }else{
    for(let j=0;j<7;j++){
     const a=tau*j/7
@@ -13169,18 +13202,22 @@ function buildRavine24(){
   }
  }
  // Thicken both wooded banks without putting trunks in the duel lane.
- const woods=group(root),mounds=group(root),B=[],S=[]
+ const woods=group(walls),mounds=group(root),S=[]
  for(let j=0;j<22;j++){
   const e=j%2?1:-1,x=5.7+rand()*7,z=-6.6-rand()*2.3
   const k=.65+rand()*.91
-  pine(woods,x*e,0,z,k);B.push([x*e,z,j*1.7,k*2])
+  pine(woods,x*e,0,z,k);if(j%4<1)P.push(pineAt59(x*e,z-(j%3)*.6,-e*.6,.8+sn(j*3)*.6,3.6+k*1.3))
   solid(mounds,stoneForm,stones[j%4],x*e,.13,z+.28,.56,.4,.5);S.push([x*e,z+.28,j*2.1,1.2])
  }
- hillArt(woods,'ancient_tree_far',B);hillArt(mounds,'moss_rock',S)
+ hillArt(mounds,'moss_rock',S)
  for(let j=0;j<54;j++){
   const a=j*tau/54
-  cliff(root,27*cs(a),19*sn(a),2.6+rand()*2,2.4+rand()*6,2.4,stones[j%4]) // 外圈山壁隨場地放大
+  cliff(walls,27*cs(a),19*sn(a),2.6+rand()*2,2.4+rand()*6,2.4,stones[j%4]) // 外圈山壁隨場地放大
  }
+ // 外圈：近處高低錯落的岩山留出山口，遠處再疊一層高峰；南側是鏡頭的位置，只放矮岩
+ const E1=range59(5907,34,rim59(23.6,14.6),{w:[3.4,9],h:[1.8,10.5],y:-.1,cap:(nx,nz)=>nz>.5?2.4:99}),E2=range59(5908,18,rim59(33,24),{w:[12,22],h:[11,24],y:-4,cap:(nx,nz)=>nz>.4?6:99})
+ for(const o of [...E1,...E2])if(o.nz<.5&&o.swell>.45)P.push(perch59(o,-o.nx,-o.nz,Math.min(7,o.w*.58),o.h>6))
+ K.push(...E1,...E2);landArt59(walls,'cliff_rock',K,ENV59.sky.rock);landArt59(group(root),'mountain_pine',P,ENV59.sky.pine)
  batch(root)
  return root
 }
@@ -13443,6 +13480,7 @@ function skyRocks(){
  const ravine=!!G.flying&&ridges24(G).length>0
  arenaSet.visible=!ravine
  if(ravine&&!skyGroup)skyGroup=buildRavine24()
+ if(!G.wild26)env59(ring3,ravine?'sky':G.bamboo?'':'ring') // 秘境與竹林各有自己的光與霧
  if(skyGroup)skyGroup.visible=ravine
 }
 function showSkies(p){
@@ -14035,7 +14073,7 @@ function startup(){
  }
  shadow(heroRig.root);shadow(arenaHero.root)
  heroRig.root.position.set(0,0,6);heroRig.root.rotation.y=pi
- streetPetals=petals(town3);battlePetals=petals(ring3)
+ streetPetals=petals(town3,[...worldSet.userData.cherry59,...worldSet.userData.square59],0xffbccb);battlePetals=petals(ring3,arenaSet.userData.cherry59,0xffcbd6)
  if(!W.visitors.length)visitors()
  for(let obj of sites)obj.label=marker(obj)
  running=true;requestAnimationFrame(travel)
@@ -14211,7 +14249,7 @@ function travel(ms){
  $('interact').hidden=!nearest
  if(nearest)setLabel('interact',(nearest.verb||(nearest.site?'前往':'交談'))+' · '+nearest.name+(mobileGPU?'':'  F'))
  setLabel('where',player.z>13?'聽風坪':player.z<-21?'松風嶺':player.z<-14?'落花橋':player.z<-4?'雲津渡':'長安街')
- streetPetals(dt,t,player.z)
+ streetPetals(dt,t,player.z);hero51.value.set(player.x,player.y+1.1,player.z).applyMatrix4(lens.matrixWorldInverse)
  sprays.forEach((v,j)=>{v.position.x+=dt*.53;if(v.position.x>19)v.position.x=-19;v.position.y=-.21+sn(j+t)*.024})
  renderer.render(town3,lens)
 }
@@ -14834,7 +14872,7 @@ const valleyLamps32=[[-4.8,12],[3.5,9.6],[-4.6,3.2],[3.4,2.7],[.8,-4],[-5,-10],[
 // 黑風山脈用現有模型（使用者 2026-12-22）：同款合成一次繪製；g 裡的程式造型留作離線備用，模型到了自動藏起。點位 [x,z,轉角,大小或 [長,高,寬]]
 // 擋在鏡頭與主角之間、或貼近鏡頭的枝葉用網點淡成半透明（同 grove48 的做法）；hero51 是主角在鏡頭座標的位置
 const hero51={value:new V(0,0,-10)}
-function treeFade51(src){
+function treeFade51(src){ // crag59.js 的樹也用這一套
  const m=src.clone()
  m.onBeforeCompile=sh=>{
   sh.uniforms.hero51=hero51
@@ -14860,17 +14898,21 @@ function hillArt(g,key,spots){
  })}
 }
 function buildValley(){
- const scene=valleyWorld=new T.Scene(),g=group(scene),pines=group(g),maples=group(g),rocks=group(g),grass=group(g),lamps=group(g),posts=group(g)
+ const scene=valleyWorld=new T.Scene(),g=group(scene),pines=group(g),maples=group(g),rocks=group(g),grass=group(g),lamps=group(g),posts=group(g),crags=group(g)
  const P=[],M=[],R=[],H=[]
  initializeScene(scene);scene.fog=new T.FogExp2('#7ca6a0',.037)
  practiceGate=group(scene)
  cube(practiceGate,mossFloor(),0,-.3,-2,34,.59,39)
  for(let i=-7;i<=7;i++)for(let k of [-1,1]){
   const x=k*(14.5+random()*2),z=i*2.56-2
-  solid(g,stoneForm,'#467074',x,.12,z,2.1,1+random()*4,2)
-  if(i%3===0){blossom(pines,x,z,.9,true);P.push([x,z,i,5.4])}
-  if(i%2===0)solid(g,stoneForm,'#3b5b68',i*3,-1,k*22-2,3.8,random()*9+4,3)
+  solid(crags,stoneForm,'#467074',x,.12,z,2.1,1+random()*4,2)
+  if(i%3===0)blossom(pines,x,z,.9,true)
+  if(i%2===0)solid(crags,stoneForm,'#3b5b68',i*3,-1,k*22-2,3.8,random()*9+4,3)
  }
+ // 兩側險峰夾谷，走得到的範圍（橫 ±12、縱 −18～13）之外才起山；南邊是鏡頭的位置，只放矮崖
+ const hills=[...range59(5903,30,rim59(13.4,24.5,0,-3),{w:[3.6,9.5],h:[2,11.5],y:-.15,cap:(nx,nz)=>nz>.5?1.6:nz<-.5?7:99,skip:(x,z)=>z<-24&&Math.abs(x+3)<8}),
+  ...range59(5904,15,rim59(22,33,0,-4),{w:[12,20],h:[12,24],y:-2,cap:(nx,nz)=>nz>.4?4:99})]
+ for(const o of hills)if(o.nz<.5&&o.swell>.45)P.push(perch59(o,-o.nx,-o.nz,Math.min(6.5,o.w*.62),o.h>7))
  for(let i=0;i<380;i++){
   const x=random()*26-13,z=random()*32-18
   if(stream(z))continue
@@ -14900,7 +14942,7 @@ function buildValley(){
  for(const side of [-1,1]){
   for(const z of [-15,-7,1,8]){
    const x=side*12.85
-   blossom(ridge,x,z,.65);RP.push([x,z,z,4.2])
+   blossom(ridge,x,z,.65);RP.push(pineAt59(x,z,-side,sn(z),4.4))
    const stele=group(hillProps,x,0,z-2.4)
    stele.rotation.z=side*.15
    cube(stele,'#354054',0,1.75,0,1,3.5,.65)
@@ -14916,7 +14958,7 @@ function buildValley(){
    cube(flag,'#792234',0,2.25,.055,.22,.22,.03).rotation.z=pi/4
   }
  }
- hillArt(ridge,'ancient_tree_far',RP)
+ landArt59(ridge,'mountain_pine',RP,ENV59.hill.pine)
  batch(hillProps)
  house(g,-7,-24,0,3,1.18,'market_building')
  const prior=rng
@@ -14926,12 +14968,12 @@ function buildValley(){
   for(let i=0;i<9;i++)solid(rocks,stoneForm,'#465955',x+sn(i*2)*1.3,.1,z+cs(i*2),.5,.19+i*.04,.53)
  }
  rng=prior
- hillArt(pines,'ancient_tree_far',P);hillArt(maples,'ancient_tree',M);hillArt(rocks,'moss_rock',R);hillArt(grass,'spirit_grass',H)
+ landArt59(crags,'cliff_rock',hills);landArt59(pines,'mountain_pine',P);hillArt(maples,'ancient_tree',M);hillArt(rocks,'moss_rock',R);hillArt(grass,'spirit_grass',H)
  hillArt(lamps,'chenxing_stone_lantern',valleyLamps32.map(([x,z])=>[x,z,x,1.5]))
  hillArt(posts,'street_lantern',[-1,1].flatMap(k=>[0,1,2].map(i=>[k*(11+i*.21),-7+i*3,k<0?pi:0,2.7])))
  batch(g)
  valleyHero=human(scene);shadow(valleyHero.root);valleyHero.root.rotation.y=pi
- valleyLeaves=petals(scene)
+ valleyLeaves=petals(scene);Object.assign(scene.userData,{crags59:crags,pines59:pines})
 }
 function valleyModel(n,i){
  const root=group(valleyWorld)
@@ -14999,7 +15041,7 @@ function mountValley(){
   if(lens.view?.enabled)lens.clearViewOffset()
   if(!valleyWorld)buildValley()
   hillProps.visible=!!run.hard;practiceGate.visible=!run.hard
-  valleyWorld.fog.color.set(run.hard?'#796882':'#7ca6a0')
+  {const k=run.hard?'hill':'practice';env59(valleyWorld,k);for(const s of sets59)for(const [n,c] of [['crags59','rock'],['pines59','pine']])if(s.g===valleyWorld.userData[n]){for(const r of s.rows)r.c.set(ENV59[k][c]);s.cam=null}} // 同一座山谷，兩張地圖各有色調
   renderer.shadowMap.needsUpdate=true
   for(const bank of things)if(bank)for(const model of Object.values(bank))model.root.visible=false
   run.nodes.forEach((n,i)=>{
@@ -15182,6 +15224,135 @@ function valleyKeys(e){
  else if(e.code==='KeyQ')divineScan()
  else if(e.code==='KeyI'||e.code==='Escape')packView()
  else townKeys[e.code]=true
+}
+
+// 山崖、山松、櫻花樹與各地圖的環境色（使用者 2026-12-23）。擺放全用固定種子，每次進同一張圖都一樣。
+// 每種模型兩個 InstancedMesh（近、遠），鏡頭移動時才重新分配；鏡頭外、太遠的不畫
+const LOD59={cliff_rock:['cliff_rock_far',6,1.2,1.9],mountain_pine:['mountain_pine_far',6,1,1.45],cherry_tree:['ancient_tree_far',8,.9,1]} // 遠景網格、換遠景的距離＝基數＋倍數×大小（公尺）、提亮（岩、松的貼圖偏暗）
+// 崖上可站樹的岩階（模型座標，寬＝1）與朝外方向
+const LEDGE59=[[.08,.86,0,1,0],[.05,.28,.24,.2,1],[-.35,.22,.12,-1,.4],[0,.29,-.25,0,-1],[-.2,.48,.11,-.8,.6],[-.22,.65,-.09,-1,-.3],[.33,.29,.01,1,0]]
+const time59={value:0},sets59=[],tall59=.875 // 岩壁原始高寬比
+const rand59=seed=>()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+// 樹：沿用黑風山脈的遮擋淡出，再加一點隨風擺（越高擺越大，根部不動）
+function treeSkin59(src){
+ const m=treeFade51(src),fade=m.onBeforeCompile
+ m.onBeforeCompile=sh=>{fade(sh);sh.uniforms.time59=time59
+  sh.vertexShader='uniform float time59;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   #ifdef USE_INSTANCING
+   {float w=max(0.,position.y-.25),p=instanceMatrix[3].x*.7+instanceMatrix[3].z*.4;transformed.x+=w*w*.05*sin(time59*1.1+p+position.z*3.);transformed.z+=w*w*.03*sin(time59*.8+p*1.7);}
+   #endif`)}
+ m.customProgramCacheKey=()=>'tree59';return m
+}
+// 遠山：不吃場景的霧（會洗成一片白剪影），改成山腳沉在雲霧裡、山頭露出
+function mistSkin59(m,color){
+ m.fog=false;const old=m.onBeforeCompile,key=m.customProgramCacheKey()
+ m.onBeforeCompile=sh=>{old.call(m,sh);sh.uniforms.mist59={value:new T.Color(color)}
+  sh.vertexShader='varying float high59;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nhigh59=(modelMatrix*instanceMatrix*vec4(position,1.)).y;')
+  sh.fragmentShader='uniform vec3 mist59;varying float high59;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.rgb=mix(gl_FragColor.rgb,mist59,.34+.6*(1.-smoothstep(1.,15.,high59)));')}
+ m.customProgramCacheKey=()=>'mist59'+key
+}
+// spots：{x,z,a 轉角,w 寬（樹＝大小）,h 高,d 深,y 離地,roll 側傾,c 色調}；g 裡原有的程式造型只留給離線頁
+function landArt59(g,key,spots,tint='#ffffff',mist){
+ const [farKey,base,mul,lift]=LOD59[key],got={},root=new T.Group(),home=g.parent,q=new T.Quaternion(),e=new T.Euler(),blank=new T.Color(tint)
+ const rows=spots.map(o=>({m:new T.Matrix4().compose(new V(o.x,o.y||0,o.z),q.setFromEuler(e.set(0,o.a||0,o.roll||0)),new V(o.w,o.h?o.h/(key==='cliff_rock'?tall59:1):o.w,o.d||o.w)),
+  ball:new T.Sphere(new V(o.x,(o.y||0)+(o.h||o.w)*.5,o.z),Math.max(o.w,o.h||0)*.75),near:base+mul*o.w,c:o.c?new T.Color(o.c):blank}))
+ for(const [name,k] of [['near',key],['far',farKey]])art26.building(name==='near'?g:new T.Group(),k,1,model=>{ // 掛在 g 的上層：空群組會被合批剪掉
+  model.visible=false;model.traverse(m=>{if(m.isMesh)got[name]=m})
+  if(!got.near||!got.far)return
+  const skin=key==='cliff_rock'?got.near.material.clone():treeSkin59(got.near.material),set={rows,root,g,at:new V(1e9,0,0),dir:new V()}
+  skin.color.multiplyScalar(lift);if(mist)mistSkin59(skin,mist)
+  for(const n of ['near','far']){
+   const m=set[n]=new T.InstancedMesh(got[n].geometry,skin,rows.length)
+   m.setColorAt(0,blank);m.count=0;m.frustumCulled=false;m.castShadow=n==='near';m.receiveShadow=true;m.name=key+'_'+n;root.add(m) // 遠景不投影
+  }
+  home.add(root);root.updateMatrixWorld(true);sets59.push(set)
+ })
+}
+// 每次繪製前叫用一次（landscape.js 的 renderer.render）：鏡頭動了才重分配
+const view59=new T.Frustum(),mat59=new T.Matrix4(),dir59=new V(),eye59=new V()
+function lodStep59(scene,cam){
+ time59.value=performance.now()/1000
+ for(const s of sets59){
+  let o=s.root;for(;o.parent;o=o.parent)if(!o.visible)break
+  if(o!==scene)continue
+  eye59.setFromMatrixPosition(cam.matrixWorld);cam.getWorldDirection(dir59)
+  if(s.cam===cam&&s.at.distanceToSquared(eye59)<.09&&s.dir.dot(dir59)>.9995&&s.fov===cam.projectionMatrix.elements[0])continue
+  s.cam=cam;s.at.copy(eye59);s.dir.copy(dir59);s.fov=cam.projectionMatrix.elements[0]
+  view59.setFromProjectionMatrix(mat59.multiplyMatrices(cam.projectionMatrix,mat59.copy(cam.matrixWorld).invert()))
+  s.near.count=s.far.count=0
+  for(const r of s.rows){
+   const d=r.ball.center.distanceTo(eye59),seen=view59.intersectsSphere(r.ball)
+   if(!seen&&d>r.near+6)continue // 鏡頭外近處的仍留著投影
+   const m=d<r.near?s.near:s.far;m.setMatrixAt(m.count,r.m);m.setColorAt(m.count++,r.c)
+  }
+  for(const m of [s.near,s.far])m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true
+ }
+}
+// 樹根落在 (x,z)、樹冠往 (ox,oz) 伸：模型的根在 −X 側
+function pineAt59(x,z,ox,oz,w,y=0,c){
+ const l=Math.hypot(ox,oz)||1;ox/=l;oz/=l
+ return {x:x+ox*.27*w,z:z+oz*.27*w,a:Math.atan2(-oz,ox),w,y:y-.03*w,c}
+}
+// 挑一處最朝向 (tx,tz) 的岩階掛一株松；high＝只挑高處
+function perch59(o,tx,tz,w,high=false,c){
+ const cs59=Math.cos(o.a),sn59=Math.sin(o.a),turn=(x,z)=>[x*cs59+z*sn59,-x*sn59+z*cs59]
+ const [x,y,z,ux,uz]=LEDGE59.filter(l=>!high||l[1]>.45).map(l=>[l,(([a,b])=>(a*tx+b*tz)/Math.hypot(l[3],l[4]))(turn(l[3],l[4]))]).sort((a,b)=>b[1]-a[1])[0][0]
+ const [px,pz]=turn(x*o.w,z*(o.d||o.w)),[dx,dz]=turn(ux,uz)
+ return pineAt59(o.x+px,o.z+pz,dx+tx*.6,dz+tz*.6,w,(o.y||0)+y*(o.h?o.h/tall59:o.w)-.02*w,c)
+}
+// 圓角長方形邊界（半寬 a、半深 b）上的一點與朝外方向
+const rim59=(a,b,x0=0,z0=0)=>u=>{const t=u*tau,c=Math.cos(t),s=Math.sin(t),k=(Math.abs(c)**5+Math.abs(s)**5)**-.2,nx=Math.sign(c)*Math.abs(c)**4/a,nz=Math.sign(s)*Math.abs(s)**4/b,l=Math.hypot(nx,nz);return [x0+a*k*c,z0+b*k*s,nx/l,nz/l]}
+// 沿邊界堆山：大小高低成群起伏、前後錯落、留出山口，不排成等高圍牆
+// cap(朝外 x,z)＝最高多少公尺（鏡頭那側要矮）；gap＝山腳離邊界多遠
+function range59(seed,n,edge,{w:[w0,w1],h:[h0,h1],gap=.3,y=0,cap,skip}){
+ const r=rand59(seed),ph=r()*tau,list=[]
+ for(let i=0;i<n;i++){
+  const u=(i+.15+r()*.7)/n,[x,z,nx,nz]=edge(u),swell=limit(.5+.32*Math.sin(u*tau*3+ph)+.26*Math.sin(u*tau*7+ph*2)+(r()-.5)*.35,0,1)
+  const far=r()*1.6,turn=r()*tau,tone=r()
+  if(skip?.(x,z)||swell<.1)continue
+  const w=w0+(w1-w0)*swell,h=Math.min(h0+(h1-h0)*swell**1.4,w*1.6,cap?.(nx,nz)??1e9),d=w*(.85+tone*.3)
+  list.push({x:x+nx*(gap+far+w*.5),z:z+nz*(gap+far+w*.5),a:turn,w,h,d,y:y-.03*h,nx,nz,swell})
+ }
+ return list
+}
+// ── 各地圖環境色 ──
+// 天空＝[去彩度, 乘上的色, 提亮]；霧＝[色, 濃度]；光＝天光、地光、強度、日光、強度、側光、強度
+const ENV59={
+ town:{sky:[.15,'#ffe6c4',0],fog:['#d6c3a4',.026],light:['#ffeccf','#8d8270',1.35,'#ffcf92',2.5,'#ffe0b8',.95],rock:'#c9b79c',pine:'#e6e0b4'}, // 長安街：暖黃、古木、人間煙火
+ court:{sky:[.35,'#e9f3e2',.05],fog:['#b9cdbd',.024],light:['#fbf4e2','#7f937c',1.4,'#ffe9c4',2.2,'#d5efe4',1.1],rock:'#b9c4ae',pine:'#d6f0c4'}, // 松風別院：清晨松石
+ hill:{sky:[.85,'#7b8798',0],fog:['#56626f',.034],light:['#aebccc','#2f3944',1.3,'#c3cfe2',1.75,'#7f9ab8',1.1],rock:'#7f8b9b',pine:'#86b3b0'}, // 黑風山脈：墨灰、深青、烏雲
+ practice:{sky:[.55,'#d3e6dc',.06],fog:['#93b3a6',.034],light:['#f4f6e4','#71917c',1.33,'#fff0cc',2,'#cfeee6',1.2],rock:'#a4b6a6',pine:'#cdeac0'}, // 舊谷：青翠薄霧
+ sky:{sky:[.3,'#dbeaf2',.04],fog:['#b4c8cf',0],light:['#eef4f6','#6f8a90',1.35,'#ffeccc',2.35,'#c4e6f4',1.3],rock:'#b9bfbd',pine:'#cfe6c6'}, // 凌雲試劍：高空清冷
+ ring:{sky:[.45,'#fbe6ee',.12],fog:['#dfe3ea',0],light:['#fbf0f4','#93b1ab',1.35,'#fff2e0',2.2,'#d2eee8',1.25],rock:'#cdd2d2',pine:'#d4eed4'} // 問劍臺：雲上仙境，月白淡粉
+}
+const skies59={}
+function sky59([gray,tint,lift]){
+ const img=$('horizon'),cv=document.createElement('canvas'),k=[gray,tint,lift].join()
+ if(skies59[k])return skies59[k]
+ if(!img.naturalWidth)return null
+ cv.width=Math.min(1536,img.naturalWidth);cv.height=Math.round(cv.width*img.naturalHeight/img.naturalWidth)
+ const x=cv.getContext('2d'),lay=(op,color,a)=>{x.globalCompositeOperation=op;x.globalAlpha=a;x.fillStyle=color;x.fillRect(0,0,cv.width,cv.height)}
+ x.drawImage(img,0,0,cv.width,cv.height);lay('saturation','#808080',gray);lay('multiply',tint,1);if(lift)lay('screen','#ffffff',lift)
+ const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;return skies59[k]=t
+}
+// 換上某地圖的天空、霧、燈光；key 空白＝還原場景原本的樣子（竹林自己有一套）
+function env59(scene,key){
+ const u=scene.userData
+ if(u.env59===key)return
+ if(key&&!$('horizon').naturalWidth)return void $('horizon').addEventListener('load',()=>{if(!mood48)env59(scene,key)},{once:true})
+ u.env59=key
+ const lights=scene.children.filter(o=>o.isLight&&!o.isPointLight),fog=scene.fog,old=u.base59??={bg:scene.background,fog:fog.color.clone(),density:fog.density,lights:lights.map(l=>[l.color.clone(),l.groundColor?.clone(),l.intensity])},E=ENV59[key]
+ scene.background=E?sky59(E.sky):old.bg
+ fog.color.copy(old.fog);if(fog.isFogExp2)fog.density=old.density
+ if(E){fog.color.set(E.fog[0]);if(fog.isFogExp2)fog.density=E.fog[1]}
+ lights.forEach((l,i)=>{const [c,g,p]=old.lights[i];l.color.copy(c);if(g)l.groundColor.copy(g);l.intensity=p})
+ if(!E)return
+ const [hemi,ground,hp59,sun,sp,rim,rp]=E.light
+ for(const l of lights){
+  if(l.isHemisphereLight){l.color.set(hemi);l.groundColor.set(ground);l.intensity=hp59}
+  else if(l===u.key26){l.color.set(sun);l.intensity=sp}
+  else if(l.isDirectionalLight){l.color.set(rim);l.intensity=rp}
+ }
 }
 
 // Cross-run data owns only off-map assets. Entering agents move their
@@ -18332,8 +18503,9 @@ function takeLoot26(o){
  battleNotice('拾得 '+(o.name||itemTitles[o.k])+' ×'+o.n);sound('chime');watch41('你手中的'+(o.name||itemTitles[o.k]),null,o.k)
 }
 function nudge26(a,b){
- const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)
- if(d<b.r&&d>.01){a.x=b.x+dx/d*b.r;a.y=b.y+dy/d*b.r}
+ if(b.h&&a.lift>=b.h)return // 御空高過孤峰就飛得過去
+ const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy),r=b.h?ridgeR(b.r,b.h,a.lift):b.r
+ if(d<r&&d>.01){a.x=b.x+dx/d*r;a.y=b.y+dy/d*r}
 }
 function foeDown26(f){
  const W26=wildRun26()
@@ -18437,7 +18609,7 @@ function buildWild26(){
  batch(root,true)
  buildSense26(root);buildTide26(root);buildEvent26(root);buildYi26(root);if(W26.vale)buildVale47(root)
  {const {plan,old}=root.userData.plan48;batch(old,true);root.add(old);groveBuild48(root,plan,old)}
- islandEdge26(root,w,h)
+ islandEdge26(root,w,h,root.userData.plan48.old)
  return root
 }
 function showWild26(){
@@ -18946,16 +19118,16 @@ function cloudTex26(){
 }
 let falls26=null,petals26=null
 // 島緣：地面到邊為止，下面是斷崖石壁，外圍是雲海；崖邊幾道瀑布
-function islandEdge26(root,w,h){
+function islandEdge26(root,w,h,old){ // old＝離線備用造型，山崖模型到了就收起
  const ex=(w+350)*battleScale,ez=(h+350)*battleScale,cx=atX(640),cz=atZ(567)
  for(const [x,z,sx,sz] of [[cx,cz-ez,ex*2,.6],[cx,cz+ez,ex*2,.6],[cx-ex,cz,.6,ez*2],[cx+ex,cz,.6,ez*2]]){
-  solid(root,block,'#8c7c66',x,-2.4,z,sx+.6,5,sz+.6)
-  solid(root,block,'#6f6150',x,-6.5,z,sx*.96,3.4,sz*.96)
+  solid(old,block,'#8c7c66',x,-2.4,z,sx+.6,5,sz+.6)
+  solid(old,block,'#6f6150',x,-6.5,z,sx*.96,3.4,sz*.96)
  }
  const rand=wildRand26(733)
  for(let j=0;j<60;j++){ // 崖下垂掛的碎岩
   const side=j%4,u=(rand()-.5)*2,x=side<2?cx+u*ex:cx+(side===2?-ex:ex),z=side<2?cz+(side?ez:-ez):cz+u*ez,k=.8+rand()*1.6
-  solid(root,chunk,rand()<.5?'#7a6b58':'#857560',x,-3-rand()*4,z,k,k*1.6,k)
+  solid(old,chunk,rand()<.5?'#7a6b58':'#857560',x,-3-rand()*4,z,k,k*1.6,k)
  }
  // 雲海：一大片與霧同色的底，加上不受霧影響的雲團
  const sea=new T.Mesh(new T.PlaneGeometry(ex*8,ez*8),new T.MeshBasicMaterial({color:WILD26.sky}))
@@ -19043,7 +19215,7 @@ function wildTitle26(){
 const GROVE48={
  lod:9,near:14,reach:3.6,fade:.25, // 換簡化樹的距離、鏡頭外仍投影的距離（公尺）、可見距離＝鏡頭距離的倍數、樹冠淡出淡入秒數
  wild:{
-  kinds:{tree:{key:'ancient_tree',size:5.4,far:'ancient_tree_far'},sword:{key:'sword_tomb',size:6.5},rock:{key:'moss_rock',size:1.5},
+  kinds:{tree:{key:'ancient_tree',size:5.4,far:'ancient_tree_far'},sword:{key:'sword_tomb',size:6.5},cliff:{key:'cliff_rock',size:1,far:'cliff_rock_far',tint:'#d8ab78'},pine:{key:'mountain_pine',size:1,far:'mountain_pine_far',tint:'#d9b26a'},rock:{key:'moss_rock',size:1.5},
    grass:{key:'spirit_grass',size:1},herb:{key:'spirit_grass',size:1.25,cap:60},bones:{key:'beast_bones',size:1.5,cap:6},
    altar:{key:'chenxing_teleport_altar',size:4.8},dais:{key:'stone_dais',size:10.6},post:{key:'sword_monolith',size:2.4},stone:{key:'moss_rock',size:1.5}}, // post＝遺跡的斷柱（臨時資產：先借劍碑，等專用殘柱模型；不要拿它當悟道劍碑的外觀）；stone＝潭邊與遺跡的矮石；herb＝可採的靈草：更亮、上下浮動，採走就消失
   tombs:[[3300,-1300],[-1100,-1500],[1700,1000],[-600,-900],[1400,-300],[2900,-1000],[300,-1100],[2000,2000]], // 妖王坑、遺跡、深處獸群旁
@@ -19051,7 +19223,7 @@ const GROVE48={
   light:{sky:'#f6cf92',ground:'#6e5439',hemi:1.2,sun:'#ffc27c',power:2.7,rim:'#d8b48a',back:.6,from:[-21,17,11]}
  },
  vale:{
-  kinds:{tree:{key:'chenxing_moon_pine',size:4.6,far:'chenxing_moon_pine_far'},rock:{key:'chenxing_meteor_rock',size:2.3},altar:{key:'chenxing_teleport_altar',size:4.8},
+  kinds:{tree:{key:'chenxing_moon_pine',size:4.6,far:'chenxing_moon_pine_far'},rock:{key:'chenxing_meteor_rock',size:2.3},cliff:{key:'cliff_rock',size:1,far:'cliff_rock_far',tint:'#7f9cc0'},pine:{key:'mountain_pine',size:1,far:'mountain_pine_far',tint:'#7fc0c4'},altar:{key:'chenxing_teleport_altar',size:4.8},
    lantern:{key:'chenxing_stone_lantern',size:2},chest:{key:'chenxing_star_chest',size:1.35,cap:12},dais:{key:'stone_dais',size:10.6},bones:{key:'beast_bones',size:1.5,cap:6},
    grass:{key:'spirit_grass',size:1},herb:{key:'spirit_grass',size:1.25,cap:90}}, // grass＝可藏身的草叢；herb＝可採的靈草與藥圃
   forks:[[-.5,5.6],[0,-.6],[1.2,-4.9]], // 主幹道分岔口（谷圖格點）立石燈籠
@@ -19060,6 +19232,23 @@ const GROVE48={
  }
 }
 const DAIS48={r:330,flat:.0748,top:.06} // 石臺模型：size 對應的遺跡半徑、檯面高（模型寬＝1）、檯面離地（公尺）；沉進地裡讓人走上去不陷腳，外緣龍紋石仍凸出
+// 秘境四周的山勢與谷內孤峰（使用者 2026-12-23）：崖下一圈托住地面，崖上群峰高低錯落，懸松朝谷內伸。cliff、pine 的 k＝幾公尺
+// near、far 的擺放在 crag59.js 的 range59；南側是鏡頭的位置，只留低崖
+function ridgePlan48(plan,open){
+ const [w,h]=WILD26.rim,vale=WILD26.grove==='vale',a=(w+350)*battleScale,b=(h+350)*battleScale,x0=atX(640),z0=atZ(567),rand=wildRand26(vale?5912:5911),peaks=[]
+ plan.cliff=[];plan.pine=[]
+ const unit=o=>({...o,x:640+o.x/battleScale,y:560+o.z/battleScale,k:o.w,r:0,dy:o.y,sy:o.h?o.h/tall59/o.w:1,sz:o.d?o.d/o.w:1})
+ const put=o=>{plan.cliff.push(unit(o));return o}
+ range59(vale?5921:5920,vale?46:78,rim59(a-2.2,b-2.2,x0,z0),{w:[8,13],h:[7,10],gap:-5.2,y:-8.4,cap:()=>9.2}).forEach(put) // 崖下：頂端略低於地面，遮住地板邊
+ for(const o of range59(vale?5923:5922,vale?40:58,rim59(a-2.4,b-2.4,x0,z0),{w:vale?[4,12]:[3.5,10],h:vale?[2.5,14]:[1.5,9],y:-.3,cap:(nx,nz)=>nz>.5?1.8:99}))peaks.push(put(o))
+ for(let n=0,t=0;n<(vale?6:14)&&t<4000;t++){ // 谷內孤峰：有碰撞，避開道路、獸巢、寶物
+  const k=(vale?2.8:3.6)+rand()*(vale?1.6:3),r=.43*k/battleScale,x=640+(rand()*2-1)*(w-r-120),y=567+(rand()*2-1)*(h-r-120)
+  if(!open(x,y,r))continue
+  const tall=k*(.95+rand()*.5),o={x:(x-640)*battleScale,z:(y-560)*battleScale,a:rand()*tau,w:k,h:tall,y:-.06,nx:sn(t),nz:cs(t),swell:1};put(o);peaks.push(o);plan.cliff[plan.cliff.length-1].r=r;blockers26.push({x,y,r,h:tall/battleScale});n++
+ }
+ for(const o of peaks)if(o.swell>.42&&o.nz<.6)plan.pine.push(unit(perch59(o,-o.nx,-o.nz,Math.min(6,o.w*.62),o.h>6)))
+ return plan
+}
 const theme48=()=>GROVE48[WILD26.grove]
 const glow48={time:{value:0},eye:{value:new T.Vector3()},hero:{value:new T.Vector4()}} // hero＝主角 x、z 與鏡頭水平朝向
 let grove48=null,mood48=null
@@ -19102,7 +19291,7 @@ function grovePlan48(free,rand){
  for(const [kind,chance,most] of [['tree',.75,2],['rock',.7,2],['sword',1,6]])for(const o of plan[kind])if(rand()<chance)for(let j=1+floor(rand()*most);j>0;j--){
   const a=rand()*tau,d=o.r+15+rand()*40;add('grass',o.x+cs(a)*d,o.y+sn(a)*d,.6+rand()*.6,0)
  }
- return plan
+ return ridgePlan48(plan,(x,y,r)=>pathGap26(x,y)>r+140&&free(x,y,r+200)&&clear(x,y,r+130)&&plan.cliff.every(o=>!o.r||Math.hypot(o.x-x,o.y-y)>r+o.r+160))
 }
 // 沉星谷：古松長在谷地邊緣與小徑旁，星隕巨石圍著谷緣與龍眠臺，法陣兩側與岔路口立石燈籠
 function valePlan48(free,rand){
@@ -19132,20 +19321,22 @@ function valePlan48(free,rand){
  sow('rock',()=>[640+(rand()*2-1)*w,567+(rand()*2-1)*h],8,.8,.3,72,110,190)
  sow('rock',()=>[640+(rand()*2-1)*w,567+(rand()*2-1)*h],26,.35,.25,72,50,110) // 小塊星隕（取代舊的晶簇）
  for(const z of wildRun26().sense.grass)for(let j=0;j<14;j++){const a=rand()*tau,r=z.r*Math.sqrt(rand());plan.grass.push({x:z.x+cs(a)*r,y:z.y+sn(a)*r,k:.8+rand()*.5,r:0,a:rand()*tau})}
- return plan
+ return ridgePlan48(plan,(x,y,r)=>pathGap26(x,y)>r+130&&free(x,y,r+180)&&fits(x,y,r,110)&&plan.cliff.every(o=>!o.r||Math.hypot(o.x-x,o.y-y)>r+o.r+160))
 }
 const dais48=(z,size)=>{const k=z.r/DAIS48.r;return {x:z.x,y:z.y,k,r:0,a:0,dy:DAIS48.top-DAIS48.flat*size*k}}
 // 遺跡一圈斷柱的位置（中央留給寶匣）；離傳送陣、土路太近的不立，免得擋住陣盤與人
 const ruinPosts48=z=>Array.from({length:z.n},(_,j)=>{const a=j/z.n*tau;return {x:z.x+cs(a)*z.r,y:z.y+sn(a)*z.r,a,low:j%3===1}}).filter(o=>pathGap26(o.x,o.y)>115&&VALE47.gates.every(g=>Math.hypot(g.x-o.x,g.y-o.y)>450))
 // 材質：沿用模型貼圖；擋在鏡頭與主角之間的部分用網點淡出，樹再高也不遮住戰鬥；立在主角後方的巨劍不擋人，整把留著
 function groveSkin48(src,kind){
- const m=src.clone(),vale=WILD26.grove==='vale',glow={sword:`float b=smoothstep(.42,.5,tall48),l=dot(diffuseColor.rgb,vec3(.33));
+ const m=src.clone(),vale=WILD26.grove==='vale',tint=theme48().kinds[kind].tint
+ if(tint)m.color.set(tint).multiplyScalar(kind==='cliff'?1.9:1.45)
+ const glow={sword:`float b=smoothstep(.42,.5,tall48),l=dot(diffuseColor.rgb,vec3(.33));
    totalEmissiveRadiance+=b*(1.-smoothstep(.02,.1,l))*mix(vec3(.12,.95,.72),vec3(1.,.74,.26),.35+.25*sin(tall48*9.+time48*.7))*(.5+.2*sin(time48*1.3+tall48*4.));`,
   grass:vale?'diffuseColor.rgb*=vec3(.5,.78,.85);':'diffuseColor.rgb*=mix(vec3(1.),vec3(1.,.8,.45),smoothstep(.36,.46,tall48));totalEmissiveRadiance+=vec3(1.,.72,.24)*smoothstep(.36,.46,tall48)*smoothstep(.2,.5,diffuseColor.g)*(.55+.15*sin(time48*1.6));',
   altar:vale?'':'{float l=dot(diffuseColor.rgb,vec3(.33));totalEmissiveRadiance+=vec3(1.,.72,.3)*smoothstep(.18,.5,l)*(.5+.15*sin(time48*1.4));}',
   herb:'diffuseColor.rgb*=mix(vec3(1.),vec3(1.,.8,.45),smoothstep(.34,.44,tall48));totalEmissiveRadiance+=vec3(1.,.74,.28)*smoothstep(.34,.44,tall48)*smoothstep(.15,.4,diffuseColor.g)*(1.35+.5*sin(time48*2.4));',
   chest:`vec3 raw=diffuseColor.rgb/max(vColor,vec3(.01));totalEmissiveRadiance+=aura48*max(raw.g,raw.b)*smoothstep(.03,.22,max(raw.b,raw.g*.92)-raw.r)*1.6*(1.+.25*sin(time48*1.1+tall48*5.));`}[kind]||(vale?`float star=smoothstep(.03,.22,max(diffuseColor.b,diffuseColor.g*.92)-diffuseColor.r);
-   totalEmissiveRadiance+=diffuseColor.rgb*star*${{tree:'.7',rock:'1.5',altar:'1.7',lantern:'1.9',dais:'1.8',bones:'0.'}[kind]}*(1.+.25*sin(time48*1.1+tall48*5.));`:'')
+   totalEmissiveRadiance+=diffuseColor.rgb*star*${{tree:'.7',rock:'1.5',altar:'1.7',lantern:'1.9',dais:'1.8'}[kind]||'0.'}*(1.+.25*sin(time48*1.1+tall48*5.));`:'')
  m.onBeforeCompile=sh=>{
   sh.uniforms.time48=glow48.time;sh.uniforms.eye48=glow48.eye;sh.uniforms.hero48=glow48.hero
   const aura=kind==='chest' // 每口匣子自己的星輝顏色
@@ -19160,8 +19351,9 @@ function groveSkin48(src,kind){
  const realm=WILD26.grove;m.customProgramCacheKey=()=>'grove48'+realm+kind
  return m
 }
+const far48=k=>k==='tree'?'far':k+'Far' // 遠景網格的名字
 function groveBuild48(root,plan,old){
- const {kinds}=theme48(),g=grove48={plan,mesh:{},lists:{}},holder=group(root),got={},want=Object.entries(kinds).flatMap(([k,v])=>v.far?[[k,v.key,k],['far',v.far,k]]:[[k,v.key,k]])
+ const {kinds}=theme48(),g=grove48={plan,mesh:{},lists:{}},holder=group(root),got={},want=Object.entries(kinds).flatMap(([k,v])=>v.far?[[k,v.key,k],[far48(k),v.far,k]]:[[k,v.key,k]])
  for(const k in plan)g.lists[k]=plan[k].map(o=>place48(o,kinds[k].size))
  for(const [name,key] of want)art26.building(group(holder,0,-99,0),key,1,model=>{
   model.traverse(m=>{if(m.isMesh)got[name]=m})
@@ -19174,7 +19366,7 @@ function groveBuild48(root,plan,old){
    if(kind==='chest')geo.setAttribute('tone48',new T.InstancedBufferAttribute(new Float32Array(cap*3),3))
    const m=new T.InstancedMesh(geo,groveSkin48(got[kind].material,kind),cap)
    if(kind==='chest')m.setColorAt(0,new T.Color('#ffffff')) // 著色器要用到每口匣子的色調，先建好
-   m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;root.add(m);g.mesh[n]=m
+   m.castShadow=n!=='cliffFar'&&n!=='pineFar';m.receiveShadow=true;m.frustumCulled=false;m.count=0;root.add(m);g.mesh[n]=m
   }
   root.remove(holder);old.visible=false;g.ready=true
  })
@@ -19182,7 +19374,7 @@ function groveBuild48(root,plan,old){
 const turn48=new T.Quaternion(),up48=new T.Vector3(0,1,0),view48=new T.Frustum(),mat48=new T.Matrix4()
 function place48(o,size){
  const s=size*o.k,at=new T.Vector3(atX(o.x),o.dy||0,atZ(o.y))
- return {m:new T.Matrix4().compose(at,turn48.setFromAxisAngle(up48,o.a),new T.Vector3(s,s,s)),ball:new T.Sphere(new T.Vector3(at.x,s*.5,at.z),s*.75),x:at.x,z:at.z,s,hide:0,tint:o.tint,aura:o.aura}
+ return {m:new T.Matrix4().compose(at,turn48.setFromAxisAngle(up48,o.a),new T.Vector3(s,s*(o.sy||1),s*(o.sz||1))),ball:new T.Sphere(new T.Vector3(at.x,at.y+s*.5*(o.sy||1),at.z),s*.75*Math.max(1,o.sy||1)),x:at.x,z:at.z,s,hide:0,tint:o.tint,aura:o.aura}
 }
 function groveStep48(d){
  const p=G.p[0],x=atX(p.x),z=atZ(p.y),g=grove48,sun=ring3.userData.key26
@@ -19198,7 +19390,7 @@ function groveStep48(d){
  for(const k in g.mesh)g.mesh[k].count=0
  const fill=(kind,list)=>{for(const o of list){
   const r=Math.hypot(o.x-x,o.z-z),seen=r<d*GROVE48.reach&&view48.intersectsSphere(o.ball);if(!seen&&r>GROVE48.near)continue
-  const m=g.mesh[kind==='tree'&&(!seen||r>GROVE48.lod)?'far':kind],n=m.count;if(n>=m.instanceMatrix.count)continue
+  const m=g.mesh[g.mesh[far48(kind)]&&(!seen||r>GROVE48.lod+(kind==='cliff'?o.s:0))?far48(kind):kind],n=m.count;if(n>=m.instanceMatrix.count)continue
   // 擋不擋視線以整株判斷，再用 0.25 秒漸變，樹冠進出遮擋區不會一閃一閃
   const bx=o.ball.center.x-eye.x,by=o.ball.center.y-eye.y,bz=o.ball.center.z-eye.z,t=(bx*ex+by*ey+bz*ez)/far,off=Math.hypot(bx-ex*t,by-ey*t,bz-ez*t),block=t<.98&&off<o.s*.6+3.8
   o.hide=limit(o.hide+(block?1:-1)*dt/GROVE48.fade,0,1)
@@ -23361,7 +23553,7 @@ const home=s.abode??={inside:false,incense:0,beds:[],stock:[0,0,0,0,0,0],records
 home.pulses??=s.seconds
 if(run)home.inside=false
 s.practice=false
-let courtScene,courtAura,courtSmoke,courtPlants=[],courtSparks=[],courtFocus='',courtClock=0
+let courtPetals,courtScene,courtAura,courtSmoke,courtPlants=[],courtSparks=[],courtFocus='',courtClock=0
 function bronzePot(g,x,z){
  const a=group(g,x,0,z)
  for(let j=0;j<3;j++)beam(a,brass,[.32*cs(j*tau/3),.38,.32*sn(j*tau/3)],[.5*cs(j*tau/3),0,.5*sn(j*tau/3)],.096,.057)
@@ -23374,7 +23566,7 @@ function bronzePot(g,x,z){
  ball(a,paint('#ffad54',true),0,.19,0,.31,.16,.31)
 }
 function buildSquare(world){
- const g=group(world)
+ const g=group(world),cherry=group(g),C=[]
  cube(g,grass,0,-.39,26,64,.66,27)
  cube(g,wetStone26(),0,-.105,23.5,38,.2,22) // 坊市加寬；深色微濕青石板
  nightCanal26(g) // 靈泉水渠與石拱橋
@@ -23387,12 +23579,13 @@ function buildSquare(world){
  for(const e of [-1,1]){
   for(const z of [18,29]){
    house(g,e*16,z+1.5,-e,1,.88,'market_building');obstacles.push([e*16,z+1.5,3.5,3.8]) // 酒樓商鋪北移讓出水渠，樹與燈籠不動
-   blossom(g,e*7.5,z+4,1.15);obstacles.push([e*7.5,z+4,.59,.59])
+   blossom(cherry,e*7.5,z+4,1.15);C.push({x:e*7.5,z:z+4,a:z+e,w:6.6});obstacles.push([e*7.5,z+4,.59,.59])
    streetLamp26(g,e*8.2,z,e>0?0:pi);obstacles.push([e*8.2,z,.2,.2])
   }
   for(let j=0;j<5;j++)bamboo(g,e*(19.6+random()*1.6),16+random()*16,.9)
   STALL26.forEach((_,k)=>{if(k%2!==(e>0?0:1))return;const {z}=stallSpot26(k);art26.building(stall26(g,e*11,z,-e*pi/2,k),'market_stall',2.4,nightLamps26);obstacles.push([e*11,z,1.05,1.2])})
  }
+ landArt59(cherry,'cherry_tree',C);world.userData.square59=C
  gate(g,32,3.5,'松 風 居','market_archway')
  for(const e of [-1,1])obstacles.push([e*3.5,32,.54,.54])
  house(g,0,37,2,2,1,'market_building')
@@ -23412,13 +23605,13 @@ function visitPlace(id){
 function buildCourt(){
  courtScene=new T.Scene()
  initializeScene(courtScene)
- const g=group(courtScene)
+ const g=group(courtScene),cherry=group(g),crags=group(g),pines=group(g),C=[]
  cube(g,grass,0,-.26,0,44,.42,42)
  cube(g,streetMat,0,-.11,0,13,.22,11)
  house(g,0,-8.8,0,2,1.3,'market_building')
  gate(g,-4.9,3.6,'松 風 居','market_archway')
  for(let e of [-1,1]){
-  blossom(g,6*e,-3.4,1.8)
+  blossom(cherry,6*e,-3.4,1.8);C.push({x:6.4*e,z:-3.6,a:e*1.3,w:7.6})
   for(let j=0;j<9;j++)bamboo(g,(6.6+random()*2)*e,random()*11-6,.84+random()*.32)
   for(let j=0;j<9;j++){
    const z=-4+j*1.15
@@ -23427,8 +23620,13 @@ function buildCourt(){
    if(j%4===0)streetLamp26(g,e*6,z,e>0?0:pi)
   }
   streetLamp26(g,e*2.4,-2.75,e>0?0:pi)
-  for(let j=0;j<10;j++)solid(g,stoneForm,'#435e61',(9+random()*16)*e,0,-13+random()*17,4,4+random()*8,4)
+  for(let j=0;j<10;j++)solid(crags,stoneForm,'#435e61',(9+random()*16)*e,0,-13+random()*17,4,4+random()*8,4)
  }
+ // 別院三面環山，正面留給庭前
+ const hills=[...range59(5905,20,rim59(10.2,13.5,0,-3),{w:[4.5,10],h:[3,10],y:-.2,skip:(x,z)=>z>4||z<-12&&Math.abs(x)<7}),...range59(5906,12,rim59(20,22,0,-4),{w:[12,19],h:[11,20],y:-2,skip:(x,z)=>z>6})]
+ landArt59(crags,'cliff_rock',hills,ENV59.court.rock);landArt59(cherry,'cherry_tree',C)
+ landArt59(pines,'mountain_pine',hills.filter(o=>o.swell>.5).map(o=>perch59(o,-o.nx,-o.nz,Math.min(6,o.w*.55),o.h>6)),ENV59.court.pine)
+ courtPetals=petals(courtScene,C,0xffbccb);env59(courtScene,'court')
  bronzePot(g,4,-1.7);verticalBanner(g,4.7,-3.6,'丹室','#844734')
  verticalBanner(g,-4.7,-3.6,'靈圃','#2a6659')
  for(let j=0;j<3;j++){
@@ -23520,6 +23718,7 @@ function courtTick(dt){
  courtSparks.forEach((v,j)=>v.position.y=.08+((t*.44+j*.43)%1)*1.66)
  courtSmoke.intensity=2.7+.6*sn(7*t)
  lens.position.set(p.x*.62,3.8,p.z*.78+6.65);lens.lookAt(p.x*.83,.91,p.z-.75)
+ if(gfxLevel>0)courtPetals(dt,t,0)
  renderer.render(courtScene,lens)
 }
 function infuse(){
