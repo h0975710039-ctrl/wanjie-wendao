@@ -819,7 +819,7 @@ html,body{overflow:hidden;overscroll-behavior:none;height:100%;width:100%;-webki
 #shell #panel .render25 span{font-size:18px;color:#a9dfd4}
 #shell #panel .render25 button{white-space:nowrap;font-size:22px}
 #shell #panel .render25 small{line-height:1.5}
-#fps25{position:absolute;z-index:13;pointer-events:none;top:99px;left:694px;background:#071e24dd;color:#b1fee0;border:1px solid #70c3b4a6;border-radius:5px;padding:4px 10px;font:600 17px/1.35 monospace}
+#fps25{position:absolute;z-index:13;pointer-events:none;top:99px;left:694px;background:#071e24dd;color:#b1fee0;border:1px solid #70c3b4a6;border-radius:5px;padding:4px 10px;font:600 17px/1.35 monospace;white-space:pre-line}
 #shell:not(:has(#field.live)) #fps25{left:694px;top:92px}
 #shell:has(#panel[open]) #fps25{display:none}
 
@@ -916,6 +916,9 @@ html,body{overflow:hidden;overscroll-behavior:none;height:100%;width:100%;-webki
 #shell #field .reflow::after,.editDot:after{content:'';position:absolute;inset:var(--reach);border-radius:50%;pointer-events:auto}
 #shell #field .reflow{pointer-events:none}
 #shell #field .reflow>*{pointer-events:none}
+/* 普攻的刻度圈、電腦版的鍵位角標都佔用 ::after 且不收觸控，自訂布陣時整顆鍵會被點穿：改由按鍵本體收 */
+#shell #field #k0.reflow,body:not(.pad26) #shell #field button.reflow{pointer-events:auto}
+html #shell #field.trial28 #k0.reflow:not(#_)::after{inset:var(--reach);pointer-events:auto}
 #shell #field #pad.reflow:before{pointer-events:none}
 #shell #orders{position:absolute;left:431px;top:151px;width:418px;height:418px;background:radial-gradient(#061516d9,#102727cc 65%,#070d1390);border-radius:50%;border:4px double #d7b684;z-index:32}
 #shell #orders button{width:94px;height:94px;left:157px;top:157px;font-size:21px}
@@ -1025,6 +1028,8 @@ html,body{overflow:hidden;overscroll-behavior:none;height:100%;width:100%;-webki
 #shell #field.trial28 #pad:before{display:none}
 #shell #field.trial28 #stick{background:#102427b0!important;box-shadow:inset 0 0 0 4px #0e1f1b55!important;border:1px solid #eedbb2!important;color:#efe0be!important}
 #field #robe28{position:absolute;left:32px;top:248px;height:54px;width:94px}
+/* 左拇指布陣的卸勢會跟它重疊：固定鍵讓給戰鬥鍵 */
+#shell #field:has(#k2.reflow) #robe28{left:32px;top:100px}
 #shell #panel.wardrobe28{padding:20px 34px 24px!important;width:min(1120px,94%)!important;max-height:min(94%,680px)!important;overflow:auto;border:1px solid #b9a270!important;background:radial-gradient(ellipse at 16% 38%,#2c4846,#102528 49%,#091719 100%)!important;box-shadow:inset 0 0 0 5px #0b181a,inset 0 0 0 6px #776747,0 8px 55px #061317b3!important;border-radius:4px!important}
 #panel.wardrobe28 #body>h2{text-align:center;color:#e6d6ac;letter-spacing:5px;font:24px "Noto Serif CJK TC",serif;margin:0 0 14px}
 .fitting{display:grid;grid-template-columns:4fr 6fr;gap:24px;font:19px/1.48 "Noto Serif CJK TC",serif;color:#e5d6ae}
@@ -1477,7 +1482,7 @@ const BAL={
  progress:{layer:1.116,realm:1.42,low:.16,high:4,gear:.32,armor:.42},
  knock:1.04,guard:.24,iron:.60,parry:[.23,.18,.19,.2,.255,.2,.16,.26,.28,.2,.14,.18,.17],guardCost:10,guardCD:1.3,guardCommit:.075,guardTime:.94,guardBuffer:.46,guardLink:.37,guardHeavyLink:.17,
  staminaRegen:22,meleeMana:3,spellRest:.72,heavyRest:.9,meleeWait:.55,spiritRegen:.029,flowRecovery:10,flowPause:1.5,
- stopScale:[0,.6,1],hitStop:[.03,.062,.1,.13],buffer:.17,tapBuffer:.44,link:{learned:.025,limit:.12,spell:.26,basic:.31,combo:.065},dodgeCost:[18,14,23],dodgeTime:[.215,.195,.24],dodgeCD:.78,dodgeCancel:6,
+ stopScale:[0,.6,1],hitStop:[.03,.062,.1,.13],heft:[0,.5,.8,1,1.2,1.5],buffer:.17,tapBuffer:.44,link:{learned:.025,limit:.12,spell:.26,basic:.31,combo:.065},dodgeCost:[18,14,23],dodgeTime:[.215,.195,.24],dodgeCD:.78,dodgeCancel:6,
  drink:{wind:.76,cd:7,heal:.6,mana:.55,stone:.3},
  charge:{max:.34,cost:8,power:4,flow:12},
  weapon:[
@@ -2387,11 +2392,13 @@ const SKY={
   ['寒潭',948,309,132,0],['石窟',650,963,128,0]
  ]
 }
+// 秘境與竹林有自己的地形：可以御劍，但不搬來凌雲試劍的山壁、寒潭，也不縮小場地
+const ridges24=g=>g.wild26||g.bamboo?[]:SKY.sites
 function openSkies(g,trial=false){
  if(g.lesson||g.flying||!trial&&!g.p.some(p=>p.rank>=1&&p.kind==='human'))return
  g.sky=g.flying=true
  const rank=Math.max(...g.p.map(p=>p.rank||0))
- setGround(g,5) // 空戰：放大後的峽谷
+ if(ridges24(g).length)setGround(g,5) // 空戰：放大後的峽谷
  for(const p of g.p){
   p.lift=0;p.ceiling=p.kind==='human'?SKY.cap[Math.min(4,trial?Math.max(2,p.rank):p.rank)]:0
   p.arsenal=!!(trial||p.gear?.t===0||p.arsenal)
@@ -2409,7 +2416,7 @@ function breakLift(g,p,i){
 function altitude(g,p,i,dt){
  for(const k of ['liftCD','diveCD','sealCD','grounded','tumble','manualZ'])p[k]=Math.max(0,(p[k]||0)-dt)
  if(!p.h)return
- for(const [name,x,y,r,h] of SKY.sites){
+ for(const [name,x,y,r,h] of ridges24(g)){
   const d=Math.hypot(p.x-x,p.y-y)
   if(d>=r)continue
   if(h&&p.lift<h){
@@ -2510,7 +2517,7 @@ function aerialAI(g,i,p,q,swing){
 // the shorter tangent and retain its sign while crossing the edge.
 function terrainRoute(g,p,q){
  const dx=q.x-p.x,dy=q.y-p.y,r=Math.hypot(dx,dy)||1
- for(const [name,x,y,radius,height] of SKY.sites){
+ for(const [name,x,y,radius,height] of ridges24(g)){
   if(!height)continue
   const t=((x-p.x)*dx+(y-p.y)*dy)/(r*r)
   if(t<=0||t>=1||p.lift+(q.lift-p.lift)*t+48>=height)continue
@@ -2697,7 +2704,7 @@ function spikes12(g,i,dmg){
    if(v.h<old){drainFlow(g,t,w.break*(k===2?1:.5));mud12(g,i,v);if(k===2){unbalance(v,.6);slide(v,dx*110,dy*110);effect(g,'remedy',v.x,v.y,i,.7,{text:'挑飛'})}}
   }
  }
- if(hit.size)g.impact=Math.max(g.impact||0,p.ratio>.6?3:2)
+ if(hit.size){g.impact=Math.max(g.impact||0,p.ratio>.6?3:2);g.heft=BAL.heft[w.weight]}
 }
 // 土剋水：開山斧打到浸濕的敵人＝泥沼 3 秒（移速 ×0.6、收招 ×1.25、多削韌）
 function mud12(g,i,q){
@@ -2748,7 +2755,7 @@ function sweep(g,i,dt){
   if(v.h&&dist(p,v)<=w.reach&&Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<arc&&Math.abs((v.lift||0)-(p.lift||0))<=BAL.flight.reach)hurt(g,target,dmg*(p.style===5?.8:p.style===7?.6:.52),p.style===5&&p.heavy,p.style,i)
  }
  // 停頓三級：輕擊／重擊與收招／蓄滿與反擊
- if(q.h<health&&!q.guard)g.impact=p.heavy&&p.ratio>.6||p.bonus?3:(p.heavy||p.combo===w.points.length)?2:1
+ if(q.h<health&&!q.guard){const lv=p.heavy&&p.ratio>.6||p.bonus?3:(p.heavy||p.combo===w.points.length)?2:1;if(lv>(g.impact||0)){g.impact=lv;g.heft=BAL.heft[w.weight]}} // 兵器越重停越久：匕首 ×.5、重劍 ×1.5
  if(q.h<health&&!q.guard){
   p.m=Math.min(p.cap,p.m+BAL.meleeMana+(p.style===0&&p.bonus?6:0))
   if(p.style===4&&p.combo===2)p.stamina=Math.min(100,p.stamina+9)
@@ -2872,7 +2879,7 @@ function martialInput(g,i,u,dt){
   }else p.spellWait=0
   return castArt(g,i,castStorm,castStorm?undefined:p.spellAim||u.aim) // 絕學朝鎖定目標
  }
- if(!(k&65))return
+ if(!(k&65)||u.repeating&&p.relicUntil>g.time)return // 連招讓一個空檔給法寶
  const heavy=!!(k&64),cost=swingCost26(p,heavy),mana=p.style===2?BAL.flyCosts[+heavy]*(p.lash26?2:1):0
  // 體力不足：普攻照出但變慢；重擊與飛劍靈力不足才不出，並提示原因
  const weary=!heavy&&p.stamina<cost
@@ -3339,6 +3346,7 @@ function flyStep(p,dt){
 }
 function effect(g,type,x,y,team,life,extra={}){
  g.fx.push({type,x,y,team,life,left:life,id:g.id++,...extra})
+ if(type==='broken')g.impact=Math.max(g.impact||0,3) // 護體、氣機碎裂：不論哪種招式打碎，都用重停頓
 }
 // The unit index remains stable for the whole match, including after a lock
 // change. Unit zero is the challenger, the other slots are the opposing side.
@@ -3489,7 +3497,7 @@ function update(g,dt){
   }
   b.x+=b.vx*dt;b.y+=b.vy*dt
   if(g.fx.some(f=>f.type==='fog26'&&dist(f,b)<f.r)){effect(g,'clash',b.x,b.y,b.team,.2);return false} // 蒸霧中飛術散去
-  if(g.flying&&SKY.sites.some(([,x,y,r,h])=>h&&b.lift+48<h&&Math.hypot(x-b.x,y-b.y)<r)){effect(g,'clash',b.x,b.y,b.team,.28);return false}
+  if(g.flying&&ridges24(g).some(([,x,y,r,h])=>h&&b.lift+48<h&&Math.hypot(x-b.x,y-b.y)<r)){effect(g,'clash',b.x,b.y,b.team,.28);return false}
   for(const j of victims(g,b.team)){
    const hit=g.p[j]
    if(!hit.h||dist(b,hit)>=55||g.sky&&Math.abs(b.lift-hit.lift)>BAL.flight.reach||b.hit38?.has(j))continue
@@ -3688,7 +3696,8 @@ function release(e){
 }
 window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);window.addEventListener('lostpointercapture',release)
 function resetKeys(){
- orbit26=attack26=supportHold24=lockDrag26=null
+ orbit26=attack26=supportHold24=lockDrag26=peek26=pinch26=null
+ peekGoal26={x:0,y:0};sealTouch52=false;compass26(null);closeWheel26(false) // 切走時系統不一定補送放開訊號：羅盤、輪盤、觀景與鎮世一併收掉
  reset23()
  if(G?.p[0]?.arts&&!fight?.net){
   const p=G.p[0]
@@ -3817,7 +3826,7 @@ function begin(){
   if(!fight.spar)enterRisk23(G.p[0])
   G.p[0].arsenal=!!activeGear(0)
   if(fight.spar?.ink)arrive31(G)
-  else openSkies(G,!!fight.spar?.sky)
+  else{G.bamboo=!!fight.spar?.bamboo;openSkies(G,!!fight.spar?.sky)}
   G.p[0].assist=s.touch.follow!==0
   if(fight.spar?.exam){examInit26(G);G.p[0].wield26=undefined} // 考核不累積熟練、不鎖絕學
   if(!fight.spar?.bamboo&&!fight.spar?.ink&&!fight.spar?.sky&&!fight.spar?.exam)G.p[0].wield26=weaponTier26(study.weapon26[G.p[0].style]||0)
@@ -3849,7 +3858,7 @@ function toggleFreeCD26(){s.freeCD26=!s.freeCD26;save();battleNotice(s.freeCD26?
 function pauseGame(){
  if(G.lesson){if(!G.lesson.halt&&!G.lesson.done)toggleLesson();return}
  if(fight.net)return leaveArena()
- paused=true;field.inert=true;resetKeys();show('戰鬥暫停',frameReport24()+btn('調整鍵位 · 布陣','edit23()',wide)+(fight.wild26?btn('識人錄','folkOpen43()','btn wide'):'')+(fight.spar?.practice?btn(s.freeCD26?'免冷卻·開':'免冷卻·關',"toggleFreeCD26();pauseGame()",wide):'')+(court27.ready?btn('儲物袋 · 試穿','robe28.open()',wide):'')+'<p>搖桿或 WASD 移動。長按普攻連招，從普攻鍵往敵人拖曳鎖敵，按「解鎖」解除。追身視角拖空白處可轉向和俯仰，切換視角可回正。萬劍輕點追敵，短拖近放、長拖遠放。'+(s.touch.quick?'劍訣按下即放':'拖曳劍訣瞄準')+'，長按符籙切換。金圈代表已接收下一招。紅圈落下前閃避。</p><p>J 普攻連招　Q '+formsBook[study.slots[0]][0]+'　E 卸勢　K 長按蓄力　F '+formsBook[study.slots[1]][0]+'<br>空白鍵 閃避　C 奇術　B 法寶　R 回春　T 回靈　Z 符籙　V 視角　Esc 暫停'+(G.sky?'　U 起落 · I／O 升降 · P 俯衝 · L 禁空 · N 神通 · 1 追擊／2 護主／3 召回／4 佈陣／5 三劍 · 手把右桿按下起落，十字左右升降':'')+'<br>手把左桿移動、右桿瞄準，X 普攻、Y 蓄力、A 閃避、B 卸勢，肩鍵與扳機出招，方向鍵用藥／符。</p>'+(G.flying&&renderer?btn('俯瞰地形 · 寒潭與峽口','survey24()',wide):'')+btn('手勢與按鍵','touchPage()','btn wide')+btn('繼續戰鬥','resume()',wide)+(fight.spar?btn('切磋收手','finishSpar(null)','btn wide'):run?btn(run.fled?'遁符已耗盡':'使用遁符 · 退回谷口','riftRetreat()','btn wide',run.fled):btn('撤離戰場','leaveArena()','btn wide')))
+ paused=true;field.inert=true;resetKeys();show('戰鬥暫停',frameReport24()+btn('調整鍵位 · 布陣','edit23()',wide)+(fight.wild26?btn('識人錄','folkOpen43()','btn wide'):'')+(fight.spar?.practice?btn(s.freeCD26?'免冷卻·開':'免冷卻·關',"toggleFreeCD26();pauseGame()",wide):'')+(court27.ready?btn('儲物袋 · 試穿','robe28.open()',wide):'')+'<p>搖桿或 WASD 移動。長按普攻連招，從普攻鍵往敵人拖曳鎖敵，按「解鎖」解除。追身視角拖空白處可轉向和俯仰，切換視角可回正。萬劍輕點追敵，短拖近放、長拖遠放。'+(s.touch.quick?'劍訣按下即放':'拖曳劍訣瞄準')+'，長按符籙切換。金圈代表已接收下一招。紅圈落下前閃避。</p><p>J 普攻連招　Q '+formsBook[study.slots[0]][0]+'　E 卸勢　K 長按蓄力　F '+formsBook[study.slots[1]][0]+'<br>空白鍵 閃避　C 奇術　B 法寶　R 回春　T 回靈　Z 符籙　V 視角　Esc 暫停'+(G.sky?'　U 起落 · I／O 升降 · P 俯衝 · L 禁空 · N 神通 · 1 追擊／2 護主／3 召回／4 佈陣／5 三劍 · 手把右桿按下起落，十字左右升降':'')+'<br>手把左桿移動、右桿瞄準，X 普攻、Y 蓄力、A 閃避、B 卸勢，肩鍵與扳機出招，方向鍵用藥／符。</p>'+(G.flying&&renderer&&ridges24(G).length?btn('俯瞰地形 · 寒潭與峽口','survey24()',wide):'')+btn('手勢與按鍵','touchPage()','btn wide')+btn('繼續戰鬥','resume()',wide)+(fight.spar?btn('切磋收手','finishSpar(null)','btn wide'):run?btn(run.fled?'遁符已耗盡':'使用遁符 · 退回谷口','riftRetreat()','btn wide',run.fled):btn('撤離戰場','leaveArena()','btn wide')))
 }
 function stopField(){court27.leave();field.classList.remove("trial28");field.classList.remove("learning","observing");if(renderer)renderer.shadowMap.needsUpdate=true;document.querySelector('main').inert=false;cancelAnimationFrame(anim);resetKeys();paused=false;field.classList.remove('live');panel.close();page=-1}
 function leaveArena(){
@@ -3968,6 +3977,9 @@ function segDist26(p,z){
  return Math.hypot(p.x-z.x0-dx*t,p.y-z.y0-dy*t)
 }
 let impactPause=0,battleDebt=0,nextDraw24=0
+// 命中停頓一律走這裡，設定的「命中停頓」才管得到術法與落雷；斬王、頓悟的慢鏡頭是演出，不算
+function stop54(sec){impactPause=Math.max(impactPause,sec*BAL.stopScale[s.touch.stopImpact])}
+const acting54=p=>(p.charge>0)|(p.dash>0)<<1|(p.guard>0)<<2|(p.cast>0||p.chant!=null)<<3|(p.storm>0)<<4
 let sampleCount24=0
 const intervals24=new Float32Array(120)
 function frameReport24(){
@@ -4013,24 +4025,24 @@ function frame(t){
    battleDebt-=step
    for(const a of G.p){a.ix26=a.x;a.iy26=a.y} // 記下步前位置，畫面內插用
    const u=auto&&!(fight.wild26&&!autoSees36())?{k:35|(ai.zone&&ai.timer<.4?4:0),x:0,y:0}:input()
-   G.impact=0
+   G.impact=0;G.heft=1
    if(!fight.spar)strain23(G,p)
    doseTick23(p,step);update(G,step);if(freeCD26())refresh26(p)
    if(G.attackLock&&!G.p[G.focus]?.h)clearLock26()
    updateFocus(G)
    if(p.h&&hasOpponent(G)){
     p.manual=!auto;p.bot34=auto;combatItems(G,u)
-    const idle26=!p.charge
+    const act54=acting54(p)
     control(G,0,u,step)
     if(typeof yiStep26==='function'&&!fight.spar)yiStep26(G)
     if(typeof shenStep38==='function'&&!fight.spar)shenStep38(G,step)
     if(typeof reverseHud29==='function')reverseHud29(G)
-    if(idle26&&p.charge>0)impactPause=0 // 自己一出新招就結束命中停頓，接招不被慢放拖住
+    if(acting54(p)&~act54)impactPause=0 // 停頓中照收操作；自己一出新招（出劍、遁步、卸勢、術法）就結束停頓，不被慢放拖住
     if(G.exam26){examStep26(G,step);if(!fight)return}
     else if(G.circle)circleInput(G,step);else if(G.wild26)wildStep26(step);else if(q.style!==undefined){if(!patrol31(G,step))masterInput(G,1,step)}else monster(step,G,ai,fight)
    }
    if(G.impact){
-    impactPause=Math.max(impactPause,BAL.hitStop[G.impact-1]*BAL.stopScale[s.touch.stopImpact]*(G.impact===4?2.6:1.6))
+    stop54(BAL.hitStop[G.impact-1]*(G.impact===4?2.6:1.6*G.heft))
     if(impactPause>0)break
    }
    if(G.wild26&&!p.h)fateLock48(p)
@@ -4354,7 +4366,19 @@ counter25.id='fps25';counter25.hidden=true;shell.append(counter25)
 // 量測列用：每幀程式耗時、普攻鍵最後收到的訊號
 let work53=0,key53='未按'
 {const f=frame;frame=t=>{const a=performance.now();f(t);work53+=performance.now()-a}}
-let baseTime25=0,count25=0,previous25=0,scene25=''
+let baseTime25=0,count25=0,previous25=0,scene25='',worst25=0
+// 最近 900 幀的間隔、這個場景累計的長幀；換場景才歸零，暫停與開視窗不算
+const laps54=new Float32Array(900);let lapN54=0,long54=[0,0]
+function lap54(ms){laps54[lapN54++%900]=ms;if(ms>25)long54[0]++;if(ms>50)long54[1]++}
+function stats54(){
+ const v=laps54.slice(0,Math.min(lapN54,900)).sort(),at=q=>v.length?v[Math.min(v.length-1,Math.floor(v.length*q))]:0
+ return {p95:at(.95),p99:at(.99),n:lapN54,over25:long54[0],over50:long54[1]}
+}
+function sceneLoad54(){
+ const i=renderer.info,[done,all]=art26.load();let n=0
+ ;(scene25==='fight'?ring3:run?valleyWorld:home.inside?courtScene:town3)?.traverseVisible(()=>n++)
+ return '物件 '+n+' · 繪製 '+i.render.calls+' 次 '+(i.render.triangles/1e4).toFixed(0)+' 萬面 · 特效 '+(G&&fight?G.fx.length:0)+' · 貼圖 '+i.memory.textures+' · 模型 '+done+'/'+all+(done<all?' 載入中':'')
+}
 function markFrame25(t,scene){
  if(!s.counter25||panel.open||document.hidden){
   if(!counter25.hidden)counter25.hidden=true
@@ -4362,13 +4386,15 @@ function markFrame25(t,scene){
  }
  if(!previous25||scene25!==scene){
   counter25.hidden=false;counter25.textContent='量測中'
-  scene25=scene;baseTime25=previous25=t;work53=count25=0;return
+  if(scene25!==scene){lapN54=0;long54=[0,0]}
+  scene25=scene;baseTime25=previous25=t;work53=count25=worst25=0;return
  }
- previous25=t;count25++
+ worst25=Math.max(worst25,t-previous25);lap54(t-previous25);previous25=t;count25++
  const elapsed=t-baseTime25
  if(elapsed<700)return
- counter25.textContent=(1000*count25/elapsed).toFixed(1)+' FPS · 上限 '+cap25()+' · 畫質'+(s.detail?'固定 ':'自動 ')+gfxLevel+'/5 · 程式 '+(work53/count25).toFixed(1)+' ms'+(scene==='fight'?' · 輪盤'+(s.touch.wheel?'開':'關')+' · 普攻'+key53:'') // 給玩家回報掉幀用
- work53=count25=0;baseTime25=t
+ const S=stats54()
+ counter25.textContent=(1000*count25/elapsed).toFixed(1)+' FPS · 最長 '+Math.round(worst25)+' ms · 上限 '+cap25()+' · 畫質'+(s.detail?'固定 ':'自動 ')+gfxLevel+'/5 · 程式 '+(work53/count25).toFixed(1)+' ms'+(scene==='fight'?' · 輪盤'+(s.touch.wheel?'開':'關')+' · 普攻'+key53:'')+'\nP95 '+S.p95.toFixed(0)+' · P99 '+S.p99.toFixed(0)+' ms · 超過25ms '+S.over25+' 次 · 超過50ms '+S.over50+' 次 / '+S.n+' 幀'+(renderer?'\n'+sceneLoad54():'') // 給玩家回報掉幀用
+ work53=count25=worst25=0;baseTime25=t
 }
 function setLabel(id,text){const el=typeof id==='string'?$(id):id;if(el.textContent!==text)el.textContent=text}
 // Button edges for abilities, continuous stick and attack. Require neutral
@@ -4440,7 +4466,7 @@ function plane(){
  ground.translate(768-83*.63,1180)
  ground.rotate(-pi/2-yaw);ground.scale(.63,.63)
  ground.translate(-v.x,-v.y)
- if(G.flying){
+ if(G.flying&&ridges24(G).length){
   ground.fillStyle='#334345';ground.fillRect(-2000,-1900,5300,5200)
   ground.drawImage(fieldArt24().map.image,-640,-400,2560,1920)
  }else{
@@ -10620,7 +10646,7 @@ const artAssets27=(()=>{
 
 // Keep the gameplay root (and all hit tests) independent of the rendered body.
 const art26=(()=>{
- const dir=new URL('public/models/',location.href).pathname,cache=new Map() // 相對頁面：試玩頁（雲端多檔）也讀得到
+ const dir=new URL('public/models/',location.href).pathname,cache=new Map();let loading=0 // 相對頁面：試玩頁（雲端多檔）也讀得到
  const catalog=location.protocol==='file:'?Promise.resolve({}):
   fetch(dir+'catalog.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
  // 手機：2048 貼圖縮成 1024，一張省 16 MB 顯示記憶體
@@ -10663,7 +10689,7 @@ const art26=(()=>{
   }
  }
  async function mount(parent,key,width,callback){
-  if(!cache.has(key))cache.set(key,read(key))
+  if(!cache.has(key)){cache.set(key,read(key));loading++;cache.get(key).finally(()=>loading--)}
   try{
    const asset=await cache.get(key)
    if(!asset)return
@@ -10845,7 +10871,7 @@ const art26=(()=>{
    renderer.shadowMap.needsUpdate=true;lastShadow=performance.now()
   }
  }
- return {player,createCultivatorCharacter,building,animate,attach,seal,swordModel,thunderModel}
+ return {load:()=>[cache.size-loading,cache.size],player,createCultivatorCharacter,building,animate,attach,seal,swordModel,thunderModel}
 })()
 // 門派換色：改某個角色（預設主角）的道袍色，只染道袍遮罩區；材質在工廠裡已各自複製
 function setCultivatorRobeColor(hexColor,root=heroRig?.external?.model){
@@ -12815,15 +12841,18 @@ function buildRavine24(){
     pine(g,side*d*.53,peak,0,.64)
    }
   }else if(name==='寒潭'){
+   const edge=group(g),E=[]
    for(let i=0;i<42;i++){
     const a=i*tau/42,t=d*(.96+rand()*.09),w=.11+rand()*.15
-    solid(g,stoneForm,stones[i%4],t*cs(a),.02,t*sn(a),w,.05+rand()*.14,w*.88)
+    solid(edge,stoneForm,stones[i%4],t*cs(a),.02,t*sn(a),w,.05+rand()*.14,w*.88)
+    if(i%2)E.push([t*cs(a),t*sn(a),i*2.4,w*3.4])
     if(i%4===0)for(let k=-2;k<=2;k++)beam(g,k?'#849742':'#bbbd74',[t*cs(a),0,t*sn(a)],[t*cs(a)+k*.08,.24+rand()*.24,t*sn(a)+.07],.026,.002)
    }
    for(const side of [-1,1]){
-    cliff(g,side*.65,-d,.54,1.18,.51,'#425459')
+    cliff(edge,side*.65,-d,.54,1.18,.51,'#425459');E.push([side*.65,-d,side,[1.3,2.6,1.25]])
     pine(g,side*.73,1.14,-d,.7)
    }
+   hillArt(edge,'moss_rock',E)
    const water=inkSurface(128,128,c=>{
     c.fillStyle='#57b9c3';c.fillRect(0,0,128,128)
     for(let i=0;i<86;i++){
@@ -12848,11 +12877,14 @@ function buildRavine24(){
   }
  }
  // Thicken both wooded banks without putting trunks in the duel lane.
+ const woods=group(root),mounds=group(root),B=[],S=[]
  for(let j=0;j<22;j++){
   const e=j%2?1:-1,x=5.7+rand()*7,z=-6.6-rand()*2.3
-  pine(root,x*e,0,z,.65+rand()*.91)
-  solid(root,stoneForm,stones[j%4],x*e,.13,z+.28,.56,.4,.5)
+  const k=.65+rand()*.91
+  pine(woods,x*e,0,z,k);B.push([x*e,z,j*1.7,k*2])
+  solid(mounds,stoneForm,stones[j%4],x*e,.13,z+.28,.56,.4,.5);S.push([x*e,z+.28,j*2.1,1.2])
  }
+ hillArt(woods,'ancient_tree_far',B);hillArt(mounds,'moss_rock',S)
  for(let j=0;j<54;j++){
   const a=j*tau/54
   cliff(root,27*cs(a),19*sn(a),2.6+rand()*2,2.4+rand()*6,2.4,stones[j%4]) // 外圈山壁隨場地放大
@@ -12968,17 +13000,15 @@ function rideSword(model,i){
  }
  model.mount.visible=true
 }
-// 招式特效共用的幾種材質先送去編譯：等第一次出招才編譯，手機會當場頓一下
-const warm53=new Map() // 霧的種類不同（問劍台／秘境），著色程式也不同
+// 招式特效先跟第一幀一起畫一次（透明）：等第一次出招才編譯著色、上傳貼圖，手機會當場頓一下
+const warm53=new Set() // 霧的種類不同（問劍台／秘境），著色程式也不同
 function warmFx53(){
- if(warm53.has(ring3.fog?.isFogExp2))return
- const g=new T.Group(),o={transparent:true,blending:T.AdditiveBlending,side:T.DoubleSide,depthWrite:false,fog:false,toneMapped:false},map=new T.CanvasTexture(document.createElement('canvas')),geo=new T.PlaneGeometry()
- map.colorSpace=T.SRGBColorSpace
- warm53.set(ring3.fog?.isFogExp2,g)
- const tint=n=>new T.PlaneGeometry().setAttribute('color',new T.Float32BufferAttribute(4*n,n))
- for(const [shape,x] of [[geo,{}],[geo,{map}],[tint(3),{vertexColors:true,forceSinglePass:true}],[tint(4),{vertexColors:true}]])g.add(new T.Mesh(shape,new T.MeshBasicMaterial({...o,...x})))
- g.add(new T.Sprite(new T.SpriteMaterial({...o,side:T.FrontSide,map})))
- renderer.compile(g,lens,ring3)
+ const fog=ring3.fog?.isFogExp2
+ if(warm53.has(fog))return
+ warm53.add(fog)
+ const off=[...vfx26.warm(),spellLight31.warm()],f=arenaHero.fx40,blade=f?[f.trail.m,f.group,f.arc].map(m=>[m,m.visible]):[] // 刀光與附魔光
+ for(const [m] of blade)m.visible=true
+ return ()=>{off.forEach(f=>f());for(const [m,v] of blade)m.visible=v}
 }
 function battleSetup(){
  if(!renderer)return
@@ -13006,7 +13036,7 @@ function worldEffects(x,y,h=0){
 }
 function battleRender(dt){
  const p=G.p[netIndex],q=G.p[opponent(G,netIndex)]
- renderWild26();beastFx51();warmFx53()
+ renderWild26();beastFx51()
  for(let i=0;i<G.p.length;i++){
   let a=G.p[i],b=G.p[opponent(G,i)],model=i===netIndex?arenaHero:i===2?foePool.get(5):rival
   model.root.visible=!G.circle||!i||!!a.h||!hasOpponent(G)&&i===G.focus
@@ -13094,13 +13124,15 @@ function battleRender(dt){
   lens.lookAt(atX(p.x)+ox+a*2.2-b*1.18,1.13+jolt+up*.7,atZ(p.y)+oz+b*2.2+a*1.18)
  }
  lens.updateMatrixWorld()
- if(G.flying)falls24.offset.y=G.time*.82%1
+ if(skyGroup?.visible){falls24.offset.y=G.time*.82%1;hero51.value.set(arenaHero.root.position.x,arenaHero.root.position.y+1,arenaHero.root.position.z).applyMatrix4(lens.matrixWorldInverse)}
  if(gfxLevel>0)battlePetals(dt,G.time,0)
  court27.tick(dt)
  spellLight31()
  forge40Tick(dt,G.time)
  vfx26()
+ const warmed=warmFx53()
  renderer.render(ring3,lens)
+ warmed?.()
 }
 function combatDecoration(p,i){
  if(p.hidden||p.concealed||G.patrol31&&i)return
@@ -13115,12 +13147,13 @@ function combatDecoration(p,i){
 }
 let skyGroup
 function skyRocks(){
- arenaSet.visible=!G.flying
- if(G.flying&&!skyGroup)skyGroup=buildRavine24()
- if(skyGroup)skyGroup.visible=!!G.flying
+ const ravine=!!G.flying&&ridges24(G).length>0
+ arenaSet.visible=!ravine
+ if(ravine&&!skyGroup)skyGroup=buildRavine24()
+ if(skyGroup)skyGroup.visible=ravine
 }
 function showSkies(p){
- for(const [name,x,y,r,h] of SKY.sites){
+ for(const [name,x,y,r,h] of ridges24(G)){
   const near=Math.hypot(p.x-x,p.y-y)
   if(near<r+30){
    const msg=h?'山壁 · 升高越過':name==='寒潭'?'寒潭 · 近水導雷':name==='靈脈'?'靈脈 · 貼地回靈':'石窟 · 禁飛'
@@ -13290,6 +13323,13 @@ const spellLight31=(()=>{
    attr.clearUpdateRanges();attr.addUpdateRange(0,at*3);attr.needsUpdate=true
   }
  }
+ // 流光帶與蒸霧各畫一次給 warmFx53：流光取一個退化的零面積三角形
+ update.warm=()=>{
+  const was=layer.visible,puff=puffs[0].visible
+  if(!was){pos.array.fill(0,0,12);geo.setDrawRange(0,6);pos.needsUpdate=true}
+  layer.visible=puffs[0].visible=true
+  return ()=>{layer.visible=was;puffs[0].visible=puff}
+ }
  return update
 })()
 
@@ -13448,6 +13488,7 @@ const vfx26=(()=>{
   else if(f.type==='arrayCall'){const q=G.p[opponent(G,f.team)];circle(x,z,C.green,1.3,f.art===8?BAL.spells[8].hold:.9,()=>q,{spin:1.4})}
   else if(f.type==='guard'&&f.art===5){const p=G.p[f.team];circle(x,z,C.gold,1.5,BAL.spells[5].ward,()=>p,{spin:.6,alpha:.7})}
   else if(f.type==='guard'&&f.art===11){const p=G.p[f.team];circle(x,z,C.gold,1.1,3,()=>p,{spin:-.8,alpha:.6})}
+  else if(f.type==='broken'){ring(x,z,C.gold,2.4,.4);ring(x,z,C.jade,1.4,.3,.05);for(let j=0;j<5;j++){const a=j*1.26+f.id;smoke(x+cs(a)*.5,.7+j%3*.3,z+sn(a)*.5,C.jade,.5,{life:.35,grow:1.5,alpha:.9})}} // 護體破碎：雙重氣浪＋靈光碎散
   else if(f.type==='splash')smoke(x,.12,z,C.sea,2.2,{flat:true,life:.9,grow:2.6,spin:2.4,alpha:.9}) // 滄浪訣：貼地翻湧外擴
   else if(f.type==='burst'&&f.art===7){smoke(x,.6,z,C.red,1.4,{rise:1.4,life:.7,grow:2.4,spin:1.8});smoke(x,.4,z,0xffaa33,.9,{rise:2,life:.5,grow:2})} // 離火印
   else if(f.type==='burst'&&f.art===20){smoke(x,.7,z,C.blood,1.6,{rise:.6,life:.7,grow:2});pillar(x,z,C.blood,2.6,.4)} // 血祭
@@ -13508,7 +13549,7 @@ const vfx26=(()=>{
    if(G===game)smoke(o.m.position.x,o.m.position.y,o.m.position.z,boltColor(b),.9,{life:.25,grow:1.8,alpha:.9})
   }
  }
- return function(){
+ function tick(){
   if(G!==game){game=G;seen=-1;for(const l of live)l.o.used=false,l.o.m.visible=false;live.length=0;pending.length=0;for(const o of flying.values())o.used=false,o.m.visible=false;flying.clear()}
   flyingSwords()
   if(G.time>snowAt){snowAt=G.time+.03
@@ -13518,12 +13559,15 @@ const vfx26=(()=>{
   if(gfxLevel>1&&G.time>trailAt){trailAt=G.time+.05 // 凝霜指：沿飛行軌跡留寒氣拖尾
    for(const b of G.bolts)if(b.ice)smoke(atX(b.x),.88+(b.lift||0)*battleScale,atZ(b.y),C.ice,.7,{life:.4,grow:1.5,alpha:.6})}
   for(let i=pending.length;i--;)if(G.time>=pending[i].at){const big=pending[i].big;pending.splice(i,1)
-   shake=Math.max(shake,big?12:3);if(big){impactPause=Math.max(impactPause,.12);if(typeof buzz==='function')buzz(60)}}
+   shake=Math.max(shake,big?12:3);if(big){stop54(.12);if(typeof buzz==='function')buzz(60)}}
   for(let i=live.length;i--;){const l=live[i],age=G.time-l.t0
    if(age<0){l.o.m.visible=false;continue}
    if(age>=l.life){l.o.used=false;l.o.m.visible=false;live.splice(i,1);continue}
    l.o.m.visible=true;l.o.m.quaternion?.identity?.();l.draw(l.o,age/l.life,age);l.o.m.sync?.()}
  }
+ // 每種特效拿一個出來給 warmFx53 畫，畫完放回物件池
+ tick.warm=()=>[...Object.keys(URL).flatMap(k=>[['sprite',k],['flat',k],['sprite',k+'Dark'],['flat',k+'Dark']]),['sword',null],['seal',null]].map(([kind,map])=>{const o=grab(kind,map);return ()=>{o.used=o.m.visible=false}})
+ return tick
 })()
 
 // 劫火鑄劍台（問劍台北側高台的擎天巨劍、外圍劍碑與斷劍）＋主角兵器五行附魔光效與揮劍拖尾（使用者 2026-12-21）
@@ -16330,7 +16374,7 @@ function combatItems(g,u){
  const p=g.p[0],q=g.p[opponent(g,0)]
  handleOrders(g,p,q,u)
  if(p.chant)return
- if(u.k&256&&!p.relicCd)p.relicUntil=g.time+.5
+ if(u.k&256&&!p.relicCd)p.relicUntil=g.time+(u.k&1?1.2:.5) // 按著普攻時等得到這一劍收招，指令不會被連招吃掉
  if(p.relicUntil>g.time&&!p.recover&&!p.cast&&!p.charge&&!p.live){p.relicUntil=0;useRelic(g,p,q)}
  if(u.k&1024&&!p.charmCd)p.charmUntil=g.time+(p.style===10?.24:.48) // 判官筆畫符前搖減半
  if(p.charmUntil>g.time&&!p.cast&&!p.charge&&!p.live&&!p.dash){p.charmUntil=0;useCharm(g,p,q)}
@@ -18048,9 +18092,9 @@ function buildWild26(){
  root.add(groundMesh26(w,h))
  flora26(root,W26)
  // 傳送陣（上古秘境只有西南一座）
- const plain=W26.vale?root.userData.plan48.old:root // 沉星谷的石柱圈只當法陣模型的備用造型
+ const plain=root.userData.plan48.old // 石柱圈只當法陣模型的備用造型
  for(const at of WILD26.gates||[WILD26.start]){const gate=group(plain,atX(at.x),.03,atZ(at.y));for(let j=0;j<8;j++){const a=j*pi/4;solid(gate,round,'#9fefff',Math.cos(a)*1.4,.12,Math.sin(a)*1.4,.12,.24,.12)}}
- buildGrass26(plain,W26)
+ buildGrass26(W26.vale?plain:root,W26)
  batch(root,true)
  buildSense26(root);buildTide26(root);buildEvent26(root);buildYi26(root);if(W26.vale)buildVale47(root)
  {const {plan,old}=root.userData.plan48;batch(old,true);root.add(old);groveBuild48(root,plan,old)}
@@ -18459,6 +18503,8 @@ function groundMesh26(w,h){
  const mesh=new T.Mesh(geo,m);mesh.rotation.x=-pi/2;mesh.position.set(0,.01,atZ(567))
  return mesh
 }
+// 上古秘境遺跡的一圈斷柱：每三根有一根矮的，高度固定由位置算出，模型與備用造型共用
+const wildPosts26=z=>Array.from({length:z.n},(_,j)=>{const a=j/z.n*tau,low=j%3===1;return {x:z.x+cs(a)*z.r,y:z.y+sn(a)*z.r,a,low,hgt:low?.6:1.2+(sn(z.x+j*2.3)+1)*.8}})
 // 植被與地標：依 1400 一塊分組，每塊合成一個網格（可被鏡頭裁掉）
 function flora26(root,W26){
  const [w,h]=WILD26.rim,rand=wildRand26(2611),cells=new Map()
@@ -18520,7 +18566,7 @@ function flora26(root,W26){
  const [slab,step,gold,pillar]=WILD26.grove==='vale'?['#66757c','#566469','#8d7d4c','#6b7a80']:['#c3bba6','#b1a993','#d9b45a','#b2aa95']
  // 遺跡：一圈斷柱與倒下的石塊，是秘境的「古」
  for(const z of FLORA26.ruins){
-  const vale=WILD26.grove==='vale',par=cellOf(z.x,z.y,vale?old:undefined) // 沉星谷的石臺用模型（grove48），這裡只留備用造型
+  const vale=WILD26.grove==='vale',par=cellOf(z.x,z.y,plan?old:undefined) // 石臺與斷碑用模型（grove48），這裡只留備用造型
   // 圓形陣台：石盤、金邊、碧玉內圈、中央石碑
   const R=z.r*battleScale*1.15,cx=atX(z.x),cz=atZ(z.y)
   solid(par,new T.CylinderGeometry(R,R*1.04,.24,40),slab,cx,.1,cz,1,1,1)
@@ -18531,10 +18577,9 @@ function flora26(root,W26){
   if(vale){for(const o of ruinPosts48(z))solid(cellOf(z.x,z.y,old),cyl26,pillar,atX(o.x),o.low?.3:.9,atZ(o.y),.36,o.low?.6:1.8,.36);continue}
   solid(par,block,pillar,cx,1,cz,.7,1.8,.24);solid(par,block,gold,cx,1.95,cz,.82,.1,.32)
   blockers26.push({x:z.x,y:z.y,r:34})
-  for(let j=0;j<z.n;j++){
-   const a=j/z.n*tau,x=z.x+Math.cos(a)*z.r,y=z.y+Math.sin(a)*z.r,hgt=j%3===1?.6:1.2+rand()*1.6
+  for(const {x,y,a,low,hgt} of wildPosts26(z)){
    solid(par,cyl26,pillar,atX(x),hgt/2,atZ(y),.36,hgt,.36)
-   if(j%3===1)solid(par,block,step,atX(x+Math.cos(a+1.4)*90),.2,atZ(y+Math.sin(a+1.4)*90),1.5,.4,.45).rotation.y=a
+   if(low)solid(par,block,step,atX(x+Math.cos(a+1.4)*90),.2,atZ(y+Math.sin(a+1.4)*90),1.5,.4,.45).rotation.y=a
    blockers26.push({x,y,r:30})
   }
  }
@@ -18543,7 +18588,7 @@ function flora26(root,W26){
   const water=new T.Mesh(new T.CircleGeometry(z.r*battleScale,28),WILD26.grove==='vale'?new T.MeshPhongMaterial({color:'#102a38',specular:'#9cc4e0',shininess:60,transparent:true,opacity:.88}):new T.MeshLambertMaterial({color:'#5fb3a6',transparent:true,opacity:.85}))
   water.rotation.x=-pi/2;water.position.set(atX(z.x),.03,atZ(z.y));root.add(water)
   if(WILD26.grove==='vale')poolStars48(root,z)
-  for(let j=0;j<10;j++){const a=j/10*tau+rand()*.3;solid(cellOf(z.x,z.y,WILD26.grove==='vale'?old:root),chunk,'#8a8578',atX(z.x+Math.cos(a)*z.r),.12,atZ(z.y+Math.sin(a)*z.r),.35,.22,.3)}
+  for(let j=0;j<10;j++){const a=j/10*tau+rand()*.3;solid(cellOf(z.x,z.y,plan?old:root),chunk,'#8a8578',atX(z.x+Math.cos(a)*z.r),.12,atZ(z.y+Math.sin(a)*z.r),.35,.22,.3)}
  }
  if(plan){root.userData.plan48={plan,old};if(WILD26.grove==='vale')valePaths48(root)}
 }
@@ -18660,7 +18705,8 @@ const GROVE48={
  lod:9,near:14,reach:3.6,fade:.25, // 換簡化樹的距離、鏡頭外仍投影的距離（公尺）、可見距離＝鏡頭距離的倍數、樹冠淡出淡入秒數
  wild:{
   kinds:{tree:{key:'ancient_tree',size:5.4,far:'ancient_tree_far'},sword:{key:'sword_tomb',size:6.5},rock:{key:'moss_rock',size:1.5},
-   grass:{key:'spirit_grass',size:1},herb:{key:'spirit_grass',size:1.25,cap:60},bones:{key:'beast_bones',size:1.5,cap:6}}, // herb＝可採的靈草：更亮、上下浮動，採走就消失
+   grass:{key:'spirit_grass',size:1},herb:{key:'spirit_grass',size:1.25,cap:60},bones:{key:'beast_bones',size:1.5,cap:6},
+   altar:{key:'chenxing_teleport_altar',size:4.8},dais:{key:'stone_dais',size:10.6},post:{key:'sword_monolith',size:2.4},stone:{key:'moss_rock',size:1.5}}, // post＝遺跡的斷碑；stone＝潭邊與遺跡的矮石；herb＝可採的靈草：更亮、上下浮動，採走就消失
   tombs:[[3300,-1300],[-1100,-1500],[1700,1000],[-600,-900],[1400,-300],[2900,-1000],[300,-1100],[2000,2000]], // 妖王坑、遺跡、深處獸群旁
   motes:160,mote:['#fff0c0','#ffc85acc','#ffb03000'],cloud:'#f2c186',
   light:{sky:'#f6cf92',ground:'#6e5439',hemi:1.2,sun:'#ffc27c',power:2.7,rim:'#d8b48a',back:.6,from:[-21,17,11]}
@@ -18681,7 +18727,7 @@ let grove48=null,mood48=null
 // 在 flora26 裡叫用：free(x,y,r) 會避開獸巢、寶物、傳送陣、土路、水潭與遺跡
 function grovePlan48(free,rand){
  if(WILD26.grove==='vale')return valePlan48(free,rand)
- const [w,h]=WILD26.rim,plan={tree:[],sword:[],rock:[],grass:[]}
+ const [w,h]=WILD26.rim,plan={tree:[],sword:[],rock:[],grass:[],altar:[],dais:[],post:[],stone:[]}
  const clear=(x,y,gap)=>[plan.tree,plan.sword,plan.rock].every(l=>l.every(o=>Math.hypot(o.x-x,o.y-y)>gap+o.r))
  const inside=(x,y)=>Math.abs(x-640)<w-60&&Math.abs(y-567)<h-60
  const add=(kind,x,y,k,r)=>{const o={x,y,k,r,a:rand()*tau};plan[kind].push(o);if(r)blockers26.push({x,y,r});return o}
@@ -18706,6 +18752,13 @@ function grovePlan48(free,rand){
   if(!inside(x,y)||pathGap26(x,y)<r+90||!free(x,y,r+190)||!clear(x,y,r+95))continue
   add('rock',x,y,k,r);n++
  }
+ // 傳送陣、遺跡石臺與斷碑、潭邊石：只換外觀，遺跡的碰撞仍在 flora26
+ plan.altar.push({...WILD26.start,k:1,a:0,dy:-.067*GROVE48.wild.kinds.altar.size}) // 陣面與地面齊平
+ for(const z of FLORA26.ruins){
+  plan.dais.push(dais48(z,GROVE48.wild.kinds.dais.size));plan.post.push({x:z.x,y:z.y,k:1.1,a:0})
+  for(const o of wildPosts26(z))plan[o.low?'stone':'post'].push({x:o.x,y:o.y,k:o.low?.7:o.hgt/2.4,a:o.a})
+ }
+ for(const z of FLORA26.ponds)for(let j=0;j<16;j++){const a=j/16*tau+rand()*.3;plan.stone.push({x:z.x+cs(a)*z.r,y:z.y+sn(a)*z.r,k:.3+rand()*.4,a:rand()*tau})}
  // 靈草：長在樹根、石塊與劍塚邊緣
  for(const [kind,chance,most] of [['tree',.75,2],['rock',.7,2],['sword',1,6]])for(const o of plan[kind])if(rand()<chance)for(let j=1+floor(rand()*most);j>0;j--){
   const a=rand()*tau,d=o.r+15+rand()*40;add('grass',o.x+cs(a)*d,o.y+sn(a)*d,.6+rand()*.6,0)
@@ -18722,7 +18775,7 @@ function valePlan48(free,rand){
   add('altar',at.x,at.y,k,0,0,-.067*GROVE48.vale.kinds.altar.size*k) // 陣面與地面齊平，走上去不會陷腳
   for(const e of [-1,1])for(const f of at.star?[-1,1]:[1])add('lantern',at.x+e*(215*k+15),at.y+f*to*120,1,50,e>0?pi:0) // 北辰星門四角各一座
  }
- for(const z of FLORA26.ruins){const k=z.r/DAIS48.r;plan.dais.push({x:z.x,y:z.y,k,r:0,a:0,dy:DAIS48.top-DAIS48.flat*GROVE48.vale.kinds.dais.size*k})}
+ for(const z of FLORA26.ruins)plan.dais.push(dais48(z,GROVE48.vale.kinds.dais.size))
  // 遺跡的斷柱：石燈籠斷碑與矮石；水潭邊一圈小石
  for(const z of FLORA26.ruins)for(const o of ruinPosts48(z))add(o.low?'rock':'lantern',o.x,o.y,o.low?.5:1,o.low?36:50,o.a)
  for(const z of FLORA26.ponds)for(let j=0;j<10;j++){const a=j/10*tau+rand()*.3;add('rock',z.x+cs(a)*z.r,z.y+sn(a)*z.r,.25+rand()*.1,15)}
@@ -18742,6 +18795,7 @@ function valePlan48(free,rand){
  for(const z of wildRun26().sense.grass)for(let j=0;j<14;j++){const a=rand()*tau,r=z.r*Math.sqrt(rand());plan.grass.push({x:z.x+cs(a)*r,y:z.y+sn(a)*r,k:.8+rand()*.5,r:0,a:rand()*tau})}
  return plan
 }
+const dais48=(z,size)=>{const k=z.r/DAIS48.r;return {x:z.x,y:z.y,k,r:0,a:0,dy:DAIS48.top-DAIS48.flat*size*k}}
 // 遺跡一圈斷柱的位置（中央留給寶匣）；離傳送陣、土路太近的不立，免得擋住陣盤與人
 const ruinPosts48=z=>Array.from({length:z.n},(_,j)=>{const a=j/z.n*tau;return {x:z.x+cs(a)*z.r,y:z.y+sn(a)*z.r,a,low:j%3===1}}).filter(o=>pathGap26(o.x,o.y)>115&&VALE47.gates.every(g=>Math.hypot(g.x-o.x,g.y-o.y)>450))
 // 材質：沿用模型貼圖；擋在鏡頭與主角之間的部分用網點淡出，樹再高也不遮住戰鬥；立在主角後方的巨劍不擋人，整把留著
@@ -18749,6 +18803,7 @@ function groveSkin48(src,kind){
  const m=src.clone(),vale=WILD26.grove==='vale',glow={sword:`float b=smoothstep(.42,.5,tall48),l=dot(diffuseColor.rgb,vec3(.33));
    totalEmissiveRadiance+=b*(1.-smoothstep(.02,.1,l))*mix(vec3(.12,.95,.72),vec3(1.,.74,.26),.35+.25*sin(tall48*9.+time48*.7))*(.5+.2*sin(time48*1.3+tall48*4.));`,
   grass:vale?'diffuseColor.rgb*=vec3(.5,.78,.85);':'diffuseColor.rgb*=mix(vec3(1.),vec3(1.,.8,.45),smoothstep(.36,.46,tall48));totalEmissiveRadiance+=vec3(1.,.72,.24)*smoothstep(.36,.46,tall48)*smoothstep(.2,.5,diffuseColor.g)*(.55+.15*sin(time48*1.6));',
+  altar:vale?'':'{float l=dot(diffuseColor.rgb,vec3(.33));totalEmissiveRadiance+=vec3(1.,.72,.3)*smoothstep(.18,.5,l)*(.5+.15*sin(time48*1.4));}',
   herb:'diffuseColor.rgb*=mix(vec3(1.),vec3(1.,.8,.45),smoothstep(.34,.44,tall48));totalEmissiveRadiance+=vec3(1.,.74,.28)*smoothstep(.34,.44,tall48)*smoothstep(.15,.4,diffuseColor.g)*(1.35+.5*sin(time48*2.4));',
   chest:`vec3 raw=diffuseColor.rgb/max(vColor,vec3(.01));totalEmissiveRadiance+=aura48*max(raw.g,raw.b)*smoothstep(.03,.22,max(raw.b,raw.g*.92)-raw.r)*1.6*(1.+.25*sin(time48*1.1+tall48*5.));`}[kind]||(vale?`float star=smoothstep(.03,.22,max(diffuseColor.b,diffuseColor.g*.92)-diffuseColor.r);
    totalEmissiveRadiance+=diffuseColor.rgb*star*${{tree:'.7',rock:'1.5',altar:'1.7',lantern:'1.9',dais:'1.8',bones:'0.'}[kind]}*(1.+.25*sin(time48*1.1+tall48*5.));`:'')
@@ -19347,8 +19402,9 @@ function tideHud26(){
 let soloSet26=[]
 function buildTide26(root){
  soloSet26=wildRun26().tide.solo.map(o=>{
-  const g=group(root,atX(o.x),.03,atZ(o.y))
-  for(let j=0;j<6;j++){const a=j*pi/3;solid(g,round,'#ffe08a',Math.cos(a)*1.1,.12,Math.sin(a)*1.1,.12,.24,.12)}
+  const g=group(root,atX(o.x),0,atZ(o.y)),art=group(g,0,-.2,0)
+  for(let j=0;j<6;j++){const a=j*pi/3;solid(art,round,'#ffe08a',Math.cos(a)*1.1,.35,Math.sin(a)*1.1,.12,.24,.12)}
+  art26.building(art,'chenxing_teleport_altar',3,m=>m.traverse(o=>{if(o.isMesh){const t=o.material=o.material.clone();t.emissive.set('#ffc860');t.emissiveMap=t.map;t.emissiveIntensity=.8}})) // 金色小陣，與古傳送陣分得開
   return g
  })
 }
@@ -20230,7 +20286,8 @@ function buildEvent26(root){
   return g
  })
  const shop=group(root,0,0,0),man=human(shop,10,'market_npc')
- solid(shop,block,'#7a5232',.9,.45,0,.9,.9,.6);solid(shop,round,'#ffb347',.9,1.6,0,.22,.3,.22)
+ const stall=group(shop,0,0,-1.3);solid(stall,block,'#7a5232',.9,.45,1.3,.9,.9,.6);solid(stall,round,'#ffb347',.9,1.6,1.3,.22,.3,.22)
+ art26.building(stall,'market_stall',2.4,nightLamps26)
  const cloud=group(root,0,0,0)
  for(let j=0;j<7;j++)solid(cloud,round,'#2a2733',Math.cos(j)*1.6,5.5+Math.sin(j*2)*.3,Math.sin(j)*1.6,1.6,.7,1.6)
  eventSet26={rifts,shop,man,cloud}
@@ -22039,7 +22096,7 @@ function thunder38(from,a,back){
   const near=back?[]:foes38().filter(q=>q!==from&&q.h&&dist(q,from)<t.r).slice(0,t.jumps)
   for(const q of near){effect(G,'lightning',q.x,q.y,0,.35,{tint});strike38(q,a.a*t.power)}
   if(!near.length){effect(G,'lightning',from.x,from.y,0,.45,{tint,thick:back?1:t.thick})
-   if(!back&&typeof shake!=='undefined'&&typeof impactPause!=='undefined'){shake=Math.max(shake,5);impactPause=Math.max(impactPause,.06)} // 單挑落雷：粗 1.5 倍＋微震＋頓幀
+   if(!back&&typeof shake!=='undefined'&&typeof impactPause!=='undefined'){shake=Math.max(shake,5);stop54(.06)} // 單挑落雷：粗 1.5 倍＋微震＋頓幀
    strike38(from,a.a*t.power*(back?1:t.jumps));if(back)unbalance(from,t.stun)}
  }finally{chain38=false}
 }
@@ -22495,12 +22552,12 @@ const SET47=[
 ]
 let realm47='wild',base47=null
 function wildRealm47(k){
- for(const m of wildModels26)if(m)ring3?.remove(m.model.root)
+ for(const m of wildModels26)if(m){ring3?.remove(m.model.root);m.model.root.traverse(o=>o.skeleton?.dispose())} // 骨架各有一張貼圖，不收會每局多留幾張
  wildModels26=[] // 模型照這一局的對手重建
  if(k===realm47)return
  if(k==='vale')base47=SET47.map(([o,v])=>Object.fromEntries(Object.keys(v).map(n=>[n,o[n]])))
  SET47.forEach(([o,v],i)=>Object.assign(o,k==='vale'?v:base47[i]));realm47=k
- if(wildSet26){ring3.remove(wildSet26);wildSet26.traverse(o=>o.geometry?.dispose());wildSet26=null}
+ if(wildSet26){ring3.remove(wildSet26);wildSet26.traverse(o=>{o.geometry?.dispose();o.skeleton?.dispose();for(const m of [].concat(o.material||[]))for(const t of [m.map,m.emissiveMap])if(t?.isCanvasTexture)t.dispose()});wildSet26=null}
  blockers26.length=0
 }
 const rich47=o=>!!o&&VALE47.rich.includes(o.k)
