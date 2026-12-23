@@ -1721,6 +1721,7 @@ async function push52(){
  }finally{busy52=false;badge52()}
  if(again52){again52=false;return push52()}
 }
+const playing52=()=>!!(fight||run) // 戰鬥、秘境中不重新整理；下次上傳會再核對版本
 function reload52(){sessionStorage.setItem('title26','go');location.reload()}
 function cloudPush52(){save();return push52()} // 突破、離開秘境：不等三十秒
 async function cloudSave52(){
@@ -1783,7 +1784,7 @@ async function start52(){
  const w=cloud52.who
  if(!w||noCloud52())return
  boot52=true
- try{const rows=await rows52(w);if(cloud52.who===w&&merge52(rows,bootAt52,true))return location.reload()}
+ try{const rows=await rows52(w);if(cloud52.who===w&&!playing52()&&merge52(rows,bootAt52,true))return location.reload()}
  catch(e){console.warn('雲端比對失敗',e);state52=w.out?'登入已過期，請重新登入':'暫時連不上雲端，進度先存本機'}
  boot52=false
  if(wait52)mark52()
@@ -1795,7 +1796,7 @@ document.addEventListener('visibilitychange',async()=>{
  const w=cloud52.who
  if(!w||w.out||boot52||noCloud52()||!storage)return
  if(document.hidden)return cloudPush52()
- try{const at={...cloud52.at},rows=await rows52(w);if(cloud52.who===w&&storage&&!busy52&&merge52(rows,at,false))reload52()}catch{} // 連不上就照常玩，下次上傳仍會核對版本
+ try{const at={...cloud52.at},rows=await rows52(w);if(cloud52.who===w&&storage&&!busy52&&!playing52()&&merge52(rows,at,false))reload52()}catch{} // 連不上就照常玩，下次上傳仍會核對版本
 })
 
 // 輪迴轉世台：開局（與每次轉世）選靈根、抽體質、定家世、分天賦點；氣運從這裡起算
@@ -4233,9 +4234,19 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){
   resetKeys();clearTravel()
   if(fight&&!fight.net&&!paused)pauseGame()
  }})
+// 戰鬥中每兩秒記一筆，正常離開就清掉；開頁時還在，代表上次是被系統強制關閉（標題畫面會寫出來）
+const crash53=(()=>{try{const v=JSON.parse(localStorage.getItem('crash53'));localStorage.removeItem('crash53');return v}catch{return null}})()
+const calm53=()=>{try{localStorage.removeItem('crash53')}catch{}}
+setInterval(()=>{
+ if(!fight||document.hidden)return calm53()
+ try{localStorage.setItem('crash53',JSON.stringify({name:fight.name.replace(/[<&]/g,''),sec:Math.round(G.time),level:gfxLevel,size:display.width+'×'+display.height}))}catch{}
+},2000)
+window.addEventListener('pagehide',calm53)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)calm53()})
 
 const mobileGPU=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0
 const tablet25=mobileGPU&&Math.min(screen.width,screen.height)>=700
+const phone53=mobileGPU&&!tablet25 // 手機分頁記憶體上限低，超過會被系統關掉重開（回到標題）
 // Keep existing choices (0 = 60 and 1 = 30). A higher ceiling never creates
 // interpolated frames or changes simulation / networking rates.
 const cap25=()=>[60,30,120][s.fpsMode]||60
@@ -4250,14 +4261,14 @@ function dimensions25(w,h,density,budget,maxSide){
  const k=Math.min(density,Math.sqrt(budget/(w*h)),maxSide/w,maxSide/h)
  return [Math.round(w*k),Math.round(h*k)]
 }
-const shadowSize31=level=>softwareGL||level<2?512:level>=4?2048:1024
+const shadowSize31=level=>softwareGL||level<2?512:level>=4&&!phone53?2048:1024
 function applyDetail(level){
  if(!renderer)return
  gfxLevel=level
  const native=level===5
  const base=(softwareGL?[768,960,1152,1380,1696]:mobileGPU?[960,1080,1152,1380,1696]:[960,1152,1380,1600,1920])[level]
  const cap=Math.min(native?3200:2560,renderer.capabilities.maxTextureSize)
- const [w,h]=dimensions25(worldW,worldH,native?density25():base/1280,native?5750000:base*base*.72,cap)
+ const [w,h]=dimensions25(worldW,worldH,native?density25():base/1280,native?phone53?2e6:5750000:base*base*.72,cap)
  // w and h are already physical pixels. Avoid applying Retina density twice.
  const dpr=Math.min(window.devicePixelRatio||1,2)
  if(display.width!==w||display.height!==h||renderer.getPixelRatio()!==dpr)
@@ -4301,7 +4312,7 @@ function observeFrames(dt){
 }
 function hudScale25(){
  if(!renderer||gfxLevel<3)return gfxLevel===0?.8:1
- return Math.max(1,Math.min(density25(),gfxLevel===5?2.25:gfxLevel===4?1.65:1.36,
+ return Math.max(1,Math.min(density25(),gfxLevel===5&&!phone53?2.25:gfxLevel===4?1.65:1.36,
   Math.sqrt(5400000/(worldW*worldH)),3200/worldW,2500/worldH))
 }
 function displayNote25(){
@@ -4323,7 +4334,7 @@ function controlsPage(){
  choose('preset25',['高幀平衡 · 120','細節優先 · 60','滿血 · 120'],!s.detail&&s.fpsMode===2?0:s.detail===3&&!s.fpsMode?1:s.detail===3&&s.fpsMode===2?2:-1)+
  '<h3>更新上限</h3>'+choose('fpsMode',['60 FPS','30 FPS 省電','120 FPS'],s.fpsMode||0)+
  '<h3>三維畫質</h3>'+choose('detail',['自動調節','流暢優先','清晰優先','原生高畫質','均衡畫質'],s.detail||0)+
- '<small>'+(s.detail===3?'按螢幕像素繪製，最多 575 萬像素。發熱或掉幀時可改用高幀平衡。':s.detail?'固定場景解析度。若畫面不流暢，建議切回自動調節。':'自動調整場景解析度，保留獨立的文字與招式畫質。')+'實際幀率受瀏覽器、裝置與省電模式限制。暫停戰鬥可查看量測結果。</small>'+
+ '<small>'+(s.detail===3?''+(phone53?'接近螢幕像素，最多 200 萬像素（再高手機會記憶體不足閃退）。':'按螢幕像素繪製，最多 575 萬像素。')+'發熱或掉幀時可改用高幀平衡。':s.detail?'固定場景解析度。若畫面不流暢，建議切回自動調節。':'自動調整場景解析度，保留獨立的文字與招式畫質。')+'實際幀率受瀏覽器、裝置與省電模式限制。暫停戰鬥可查看量測結果。</small>'+
  choose('counter25',['隱藏幀率','顯示即時 FPS'],s.counter25||0)+'</section>'+
  '<h3>主城時辰</h3>'+choose('dusk26',['自動（隨日數）','晨','昏','夜'],s.dusk26||0)+
  '<h3>移動搖桿</h3>'+choose('fixedPad',['隨指起步','固定圓心'],s.fixedPad||0)+
@@ -10601,6 +10612,16 @@ const art26=(()=>{
  const dir=new URL('public/models/',location.href).pathname,cache=new Map() // 相對頁面：試玩頁（雲端多檔）也讀得到
  const catalog=location.protocol==='file:'?Promise.resolve({}):
   fetch(dir+'catalog.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
+ // 手機：2048 貼圖縮成 1024，一張省 16 MB 顯示記憶體
+ function shrink53(obj){
+  obj.traverse(m=>{for(const mat of [].concat(m.material||[]))for(const t of Object.values(mat)){
+   const img=t?.isTexture&&t.image,k=img?1024/Math.max(img.width,img.height):1
+   if(k>=1)continue
+   const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k)
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height)
+   t.image=c;t.needsUpdate=true;img.close?.()
+  }})
+ }
  async function read(key){
   const files=await catalog
   if(files&&!files[key])return null
@@ -10617,6 +10638,7 @@ const art26=(()=>{
     manager.onError=()=>{missing=true}
     const source=await artAssets27.external(manager,dir+file)
     const obj=source.scene
+   if(phone53)shrink53(obj)
     let count=0
     obj.traverse(m=>{
      if(m.isMesh){count++;m.castShadow=m.receiveShadow=true}
@@ -12367,6 +12389,7 @@ if(renderer){
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
  renderer.shadowMap.enabled=true
  {const draw=renderer.render.bind(renderer);renderer.render=(scene,cam)=>{const t=performance.now();draw(scene,cam);work25+=performance.now()-t}}
+ if(mobileGPU)renderer.debug.checkShaderErrors=false // 逐支查編譯結果會讓著色程式一支等一支，進場與第一次出招時卡住
  // 手機：陰影每 50 毫秒更新一次（約每秒 20 次），不再每幀重畫全部投影物件
  if(mobileGPU){renderer.shadowMap.autoUpdate=false;setInterval(()=>{renderer.shadowMap.needsUpdate=true},50)}
  renderer.toneMapping=T.ACESFilmicToneMapping
@@ -12928,6 +12951,18 @@ function rideSword(model,i){
  }
  model.mount.visible=true
 }
+// 招式特效共用的幾種材質先送去編譯：等第一次出招才編譯，手機會當場頓一下
+const warm53=new Map() // 霧的種類不同（問劍台／秘境），著色程式也不同
+function warmFx53(){
+ if(warm53.has(ring3.fog?.isFogExp2))return
+ const g=new T.Group(),o={transparent:true,blending:T.AdditiveBlending,side:T.DoubleSide,depthWrite:false,fog:false,toneMapped:false},map=new T.CanvasTexture(document.createElement('canvas')),geo=new T.PlaneGeometry()
+ map.colorSpace=T.SRGBColorSpace
+ warm53.set(ring3.fog?.isFogExp2,g)
+ const tint=n=>new T.PlaneGeometry().setAttribute('color',new T.Float32BufferAttribute(4*n,n))
+ for(const [shape,x] of [[geo,{}],[geo,{map}],[tint(3),{vertexColors:true,forceSinglePass:true}],[tint(4),{vertexColors:true}]])g.add(new T.Mesh(shape,new T.MeshBasicMaterial({...o,...x})))
+ g.add(new T.Sprite(new T.SpriteMaterial({...o,side:T.FrontSide,map})))
+ renderer.compile(g,lens,ring3)
+}
 function battleSetup(){
  if(!renderer)return
  fieldEdge();skyRocks()
@@ -12954,7 +12989,7 @@ function worldEffects(x,y,h=0){
 }
 function battleRender(dt){
  const p=G.p[netIndex],q=G.p[opponent(G,netIndex)]
- renderWild26();beastFx51()
+ renderWild26();beastFx51();warmFx53()
  for(let i=0;i<G.p.length;i++){
   let a=G.p[i],b=G.p[opponent(G,i)],model=i===netIndex?arenaHero:i===2?foePool.get(5):rival
   model.root.visible=!G.circle||!i||!!a.h||!hasOpponent(G)&&i===G.focus
@@ -16675,6 +16710,9 @@ const cycleKey=addControl('cycleKey','換敵')
 // 觀景眼：按住拖曳平移畫面偷看，放開慢慢回正（類激鬥峽谷小眼睛）
 const eyeKey=addControl('eyeKey','')
 eyeKey.innerHTML='<svg viewBox="0 0 40 24" width="40" height="24"><path d="M2 12Q20-6 38 12Q20 30 2 12Z" fill="none" stroke="#f3e1b0" stroke-width="3"/><circle cx="20" cy="12" r="5.5" fill="#f3e1b0"/></svg>'
+// 同重擊鍵：不擋掉的話，iPhone 長按、連點會跳出放大鏡，把手指訊號收走，普攻就滑不出四方向
+for(const key of [...[0,1,2,3,4,5].map(j=>$('k'+j)),supportKey,relicKey,manaKey,charmKey,lockKey,cycleKey,eyeKey,$('pad'),$('walkPad')])
+ for(const name of ['touchstart','touchmove','contextmenu','selectstart','dragstart','dblclick'])key.addEventListener(name,suppressNative,{passive:false})
 let peek26=null,peekGoal26={x:0,y:0},peekNow26={x:0,y:0}
 eyeKey.onpointerdown=e=>{
  if(!fight||paused||!renderer)return
@@ -19929,8 +19967,8 @@ function nightLamps26(model,key,width){
   if(!m.isMesh||!mat?.map?.image||mat.userData.glow26)return
   // 燈籠自發光：只取貼圖裡的紅橙、暖黃燈籠色當 emissiveMap，其餘全黑（材質各複本共用，只做一次）
   mat.userData.glow26=true
-  const img=mat.map.image,c=document.createElement('canvas');c.width=img.width;c.height=img.height
-  const x=c.getContext('2d');x.drawImage(img,0,0)
+  const img=mat.map.image,c=document.createElement('canvas'),k=phone53?.5:1;c.width=img.width*k;c.height=img.height*k
+  const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height)
   const px=x.getImageData(0,0,c.width,c.height),d=px.data
   for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(!(r>150&&r>g*1.6&&r>b*2.2||r>210&&g>150&&b<110))d[i]=d[i+1]=d[i+2]=0}
   x.putImageData(px,0,0)
@@ -21642,7 +21680,7 @@ function titleShow26(sec){
  if(!sec&&needLogin52()||sec==='acct')h+=form52()+(sec?'<button class="back26" onclick="titleShow26()">返回</button>':'')
  else if(!sec&&boot52)h+='<p class="load52">雲端比對中……</p>'
  else if(!sec){
-  h+='<div class="tbtn26">'+(cur?'<button onclick="titleGo26()">繼續遊戲<small>'+cur.name+' · '+cur.realm+' · 第 '+cur.life+' 世</small></button>':'')+
+  h+=(crash53?'<p class="foot52">上次在「'+crash53.name+'」第 '+crash53.sec+' 秒被系統強制關閉（畫質 '+crash53.level+'，'+crash53.size+'）</p>':'')+'<div class="tbtn26">'+(cur?'<button onclick="titleGo26()">繼續遊戲<small>'+cur.name+' · '+cur.realm+' · 第 '+cur.life+' 世</small></button>':'')+
    '<button onclick="titleShow26(\'new\')">開始新遊戲<small>選一個存檔欄，建立新角色</small></button>'+
    '<button onclick="titleShow26(\'load\')">讀取存檔<small>'+TITLE26.slots+' 個存檔欄</small></button></div>'+foot52()
  }else{
