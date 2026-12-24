@@ -3058,7 +3058,7 @@ function unbalance(p,t){
  if(p.iron>0||p.style===1&&p.heavy&&p.charge>0||typeof shenArmor38==='function'&&shenArmor38(p))return
  if(p.resist>0)t*=.38
  if(p.brace48)t*=.5 // 體魄滿點；只縮短硬直，閃避無敵與硬直後的抗性照舊
- p.resist=1.4;cancelChant(p);drop67(p)
+ p.resist=1.4;cancelChant(p);drop67(p);p.hits75=p.third74=0
 
  p.live=0;p.charge=p.slash=p.guard=p.parry=0;p.stun=t;p.recover=0;p.hit=p.hitLen26=.14
 }
@@ -3155,8 +3155,8 @@ function mud12(g,i,q){
  q.wet=0;q.mud12=3;q.mudAt12=g.time;drainFlow(g,g.p.indexOf(q),15)
  effect(g,'remedy',q.x,q.y,i,.7,{text:'泥沼',tint:'#b08a52'})
 }
-// 長劍追擊式【斷雲】：第三段打中後限時內按重擊，多耗體力、收招更久、傷害更高。電腦對手先不用：會讓對局變短，等調整修士戰力時一起定
-const sever74=(p,g)=>p.manual&&p.style===0&&p.third74>g.time&&p.stamina>=swingCost26(p,true)+BAL.sever.cost
+// 長劍追擊式【斷雲】：三式接連打中同一人後，限時內對那人按重擊，多耗體力、收招更久、傷害更高。電腦對手先不用：會讓對局變短，等調整修士戰力時一起定
+const sever74=(p,g,q)=>p.manual&&p.style===0&&p.third74>g.time&&p.foe75===q&&p.stamina>=swingCost26(p,true)+BAL.sever.cost
 // 揮砍半弧：重擊較窄，長鐮重擊掃一整圈
 const arc67=(w,heavy)=>heavy?w.full||w.arc*.68:w.arc
 // 刀勢：打中人才加，最多五層。重擊、絕學一次用掉
@@ -3222,7 +3222,9 @@ function sweep(g,i,dt){
   if(p.style===6){q.bleed26=Math.min(3,(q.bleedT26>0?q.bleed26||0:0)+1);q.bleedT26=3} // 見血：每層每秒 1 點，3 秒
   if(p.style===7)p.stamina=Math.min(100,p.stamina+5) // 摺扇：扇風帶身法，命中回體力
   const last=p.combo===w.points.length&&!p.heavy
-  if(p.style===0&&last)p.third74=g.time+BAL.sever.window
+  // 命中連段 hits75：同一人、從第一式起式式打中才累積；動作連段 combo 只管接到哪一式。飛劍走飛行判定，不在這裡
+  if(!p.heavy){p.hits75=p.combo===1||p.foe75===q&&p.hits75===p.combo-1?p.combo:0;p.foe75=q}
+  if(p.style===0&&last&&p.hits75===p.combo)p.third74=g.time+BAL.sever.window
   if(p.style===9&&last&&!(p.burn>0)){q.root=Math.max(q.root||0,.7);effect(g,'remedy',q.x,q.y,i,.7,{text:'拂塵縛身'})} // 拂塵：第三拂纏住，身上著火時絲線燒斷
   if(p.style===10&&last&&q.cap){q.m=Math.max(0,q.m-q.cap*.2);effect(g,'remedy',q.x,q.y,i,.7,{text:'點穴封脈'})} // 判官筆：第三筆散對手兩成靈力
   if(p.style===11)p.h=Math.min(p.max,p.h+2) // 玉簫：音律調息，命中回血
@@ -3311,10 +3313,10 @@ function martialInput(g,i,u,dt){
  }
  if(p.charge>0||p.storm>1.2||p.cast>.15)return
  const dodgeCost=dodgeCost26(p)
- // 遁步取消：普攻非末段的收招可提早遁走，多耗體力並斷連段
+ // 遁步取消：普攻非末段的收招可提早遁走，多耗體力，動作接著下一式
  const early=p.recover>=.2&&!p.heavy&&p.style!==undefined&&p.combo<forms6[p.style].points.length
  if(k&8&&(p.recover<.2||early)&&!p.cd[3]&&p.stamina>=dodgeCost+(early?BAL.dodgeCancel:0)){
-  if(early){p.stamina-=BAL.dodgeCancel;p.recover=0;p.chain=0}
+  if(early){p.stamina-=BAL.dodgeCancel;p.recover=0}
   p.dx=len>.1?x/len:(p.x-q.x)/r;p.dy=len>.1?y/len:(p.y-q.y)/r
   p.dash=BAL.dodgeTime[p.step||0]+(p.rank>=1?.025:0);p.cd[3]=BAL.dodgeCD;p.stamina-=dodgeCost;
   p.evade=.62;p.perfect=.15
@@ -3329,7 +3331,7 @@ function martialInput(g,i,u,dt){
  if(!p.live&&p.recover){
   if(k&4&&!p.cd[2]&&p.stamina>=BAL.guardCost&&p.recover<=(p.heavy?BAL.guardHeavyLink:BAL.guardLink))p.recover=0
   if(p.recover<.11&&nextArt)p.recover=0
-  if(sever74(p,g)&&k&64&&p.recover<=BAL.sever.early)p.recover=0
+  if(sever74(p,g,q)&&k&64&&p.recover<=BAL.sever.early)p.recover=0
   if(p.artLink26&&g.time>=p.artLink26&&(k&64||k&1&&!p.quickCast)){p.recover=0;p.artLink26=0} // 招式後接普攻／重擊，不吃剩下的收招
   if(p.connected&&!p.heavy&&p.recover<=(nextArt?BAL.link.spell:BAL.link.combo)&&(nextArt||k&1))p.recover=0
   if(p.quickCast&&k&1&&!nextArt&&p.recover<=BAL.link.basic+(p.link30||0))p.recover=0
@@ -3365,7 +3367,7 @@ function martialInput(g,i,u,dt){
   return castArt(g,i,castStorm,castStorm?undefined:p.spellAim||u.aim) // 絕學朝鎖定目標
  }
  if(!(k&65)||u.repeating&&p.relicUntil>g.time)return // 連招讓一個空檔給法寶
- const heavy=!!(k&64),sever=heavy&&sever74(p,g),cost=swingCost26(p,heavy)+(sever?BAL.sever.cost:0),mana=p.style===2?flyCost62(p,heavy)*(p.lash26?2:1):0
+ const heavy=!!(k&64),sever=heavy&&sever74(p,g,q),cost=swingCost26(p,heavy)+(sever?BAL.sever.cost:0),mana=p.style===2?flyCost62(p,heavy)*(p.lash26?2:1):0
  // 體力不足：普攻照出但變慢；重擊與飛劍靈力不足才不出，並提示原因
  const weary=!heavy&&p.stamina<cost
  if(heavy&&p.stamina<cost||p.m<mana){if(p.manual&&!(p.tiredSaid26>g.time)){p.tiredSaid26=g.time+1.2;effect(g,'remedy',p.x,p.y,i,.7,{text:p.m<mana?'靈力不足':'體力不足 · 無法重擊'})}return}
@@ -3387,6 +3389,7 @@ function martialInput(g,i,u,dt){
  p.entry57=link;p.anim57=link?WU57.list[link.to].in[2]:null;if(link)p.link57=null
  p.riposte=0;p.queue=0;p.quickCast=p.connected=false;p.artLink26=0 // 出刀就用掉招式快接，否則會留著跳過這一刀的後搖
  p.combo=heavy?w.points.length:p.chain?p.combo%w.points.length+1:1;p.chain=1.5
+ if(p.hits75!==p.combo-1)p.hits75=0 // 上一式沒打中，命中連段從頭算
  p.charge=(heavy?w.wind:w.prep)*(p.bonus?.64:1)*(p.style===3&&!heavy&&g.time-(p.comboAt26??-9)<1.6?1-Math.min(p.combo26>=(p.combo57||0)?p.combo26-(p.combo57||0):p.combo26||0,5)*.08:1)*(weary?1.35:1)*(i&&g.p[0].dao26>=1?1.12:1)*(p.dao26>=3?.85:1)*(p.rev29>g.time?.77:1)*(p.confuse26>g.time?2:1)*(typeof shenHaste38==='function'?shenHaste38(p):1) // 九霄紫電鎧：攻速 +20%；亂神：出手慢一半；心：出招前搖 −15%；逆轉：攻速 +30%
  p.slash=p.length=p.charge*2.1+w.live;p.cd[0]=p.charge+(heavy?w.rest:w.end)
  effect(g,'swing',p.x,p.y,i,.25,{style:p.style,angle:p.heading})
@@ -18520,7 +18523,8 @@ s.touch??={left:0,size:1,fade:0,place:0,aim:0,shake:1,buzz:0}
 s.touch.quick??=0
 s.touch.charge??=0;s.touch.wheel??=1;if(!s.touch.wheel53)s.touch.wheel=s.touch.wheel53=1; // 舊存檔可能停在「傳統」，四方向設了也不會動：統一打開一次
 s.touch.swU??=4;s.touch.swL??=2;s.touch.swD??=3;s.touch.swR??=1;s.touch.follow??=1;s.touch.grip73??=0;s.touch.view74??=1;s.touch.smart74??=1;s.touch.hud??=1
-if(s.touch.mana75===undefined){s.touch.mana75=1;s.touch.stamSide71=0} // 使用者 2026-12-24：預設體力在左、靈力在右，舊存檔換一次
+// 使用者 2026-12-24：預設體力在左、靈力在右；舊存檔換一次，但玩家調過體力條（任何一項不是舊預設）就保留原位
+if(s.touch.mana75===undefined){s.touch.mana75=1;if(!Object.entries({stam71:1,stamSide71:1,stamGap71:1,stamSize71:1,stamFade71:0}).some(([k,v])=>(s.touch[k]??v)!==v))s.touch.stamSide71=0}
 s.touch.mapR71??=1;s.touch.mapUp71??=0;s.touch.stam71??=1;s.touch.stamSide71??=1;s.touch.stamGap71??=1;s.touch.stamSize71??=1;s.touch.stamFade71??=0;s.touch.stamFoe71??=0
 if(![0,1,2].includes(s.touch.stopImpact))s.touch.stopImpact=mobileGPU?1:2
 // 普攻鍵滑動可選的動作：名稱、輸入位元（同鍵盤），五行灌注另算
