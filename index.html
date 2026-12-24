@@ -3924,6 +3924,7 @@ function flyStep(p,dt){
 }
 function effect(g,type,x,y,team,life,extra={}){
  g.fx.push({type,x,y,team,life,left:life,id:g.id++,...extra})
+ if(type==='broken'&&g.p[team])g.p[team].broke63=g.time // 秘境會輪流換人站上 1 號位：記在本人身上，不靠號碼認人
  if(type==='broken')g.impact=Math.max(g.impact||0,3) // 護體、氣機碎裂：不論哪種招式打碎，都用重停頓
 }
 // The unit index remains stable for the whole match, including after a lock
@@ -3987,6 +3988,7 @@ function hurt(g,i,n,strong=false,weapon,source=opponent(g,i),proof){
   if(strong&&p.orbit)p.disrupt=.7
   if(p.wardProof&&absorbed)trainArt(g,i,p.wardProof)
   p.shield-=absorbed;dmg-=absorbed
+  p.from63=Math.atan2(g.p[source].y-p.y,g.p[source].x-p.x) // 護罩從哪一面挨打，只給畫面用
   effect(g,'guard',p.x,p.y,i,.2)
   if(!p.shield&&g.flying)breakLift(g,p,i)
   if(!p.shield){effect(g,'broken',p.x,p.y,i,.52);if(typeof open57==='function')open57(g,source,p,'ward')}
@@ -13766,58 +13768,112 @@ function survey24(index=-1){
 
 // 護體靈光（使用者 2026-12-23）：貼著人形的半透明靈力罩，邊緣柔散、中央透，不擋角色與前搖；挨打處起波紋（吃得越重越亮）、快破時起裂紋變暗、被打破才往外散開，時限到只是淡去。
 // 只看 p.shield（擋一擊的護身符、玄武真罡沒有護盾值，看 sigil／iron）畫，不改規則。護體靈光＝青玉、真罡＝金、靈氣護罩＝冰藍、妖獸＝赤銅；兵器格擋、傘罩、陣法各有自己的畫法，不套這顆罩
+// 2026-12-24：罩心跟著腰與胸的骨頭走（結印會往前踏半公尺，根節點不動）；狀態記在那個人身上（WeakMap），換鎖定、走遠、換畫法都不會誤碎。
+// 分級：自己與主目標＝完整；其他人＝簡化（沒有靈紋與裂紋閃爍、面數少）；NEAR 以外只剩淡淡一圈、不讀骨頭。全部共用兩份材質，畫之前才填各自的數字
 const qi63=(()=>{
- if(typeof T==='undefined')return {tick(){}}
- const geo=new T.SphereGeometry(1,28,18),shells=[],TINT={aura:0x7fe6cf,spell:0xffcf6b,mist:0x8fd4ff,beast:0xff9a5c}
- const mat=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+ if(typeof T==='undefined')return {tick(){},sweep(){},of(){}}
+ const NEAR=900,TINT={aura:0x7fe6cf,spell:0xffcf6b,mist:0x8fd4ff,beast:0xff9a5c}
+ const mat=lite=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,defines:lite?{LITE:1}:{},
   uniforms:{tint:{value:new T.Color()},time:{value:0},power:{value:0},frail:{value:0},burst:{value:0},hit:{value:new T.Vector3(0,0,1)},wave:{value:9},force:{value:0}},
   vertexShader:`varying vec3 at,nor,eye;uniform float burst;
 void main(){at=position;vec4 w=modelViewMatrix*vec4(position*(1.+burst*.45),1.);nor=normalize(normalMatrix*normal);eye=normalize(-w.xyz);gl_Position=projectionMatrix*w;}`,
   fragmentShader:`varying vec3 at,nor,eye;uniform vec3 tint,hit;uniform float time,power,frail,burst,wave,force;
 void main(){
  float f=1.-abs(dot(normalize(nor),normalize(eye))),rim=pow(f,2.2)*(1.-smoothstep(.72,1.,f)); // 最外緣淡掉，不成一條線
+#ifdef LITE
+ float vein=0.;
+#else
  float a=atan(at.z,at.x),flow=.5+.5*sin(a*3.+at.y*7.-time*1.7+sin(at.y*5.+time)*1.3);
  float vein=smoothstep(.86,1.,flow);
+#endif
  float d=acos(clamp(dot(normalize(at),normalize(hit)),-1.,1.)),ring=exp(-pow((d-wave*3.2)*7.,2.))*max(0.,1.-wave*1.7);
  float cell=fract(sin(dot(floor(at*7.),vec3(12.7,78.2,37.7)))*4375.5);
  float shake=1.-frail*(.3+.25*step(.7,fract(cell+time*1.6)));
+#ifdef LITE
+ float crack=0.;
+#else
  float crack=frail*smoothstep(.09,0.,abs(sin(at.x*8.+sin(at.y*6.)*2.)+sin(at.y*10.+sin(at.z*7.)*2.)))*smoothstep(.1,.6,f+.25);
+#endif
  float gone=burst>0.?step(burst,cell)*(1.-burst):1.;
  gl_FragColor=vec4(tint,(rim*.52+vein*.07*(.4+f)+.02+crack*.5+(ring*.8+exp(-d*d*9.)*max(0.,1.-wave*4.)*.7)*force)*power*shake*gone*(.45+.55*smoothstep(-1.,-.2,at.y)));
 }`})
- function make(i){
-  const m=shells[i]=new T.Mesh(geo,mat());m.frustumCulled=false;m.renderOrder=3;m.userData={who:null,old:0,sigil:false,top:1,wave:9,burst:0,power:0};return m
+ const kinds=[[new T.SphereGeometry(1,28,18),mat(false)],[new T.SphereGeometry(1,16,10),mat(true)]].map(([geo,m])=>({geo,m,free:[]}))
+ const state=new WeakMap(),live=new Set(),A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),UP=T.Object3D.DEFAULT_UP;let warm=false,frame=0
+ // 共用材質：輪到這顆要畫時，才把這個人的數字填進去
+ function fill(){
+  const d=this.userData.d,u=this.material.uniforms;if(!d)return
+  u.tint.value.setHex(d.tint);u.hit.value.copy(d.hit);u.time.value=G.time;u.power.value=d.burst?1:d.power;u.burst.value=d.burst;u.wave.value=d.wave;u.force.value=d.force;u.frail.value=d.frail
+  this.material.uniformsNeedUpdate=true
  }
- // 人形固定大小；妖獸體型差很多，第一次量一次
- function size(model){
-  if(model.external||model.limbs)return model.qi63??=new T.Vector3(.66,1.06,.66)
-  if(!model.qi63){const r=model.root,y=r.rotation.y;r.rotation.y=0;r.updateMatrixWorld(true);const b=new T.Box3().setFromObject(r).getSize(new T.Vector3());r.rotation.y=y;r.updateMatrixWorld(true);model.qi63=new T.Vector3(Math.min(2.4,b.x*.55),Math.min(2.4,b.y*.55),Math.min(2.4,b.z*.55))} // 轉正才量得到真正的長寬，罩子再跟著轉
-  return model.qi63
+ function take(d,k){
+  if(d.mesh?.userData.k===k)return d.mesh
+  drop(d)
+  const K=kinds[k],m=K.free.pop()||new T.Mesh(K.geo,K.m)
+  if(!m.parent){m.frustumCulled=false;m.renderOrder=3;m.onBeforeRender=fill;m.userData.k=k;ring3.add(m)}
+  m.visible=true;m.userData.d=d;live.add(d);return d.mesh=m
  }
- function tick(i,model,p,foe,dt){
-  const m=shells[i]||make(i),d=m.userData,u=m.material.uniforms,v=p.h>0?p.shield||0:0
-  if(m.parent!==ring3){ring3.add(m);d.old=v;d.power=d.burst=0;d.wave=9;m.visible=true;u.power.value=0;m.position.y=-50;return} // 先畫一次空的：編譯在開場，不在開盾那一刻
-  if(d.who!==p){d.who=p;d.old=v;d.top=v||1;d.sigil=!!p.sigil;d.power=d.burst=0;d.wave=9} // 換場、換目標：別把上一人的護罩算成破掉
+ function drop(d){
+  const m=d.mesh;if(!m)return
+  m.visible=false;m.userData.d=null;kinds[m.userData.k].free.push(m);d.mesh=d.lean=null;live.delete(d)
+ }
+ const bone=(x,n)=>x.model.getObjectByName('mixamorig'+n)
+ // 罩子的位置與大小。人形：水平跟腰胸中點、上緣跟頭、下緣貼腳底（蹲低就壓扁）；妖獸：第一次量身體，之後跟著身體那一節（撲、跳、騰空）
+ function seat(model,d,far,dt){
+  const r=model.root,x=model.external,m=d.mesh;m.rotation.y=r.rotation.y
+  if(x||model.limbs){
+   m.scale.set(.66,1.06,.66);m.position.copy(r.position);m.position.y+=.99
+   if(far)return
+   const [hip,chest,top]=x?x.core63??=[bone(x,'Hips'),bone(x,'Spine2'),bone(x,'Head')]:[model.hip,model.spine,model.neck]
+   if(!hip||!chest||!top)return
+   hip.getWorldPosition(A);chest.getWorldPosition(B);top.getWorldPosition(C)
+   A.add(B).multiplyScalar(.5).sub(r.position).setY(limit((C.y-r.position.y+.45)/2,.75,1.2))
+   d.lean?d.lean.lerp(A,1-Math.exp(-dt*20)):d.lean=A.clone() // 只磨掉動作重播時的一格瞬跳；根節點的位移不經過這裡，不會落後
+   m.scale.y=d.lean.y;m.position.x+=d.lean.x;m.position.z+=d.lean.z;m.position.y+=m.scale.y-1.06
+   return
+  }
+  const body=model.body63?.children.length?model.body63:r
+  if(!model.qi63){
+   const y=r.rotation.y;r.rotation.y=0;r.updateMatrixWorld(true)
+   const box=new T.Box3().setFromObject(body);if(!box.isEmpty()){const b=box.getSize(new T.Vector3()).multiplyScalar(.55);model.qi63={size:b.min(A.setScalar(2.4)).clone(),at:body.worldToLocal(box.getCenter(new T.Vector3()))}} // 轉正才量得到真正的長寬，罩子再跟著轉
+   r.rotation.y=y;r.updateMatrixWorld(true)
+   if(!model.qi63){m.scale.setScalar(.8);m.position.copy(r.position);m.position.y+=.75;return} // 模型還在讀
+  }
+  body.updateWorldMatrix(true,false)
+  m.scale.copy(model.qi63.size);m.position.copy(model.qi63.at).applyMatrix4(body.matrixWorld)
+ }
+ // main＝自己或主目標；seen＝false 時（隱匿、看不見）只記帳不畫
+ function tick(model,p,foe,dt,main=true,seen=true){
+  if(!warm){warm=true;for(const k of [0,1]){const d={hit:new T.Vector3(0,0,1),tint:0,power:0,burst:0,wave:9,force:0,frail:0,frame};take(d,k).position.y=-50}} // 先畫一次空的：編譯在開場，不在開盾那一刻；下一幀 sweep 收回
+  const v=p.h>0?p.shield||0:0,key=fight?.net?model:p;let d=state.get(key) // 連線時每次輪詢都換新的角色物件，改認模型
+  if(!d){
+   if(!v&&!p.sigil&&!(p.iron>0))return
+   state.set(key,d={hit:new T.Vector3(0,0,1),mesh:null,tint:0,frail:0,force:0,old:v,top:v||1,sigil:!!p.sigil,power:0,burst:0,wave:9,at:G.time})
+  }
+  if(!(G.time-d.at<.3)){d.old=v;d.top=v||1;d.sigil=!!p.sigil;d.power=d.burst=0;d.wave=9} // 一陣子沒看到他：中間少掉的不算在眼前破的
+  d.at=G.time;d.frame=frame
   if(v>d.old)d.top=Math.max(v,d.old?d.top:0),d.burst=0
-  const broke=!v&&p.h>0&&G.fx.some(f=>f.type==='broken'&&f.team===i)
+  const broke=!v&&p.h>0&&G.time-p.broke63<.5
   if(d.sigil&&!p.sigil&&!v&&p.h>0)d.burst=.01 // 護身符擋掉一擊
   d.sigil=!!p.sigil
   if(v<d.old){
-   if(foe)u.hit.value.set(foe.x-p.x,0,foe.y-p.y).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP,-m.rotation.y).setY(.25)
-   if(v||broke){d.wave=0;u.force.value=Math.min(1,.35+(d.old-v)/d.top*2.2)}
+   if(p.from63!=null)d.hit.set(Math.cos(p.from63),0,Math.sin(p.from63));else if(foe)d.hit.set(foe.x-p.x,0,foe.y-p.y).normalize()
+   d.hit.applyAxisAngle(UP,-model.root.rotation.y).setY(.25)
+   if(v||broke){d.wave=0;d.force=Math.min(1,.35+(d.old-v)/d.top*2.2)}
    if(broke)d.burst=.01
   }
   d.old=v;d.wave+=dt
   if(d.burst)d.burst+=dt*2.6
-  const on=v>0||p.h>0&&(d.sigil||p.iron>0)
-  d.power+=((on?1:0)-d.power)*(1-Math.exp(-dt*(on?9:14)))
+  const on=v>0||p.h>0&&(d.sigil||p.iron>0),far=!main&&Math.hypot(p.x-G.p[netIndex].x,p.y-G.p[netIndex].y)>NEAR
+  d.power+=((on?main?1:far?.4:.7:0)-d.power)*(1-Math.exp(-dt*(on?9:14)))
   if(d.burst>=1)d.burst=0,d.power=0
-  m.visible=model.root.visible&&(d.power>.02||d.burst>0);if(!m.visible)return
-  const s=size(model);m.scale.copy(s);m.position.copy(model.root.position);m.rotation.y=model.root.rotation.y;m.position.y+=s.y*.93
-  if(on)u.tint.value.setHex(TINT[v>0&&p.aura?'aura':v>0&&p.wardProof?.id===21?'mist':model.external||model.limbs?'spell':'beast'])
-  u.time.value=G.time;u.power.value=d.burst?1:d.power;u.burst.value=d.burst;u.wave.value=d.wave;u.frail.value=v>0?Math.max(0,1-v/d.top*2.5):0 // 剩四成以下開始不穩
+  if(!seen||!model.root.visible||p.hidden||p.concealed||p.hide51>G.time||!(d.power>.02||d.burst>0))return drop(d)
+  if(on)d.tint=TINT[v>0&&p.aura?'aura':v>0&&p.wardProof?.id===21?'mist':model.external||model.limbs?'spell':'beast']
+  d.frail=v>0?Math.max(0,1-v/d.top*2.5):0 // 剩四成以下開始不穩
+  take(d,main?0:1);seat(model,d,far,dt)
  }
- return {tick,shells}
+ // 每幀先收掉上一幀沒再更新的罩（死了、離場、換場景），罩子不會留在空中
+ function sweep(){for(const d of live)if(d.frame!==frame)drop(d);frame++}
+ return {tick,sweep,of:p=>state.get(p),kinds,live}
 })()
 
 const battleScale=.014,atX=x=>(x-640)*battleScale,atZ=y=>(y-560)*battleScale
@@ -13860,7 +13916,7 @@ function beast(kind,tone){ // tone＝[毛色, 眼色]：換色變體，眼睛放
  }
  batch(root,true)
  shadow(root,.77)
- return {root,update(t,pace,p){
+ return {root,body63:body,update(t,pace,p){
   let leap=sn(pi*clamp01(p.slash/.32)),ready=p.windup||0,fall=p.down||0
   body.position.y=(wings.length?1.42+.27*sn(t*3):.84)+pace*.071*sn(t*15)+leap*.23-ready*.19-fall*(wings.length?1:.38)
   body.rotation.x=.08*sn(t*4)+leap*.51-p.hit*2.1
@@ -13985,7 +14041,7 @@ function battleRender(dt){
    model.root.rotation.y+=Math.atan2(sn(diff),cs(diff))*(1-Math.exp(-dt*13))
    model.update(G.time,speed/5,a)
   }else pose(model,G.time,dt,a.lift?0:speed,dir,a)
-  model.motion28?.sample(dt,a);qi63.tick(i,model,a,b,dt)
+  model.motion28?.sample(dt,a);qi63.tick(model,a,b,dt,true,!G.wild26||!i||wildSees63(a))
   if(i===netIndex)bladeFx40(model,a,dt)
   if(!G.sky&&model.blade&&speed>1&&i===netIndex&&!a.slash&&!a.storm){
    let footstep=floor(model.phase/pi)
@@ -14028,6 +14084,7 @@ function battleRender(dt){
  lens.updateMatrixWorld()
  if(skyGroup?.visible){falls24.offset.y=G.time*.82%1;hero51.value.set(arenaHero.root.position.x,arenaHero.root.position.y+1,arenaHero.root.position.z).applyMatrix4(lens.matrixWorldInverse)}
  if(gfxLevel>0)battlePetals(dt,G.time,0)
+ qi63.sweep()
  court27.tick(dt)
  spellLight31()
  forge40Tick(dt,G.time)
@@ -19292,11 +19349,11 @@ function renderWild26(){
   }
   if(f.kind==='cult'){
    const moving=speed>.35&&!b.slash&&!b.charge,dir=moving?Math.atan2(b.x-last.x,b.y-last.y):f.engaged?Math.atan2(p.x-b.x,p.y-b.y):m.root.rotation.y
-   pose(m,G.time,dt,speed,dir,b)
+   pose(m,G.time,dt,speed,dir,b);qi63.tick(m,b,p,dt,false)
   }else if(f.engaged){
    const want=b.face51!=null?pi/2-b.face51:speed>.35&&!b.windup?Math.atan2(b.x-last.x,b.y-last.y):Math.atan2(p.x-b.x,p.y-b.y),diff=want-m.root.rotation.y
    m.root.rotation.y+=Math.atan2(sn(diff),cs(diff))*.2
-   m.update(G.time,speed/5,b)
+   m.update(G.time,speed/5,b);qi63.tick(m,b,p,dt,false)
   }else if(f.patrol47){m.root.rotation.y=pi/2-(b.heading||0);m.update(G.time,speed/5,b)}
   else m.update(G.time+i,0,{slash:0,windup:0,hit:0,down:0})
   slot.last={x:b.x,y:b.y};slot.t=G.time
@@ -19305,6 +19362,7 @@ function renderWild26(){
 // ── 2D：寶物與傳送陣標記、圍攻者的血條與預警、情境鍵；小地圖在 map41.js──
 // 視野黑霧：看得清的範圍（練氣肉眼、築基起神識）挖空，外圈三層羽化，讓玩家知道自己看得到哪裡
 const sight36=()=>canScan26()?senseRange26():eyeRange26()
+const wildSees63=b=>b===G.p[0]||Math.hypot(b.x-G.p[0].x,b.y-G.p[0].y)<sight36()*1.16 // 黑霧外的主目標不露護罩
 // 自動戰鬥只打黑霧內看得到的主目標（不像開圖）
 const autoSees36=()=>{const W=wildRun26(),f=W?.foes[W.active];if(!f||f.dead)return false;const p=G.p[0],b=bodyOf26(f);return Math.hypot(b.x-p.x,b.y-p.y)<=sight36()}
 // 天光、四周壓暗、視野黑霧五層全螢幕疊色：有 3D 時由顯示晶片在同一次繪製裡算完。
@@ -23928,7 +23986,7 @@ function beastForm51(look){
   })
   skins51[look]=model.parent
  }).then(()=>{if(half)return;old=beast(0,F.alt);root.add(old.root)}) // 模型讀不到才用程式造型
- return {root,update(t,pace,p){
+ return {root,get body63(){return old?old.root:body},update(t,pace,p){
   if(old)return old.update(t,pace,p)
   const on=G?.time||0,leap=sn(pi*clamp01((p.slash||0)/.19)),ready=p.windup||0,fall=p.down||0,hover=F.hover||0
   body.visible=!(p.hide51>on)
