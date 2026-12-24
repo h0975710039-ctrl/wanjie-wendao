@@ -1428,6 +1428,7 @@ html #shell #field.trial28 :is(#k0,#k1,#k2,#k3,#k5,#strong,#support,#relic,#k4,#
  background:radial-gradient(circle at 50% 30%,#24201ae6,#0b0c0ee0 70%)!important;box-shadow:inset 0 0 0 1.5px var(--bronze41),inset 0 0 0 4px #0b0c0e,inset 0 0 0 5px #9e7b4355,0 3px 10px #000a!important}
 html #shell #field.trial28 :is(#escape,#battleView,#lockKey,#cycleKey,#robe28,#tacticKey,#sense26,#shenBtn38):not(#_){color:#ecd7a4!important}
 html #shell #field.trial28 #k0:not(#_){box-shadow:0 0 0 2px var(--gilt41),0 0 0 6px #0b0c0ed9,0 0 0 7px var(--bronze41),0 0 18px #e5a93c40,inset 0 0 18px #000c!important}
+html #shell #field.trial28 #strong.sever75:not(#_){box-shadow:inset 0 0 0 1.5px #eef6fa,inset 0 0 0 4px #0b0c0e,inset 0 0 0 5px #d9b46baa,0 0 10px #cfe0eabb!important} /* 三式齊中，可接斷雲 */
 html #shell #field.trial28 #k0:not(#_)::after{content:'';position:absolute;inset:7px;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(var(--bronze41) 0 1deg,transparent 1deg 10deg);-webkit-mask:radial-gradient(closest-side,transparent 91%,#000 92%);mask:radial-gradient(closest-side,transparent 91%,#000 92%)}
 html #shell #field.trial28 :is(#k2,#k3) .nm26{color:#e6d6ae!important}
 html #shell #field.trial28 #act26:not(#_){background:linear-gradient(#2a2114f0,#0f0f10f0);border:1.5px solid var(--gilt41);color:#ffe9b8;box-shadow:0 3px 12px #000a}
@@ -3156,7 +3157,7 @@ function mud12(g,i,q){
  effect(g,'remedy',q.x,q.y,i,.7,{text:'泥沼',tint:'#b08a52'})
 }
 // 長劍追擊式【斷雲】：三式接連打中同一人後，限時內對那人按重擊，多耗體力、收招更久、傷害更高。電腦對手先不用：會讓對局變短，等調整修士戰力時一起定
-const sever74=(p,g,q)=>p.manual&&p.style===0&&p.third74>g.time&&p.foe75===q&&p.stamina>=swingCost26(p,true)+BAL.sever.cost
+const sever74=(p,g)=>p.manual&&p.style===0&&p.third74>g.time&&p.stamina>=swingCost26(p,true)+BAL.sever.cost
 // 揮砍半弧：重擊較窄，長鐮重擊掃一整圈
 const arc67=(w,heavy)=>heavy?w.full||w.arc*.68:w.arc
 // 刀勢：打中人才加，最多五層。重擊、絕學一次用掉
@@ -3260,6 +3261,7 @@ function martialInput(g,i,u,dt){
  const p=g.p[i],q=g.p[opponent(g,i)],r=dist(p,q)||1
  let {x=0,y=0,k=0}=u,w
  p.hold=!!u.hold
+ if(p.foe75&&p.foe75!==q){p.hits75=p.third74=0;p.foe75=null} // 主目標一換（手動、換敵、自動都算），命中連段與斷雲資格就沒了，切回來也不還
  if(u.blockHeld&&p.guard>0&&!p.parry&&!p.stun&&p.stamina>2&&p.cd[2]>.05){
   p.guard=Math.max(p.guard,.16);p.stamina=Math.max(0,p.stamina-8*dt);p.exhaust=.3
  }
@@ -3331,7 +3333,7 @@ function martialInput(g,i,u,dt){
  if(!p.live&&p.recover){
   if(k&4&&!p.cd[2]&&p.stamina>=BAL.guardCost&&p.recover<=(p.heavy?BAL.guardHeavyLink:BAL.guardLink))p.recover=0
   if(p.recover<.11&&nextArt)p.recover=0
-  if(sever74(p,g,q)&&k&64&&p.recover<=BAL.sever.early)p.recover=0
+  if(sever74(p,g)&&k&64&&p.recover<=BAL.sever.early)p.recover=0
   if(p.artLink26&&g.time>=p.artLink26&&(k&64||k&1&&!p.quickCast)){p.recover=0;p.artLink26=0} // 招式後接普攻／重擊，不吃剩下的收招
   if(p.connected&&!p.heavy&&p.recover<=(nextArt?BAL.link.spell:BAL.link.combo)&&(nextArt||k&1))p.recover=0
   if(p.quickCast&&k&1&&!nextArt&&p.recover<=BAL.link.basic+(p.link30||0))p.recover=0
@@ -3367,7 +3369,7 @@ function martialInput(g,i,u,dt){
   return castArt(g,i,castStorm,castStorm?undefined:p.spellAim||u.aim) // 絕學朝鎖定目標
  }
  if(!(k&65)||u.repeating&&p.relicUntil>g.time)return // 連招讓一個空檔給法寶
- const heavy=!!(k&64),sever=heavy&&sever74(p,g,q),cost=swingCost26(p,heavy)+(sever?BAL.sever.cost:0),mana=p.style===2?flyCost62(p,heavy)*(p.lash26?2:1):0
+ const heavy=!!(k&64),sever=heavy&&sever74(p,g),cost=swingCost26(p,heavy)+(sever?BAL.sever.cost:0),mana=p.style===2?flyCost62(p,heavy)*(p.lash26?2:1):0
  // 體力不足：普攻照出但變慢；重擊與飛劍靈力不足才不出，並提示原因
  const weary=!heavy&&p.stamina<cost
  if(heavy&&p.stamina<cost||p.m<mana){if(p.manual&&!(p.tiredSaid26>g.time)){p.tiredSaid26=g.time+1.2;effect(g,'remedy',p.x,p.y,i,.7,{text:p.m<mana?'靈力不足':'體力不足 · 無法重擊'})}return}
@@ -14622,7 +14624,7 @@ function combatDecoration(p,i){
  let enemy=i!==netIndex,u=project(p.x,p.y),col=enemy?red:aqua
  if(!court27.ready&&!(renderer&&!enemy&&(p.shield>0||p.sigil||p.iron>0)))circle3(p,56,col,1.6) // 自己有護罩時不再套一圈腳下線
 
- if(p.arts&&!fight.net){plate28(p,i);stamArc71(p,i);if(i===netIndex)chargeArc74(p)}
+ if(p.arts&&!fight.net){plate28(p,i);stamArc71(p,i);if(i===netIndex){chargeArc74(p);seals75(p)}}
  else if(enemy&&!p.hidden&&!p.concealed){
   let top=project(p.x,p.y,171+(p.lift||0))
   if(!inkHead26(c,top.x-65,top.y,130,8,p,red,G.time)){box(top.x-65,top.y,130,7,ink);box(top.x-65,top.y,130*p.h/p.max,6,red)}
@@ -18680,6 +18682,7 @@ function combatLabels(p){
   const disabled=p.stamina<cost||p.stun>.24||p.chant!=null||p.sipping!=null||(el.id==='k3'&&p.root>0)||(p.style===2&&(el.id==='k0'||el.id==='strong')&&p.m<flyCost62(p,el.id==='strong'))
   el.classList.toggle('dry',disabled)
  }
+ $('strong').classList.toggle('sever75',!!sever74(p,G))
  const cd=(t,value)=>t>0?t.toFixed(1):value
  const small=(el,txt)=>{if(el.textContent!==txt)el.textContent=txt}
  slideTick63(p)
@@ -25637,6 +25640,28 @@ function chargeArc74(p){
  c.save();c.lineCap='round';arc(1,5*k,'#07100f80');arc(bank?1:wind,1.6*k,'#f3ead2cc')
  if(bank)arc(bank,3.6*k,full?'#fff0c4':'#e2b25a')
  if(full){c.globalAlpha=.35+.3*sn((G.time-p.full74)*18);arc(1,8*k,'#ffd98a')}
+ c.restore()
+}
+// ── 長劍命中連段：腳邊三枚小劍印，每式打中亮一枚；三枚齊亮＝可接斷雲，斷了就碎落 ──
+function seals75(p){
+ const m=p.seal75??={n:0,t:-9,end:-9},now=G.time,ready=p.third74>now
+ const n=p.style!==0||!p.h?0:ready?3:p.chain>0&&p.hits75<3?p.hits75:0
+ if(n!==m.n){if(n>m.n)m.t=now;else{m.end=now;m.lost=m.n;m.used=!!(p.sever74&&p.heavy&&p.slash>0);m.late=m.n===3&&!m.used&&!p.stun}m.n=n}
+ const gone=limit((now-m.end)/.45,0,1),count=n||(gone<1?m.lost:0);if(!count)return
+ const t=project(p.x,p.y,(p.lift||0)+4);if(!t.z)return
+ const k=limit(t.k||1,.7,1.25),weak=ready&&!sever74(p,G)
+ c.save();c.lineJoin='round'
+ for(let i=0;i<3;i++){
+  if(!n&&i>=count)continue
+  const lit=i<count,fresh=i===n-1?1-limit((now-m.t)/.25,0,1):0,x=t.x+(i-1)*18*k,y=t.y+32*k+(n||m.used?0:gone*9*k),h=(11+fresh*3)*k,w=3.4*k
+  c.globalAlpha=n?lit?.95:.3:1-gone
+  c.beginPath();c.moveTo(x,y+h);c.lineTo(x-w,y-h*.35);c.lineTo(x,y-h);c.lineTo(x+w,y-h*.35);c.closePath() // 劍尖朝下
+  c.lineWidth=2.4*k;c.strokeStyle='#07100fcc';c.stroke()
+  c.fillStyle=!lit?'#3a3428':!n?m.used?'#eef6fa':'#6d6250':weak?'#8c4a38':ready?'#ffe6a6':'#b98d3f';c.fill()
+  if(lit&&ready&&!weak||m.used&&!n){c.lineWidth=1*k;c.strokeStyle='#eef6fa';c.stroke()}
+ }
+ if(weak){c.globalAlpha=.9;label('氣力不足',t.x,t.y+58*k,13,'#ff9a80')}
+ else if(!n&&m.late){c.globalAlpha=1-gone;label('時機已過',t.x,t.y+58*k,13,'#a99c80')}
  c.restore()
 }
 // ── 採集互動：word＝動作字（畫面顯示「○○中」）、beat＝幾秒一聲、tick／end＝進行與完成的聲音 ──
