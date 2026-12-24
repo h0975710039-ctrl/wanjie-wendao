@@ -953,8 +953,9 @@ html,body{overflow:hidden;overscroll-behavior:none;height:100%;width:100%;-webki
 #lectureBtns{display:flex;gap:11px;justify-content:center}
 #shell #field #lectureBtns button{pointer-events:auto;position:relative;width:auto;height:71px;padding:4px 20px;min-width:122px;color:#f5e4c4;font-size:23px;border:2px solid #a58e62;border-radius:7px;background:linear-gradient(#183a3bfa,#0a2023fa);box-shadow:0 4px 10px #04111577;opacity:1}
 #shell #field #lectureBtns #lesson_practice{background:linear-gradient(#387569,#184a43);border-color:#92daca}
-#shell #field.observing>button,#shell #field.observing #pad,#shell #field.learning :is(#battleView,#bot,#escape,#lockKey,#relic){display:none!important}
+#shell #field.observing>button,#shell #field.observing #pad,#shell #field.learning :is(#battleView,#bot,#escape,#lockKey,#relic,#shenBtn38){display:none!important}
 #shell #field.learning:not(.observing) #lecture{width:550px;left:365px;bottom:10px}
+#shell #field.learning:not(.observing) #lecture.high{bottom:auto;top:105px}
 #field.learning:not(.observing) #reel{display:none}
 #field.learning:not(.observing) #cue{flex-direction:column;gap:0;font-size:19px;margin-bottom:6px;padding:6px 10px}
 #shell #field.learning:not(.observing) #lectureBtns button{min-width:99px;padding:4px 11px;height:56px;font-size:20px}
@@ -4575,7 +4576,7 @@ for(let j=0;j<6;j++){
   // Slot 6 owns a quick-cast pointer. Releasing it must never cast again.
   finger[e.pointerId]=quick?6:j
   if(j===0){key53='按下';attack26={id:e.pointerId,start:point(e),r:b.getBoundingClientRect().width/2/zoom}
-   if(!fight.net&&!G.lesson)hold66(attack26,e)}
+   if(!fight.net)hold66(attack26,e)}
   if(j===1){
    aim=0;focusSince23=G.time
    b.aimOrigin=point(e)
@@ -5057,7 +5058,7 @@ field.addEventListener('pointermove',e=>{
  pitch26=limit(o.pitch+dy*1.09,-145,560)
 })
 function selectAttack26(e){
- if(attack26?.id!==e.pointerId||!fight||paused||fight.net||G.lesson)return
+ if(attack26?.id!==e.pointerId||!fight||paused||fight.net)return
  key53='滑動'
  const a=attack26,pos=point(e),dx=pos.x-a.start.x,dy=pos.y-a.start.y,d=Math.hypot(dx,dy)
  if(a.fired)return
@@ -12603,7 +12604,7 @@ function hud28(p,q,title,sub){
   c.save();if(since<.35)c.translate(Math.sin(G.time*90)*3*(1-since/.35),Math.cos(G.time*70)*(1-since/.35))
   if(!inkBar26(c,x,50,w,10,d,[[a.lag26,'#d7b46a'],[v,'#a23a2b',1]],G.time)){line(x,52,w,8,'#061212c0',d);if(a.lag26>v)line(x,53,w*a.lag26,6,'#d7b46a',d);if(v>0)line(x,53,Math.max(6,w*v),6,'#a23a2b',d)}
   if(glow<.6){c.shadowColor='#dff6ef';c.shadowBlur=14*(1-glow/.6)}
-  if(!inkBar26(c,x,62,w,6,d,[[mv,'#8fc7bd',1]],G.time)&&mv>0)line(x,63,Math.max(3,w*mv),3,'#8fc7bd',d)
+  if((!i||foeStam71())&&!inkBar26(c,x,62,w,6,d,[[mv,'#8fc7bd',1]],G.time)&&mv>0)line(x,63,Math.max(3,w*mv),3,'#8fc7bd',d)
   c.shadowBlur=0;line(x,71,w,3,'#061212a0',d);if(a.poise>0)line(x,71.5,w*a.poise/poiseCap48(a),2,'#c9a565',d)
   c.restore()
   if(!i){
@@ -12675,7 +12676,7 @@ function plate28(p,i){
  // 狀態改成一排彩色小標籤：顏色即屬性（護盾青、失衡紅、灼燒橘、浸濕藍、冰封白、劍印金）
  const chips=[p.shield>0&&[(p.aura?'護體 ':'真罡 ')+p.shield,'#5fe0c8'],p.guard&&['格擋','#dfe8f0'],p.stun?['失衡'+(self?' '+p.stun.toFixed(1):''),'#ff7a6a']:p.root?['定身'+(self?' '+p.root.toFixed(1):''),'#c8a2ff']:p.riposte&&!self?['反擊','#f6ce73']:0,
   !self&&i===opponent(G,netIndex)&&tired71(p),
-  p.venom51>0&&['蟾毒','#b4e05a'],p.burn&&['灼燒','#ff9050'],p.wet&&['浸濕','#5cbcff'],p.ice&&['冰封','#cdeeff'],p.mark&&['劍印','#f2d36b']].filter(Boolean)
+  p.venom51>0&&['蟾毒','#b4e05a'],p.burn&&['灼燒','#ff9050'],p.wet&&['浸濕','#5cbcff'],p.ice&&['冰封','#cdeeff'],p.mark>0&&['劍印 '+Math.ceil(p.mark),'#f2d36b']].filter(Boolean)
  if(chips.length){
   c.font='bold 13px "Noto Serif CJK TC",serif'
   const ws=chips.map(([t])=>c.measureText(t).width+12),total=ws.reduce((a,b)=>a+b,0)+(chips.length-1)*4
@@ -12683,9 +12684,10 @@ function plate28(p,i){
   chips.forEach(([t,col],k)=>{box(cx,cy,ws[k],18,'#061313d9',col);c.font='bold 13px "Noto Serif CJK TC",serif';c.textAlign='center';c.fillStyle=col;c.fillText(t,cx+ws[k]/2,cy+13.5);cx+=ws[k]+4})
  }
  // 自己：只畫水墨條（與左上角同一套），不墊深色底框
- if(self){if(!inkHead26(c,x-45,y-3,90,10,p,color,G.time))box(x-45,y,90*p.h/p.max,5,color);c.restore();return}
+ if(self){if(!inkHead26(c,x-45,y-3,90,10,p,color,G.time))box(x-45,y,90*p.h/p.max,5,color);manaLine75(p,x,y+9);c.restore();return}
  box(x-w/2-2,y-2,w+4,detail?17:9,'#051313d9')
  for(const [offset,k,tint,h] of [[0,p.h/p.max,color,5],[6,p.m/p.cap,'#82cdec',3],[10,p.poise/poiseCap48(p),'#e4bf72',3]]){
+  if(offset===6&&i!==netIndex&&!foeStam71())continue // 對手的精確靈力不外露
   if(offset||!inkHead26(c,x-w/2,y-1,w,7,p,tint,G.time))if(k>0)box(x-w/2,y+offset,w*Math.min(1,k),h,tint)
   if(!detail)break
  }
@@ -17309,7 +17311,7 @@ const study=s.study
 // 術法標籤：三勢（飛術／咒術／護體）與五行，對照克制表
 function school26(i){const S=BAL.school26,k=S.bolt.includes(i)?'飛術':S.chant.includes(i)?'咒術':S.ward.includes(i)?'護體':'',e=S.el[i]||'';return k||e?'<b class="school26">〔'+[k,e].filter(Boolean).join(' · ')+'〕</b>':''}
 const formsBook=[
- ['三才劍訣','劍訣','朝指定方向射出三道劍氣，每人只受一次傷害，命中留下劍印，可接追魂劍。',0],
+ ['三才劍訣','劍訣','朝指定方向射出三道劍氣，每人只受一次傷害，長劍專屬，命中留下五秒劍印；易武換青冥飛劍可接追魂劍。',0],
  ['踏雪斬','踏雪','向指向處突進斬擊，穿行時短暫避開攻擊。',25],
  ['凝霜指','凝霜','射出一道寒芒。命中打斷蓄勢，重擊可碎冰。',35],
  ['萬劍歸宗','劍陣','鎖定敵人所在處落下六輪劍雨，適合封路。',0],
@@ -17318,7 +17320,7 @@ const formsBook=[
  ['滄浪訣','滄浪','水波傷敵並浸濕六秒。接紫霄引雷可觸發感電。',0],
  ['離火印','離火','灼燒五秒。灼燒中用流風步閃身，可捲起火旋風（風助火勢）。',32],
  ['縛靈陣','縛靈','以陣紋定住對手 1.45 秒，適合接萬劍歸宗。',45],
- ['追魂劍','追魂','飛劍索敵。命中劍印（三才劍訣、飛劍劍雨留下）時追加兩劍。',38],
+ ['追魂劍','追魂','飛劍索敵。青冥飛劍專屬。命中帶劍印的對手（飛劍重擊、長劍三才劍訣留下）時追加兩劍。',38],
  ['崩山拳','崩山','近身震退並重創氣機。碎冰時威力再增。',25],
  ['金剛身','金剛','霸體三秒，減傷四成，重擊更易破防。',40],
  ['劍河','劍河','七把飛劍成串掃向前方，越集中越痛。',0],
@@ -18518,6 +18520,7 @@ s.touch??={left:0,size:1,fade:0,place:0,aim:0,shake:1,buzz:0}
 s.touch.quick??=0
 s.touch.charge??=0;s.touch.wheel??=1;if(!s.touch.wheel53)s.touch.wheel=s.touch.wheel53=1; // 舊存檔可能停在「傳統」，四方向設了也不會動：統一打開一次
 s.touch.swU??=4;s.touch.swL??=2;s.touch.swD??=3;s.touch.swR??=1;s.touch.follow??=1;s.touch.grip73??=0;s.touch.view74??=1;s.touch.smart74??=1;s.touch.hud??=1
+if(s.touch.mana75===undefined){s.touch.mana75=1;s.touch.stamSide71=0} // 使用者 2026-12-24：預設體力在左、靈力在右，舊存檔換一次
 s.touch.mapR71??=1;s.touch.mapUp71??=0;s.touch.stam71??=1;s.touch.stamSide71??=1;s.touch.stamGap71??=1;s.touch.stamSize71??=1;s.touch.stamFade71??=0;s.touch.stamFoe71??=0
 if(![0,1,2].includes(s.touch.stopImpact))s.touch.stopImpact=mobileGPU?1:2
 // 普攻鍵滑動可選的動作：名稱、輸入位元（同鍵盤），五行灌注另算
@@ -18535,7 +18538,7 @@ const touchOptions=[
  ['place','按鍵位置',['靠外','內移','上移']],['fade','按鍵透明度',['不透明','半透','淡化']],
  ['aim','輔助瞄準',['軟鎖','鎖敵','自由']],['pick66','自動選敵',['距離最近','氣血最低','面向優先']],['aid66','鎖定輔助',['關','開']],['mark72','鎖定標記大小',['小','標準','大']],['markCol72','鎖定標記顏色',['暗金','霜白','朱砂','青碧']],['markFade72','鎖定標記透明度',['不透明','半透','淡化']],['shake','鏡頭震動',['關','輕','完整']],['hud','血條大小',['小','標準','大']],['buzz','觸覺回饋',['關','開']],
  ['mapR71','小地圖範圍',['近','標準','遠']],['mapUp71','小地圖方向',['固定北方','跟角色轉']],
- ['stam71','身旁體力條',['關','開']],['stamSide71','體力條左右',['左側','右側']],['stamGap71','體力條遠近',['貼近','標準','靠外']],['stamSize71','體力條大小',['小','標準','大']],['stamFade71','體力條透明度',['不透明','半透','淡化']],['stamFoe71','切磋顯示對手體力',['關','開']]
+ ['stam71','身旁體力條',['關','開']],['mana75','身旁靈力條',['關','體力對側弧條','頭頂血條下','極簡 · 消耗或不足才亮']],['stamSide71','體力在左或右 · 靈力在對側',['左側','右側']],['stamGap71','體力靈力條遠近',['貼近','標準','靠外']],['stamSize71','體力靈力條大小',['小','標準','大']],['stamFade71','體力靈力條透明度',['不透明','半透','淡化']],['stamFoe71','切磋顯示對手體力靈力',['關','開']]
 ]
 function touchPage(){
  page=32
@@ -18860,7 +18863,7 @@ function position24(b,inverse=false){
  return {x,y}
 }
 // 資訊塊現在的中心、縮放、透明度、半寬半高；隱藏時傳回 null。沒搬過的留在原位：血條貼著上緣兩角，行囊、斬妖、靈潮跟著小地圖
-function infoAt69(id,w=G?.lesson?null:chosen23()){
+function infoAt69(id,w=chosen23()){
  const [,cx,cy,iw,ih]=INFO69[id],b=w?.btns[id],bar=id==='hudSelf'||id==='hudFoe'
  if(b?.hide)return null
  const k=(bar?[.82,1,1.22][s.touch.hud??1]:1)*(b?.d??100)/100*(w?.infoSize??100)/100,a=Math.max(.15,(b?.opacity??100)*(w?.infoAlpha??100)/1e4),hw=iw*k/2,hh=ih*k/2
@@ -18889,7 +18892,7 @@ function place23(el,b,w=el.dataset.slot?working23:chosen23()){
  const id=el.dataset.slot||el.id
  if(INFO69[id]){const {x,y,a,hw,hh}=infoAt69(id,w);Object.assign(el.style,{left:x-hw+'px',top:y-hh+'px',width:hw*2+'px',height:hh*2+'px',opacity:a});return}
  if(w)b=scaled63(w,b)
- if(el.dataset.slot||w?.full&&!(fight&&G?.lesson)){
+ if(el.dataset.slot||w?.full){
   const {x,y}=position24(b)
   b={...b,x,y}
  }
@@ -19029,7 +19032,7 @@ function permits23(id){
 function apply23(){
  if(!fight)return
  guide69.hidden=!guideKey69()
- const w=chosen23(),custom=w&&!G.lesson,base=custom?null:preset23(2)
+ const w=chosen23(),custom=!!w,base=custom?null:preset23(2)
  if(custom)settle56(w)
  for(const id of slots23){
   const el=$(id),b=custom?w.btns[id]:base.btns[id]
@@ -19047,6 +19050,7 @@ function apply23(){
   }
   if(custom)el.dataset.moved='1'
  }
+ lectureSpot75()
  if(G.sky)cycleKey.style.display=G.p[0].ceiling?'flex':'none'
 }
 function order23(id){
@@ -19062,7 +19066,7 @@ function reset23(){
  if(G?.p[0]){G.p[0].vertical=0;G.p[0].landing=null}
 }
 function tickInput23(out){
- if(fight.net||G.lesson)return out
+ if(fight.net)return out
  const padV=Number(!!(padBits&16384))-Number(!!(padBits&32768))
  let v=Number(!!keys.KeyI)-Number(!!keys.KeyO)+padV
  for(const id of repeat23)out.k|=deckSpec[id][4]
@@ -19103,7 +19107,7 @@ function handleOrders(g,p,q,u){
  }else if(['robe','jade'].includes(u.order)&&p.rank>=2)useRelic(g,p,q,0,u.order==='robe'?2:4)
 }
 field.addEventListener('pointerdown',e=>{
- if(!fight||fight.net||paused||G.lesson||e.button!==0)return
+ if(!fight||fight.net||paused||G.lesson?.halt||e.button!==0)return
  const el=e.target.closest('button'),id=el?.id
  if(!deckSpec[id])return
  const mask=deckSpec[id][4],mode=chosen23()?.btns[id]?.mode||0
@@ -19171,7 +19175,7 @@ function lowerStrip24(start){return start<360-safeH24/2+192}
 // 拖曳技能時，技能群左上方出現取消鈕（類激鬥峽谷）。滑入即取消，原有的頂端／底端取消條保留。
 // 位置、大小、透明度可在「布陣」自訂；舊配置沒有此項時用預設位置。
 function cancelSpot24(){
- const w=chosen23(),b=w&&!G?.lesson?w.btns.cancelSpot:null
+ const w=chosen23(),b=w?w.btns.cancelSpot:null
  if(!b)return {x:640+safeW24/2-420,y:360-safeH24/2+210,r:58,a:1}
  if(b.hide)return null
  const o=scaled63(w,b),{x,y}=w.full?position24(o):o
@@ -19204,7 +19208,7 @@ function drawCancel24(hot){
  c.globalAlpha=1
 }
 function markOrders(){
- if(!G.lesson&&!fight.net){
+ if(!fight.net&&G.lesson?.manual!==false){
   const caster=G.p[0]
   if(caster.rank>=3)info69('hudState',DAO[Math.min(7,caster.rank)][0]+(caster.soulCD?' '+Math.ceil(caster.soulCD)+' 秒':' · 就緒'),17,gold,167)
   if(!fight.spar&&woundLabel23())info69('hudState',woundLabel23(),17,'#fab591',195)
@@ -19296,18 +19300,19 @@ function hintLayout23(){
 
 // Real-time lessons use the same 120 Hz input, collision and animation path.
 // A script is only a timed sequence of button presses, never a damage shortcut.
+// 每列：小標、距離、[劍訣, 絕學, 術法]、步驟、時長、兵器。配招一律要是實戰裝得出來的，tests/dojo.cjs 會檢查
 const schoolDrills=[
- ['留印追魂',430,[0,3,9],[[.65,2,'瞄準對手，以劍訣射出三道劍氣'],[1.65,128,'劍印出現後接追魂劍，追加兩劍']]],
- ['踏雪追身',310,[1,3,6],[[.65,2,'朝向對手施展踏雪斬，突進穿過攻勢'],[1.17,1,'接近後立刻點普攻，追擊一次']]],
- ['寒霜碎冰',164,[2,3,10],[[.65,2,'近身用凝霜指，命中後短暫冰封'],[1.42,64,'趁冰紋未散接重擊，碎冰破勢']]],
+ ['長劍留印',430,[0,3,6],[[.65,2,'瞄準對手，以劍訣射出三道劍氣，命中留下劍印'],[1.65,0,'劍印留五秒：實戰中易武換成青冥飛劍，按劍訣放追魂，三劍齊出',1.3]]],
+ ['踏雪追身',310,[1,13,6],[[.65,2,'朝向對手施展踏雪斬，突進穿過攻勢'],[1.17,1,'接近後立刻點普攻，追擊一次']],4.35,4],
+ ['寒霜碎冰',164,[0,3,2],[[.65,128,'近身用凝霜指，命中後短暫冰封'],[1.42,64,'趁冰紋未散接重擊，碎冰破勢']]],
  ['封路劍雨',340,[0,3,8],[[.6,128,'先用縛靈陣定身，限制對手移動'],[1.26,32,'接萬劍歸宗，六輪劍雨封住退路']]],
- ['水雷相生',380,[0,4,6],[[.6,128,'先施滄浪訣，讓對手浸濕'],[1.38,32,'引雷鎖住地面，0.8 秒後觸發感電']]],
- ['真罡護體',155,[0,5,6],[[.6,32,'以玄武真罡護體，留意護盾數值'],[1.35,-64,'對方重擊，護盾先承受傷害'],[2.31,1,'趁對方收招反擊']]],
- ['滄浪引雷',400,[0,4,6],[[.6,128,'滄浪訣浸濕六秒，留意對方狀態'],[1.7,32,'六秒內接引雷，感電提高傷害']]],
+ ['水雷相生',380,[6,24,4],[[.6,2,'摺扇首招配滄浪訣，讓對手浸濕'],[1.38,128,'術法鍵放引雷，0.8 秒後落雷，觸發感電']],4.35,7],
+ ['真罡護體',155,[0,3,5],[[.6,128,'以玄武真罡護體，留意護盾數值'],[1.35,-64,'對方重擊，護盾先承受傷害'],[2.31,1,'趁對方收招反擊']]],
+ ['滄浪引雷',400,[6,24,4],[[.6,2,'摺扇首招配滄浪訣，浸濕六秒'],[1.7,128,'六秒內接引雷，感電提高傷害']],4.35,7],
  ['風助火勢',168,[0,3,7],[[.6,128,'離火印造成持續灼燒'],[1.45,8,'對手身上有火時流風步閃身，捲起火旋風（風助火勢）']],6.15],
  ['縛靈困陣',320,[0,3,8],[[.6,128,'先定身，對手仍能格擋'],[1.25,32,'定身結束前接劍陣，逼迫防守']]],
- ['劍印索敵',382,[0,3,9],[[.6,2,'先用三才劍訣留下劍印'],[1.5,128,'追魂劍消耗劍印，三劍追擊']]],
- ['碎冰崩山',150,[2,3,10],[[.6,2,'進入拳距，凝霜指先手'],[1.38,128,'崩山拳碎冰震退，擊破氣機']]],
+ ['劍印索敵',382,[9,12,6],[[.5,64,'青冥飛劍蓄重擊，劍雨命中留下劍印',.75],[2.1,2,'劍印還在時按劍訣放追魂，三劍追擊']],4.8,2],
+ ['碎冰崩山',150,[10,16,2],[[.6,128,'進入拳距，凝霜指先手'],[1.38,2,'崩山拳碎冰震退，擊破氣機']],4.35,3],
  ['金剛硬接',161,[0,3,11],[[.55,128,'金剛身維持三秒，減傷四成'],[.92,-64,'觀察對方重擊命中時的減傷'],[1.72,64,'趁霸體未退，以重擊破勢']]]
 ]
 // 兵器招式示範（課程編號 100+招式編號）：[兵器, 距離, 招式, 步驟]
@@ -19344,9 +19349,9 @@ function comboLesson26(style){
 }
 // 身法演示：200 流光步、201 流風步、202 踏山步
 const stepDrills26=[
- [300,[0,4,6],[[.6,8,'搖桿朝對手按遁步，流光步閃身',0,.86],[.85,1,'閃身後立刻普攻，向前突進一段'],[1.5,1,'再接一劍']]],
- [200,[0,4,7],[[.6,128,'奇術火印：在對手身上點火'],[1.4,8,'對手身上有火時，往任何方向流風步閃身，對手身上就捲起火旋風（風助火勢）']]],
- [150,[0,4,6],[[.5,-64,'對手蓄重擊'],[.75,8,'朝對手踏山步：閃後短暫霸體、穩住氣機',0,.86],[1.0,64,'霸體中蓄重擊，不怕被打斷',.5]]]
+ [300,[0,3,6],[[.6,8,'搖桿朝對手按遁步，流光步閃身',0,.86],[.85,1,'閃身後立刻普攻，向前突進一段'],[1.5,1,'再接一劍']]],
+ [200,[0,3,7],[[.6,128,'奇術火印：在對手身上點火'],[1.4,8,'對手身上有火時，往任何方向流風步閃身，對手身上就捲起火旋風（風助火勢）']]],
+ [150,[0,3,6],[[.5,-64,'對手蓄重擊'],[.75,8,'朝對手踏山步：閃後短暫霸體、穩住氣機',0,.86],[1.0,64,'霸體中蓄重擊，不怕被打斷',.5]]]
 ]
 function curriculum(id){
  if(id>=300)return comboLesson26(id-300) // 每把兵器的連段：300＋兵器編號
@@ -19355,15 +19360,15 @@ function curriculum(id){
   return {name:stepsBook[id-200][0],sub:'身法',gap,arts,steps,duration:steps[steps.length-1][0]+2.6,style:0,step:id-200}
  }
  if(id<12){
-  const [name,gap,arts,steps,duration=4.35]=schoolDrills[id]
-  return {name:formsBook[id][0],sub:name,gap,arts,steps,duration,style:id===10?3:0}
+  const [name,gap,arts,steps,duration=4.35,style=0]=schoolDrills[id]
+  return {name:formsBook[id][0],sub:name,gap,arts,steps,duration,style}
  }
  if(id>=100){
   const [style,gap,arts,steps]=weaponDrills26[id-100]
   return {name:formsBook[id-100][0],sub:forms6[style].name,gap,arts,steps,duration:steps[steps.length-1][0]+2.6,style}
  }
  if(id<17||id===20||id===21)return comboLesson26(id<17?id-12:id-15)
- const base={style:0,arts:[0,4,6],duration:4.5,gap:157}
+ const base={style:0,arts:[0,3,6],duration:4.5,gap:157}
  if(id===17)return {...base,name:'精準卸勢',sub:'看準起手',steps:[[.76,-64,'對手頭上出現紅色「危」：他在起重擊'],[1.06,4,'「危」轉成金色「卸！」時按卸勢，格開這一擊'],[1.44,1,'出現反擊機會，點普攻還擊']]}
  if(id===23)return {...base,name:'見危即避',sub:'看懂危字',gap:170,steps:[[.5,-64,'對手頭上出現紅色「危」：重擊起手，硬接會被打斷'],[.8,8,'看到「危」：搖桿往後按遁步閃開，讓重擊落空',0,-.86],[1.5,0,'重擊落空收招慢，推搖桿貼近',.45],[2.1,1,'趁收招普攻反擊']]}
  if(id===18)return {...base,name:'遁步避雷',sub:'離開雷圈',gap:325,steps:[[.68,-32,'地上紅圈出現，準備往外閃'],[1.1,8,'搖桿指向圈外，按遁步離開'],[2.12,2,'回身用劍訣反攻']]}
@@ -19389,7 +19394,7 @@ function dojoList(){
 function startLesson(id,manual=false,slow=false){
  if(run||fight&&!fight.spar?.lesson)return
  if(fight){stopField();fight=null}
- const lesson={...curriculum(id),id,manual,slow,index:0,time:0,halt:false,done:false,feedback:'',lastAction:0}
+ const lesson={...curriculum(id),id,manual,slow,index:0,time:0,halt:false,done:false,feedback:'',lastAction:0,aim:manual?s.touch.aim:0} // 跟練用玩家自己的瞄準方式，示範固定
  start(6,2,{lesson,practice:true,index:-3,name:'演武弟子',npc:{j:3,lv:0},style:0})
 }
 function endLesson(){
@@ -19399,7 +19404,7 @@ function endLesson(){
 function prepareLesson(g,d){
  // Isolated practice loadout: no equipped gear, save mutations or consumables.
  const p=humanBody(640-d.gap/2,0,d.style),q=humanBody(640+d.gap/2,0,0)
- Object.assign(p,{manual:true,autonomous:false,lesson:true,arts:d.arts.slice(),step:d.step??(d.id===7?1:0),aimMode:0,bearing:0})
+ Object.assign(p,{manual:true,autonomous:false,lesson:true,arts:d.arts.slice(),step:d.step??(d.id===7?1:0),aimMode:d.aim||0,bearing:0})
  Object.assign(q,{lesson:true,arts:[0,4,6]})
  g.p=[p,q];g.lesson=d
 }
@@ -19472,6 +19477,13 @@ const lectern=document.createElement('div')
 lectern.id='lecture'
 lectern.innerHTML='<div id="cue"><strong></strong><span></span></div><div id="reel"><i></i></div><div id="lectureBtns"></div>'
 field.append(lectern)
+// 玩家把按鍵搬到下方中央時，教學字與按鈕改放上方，不蓋住按鍵
+function lectureSpot75(){
+ lectern.classList.remove('high')
+ if(!G.lesson?.manual)return
+ const a=lectern.getBoundingClientRect(),hits=e=>{const b=e.getBoundingClientRect();return b.width&&b.left<a.right&&b.right>a.left&&b.top<a.bottom&&b.bottom>a.top}
+ lectern.classList.toggle('high',[...field.querySelectorAll(':scope>button'),$('pad')].some(hits))
+}
 function lessonBar(){
  const d=G.lesson
  field.querySelectorAll('.coach').forEach(el=>el.classList.remove('coach'))
@@ -25558,34 +25570,58 @@ function diagPage70(){
 function copy70(){const e=$('diag70'),toast=t=>title26?.isConnected?$('copied72').textContent=t:window.toast(t);e.select();(navigator.clipboard?.writeText(e.value)||Promise.reject()).then(()=>toast('已複製'),()=>toast(document.execCommand('copy')?'已複製':'請長按文字自行複製'))}
 
 // 身邊看得到的小東西：角色旁的體力弧條、採集互動的字與聲音
-// ── 體力弧條：交手時或沒回滿時亮，全滿又沒事就淡掉。只畫兩三筆，不增加 3D ──
+// ── 體力、靈力弧條：交手時或沒回滿時亮，全滿又沒事就淡掉。每條只畫兩三筆，不增加 3D ──
 const STAM71={r:62,span:1.15,low:35,fade:.35,flash:.7}
-// 對手的精確體力只在傳功堂自由試招，或切磋且自己打開時才看得到；秘境只看動作與狀態
+// 對手的精確體力、靈力只在傳功堂自由試招，或切磋且自己打開時才看得到；秘境只看動作與狀態
 const foeStam71=()=>!!(fight.trial64||fight.spar&&s.touch.stamFoe71)&&!G.wild26
 // 看得到的對手只露疲態；築基後神識更早察覺（隱匿的人走不到這裡，plate28 先擋掉）
 const tired71=p=>p.stamina<18?['力疲','#ffb08a']:G.wild26&&p.stamina<45&&canScan26()&&['氣力漸衰','#d9c39a']
+// 一種資源要不要亮：用掉或沒回滿就亮、滿了又沒事就淡出。極簡只在剛消耗或不足時亮。o 記在角色身上，每種資源一份
+function glow75(o,v,low,busy,mini,now){
+ if(v<(o.v??v)-.004)o.used=now
+ if(low&&!o.low)o.dry=now
+ const step=limit(now-(o.t??now),0,.1);o.v=v;o.low=low;o.t=now
+ return o.a=limit((o.a??0)+((mini?low||now-(o.used??-9)<1.2:busy)?1:-1)*step/STAM71.fade,0,1)
+}
+// 最省的一招都放不出來＝靈力不足；多回兩成才算解除，免得在邊緣一直閃
+const lowMana75=p=>p.m<Math.min(...p.arts.map(id=>spellCost(p,id)))*(p.mana75?.low?1.2:1)
+const fighting75=p=>p.guard||p.slash||p.charge||p.dash||(G.wild26?engaged26():hasOpponent(G))
+const manaGlow75=(p,mini)=>glow75(p.mana75??={},limit(p.m/p.cap,0,1),lowMana75(p),p.m<p.cap*.995||fighting75(p),mini,G.time)
+const MANA75={col:'#5cc4ab',tip:'#dcfff4',low:'#3c7d76',lowTip:'#ffb09a',flash:'#7fe6cf',edge:'#8fd6c855',word:'靈力不足'}
+const VIGOR75={col:'#d2a75a',tip:'#fff0c4',low:'#c4452f',lowTip:'#ffb09a',flash:'#e2553a',edge:'#d8b47455',word:'氣力不繼'}
+// 體力在一側、靈力在另一側；左右、遠近、大小、透明度兩條共用，才會對稱
 function stamArc71(p,i){
- const me=i===netIndex
- if(me?!s.touch.stam71:!foeStam71()||i!==opponent(G,netIndex))return
- if(!p.h||p.stamina==null)return
- const v=limit(p.stamina/100,0,1),busy=v<.995||p.guard||p.slash||p.charge||p.dash||(G.wild26?engaged26():hasOpponent(G)),now=G.time
- if(v<.05&&!p.dry71)p.dryAt71=now
- p.dry71=v<(p.dry71?.2:.05) // 回到兩成才算解除，免得在邊緣一直閃
- const step=limit(now-(p.stamT71??now),0,.1);p.stamT71=now
- const a=p.stamA71=limit((p.stamA71??0)+(busy?1:-1)*step/STAM71.fade,0,1)
- if(a<=0)return
+ const me=i===netIndex,T=s.touch,mode=T.mana75
+ if(!me&&(!foeStam71()||i!==opponent(G,netIndex))||!p.h||p.stamina==null)return
+ const mini=me&&mode===3,rows=[]
+ if(!me||T.stam71){const v=limit(p.stamina/100,0,1),o=p.stam75??={};rows.push([o,v,glow75(o,v,v<(o.low?.2:.05),v<.995||fighting75(p),mini,G.time),VIGOR75,1,p.stamina,p.stamina<STAM71.low])}
+ if(mode&&(!me||mode!==2))rows.push([p.mana75??={},limit(p.m/p.cap,0,1),manaGlow75(p,mini),MANA75,-1,p.m,p.mana75.low])
+ if(!rows.some(r=>r[2]>0))return
  const t=project(p.x,p.y,95+(p.lift||0));if(!t.z)return
- const k=[.8,1,1.3][s.touch.stamSize71]*limit(t.k||1,.7,1.25),r=STAM71.r*k*[.85,1.1,1.5][s.touch.stamGap71],side=(s.touch.stamSide71?1:-1)*(me?1:-1)
- const alpha=a*[.95,.65,.4][s.touch.stamFade71],low=p.stamina<STAM71.low,dry=now-(p.dryAt71??-9),half=STAM71.span/2/[.85,1.1,1.5][s.touch.stamGap71]
- const arc=(q0,q1,w,col)=>{const A=side>0?half-q0*half*2:pi-half+q0*half*2,B=side>0?half-q1*half*2:pi-half+q1*half*2;c.beginPath();c.arc(t.x,t.y,r,A,B,side>0);c.lineWidth=w;c.strokeStyle=col;c.stroke()} // 由下往上長
- c.save();c.lineCap='round';c.globalAlpha=alpha
- arc(0,1,6*k,'#07100fb8');arc(0,1,1,'#d8b47455')
- if(v>.01){arc(0,v,3.6*k,low?'#c4452f':'#d2a75a');if(v>.08)arc(v-.06,v,1.4*k,low?'#ffb09a':'#fff0c4')}
- if(dry<STAM71.flash){c.globalAlpha=alpha*(1-dry/STAM71.flash);arc(0,1,9*k,'#e2553a')}
- const x=t.x+side*(r+4*k),y=t.y+Math.sin(half)*r+15*k
- if(me&&p.dry71&&dry<1.4){c.globalAlpha=alpha*Math.min(1,(1.4-dry)*2);label('氣力不繼',x,y,13,'#ff9a80')}
- if(!me)label(Math.round(p.stamina)+'',x,y,13,'#f0d9a4')
+ const gap=[.85,1.1,1.5][T.stamGap71],k=[.8,1,1.3][T.stamSize71]*limit(t.k||1,.7,1.25),r=STAM71.r*k*gap,half=STAM71.span/2/gap
+ c.save();c.lineCap='round'
+ for(const [o,v,a,C,way,num,low] of rows){
+  if(a<=0)continue
+  const side=(T.stamSide71?1:-1)*(me?1:-1)*way,alpha=a*[.95,.65,.4][T.stamFade71],dry=G.time-(o.dry??-9)
+  const arc=(q0,q1,w,col)=>{const A=side>0?half-q0*half*2:pi-half+q0*half*2,B=side>0?half-q1*half*2:pi-half+q1*half*2;c.beginPath();c.arc(t.x,t.y,r,A,B,side>0);c.lineWidth=w;c.strokeStyle=col;c.stroke()} // 由下往上長
+  c.globalAlpha=alpha
+  arc(0,1,6*k,'#07100fb8');arc(0,1,1,C.edge)
+  if(v>.01){arc(0,v,3.6*k,low?C.low:C.col);if(v>.08)arc(v-.06,v,1.4*k,low?C.lowTip:C.tip)}
+  if(dry<STAM71.flash){c.globalAlpha=alpha*(1-dry/STAM71.flash);arc(0,1,9*k,C.flash)}
+  const x=t.x+side*(r+4*k),y=t.y+Math.sin(half)*r+15*k
+  if(me&&o.low&&dry<1.4){c.globalAlpha=alpha*Math.min(1,(1.4-dry)*2);label(C.word,x,y,13,'#ff9a80')}
+  if(!me)label(Math.round(num)+'',x,y,13,C.tip)
+ }
  c.restore()
+}
+// 頭頂血條下方的細靈力條：x 是中心、y 是上緣
+function manaLine75(p,x,y){
+ if(s.touch.mana75!==2)return
+ const a=manaGlow75(p),o=p.mana75,h=[2,3,5][s.touch.stamSize71],dry=G.time-(o.dry??-9);if(a<=0)return
+ c.globalAlpha=a*[.95,.65,.4][s.touch.stamFade71]
+ box(x-46,y-1,92,h+2,dry<STAM71.flash?MANA75.flash:'#07100fb8')
+ if(o.v>0)box(x-45,y,90*o.v,h,o.low?MANA75.low:MANA75.col)
+ c.globalAlpha=1
 }
 // ── 重擊蓄力環：按下就出現，細白線是起手、金線是蓄力，蓄滿亮一下 ──
 function chargeArc74(p){
