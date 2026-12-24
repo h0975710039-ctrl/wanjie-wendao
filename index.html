@@ -5290,12 +5290,12 @@ function circle3(o,r,col,width=2,fill='',h=0){
  path(p,col,width,fill)
 }
 // 妖王撲殺：一條直線預警，由妖王往前填滿
-function lane26(z,frac,text,left){
+function lane26(z,frac,text,left,mine){
  frac=Math.max(0,Math.min(1,frac))
  const w=z.move?.width||KING26.pounce.width,a=Math.atan2(z.y1-z.y0,z.x1-z.x0),nx=-Math.sin(a)*w,ny=Math.cos(a)*w
  const strip=(k,col,fill)=>{const ex=z.x0+(z.x1-z.x0)*k,ey=z.y0+(z.y1-z.y0)*k;path([project(z.x0+nx,z.y0+ny,1),project(ex+nx,ey+ny,1),project(ex-nx,ey-ny,1),project(z.x0-nx,z.y0-ny,1),project(z.x0+nx,z.y0+ny,1)],col,3,fill)}
- const late=frac>.8,edge=late?'#ffd27a':'#ff5a48'
- strip(1,edge,late?'#ffcf6a26':'#ff2a1a1c');if(frac>0)strip(frac,edge,'#ff6a4a33')
+ const late=frac>.8,edge=late?'#ffd27a':mine?'#7fe8d2':'#ff5a48' // mine：自己放的，青色
+ strip(1,edge,late?'#ffcf6a26':mine?'#2ab8a01c':'#ff2a1a1c');if(frac>0)strip(frac,edge,mine?'#4fd6be33':'#ff6a4a33')
  const v=project(z.x1,z.y1,40);label(text+' '+Math.max(0,left).toFixed(1),v.x,v.y,18,edge)
 }
 // 妖王登場、轉階段：畫面中央大字＋一行小字，約兩秒淡出
@@ -11827,7 +11827,7 @@ const art26=(()=>{
    g.beginPath();for(let i=0;i<=8;i++){const a=i*Math.PI*3/4;g[i?'lineTo':'moveTo'](Math.cos(a)*36,Math.sin(a)*36)}g.stroke()
    sealArt=new T.CanvasTexture(c)
   }
-  return new T.Mesh(new T.PlaneGeometry(.42,.42),new T.MeshBasicMaterial({map:sealArt,color:0xffd36a,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}))
+  return new T.Mesh(new T.PlaneGeometry(.42,.42),new T.MeshBasicMaterial({map:sealArt,color:0xffd36a,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}))
  }
  // 待機站姿：主角固定用 stand；其他人從全部站姿隨機輪播，每種至少站六秒且站完整段才換
  function idle62(ext,dt){
@@ -11902,7 +11902,7 @@ const art26=(()=>{
   }
   // 'spell' 格擋：身前半透明靈力光罩（受擊波紋待術法解鎖時再做）
   const veil=spellGuard&&(p?.guard>0||p?.parry>0)
-  if(veil&&!ext.veil){ext.veil=new T.Mesh(new T.SphereGeometry(.75,24,12,0,Math.PI*2,0,Math.PI/2),new T.MeshBasicMaterial({color:0x7fe6ff,transparent:true,opacity:.22,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));ext.veil.rotation.x=Math.PI/2;ext.veil.position.set(0,1.1,.25)}
+  if(veil&&!ext.veil){ext.veil=new T.Mesh(new T.SphereGeometry(.75,24,12,0,Math.PI*2,0,Math.PI/2),new T.MeshBasicMaterial({color:0x7fe6ff,transparent:true,opacity:.22,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}));ext.veil.rotation.x=Math.PI/2;ext.veil.position.set(0,1.1,.25)}
   if(ext.veil){if(veil)r.root.add(ext.veil);else ext.veil.removeFromParent()}
   mixer.update(Math.min(dt,.1));arms63.layer(r,p,dt,run)
   fall63(r,p?.down||0)
@@ -12799,7 +12799,7 @@ const court27=(()=>{
   const geo=new T.BufferGeometry()
   geo.setIndex(indices);geo.setAttribute('position',new T.BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage))
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.52,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending})
+  const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.52,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,blending:T.AdditiveBlending})
   const ribbon=new T.Mesh(geo,mat),v=new V()
   ribbon.name='劍痕'+i
   ribbon.frustumCulled=false;ring3.add(ribbon)
@@ -13369,7 +13369,7 @@ function shade25(){
    fade.addColorStop(0,'#030d16b8');fade.addColorStop(.48,'#07142164');fade.addColorStop(1,'#08162400')
    g.fillStyle=fade;g.fillRect(0,0,96,96)
   },false)
-  map.transparent=true;map.depthWrite=false
+  map.transparent=true;map.depthWrite=false;map.forceSinglePass=true
   shadeMat25=map
  }
  return shadeMat25
@@ -14533,7 +14533,8 @@ const vfx26=(()=>{
  const ROLE57={破:C.darkGold,快:C.jade,控:C.violet,衡:C.silver,御:C.sea} // 易武五種流派各一色
  // 物件池：地面貼花（平躺）、光柱（直立看板，底部貼地）、軟霧團（看板）、菱形飛劍
  const flat=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
- const mat=map=>new T.MeshBasicMaterial({map,color:0xffffff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false,side:T.DoubleSide})
+// forceSinglePass：半透明雙面材質引擎預設每次畫兩遍、還各重查一次著色程式；加亮或平面的東西一遍就一樣
+ const mat=map=>new T.MeshBasicMaterial({map,color:0xffffff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false,side:T.DoubleSide,forceSinglePass:true})
  // 程式做的仙俠飛劍（長 1，劍尖朝下）：修長窄劍身佔八成五，劍尖最亮、往劍尾漸隱（加法混色下等於漸透明），
  // 外圈淡光暈、劍脊亮線，護手與劍柄做得很小。之後有 3D 劍模型再換掉
  const ext=(pts,depth)=>{const sh=new T.Shape(pts.map(([x,y])=>new T.Vector2(x,y)));return new T.ExtrudeGeometry(sh,{depth,bevelEnabled:false}).translate(0,0,-depth/2)}
@@ -14544,7 +14545,7 @@ const vfx26=(()=>{
  const ridgeGeo=fade(ext([[0,-.48],[.005,-.42],[.004,.33],[-.004,.33],[-.005,-.42]],.012)) // 劍脊亮線
  const hiltGeo=[new T.BoxGeometry(.09,.014,.02).translate(0,.35,0),new T.CylinderGeometry(.008,.009,.1,6).translate(0,.41,0),new T.SphereGeometry(.014,8,6).translate(0,.47,0)]
  function makeSword(){
-  const add=(geo,o)=>new T.Mesh(geo,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false,side:T.DoubleSide,...o}))
+  const add=(geo,o)=>new T.Mesh(geo,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false,side:T.DoubleSide,forceSinglePass:true,...o}))
   const g=new T.Group(),blade=add(bladeGeo,{vertexColors:true}),halo=add(haloGeo,{vertexColors:true}),ridge=add(ridgeGeo,{vertexColors:true}),hilt=hiltGeo.map(h=>add(h))
   g.add(halo,blade,ridge,...hilt);g.material=blade.material
   g.sync=()=>{const a=blade.material.opacity;halo.material.color.copy(blade.material.color);halo.material.opacity=a*.3;ridge.material.opacity=a
@@ -14587,7 +14588,7 @@ const vfx26=(()=>{
     :kind==='sword'?makeSword()
     :kind==='seal'?makeSeal()
     :kind==='fly66'?makeFly66()
-    :new T.Mesh(flat,dk?new T.MeshBasicMaterial({...look,transparent:true,opacity:0,depthWrite:false,fog:false,side:T.DoubleSide}):mat(src))
+    :new T.Mesh(flat,dk?new T.MeshBasicMaterial({...look,transparent:true,opacity:0,depthWrite:false,fog:false,side:T.DoubleSide,forceSinglePass:true}):mat(src))
    if(kind==='sprite'&&map==='pillar')m.center.set(.5,0)
    m.renderOrder=10;m.frustumCulled=false;ring3.add(m)
    o={kind,map,m};pool.push(o)
@@ -14805,7 +14806,7 @@ function bolt40(n,width,color){
  const pos=new Float32Array(n*6),idx=[]
  for(let i=0;i<n-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setIndex(idx)
- const m=new T.Mesh(geo,new T.MeshBasicMaterial({color,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}))
+ const m=new T.Mesh(geo,new T.MeshBasicMaterial({color,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}))
  m.frustumCulled=false
  m.regen=(len,jit)=>{let x=0,z=0;for(let i=0;i<n;i++){const y=len*i/(n-1),w=width*(1-i/n*.6);if(i&&i<n-1){x=(Math.random()-.5)*jit;z=(Math.random()-.5)*jit*.4}else x=z=0;pos.set([x-w,y,z,x+w,y,z],i*6)}geo.attributes.position.needsUpdate=true}
  return m
@@ -14898,7 +14899,7 @@ function trail40(){
  const n=12,pos=new Float32Array(n*6),alpha=new Float32Array(n*2),idx=[]
  for(let i=0;i<n-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('alpha',new T.BufferAttribute(alpha,1));geo.setIndex(idx)
- const mat=new T.ShaderMaterial({uniforms:{color:{value:new T.Color()}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
+ const mat=new T.ShaderMaterial({uniforms:{color:{value:new T.Color()}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,forceSinglePass:true,
   vertexShader:'attribute float alpha;varying float v;void main(){v=alpha;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform vec3 color;varying float v;void main(){gl_FragColor=vec4(color*v,v);}'})
  const m=new T.Mesh(geo,mat);m.frustumCulled=false;ring3.add(m)
@@ -17421,7 +17422,7 @@ function drawArts(p,q){
  for(const f of G.fx)if(f.type==='omen67'){ // 長鐮、重刀絕學的落點預警
   const k=1-f.left/f.life,mine=f.team===0,name=formsBook[f.art][1]
   if(f.r)zone26(f,f.r,k,mine,name,f.left)
-  else{const c=cs(f.angle),n=sn(f.angle);lane26({x0:f.x,y0:f.y,x1:f.x+c*f.len,y1:f.y+n*f.len,move:{width:f.side}},k,name,f.left)}
+  else{const c=cs(f.angle),n=sn(f.angle);lane26({x0:f.x,y0:f.y,x1:f.x+c*f.len,y1:f.y+n*f.len,move:{width:f.side}},k,name,f.left,mine)}
  }
  if(q.stun>0)label('失衡 '+q.stun.toFixed(1),932,132,21,'#ffe6b1') // 與招式段數錯開
  for(const f of G.fx){
@@ -18970,13 +18971,13 @@ const weaponDrills26={
  18:[5,330,[17,18,6],[[.6,32,'破陣：持槍直線衝鋒，一路穿過'],[1.6,1,'回身再刺']]],
  19:[6,260,[19,20,6],[[.6,2,'影步：瞬間閃到對手背後'],[.95,1,'1.2 秒內刺擊皆算背刺，傷害 1.8 倍'],[1.45,1,'再刺一次，疊上見血']]],
  20:[6,120,[19,20,6],[[.5,1,'匕首刺擊讓對手見血'],[1.0,1,'再刺，流血疊到兩層'],[1.6,32,'施展血祭，引爆對手身上的流血']]],
- 24:[7,240,[7,24,6],[[.6,32,'風捲殘雲：龍捲往前推，先聚攏再擊退'],[1.6,0,'推搖桿追上',.5],[2.3,1,'接扇風掃擊']]],
+ 24:[7,240,[7,24,6],[[.6,32,'風捲殘雲：龍捲往前推，先聚攏再擊退'],[1.6,0,'推搖桿追上',.8],[2.5,1,'接扇風掃擊']]],
  25:[8,170,[6,25,6],[[.5,32,'天羅華蓋：撐傘成罩六秒'],[1.2,-1,'對手近身打來，減傷並反震'],[2.2,1,'趁他收招還擊']]],
  26:[9,190,[6,26,6],[[.6,32,'三千煩惱絲：定住對手並撕開護盾'],[1.5,1,'趁定身連拂'],[2.2,1,'再拂一次']]],
  27:[10,200,[2,27,6],[[.6,32,'一筆勾銷：閃到背後點穴，封住招式'],[1.5,1,'在背後接點刺']]],
  28:[11,200,[6,28,6],[[.6,32,'十面埋伏曲：四周音波亂神三秒'],[1.8,1,'對手出手變慢，從容補音波']]],
  29:[12,230,[11,29,6],[[.6,32,'裂谷劈：前躍劈地，地裂直線'],[1.7,64,'厚土霸體還在，接重擊地刺']]],
- 30:[13,270,[30,31,6],[[.5,-64,'對手起重擊，露出破綻'],[.62,2,'勾魂引：看準他蓄力時勾出，整個拉到身前'],[1.6,1,'拉近後接大弧斬']]],
+ 30:[13,315,[30,31,6],[[.6,2,'勾魂引：把遠處的對手勾近；趁他收招或蓄力時勾，會整個拉到身前'],[1.6,1,'拉近後接大弧斬']]],
  31:[13,230,[30,31,6],[[.6,32,'幽冥斬魄：地面亮預警，半秒後連落三道鐮影'],[2.1,1,'對手遲滯，再補一鐮']]],
  32:[14,170,[32,33,6],[[.6,2,'疊浪刀：踏步連斬三刀，添一層刀勢'],[1.9,1,'接普攻，刀勢繼續往上疊'],[2.6,1,'連續打中，越戰越重']]],
  33:[14,170,[32,33,6],[[.5,1,'先用普攻積刀勢'],[1.3,1,'再一刀，第二層'],[2.2,32,'一刀斷山河：蓄勢半秒，把刀勢化成直線刀氣']]]
@@ -18987,6 +18988,7 @@ function comboLesson26(style){
  for(let j=0;j<w.points.length;j++){
   steps.push([t,1,'普攻第'+(j+1)+'段 · '+w.text]);t+=w.prep+w.end+.09
  }
+ if(style>6){steps.push([t,0,'推搖桿跟上被推開的對手',.35]);t+=.4} // 後面幾把三段打完會把人推遠
  steps.push([t,64,'按住重擊蓄勢，放開出招 · '+w.branch,w.wind+.32])
  return {name:w.name,sub:'連段與蓄力',style,arts:[...weaponArts26[style],6],steps,gap:style===2?344:style===3||style===6?115:style===5||style===13?220:style===14?180:152,duration:t+w.wind+1.9}
 }
@@ -19490,7 +19492,7 @@ function engage26(f){
  if(f.kind!=='boss')battleNotice(n>1?f.name+'群察覺到你（'+n+' 隻）'+(f.sort?'：'+BEAST51[f.sort].tip:''):f.name+' 察覺到你'+(f.sort?'：'+BEAST51[f.sort].tip:''))
 }
 // 圍攻靠戰術留活路，不靠停掉計時，也不看玩家鎖定誰：修士同時最多 press 人壓上來，其餘拉開守著，每輪換人；妖獸越多，每隻隔越久才起手
-const CROWD66={press:2,turn:[2.2,1.4],rest:1.6,gap:.45,beast:.7} // gap：四人以上圍攻，每多一人，換手前多停這麼久
+const CROWD66={press:2,turn:[2.2,1.4],rest:1.6,gap:1,beast:.7} // gap：四人以上圍攻，每多一人，換手前多停這麼久
 function crowdTurns66(foes){
  const L=foes.filter(f=>f.engaged&&!f.dead),men=L.filter(f=>f.kind==='cult').map(f=>f.body),p=G.p[0],over=men.length>CROWD66.press
  if(over&&men.filter(b=>b.turn66+Math.max(0,men.length-3)*CROWD66.gap>G.time).length<CROWD66.press){
@@ -19571,7 +19573,8 @@ function takeLoot26(o){
 }
 function nudge26(a,b){
  if(b.h&&a.lift>=b.h)return // 御空高過孤峰就飛得過去
- const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy),r=b.h?ridgeR(b.r,b.h,a.lift):b.r
+ const dx=a.x-b.x,dy=a.y-b.y;if(dx>b.r||dx<-b.r||dy>b.r||dy<-b.r)return // 絕大多數障礙都在很遠的地方，先用方框剔掉（每秒幾萬次）
+ const d=Math.hypot(dx,dy),r=b.h?ridgeR(b.r,b.h,a.lift):b.r
  if(d<r&&d>.01){a.x=b.x+dx/d*r;a.y=b.y+dy/d*r}
 }
 // 屍身留到這一局結束：東西被拿光（自己、盟友或別的修士）只標「已搜刮」，不會憑空消失
@@ -20062,7 +20065,7 @@ function buildSense26(root){
   sp.scale.set(k,k*.6,1);sp.position.set(atX(z.x+Math.cos(a)*r),k*.22,atZ(z.y+Math.sin(a)*r));root.add(sp)
  }
  const t=WILD26.treasure
- pillar26=new T.Mesh(new T.CylinderGeometry(.35,.6,40,12,1,true),new T.MeshBasicMaterial({color:'#ffd98a',transparent:true,opacity:.32,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide}))
+ pillar26=new T.Mesh(new T.CylinderGeometry(.35,.6,40,12,1,true),new T.MeshBasicMaterial({color:'#ffd98a',transparent:true,opacity:.32,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide,forceSinglePass:true}))
  pillar26.position.set(atX(t.x),20,atZ(t.y));root.add(pillar26)
 }
 function renderSense26(d){
@@ -20245,7 +20248,7 @@ function islandEdge26(root,w,h,old){ // old＝離線備用造型，山崖模型�
  const g=cv.getContext('2d');g.fillStyle='rgba(200,235,240,.5)';g.fillRect(0,0,64,256)
  for(let i=0;i<70;i++){g.fillStyle='rgba(255,255,255,'+(.3+rand()*.6)+')';g.fillRect(rand()*64,rand()*256,1+rand()*3,20+rand()*60)}
  const tex=new T.CanvasTexture(cv);tex.wrapT=T.RepeatWrapping;tex.colorSpace=T.SRGBColorSpace
- const fm=new T.MeshBasicMaterial({map:tex,transparent:true,opacity:.85,depthWrite:false,side:T.DoubleSide})
+ const fm=new T.MeshBasicMaterial({map:tex,transparent:true,opacity:.85,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})
  for(const [x,z,ry] of [[cx-ex*.35,cz+ez+.35,0],[cx+ex*.4,cz+ez+.35,0],[cx-ex-.35,cz-ez*.2,pi/2],[cx+ex+.35,cz+ez*.3,pi/2],[cx+ex*.1,cz-ez-.35,0]]){
   const f=new T.Mesh(new T.PlaneGeometry(2.4,9),fm);f.position.set(x,-4.4,z);f.rotation.y=ry;root.add(f)
  }
