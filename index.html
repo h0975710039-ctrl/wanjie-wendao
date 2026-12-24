@@ -1044,6 +1044,13 @@ html #shell #field.trial28 #k0.reflow:not(#_)::after{inset:var(--reach);pointer-
 #shell main>:is(#compass,#school,#gates26,#profile,#fund,#task),#shell #riftUI>:is(#rBag,#rKit,#rView,#rTime,#rHint,#rGoal,#riftChart):not(.placed63),#shell #field>:is(#escape,#battleView,#lockKey,#bot,#eyeKey,#packBtn26,#robe28,#sense26,#yuBtn26,#revBtn29):not(.reflow){translate:0 calc(-1*var(--lift,0px))}
 #panel .villageGuide{align-items:start}
 .bent61{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px 14px}.bent61 i{font-style:normal;white-space:nowrap}.bent61 em{font-style:normal;color:#e0b45c;letter-spacing:1px}
+/* 普攻鍵旁的小圈：選敵中＝取消，鎖定中＝解鎖（位置由 lock66.js 跟著普攻鍵算） */
+html #shell #field button#lockBtn66{position:absolute;box-sizing:border-box;min-width:0;min-height:0;padding:0;border:1.5px solid #c9a46acc;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2b251ce6,#0d0c0bf0);color:#ead3a0;display:grid;place-items:center;z-index:31;box-shadow:0 2px 8px #0009;touch-action:none}
+html #shell #field button#lockBtn66[hidden]{display:none}
+#lockBtn66::before{content:"";position:absolute;inset:-7px;border-radius:50%}
+html #shell #field button#lockBtn66 svg{width:64%;height:64%;margin-top:-20%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html #shell #field button#lockBtn66 span{position:absolute;bottom:13%;left:0;right:0;text-align:center;font:600 calc(11px*min(var(--u,1),1.35))/1 "Noto Serif CJK TC",serif}
+html #shell #field button#lockBtn66.hot{background:#8c2a22f0;border-color:#ffd9b0;color:#fff;transform:scale(1.18)}
 
 #shell #panel.scene35:has(.ink23){width:1128px;max-height:692px;padding:14px 24px 22px}
 #shell #panel.scene35 .ink23{font-size:21px}
@@ -1207,10 +1214,10 @@ body:not(.pad26) #shell #field button#act26[data-key]::after{right:10px;top:-8px
 img.hud26.ch0{filter:hue-rotate(250deg) saturate(1.3)}img.hud26.ch2{filter:hue-rotate(95deg)}img.hud26.ch3{filter:sepia(.7) saturate(.9)}img.hud26.ch4{filter:hue-rotate(170deg) saturate(1.2)}
 .wheelItem26 img.hud26{width:82%;height:82%}.wheelItem26 i.t26{font-size:11px}
 /* 儲物袋：半透明兩欄（左自己、右搜刮），約畫面 65% 寬，看得見後面的秘境；平時只開左欄 */
-#qk26{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:832px;height:520px;z-index:9;display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:14px 16px;
+#qk26{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:880px;height:540px;z-index:9;display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:14px 16px;
  background:rgba(10,14,18,.88);border:1px solid #b8974f88;border-radius:6px;box-shadow:0 10px 40px #0008;color:#e6d6ae;font-family:"Noto Serif CJK TC",serif}
 #qk26[hidden]{display:none}
-#qk26.solo26{width:420px;grid-template-columns:1fr;left:calc(50% - 416px);transform:translateY(-50%)}
+#qk26.solo26{width:420px;grid-template-columns:1fr;left:calc(50% - 440px);transform:translateY(-50%)}
 #qk26 #loot26,#qk26 #pack26{position:static;width:auto;max-height:none;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0;background:none;border:0;box-shadow:none;transform:none}
 #qk26 :is(#loot26,#pack26)[hidden]{display:none}
 #qk26 .body26{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin;scrollbar-color:#b8974f88 #0000}
@@ -1221,26 +1228,26 @@ img.hud26.ch0{filter:hue-rotate(250deg) saturate(1.3)}img.hud26.ch2{filter:hue-r
 #qk26 .hd26{display:flex;align-items:center;gap:8px;writing-mode:horizontal-tb;white-space:nowrap;border-bottom:1px solid #b8974f44;padding-bottom:8px;margin-bottom:6px}
 #qk26 .title26{font:400 24px/1 Brush26,serif;color:#ffe3a0;letter-spacing:3px}
 #qk26 .who26{font-size:15px;color:#f3e2b8;overflow:hidden;text-overflow:ellipsis}#qk26 .who26 small{margin-left:6px;font-size:12px;color:#a89070}
-#qk26 .hd26 .btn26.gold26{margin-left:auto;padding:6px 12px;font-size:14px;letter-spacing:1px}
+#qk26 .hd26 .btn26.gold26{margin-left:auto;padding:11px 18px;font-size:18px;letter-spacing:1px}
 #qk26 .spd26{margin:0 0 4px;font-size:13px;color:#9fe8ff}#qk26 .spd26 small{margin-left:8px;color:#8f8670}#qk26 .red26{color:#ff8a6a}
 /* 人形搜身圖：剪影黑底用 screen 去掉；有東西的部位亮節點，金線拉到「搜身」 */
-#qk26 .sil26{position:relative;height:200px;margin:2px 0 4px}
+#qk26 .sil26{position:relative;height:208px;margin:2px 0 4px}
 #qk26 .sil26 img{position:absolute;left:115px;top:0;width:150px;height:200px;opacity:.95;pointer-events:none}
 #qk26 .node26{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;pointer-events:none}
 #qk26 .node26.off{background:#05070a;opacity:.85}
 #qk26 .node26.on{box-shadow:0 0 0 2px #ffd98a,0 0 14px 4px #ffb84a99;animation:node26 1.2s ease-in-out infinite alternate}
 @keyframes node26{to{box-shadow:0 0 0 2px #ffe9b8,0 0 22px 8px #ffb84acc}}
-#qk26 .lab26{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:92px;height:44px;padding:0 6px;border:1px solid #b8974f88;border-radius:6px;background:rgba(14,18,22,.9);font-size:14px;color:#ffe3a0;overflow:hidden}
-#qk26 .lab26 small{font-size:11px;color:#a89070}
+#qk26 .lab26{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:112px;height:max(64px,calc(38px*var(--u,1)));padding:0 6px;border:1px solid #b8974f88;border-radius:6px;background:rgba(14,18,22,.9);font-size:20px;font-weight:600;color:#ffe3a0;overflow:hidden}
+#qk26 .lab26 small{font-size:13px;font-weight:400;color:#c2ab84}
 #qk26 .lab26.L{left:0}#qk26 .lab26.R{left:270px}
-#qk26 .lab26::before{content:"";position:absolute;top:21px;height:1px;background:#e8c56a99}
-#qk26 .lab26.L::before{left:100%;width:calc(var(--x) - 118px)}
+#qk26 .lab26::before{content:"";position:absolute;top:calc(var(--y) - var(--t));height:1px;background:#e8c56a99}
+#qk26 .lab26.L::before{left:100%;width:calc(var(--x) - 125px)}
 #qk26 .lab26.R::before{right:100%;width:calc(258px - var(--x))}
 #qk26 .lab26.hand{cursor:pointer;border-color:#e8c56a;box-shadow:0 0 8px #e8c56a55}#qk26 .lab26.done{opacity:.55}
 #qk26 .lab26.dig i{position:absolute;left:0;bottom:0;height:3px;width:calc(var(--k)*100%);background:#ffd98a}
 #qk26 .lab26{overflow:visible}
 #qk26 .fog26.seal26{background:repeating-linear-gradient(45deg,#2a0e0e,#2a0e0e 6px,#3a1414 6px,#3a1414 12px);border-color:#c0443a;color:#ffb0a0;box-shadow:inset 0 0 12px #c0443a88;display:flex;flex-direction:column}
-#qk26 .fog26.seal26 small{font-size:10px;color:#e8a090}
+#qk26 .fog26.seal26 small{font-size:13px;color:#e8a090}
 /* 打開時青玉神識波紋從左上掃到右下 */
 #qk26 .grid26{padding-bottom:4px}
 #qk26 #loot26{position:relative;left:auto;top:auto;width:auto;z-index:auto}
@@ -1248,7 +1255,7 @@ img.hud26.ch0{filter:hue-rotate(250deg) saturate(1.3)}img.hud26.ch2{filter:hue-r
 @keyframes scan26{from{background-position:100% 100%}to{background-position:0 0;opacity:0}}
 #qk26 .cap26{font-size:15px;color:#cdbd96}#qk26 .cap26.full26{color:#ff8a6a;font-weight:700}
 #qk26 .purse26{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:14px;color:#e8d4a0}#qk26 .purse26 img{width:28px;height:28px}
-#qk26 .close26{flex:none;width:max(36px,calc(22px*var(--u,1)));height:max(36px,calc(22px*var(--u,1)));font-size:18px;touch-action:none;display:grid;place-items:center;border:1px solid #b8974f88;border-radius:50%;cursor:pointer;color:#e8d4a0}
+#qk26 .close26{flex:none;width:max(46px,calc(30px*var(--u,1)));height:max(46px,calc(30px*var(--u,1)));font-size:22px;touch-action:none;display:grid;place-items:center;border:1px solid #b8974f88;border-radius:50%;cursor:pointer;color:#e8d4a0}
 #qk26 .grid26,#qk26 .mine26{grid-template-columns:repeat(4,1fr)!important;gap:6px}
 #qk26 .cell26{height:84px;border-radius:8px;background:rgba(20,24,28,.85);border:1px solid #b9b4a855;font-size:12px;color:#e6d6ae}
 #qk26 .cell26>:first-child{max-width:42px;max-height:42px}
@@ -1269,7 +1276,8 @@ img.hud26.ch0{filter:hue-rotate(250deg) saturate(1.3)}img.hud26.ch2{filter:hue-r
 #tip26[hidden]{display:none}
 #tip26.g1{border-color:var(--tier1)}#tip26.g2{border-color:var(--tier2)}#tip26.g3{border-color:var(--tier3)}
 #tip26>b{display:block;font-size:16px;color:#ffe3a0;margin-bottom:3px}#tip26 p{margin:4px 0 0}#tip26 .lore26{color:#d7cbb0}
-#tip26 .act26{display:flex;gap:6px;margin-top:8px}#tip26 .btn26{padding:6px 12px;border:1px solid #b8974f88;border-radius:4px;cursor:pointer;color:#e8d4a0}
+#tip26 .act26{display:flex;gap:6px;margin-top:8px}#qk26 .take26{font-size:17px;padding:9px 16px}
+#tip26 .btn26{padding:11px 16px;font-size:15px;border:1px solid #b8974f88;border-radius:4px;cursor:pointer;color:#e8d4a0}
 .grade26{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid #b9b4a888;color:#d9d2c2}
 .grade26.g1{border-color:var(--tier1);color:#e6bd8a}.grade26.g2{border-color:var(--tier2);color:#a9d6ff}.grade26.g3{border-color:var(--tier3);color:#ffdf8a}
 
@@ -1297,7 +1305,7 @@ img.hud26.ch0{filter:hue-rotate(250deg) saturate(1.3)}img.hud26.ch2{filter:hue-r
 .pick26 .bond26{margin:0 0 6px;font-size:13px}.pick26 .bond26.up{color:#5fe3c8}.pick26 .bond26.down{color:#ff8a6a}
 
 #qk26 .sil26.wolf26 img{left:95px;top:34px;width:190px;height:126px}
-#qk26 .lab26.B{left:120px}#qk26 .lab26.B::before{top:auto;bottom:100%;left:46px;width:1px;height:calc(150px - var(--y))}
+#qk26 .lab26.B{left:120px}#qk26 .lab26.B::before{top:auto;bottom:100%;left:46px;width:1px;height:calc(var(--t) - var(--y))}
 
 /* 配招：左邊分類招式、右邊鍵位（bind41.js） */
 #shell #panel.bind41p{width:1060px}
@@ -3351,11 +3359,18 @@ function cycleFocus(g){
  g.focus=3-g.focus
  g.circle.manual=g.time+BAL.circle.lockDelay
 }
+// 自動選敵的比較值，越小越優先：距離、氣血、玩家面向
+function rank66(p,b){
+ const d=dist(p,b),how=typeof s==='undefined'?0:s.touch.pick66
+ if(how===1)return b.h/b.max*900+Math.max(0,d-450)*4
+ if(how===2){const a=Math.atan2(b.y-p.y,b.x-p.x)-(p.bearing||0);return Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))*320+d*.35}
+ return d
+}
 function updateFocus(g){
  if(!g.circle)return
  const p=g.p[0],a=g.p[g.focus],b=g.p[3-g.focus]
  if(!b.h)return
- if(!a.h||(!p.aimMode&&g.time>=g.circle.manual&&!p.charge&&!p.live&&!p.chant&&dist(p,b)+BAL.circle.switchMargin<dist(p,a)))g.focus=3-g.focus
+ if(!a.h||(!p.aimMode&&g.time>=g.circle.manual&&!p.charge&&!p.live&&!p.chant&&rank66(p,b)+BAL.circle.switchMargin<rank66(p,a)))g.focus=3-g.focus
 }
 function hasOpponent(g){return g.p[1].h>0||!!g.p[2]?.h||!!g.wild26} // 秘境大地圖：打倒一隻還有下一隻，靠傳送陣或倒下結束
 function circleInput(g,dt){
@@ -4245,7 +4260,7 @@ for(let j=0;j<6;j++){
   // Slot 6 owns a quick-cast pointer. Releasing it must never cast again.
   finger[e.pointerId]=quick?6:j
   if(j===0){key53='按下';attack26={id:e.pointerId,start:point(e),r:b.getBoundingClientRect().width/2/zoom}
-   if(s.touch.wheel&&!fight.net){const a=attack26;setTimeout(()=>attack26===a&&!a.fired&&compass26(a),150)}}
+   if(!fight.net&&!G.lesson)hold66(attack26,e)}
   if(j===1){
    aim=0;focusSince23=G.time
    b.aimOrigin=point(e)
@@ -4261,7 +4276,7 @@ function release(e){
  if(pinch26&&(pinch26.id===e.pointerId||orbit26?.id===e.pointerId)){pinch26=null;if(orbit26){orbit26.start=orbit26.last||orbit26.start;orbit26.yaw=yaw;orbit26.pitch=pitch26}}
  if(orbit26?.id===e.pointerId){orbit26=null;freeUntil26=performance.now()+1800}
  if(attack26?.id===e.pointerId){key53+='→'+({pointerup:'放開',pointercancel:'被系統取消'}[e.type]||'失去')
-  if(attack26.pick&&fight&&!paused)lockTo26(attack26.pick);if(!attack26.fired)compass26(null);attack26=null}
+  attack26.hold?.end();close66(attack26.lock,e.type==='pointerup');if(!attack26.fired)compass26(null);attack26=null}
  let j=finger[e.pointerId]
  if(j===6){delete finger[e.pointerId];$('k1').classList.remove('on');return}
  if(j!==undefined){
@@ -4610,7 +4625,7 @@ function frame(t){
    G.impact=0;G.heft=1
    if(!fight.spar)strain23(G,p)
    doseTick23(p,step);update(G,step);if(freeCD26())refresh26(p)
-   if(G.attackLock&&!G.p[G.focus]?.h)clearLock26()
+   if(G.attackLock)lockTick66()
    updateFocus(G)
    if(p.h&&hasOpponent(G)){
     p.manual=!auto;p.bot34=auto;combatItems(G,u)
@@ -4711,13 +4726,20 @@ function selectAttack26(e){
  key53='滑動'
  const a=attack26,pos=point(e),dx=pos.x-a.start.x,dy=pos.y-a.start.y,d=Math.hypot(dx,dy)
  if(a.fired)return
- if(!s.touch.wheel){a.pick=d<19?0:dragTarget26(dx,dy);return}
- // 滑動輪盤：死區內連點不誤觸；死區到觸發距離之間挑選鎖定敵人；滑過觸發距離就觸發四方向自訂動作，兩個距離在 slide63.js
+ if(a.lock)return drag66(a,pos)
+ if(!s.touch.wheel){if(d>=s.touch.dead63){open66(a,a.start);drag66(a,pos)}return}
+ // 還沒進選敵：停住夠久才算長按（畫面卡住時計時器會晚到，用手指事件的時間補判）；手指還在動就重新起算
+ const L=e.getCoalescedEvents?.();for(const v of L?.length?L:[e]){ // 掉幀時瀏覽器會把好幾下移動併成一個，逐一看才知道手指何時開始動
+  const at=point(v);if(!a.hold||Math.hypot(at.x-a.last.x,at.y-a.last.y)<=s.touch.dead63*.5)continue
+  if(a.hold.end(v)){open66(a,a.last);return drag66(a,pos)}
+  hold66(a,v)
+ }
+ // 滑動輪盤：死區內連點不誤觸；離開死區浮出羅盤；滑過觸發距離就觸發四方向自訂動作，兩個距離在 slide63.js
  const dir=slideZone63(dx,dy)
- a.pick=dir?dragTarget26(dx,dy):0
+ if(dir&&!compassEl26)compass26(a)
  compassDir26(dir)
- if(!dir||dir==='lock')return
- a.pick=0;a.fired=dir;pressed[0]=false
+ if(!dir||dir==='near')return
+ a.fired=dir;a.hold?.end();pressed[0]=false
  // 快速一滑也看得到：羅盤留 0.35 秒，亮著剛觸發的方向
  if(!compassEl26)compass26(a)
  compassDir26(dir);const el=compassEl26;setTimeout(()=>{if(compassEl26===el)compass26(null)},350)
@@ -4737,45 +4759,19 @@ function infuse26(){
  const el=els.includes(s.yi26?.el)?s.yi26.el:els[0]
  p.m-=10;p.infuse26=el;effect(G,'remedy',p.x,p.y,0,.9,{text:FATE26.els[el]+' · 靈力灌注'})
 }
-// 按住普攻 0.15 秒浮出水墨羅盤，標出四方向與目前指向，方便盲操
+// 普攻一滑動就浮出水墨羅盤，標出四方向與目前指向，方便盲操
 let compassEl26=null
 function compass26(a){
  if(!a||!s.touch.hint63){compassEl26?.remove();compassEl26=null;return}
  compassEl26?.remove()
- const r=$('k0').getBoundingClientRect(),R=r.width*.75,el=compassEl26=document.createElement('div') // 內圈 40%＝鍵半徑 60%（鎖敵小圈），四方向字貼著鍵外緣
+ const r=$('k0').getBoundingClientRect(),R=r.width*.75,el=compassEl26=document.createElement('div') // 四方向字貼著鍵外緣
  el.style.cssText=`position:fixed;left:${r.left+r.width/2-R}px;top:${r.top+r.height/2-R}px;width:${2*R}px;height:${2*R}px;border-radius:50%;pointer-events:none;z-index:30;background:radial-gradient(circle,rgba(20,26,30,.05) 38%,rgba(20,26,30,.42) 40%,rgba(20,26,30,.18) 70%,transparent 72%);color:#f3ead8;font:600 12px/1.2 serif;text-shadow:0 1px 2px #000`
  const at={swU:[50,7],swD:[50,93],swL:[9,50],swR:[91,50]}
- el.innerHTML=Object.entries(at).map(([k,[x,y]])=>`<span data-d="${k}" style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);padding:2px 5px;border-radius:8px;white-space:nowrap">${slideName63(act63(k))}</span>`).join('')+'<span data-d="lock" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;opacity:.75">鎖敵</span>'
+ el.innerHTML=Object.entries(at).map(([k,[x,y]])=>`<span data-d="${k}" style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);padding:2px 5px;border-radius:8px;white-space:nowrap">${slideName63(act63(k))}</span>`).join('')
  document.body.append(el)
 }
 function compassDir26(d){
  compassEl26?.querySelectorAll('span').forEach(x=>x.style.background=x.dataset.d===d?'rgba(214,168,90,.75)':'')
-}
-// 放開時才鎖定（普攻拖曳、鎖定鍵滑動共用）
-function lockTo26(pick){
- if(G.wild26)pick=wildFocus26(pick)
- G.attackLock=true;G.focus=pick;G.p[0].aimMode=1;lockKey.textContent='解鎖'
- if(G.circle)G.circle.manual=G.time+BAL.circle.lockDelay
-}
-// 依拖曳方向挑最接近的敵人（普攻鍵拖曳、鎖定鍵按住滑動共用）
-function dragTarget26(dx,dy){
- if(G.wild26)return wildDrag26(dx,dy)
- const p=G.p[0],base=project(p.x,p.y,p.lift||0)
- let best=-Infinity,index=0
- for(let j=1;j<G.p.length;j++){
-  const q=G.p[j]
-  if(!q.h)continue
-  const b=project(q.x,q.y,q.lift||0),x=b.x-base.x,y=b.y-base.y
-  const score=b.z>0?(dx*x+dy*y)/Math.max(.01,Math.hypot(x,y)):
-   Math.cos(Math.atan2(q.y-p.y,q.x-p.x)-yaw-pi/2-Math.atan2(dy,dx))*Math.hypot(dx,dy)
-  if(score>best){best=score;index=j}
- }
- return index
-}
-function clearLock26(){
- if(!G?.attackLock)return
- G.attackLock=false;G.p[0].aimMode=s.touch.aim
- lockKey.textContent=['軟鎖','鎖敵','自由'][s.touch.aim]
 }
 
 // Pointer distances stay in game coordinates, including the rotated portrait layout.
@@ -5271,7 +5267,7 @@ function draw(dt){
  if(G.wild26)drawWild26()
  if(typeof yiDraw26==='function')yiDraw26()
  if(typeof shenDraw38==='function')shenDraw38()
- if(G.attackLock&&!G.circle&&q.h)circle3(q,72,gold,4,"#ffc45225")
+ drawLock66()
  if(aim!==null&&Object.values(finger).includes(1))aimArrow24(p,q,pickAngle(p,q,aim?aim+yaw+pi/2:0))
  for(let f of G.fx)if(f.type==='array'){
   if(renderer&&f.castId){const w=BAL.spells[3].wind,age=f.life-f.left;zone26(f,BAL.spells[3].radius,age/w,f.team===netIndex,age<w?'劍陣':'',age<w?w-age:null)} // 3D 已有落劍，地面只留簡潔預警圈
@@ -5290,7 +5286,7 @@ function draw(dt){
   if(renderer)combatDecoration(a,i);else actor(a,i)
   if(i!==netIndex&&a.h)warn26(a)
   if(G.circle&&i){
-   if(i===G.focus)circle3(a,74,gold,4,'#ffd47c22')
+   if(i===G.focus&&!G.attackLock)circle3(a,46,'#e9cf9a99',1.3)
    // 有名牌（含境界）時不再疊一行名字
    if(!(a.arts&&!fight.net)){const spot=project(a.x,a.y,198)
    label((i===G.circle.lead?'◆ ':'')+a.title.split(' · ')[1]+(G.ffa?(a.enemy?' ↔ 道友':' → 你'):''),spot.x,spot.y,17,i===G.focus?gold:'#fff7ea')}
@@ -17795,12 +17791,12 @@ const touchOptions=[
  ['stopImpact','命中停頓',['關閉','輕微','原有']],
  ['follow','飛行高度',['手動','跟隨空中目標']],
  ['charge','重擊方式',['長按蓄力','點按蓄滿']],
- ['wheel','普攻鍵滑動',['傳統（拖曳挑敵）','滑動輪盤']],
+ ['wheel','普攻鍵滑動',['直接拖曳選敵','快滑出招 · 長按選敵']],
  ...[['swU','輪盤上滑'],['swD','輪盤下滑'],['swL','輪盤左滑'],['swR','輪盤右滑']].map(([k,t])=>[k,t,SWIPE26.map(a=>a[0])]),
  ['quick','劍訣施放',['拖曳瞄準','按下即放']],
  ['left','慣用手',['右手出招','左手出招']],['size','戰鬥按鍵',['小','標準','大']],
  ['place','按鍵位置',['靠外','內移','上移']],['fade','按鍵透明度',['不透明','半透','淡化']],
- ['aim','輔助瞄準',['軟鎖','鎖敵','自由']],['shake','鏡頭震動',['關','輕','完整']],['hud','血條大小',['小','標準','大']],['buzz','觸覺回饋',['關','開']]
+ ['aim','輔助瞄準',['軟鎖','鎖敵','自由']],['pick66','自動選敵',['距離最近','氣血最低','面向優先']],['aid66','鎖定輔助',['關','開']],['shake','鏡頭震動',['關','輕','完整']],['hud','血條大小',['小','標準','大']],['buzz','觸覺回饋',['關','開']]
 ]
 function touchPage(){
  page=32
@@ -17883,19 +17879,18 @@ let lockDrag26=null
 lockKey.onpointerdown=e=>{
  if(!fight||paused||fight.net||e.button!==0)return
  e.preventDefault();lockKey.setPointerCapture(e.pointerId)
- lockDrag26={id:e.pointerId,start:point(e),pick:0}
+ lockDrag26={id:e.pointerId,lock:{o:point(e),dx:0,dy:0,pick:0,r:lockKey.offsetWidth/2}}
 }
 lockKey.onpointermove=e=>{
  const t=lockDrag26;if(t?.id!==e.pointerId||!fight)return
- const v=point(e),dx=v.x-t.start.x,dy=v.y-t.start.y
- t.pick=Math.hypot(dx,dy)*sens63('lock63')<19?0:dragTarget26(dx,dy)
+ drag66(t,point(e))
 }
 lockKey.onpointerup=e=>{
  const t=lockDrag26;if(t?.id!==e.pointerId)return
  lockDrag26=null
  if(!fight||paused)return
- if(!t.pick)return toggleLock26()
- lockTo26(t.pick)
+ if(!t.lock.moved)return toggleLock26()
+ close66(t.lock,true)
 }
 lockKey.onpointercancel=lockKey.onlostpointercapture=e=>{if(lockDrag26?.id===e.pointerId)lockDrag26=null}
 lockKey.onclick=e=>{if(!e.detail&&fight&&!paused&&!fight.net)toggleLock26()}
@@ -17964,7 +17959,7 @@ supportKey.onpointermove=e=>{
 supportKey.onpointerup=e=>{
  const t=supportHold24;if(t?.id!==e.pointerId)return
  supportHold24=null
- if(!t.cancel&&fight&&!paused){if(t.pick){G.focus=G.wild26?wildFocus26(t.pick):t.pick;if(G.circle)G.circle.manual=G.time+BAL.circle.lockDelay}taps|=128}
+ if(!t.cancel&&fight&&!paused){if(t.pick&&G.attackLock)lockTo26(t.pick);else if(t.pick){G.focus=G.wild26?wildFocus26(t.pick):t.pick;if(G.circle)G.circle.manual=G.time+BAL.circle.lockDelay}taps|=128}
 }
 supportKey.onpointercancel=supportKey.onlostpointercapture=e=>{if(supportHold24?.id===e.pointerId)supportHold24=null}
 let heldRune=0
@@ -18453,8 +18448,6 @@ function markOrders(){
   let dragging=false,hot=false
   if(Object.values(finger).includes(1)){dragging=true;if(aim===null)hot=true}
   for(const t of pointers23.values())if(t.id==='k5'&&!t.mode){dragging=true;if(t.cancel)hot=true}
-  const pick26=lockDrag26?.pick||attack26?.pick
-  if(pick26){const q=wildPick26(pick26)||G.p[pick26];circle3(q,84,'#ff5a4a',5,'#ff3a2a30');path([project(caster.x,caster.y),project(q.x,q.y)],'#ff6a5a90',3);label('放開鎖定',640,300,20,'#ffb3a8')}
   if(supportHold24){
    dragging=true;if(supportHold24.cancel)hot=true
    else{
@@ -19047,6 +19040,12 @@ function bodyFor26(f){
  if(!f.body){f.body=wildBody(f.x,s.lv+(f.lv||0),f.kind);f.body.y=f.y;f.body.rim=G.rim;if(f.sort){f.body.sort51=f.sort;f.body.h=f.body.max=Math.round(f.body.max*(BEAST51[f.sort].hp||1))}}
  return f.body
 }
+// 交手中的敵人裡，照玩家選的自動選敵方式挑
+function bestFoe66(p){
+ let best=-1,low=Infinity
+ wildRun26().foes.forEach((f,i)=>{if(f.dead||f.ally||!f.engaged)return;const r=rank66(p,f.body);if(r<low){low=r;best=i}})
+ return best
+}
 // 換主目標：G.p[1] 換成這隻，ai 換成牠自己的
 function swapFoe26(i){
  const W26=wildRun26();if(i<0||i===W26.active)return
@@ -19081,10 +19080,10 @@ function wildStep26(dt){
   if(!(W26.told>G.time)){W26.told=G.time+2;battleNotice(f.name+' 退回巢穴')}
  }
  // 主目標：目前那隻倒下或脫戰就換最近交手的；你沒在出招時，另一隻明顯更近也換過去
- const cur=W26.foes[W26.active],near=nearestFoe26(p,Infinity,true)
+ const cur=W26.foes[W26.active],near=G.attackLock&&!cur.dead?W26.active:bestFoe66(p) // 手動鎖定中不自動換人
  if(near>=0&&near!==W26.active){
-  const idle=!p.charge&&!p.live&&!p.chant&&!G.attackLock,o=W26.foes[near].body,c0=bodyOf26(cur)
-  if(cur.dead||!cur.engaged||idle&&Math.hypot(c0.x-p.x,c0.y-p.y)>Math.hypot(o.x-p.x,o.y-p.y)+150)swapFoe26(near)
+  const idle=!p.charge&&!p.live&&!p.chant,o=W26.foes[near].body,c0=bodyOf26(cur)
+  if(cur.dead||!cur.engaged||idle&&rank66(p,c0)>rank66(p,o)+150)swapFoe26(near)
  }else if(near<0){ // 都沒交手：主目標跟著最近的走（可以主動對修士出手）
   const n=nearestFoe26(p,Infinity,false),o=W26.foes[n]?.body,c0=bodyOf26(cur)
   if(cur.dead||o&&!p.charge&&!p.live&&Math.hypot(c0.x-p.x,c0.y-p.y)>Math.hypot(o.x-p.x,o.y-p.y)+150)swapFoe26(n)
@@ -19155,12 +19154,12 @@ function wildAction26(){
  // 腳邊最近的一件：靈草靈礦要讀條採，丹藥妖丹寶物按了就拾取（不想要可以不撿）
  let o=null,d=WILD26.pick
  for(const v of W26.loot){const r=Math.hypot(v.x-p.x,v.y-p.y);if(!v.got&&(!v.hidden||v.seen)&&r<d){d=r;o=v}}
- if(!o)return talkAction26()||mediAction36()
+ if(!o)return talkAction26()||mediAction36()||(W26.loot.some(v=>v.got&&v.corpse&&Math.hypot(v.x-p.x,v.y-p.y)<WILD26.pick)?{text:'已搜刮',off:true}:null)
  const name=(o.name||itemTitles[o.k])+(o.n>1?' ×'+o.n:'')
  if(!ripe26(o))return {text:name+' · 靈潮時成熟',off:true}
  if(o.k==='wall26'&&yiWallOff26(o))return yiWallOff26(o)
  if(guardAlive26(o))return {text:W26.foes.some(f=>f.pack===o.pack&&f.kind==='boss')?'妖王守護中':'守護獸在側',off:true}
- return o.gather?{text:(o.verb||(o.k==='vault'?'破禁 ':o.k==='gem'?'開採 ':o.k==='bones43'?'察看 ':'採集 '))+name,o}:{text:(o.items?'搜刮 ':'拾取 ')+name,o,take:true}
+ return o.gather?{text:(o.verb||(o.k==='vault'?'破禁 ':o.k==='gem'?'開採 ':o.k==='bones43'?'查看 ':'採集 '))+name,o}:{text:(o.beast26?'搜身 ':o.items?'搜刮 ':'拾取 ')+name,o,take:true}
 }
 function wildAct26(){
  if(!fight?.wild26||paused||G.finish)return
@@ -19404,17 +19403,6 @@ function wildCleave26(g,p,w,dmg){
 }
 // 按住普攻拖曳選目標：秘境裡的候選是所有交手中的妖獸，編號用 100+妖獸序號
 const wildPick26=j=>j>=100?wildRun26()?.foes[j-100]?.body:null
-function wildDrag26(dx,dy){
- const W26=wildRun26(),p=G.p[0],base=project(p.x,p.y)
- let best=-Infinity,index=0
- W26.foes.forEach((f,i)=>{
-  if(!f.engaged||f.dead)return
-  const b=project(f.body.x,f.body.y),x=b.x-base.x,y=b.y-base.y
-  const score=b.z>0?(dx*x+dy*y)/Math.max(.01,Math.hypot(x,y)):Math.cos(Math.atan2(f.body.y-p.y,f.body.x-p.x)-yaw-pi/2-Math.atan2(dy,dx))*Math.hypot(dx,dy)
-  if(score>best){best=score;index=100+i}
- })
- return index
-}
 // 選定後換成主目標，回傳戰鬥用的索引 1
 function wildFocus26(j){if(j>=100){swapFoe26(j-100);return 1}return j}
 
@@ -21123,13 +21111,13 @@ function cell26(v,sec,i,fog){
 }
 // 人形搜身圖：剪影上有東西的部位才亮節點，金線拉到旁邊的「搜身」
 function sil26(o,S){
- const beast=o.beast26,pos=beast?[[121,88,'L',67],[166,85,'B',150],[209,63,'R',42]]:[[160,94,'L',72],[191,62,'R',26],[196,96,'R',84],[175,174,'L',140]]
+ const beast=o.beast26,pos=beast?[[121,88,'L',56],[166,85,'B',136],[209,63,'R',28]]:[[160,94,'L',56],[191,62,'R',16],[196,96,'R',92],[175,174,'L',134]]
  let h='<div class="sil26'+(beast?' wolf26':'')+'">'+(typeof hudImg26==='function'?'<img src="'+hudImg26(beast?'wolf':'sil')+'" alt="">':'')
  pos.forEach(([x,y,side,top],k)=>{
   const items=o.body.filter(v=>part26(v)===k),left=items.filter(v=>!v.seen).length+(k===2&&!o.waist26&&!beast?1:0)
   if((k!==2||beast)&&!items.length){h+='<i class="node26 off" style="left:'+x+'px;top:'+y+'px"></i>';return}
   const dig=S.dig?.part===k,txt=dig?'<i style="--k:0"></i>摸索中':left?'搜身':k===2?'已解下':'已摸過'
-  h+='<i class="node26'+(left?' on':'')+'" style="left:'+x+'px;top:'+y+'px"></i><span class="lab26 '+side+(dig?' dig':left?' hand':' done')+'" style="top:'+top+'px;--x:'+x+'px;--y:'+y+'px"'+(left&&!dig?' data-tap="lootDig26,'+k+'"':'')+'><small>'+(beast?LOOT26.beastParts:LOOT26.parts)[k]+'</small>'+txt+'</span>'
+  h+='<i class="node26'+(left?' on':'')+'" style="left:'+x+'px;top:'+y+'px"></i><span class="lab26 '+side+(dig?' dig':left?' hand':' done')+'" style="top:'+top+'px;--t:'+top+'px;--x:'+x+'px;--y:'+y+'px"'+(left&&!dig?' data-tap="lootDig26,'+k+'"':'')+'><small>'+(beast?LOOT26.beastParts:LOOT26.parts)[k]+'</small>'+txt+'</span>'
  })
  return h+'</div>'
 }
@@ -21145,7 +21133,7 @@ function lootDraw26(){
  const o=S.o,open=bagsOpen26(o),all=bags26(o).flatMap(b=>b.items),cur=open&&all.find(x=>!x.seen&&!x.seal26)
  loot26.hidden=false
  const n=glance26(),seal=all.filter(v=>v.seal26).length,dark=all.filter(v=>!v.seen&&!v.seal26).length,sense=canScan26()?'神識':'靈覺'
- const head='<div class="hd26"><b class="title26">搜刮</b><span class="who26">'+o.name+(o.origin?'<small>'+o.origin.look+'</small>':'')+'</span>'+
+ const head='<div class="hd26"><b class="title26">'+(o.beast26?'搜身':'搜刮')+'</b><span class="who26">'+o.name+(o.origin?'<small>'+o.origin.look+'</small>':'')+'</span>'+
   (o.got?'':'<span class="btn26 gold26" onpointerdown="lootAll26()">全部拾取'+(mobileGPU?'':'（F）')+'</span>')+'<span class="close26" role="button" aria-label="關閉" onpointerdown="qkClose26()">✕</span></div>'+
   '<p class="spd26">'+(o.got?'已搜空，東西都收進儲物袋了':sense+'覆蓋：前 '+n+' 格直視（'+realms[Math.min(2,floor(s.lv/9))]+'）'+(open&&dark?'｜剩 '+dark+' 格需翻找':'')+(seal?'｜<b class="red26">禁制 '+seal+' 格</b>':'')+'<small>翻找速度 ×'+senseSpd26().toFixed(1)+'</small>')+'</p>'
  let h=''
@@ -23871,18 +23859,21 @@ function beastTick51(dt){
 }
 function drawPools51(){for(const o of fight.pools51||[]){const left=o.until-G.time;circle3(o,o.r,'#a6d45a'+(left<1.5?'55':'aa'),2,'#5d7f1f'+(left<1.5?'33':'66'));const v=project(o.x,o.y,10);if(v.z>=48)label('毒沼',v.x,v.y,14,'#d5f09a')}}
 // ── 招式的 3D 特效：岩刺、光束與長舌、殘影；播完就拆 ──
+// 材質沒有貼圖，拆的時候不 dispose：著色程式會跟著釋放，下次出招又要重編，當場卡 5～19 毫秒
+let rock51=null
+const rockMat51=()=>rock51??=new T.MeshStandardMaterial({color:'#8b8576',roughness:.9,flatShading:true})
 const fxLive51=[]
 function fx51(life,step,...meshes){const g=group(ring3,0,0,0);g.add(...meshes);fxLive51.push({g,life,step,at:G.time,of:G});step(g,0)}
 function beastFx51(){
  for(let i=fxLive51.length;i--;){
   const f=fxLive51[i],u=(G.time-f.at)/f.life
   if(f.of===G&&u<1){f.step(f.g,u);continue}
-  ring3.remove(f.g);f.g.traverse(m=>m.material?.dispose());fxLive51.splice(i,1)
+  ring3.remove(f.g);fxLive51.splice(i,1)
  }
 }
 function spikeFx51(spots){
  if(!renderer)return
- const m=new T.MeshStandardMaterial({color:'#8b8576',roughness:.9,flatShading:true})
+ const m=rockMat51()
  fx51(.9,(g,u)=>g.scale.y=Math.max(.01,Math.min(1,u*9)*(1-Math.max(0,u-.6)*2.5)),...spots.flatMap((o,i)=>[0,1,2].map(j=>{
   const a=i*1.7+j*2.1,c=new T.Mesh(cone26,m),h=j?.75:1.35;c.position.set(atX(o.x)+cs(a)*j*.22,h/2,atZ(o.y)+sn(a)*j*.22);c.scale.set(.24,h,.24);c.rotation.z=cs(a)*.25;return c})))
 }
@@ -24379,13 +24370,29 @@ function offItems57(){
  return [[-1,'','不帶副手 · 專精','一器入道：熟練快兩成、意境易悟三成，造詣越深傷害越高；卸勢、閃避、破防後能「看破」，下一擊更重更削韌',now<0],
   ...forms6.map((f,i)=>[i,bindWeapon41(i),f.name,WU57.list[i].role+' · '+WU57.kinName[stageOff57(w,i)]+' · 心得 '+kin57(w,i)+(WU57.kin[kinLv57(kin57(w,i))+1]?' / '+WU57.kin[kinLv57(kin57(w,i))+1]:'')+' · '+WU57.pace[pace57(w,i)][0]+' · '+(i===now?linkText57(w,i):'切入「'+WU57.list[i].in[0]+'」，最合'+WU57.list[i].in[3].map(k=>WU57.kinds[k][0]).join('、')),i===now,own63(i)?0:armFee63(i),!own63(i)]).filter(o=>o[0]!==w)]
 }
-// 副手模型先在第一幀掛上手畫一次，換過去時才不會頓
+// 這一場會出現的兵器（自己主副手、眼前對手、秘境修士）先在第一幀掛上手畫一次，連影子：等第一次看到才編譯著色程式，會當場卡 15～20 毫秒
+// 只備這一場用得到的，不載入全部兵器；秘境待會才進場的修士一起備好；人數變了才再看一次。場景裡已經擺好、還沒進過鏡頭的東西也一併編好（開場與樹石載完各一次）
 const warmed57=new Set
+let warmAt66=null,warmN66=0,warmMap66=''
+function compile66(){
+ const odd=[];ring3.traverse(o=>{if(o.isGroup&&o.material){odd.push([o,o.material]);o.material=undefined}}) // 飛劍特效的群組借放了材質，沒有網格，three 編譯時會出錯
+ const rock=new T.Mesh(cone26,rockMat51());ring3.add(rock) // 妖獸岩刺：出招才會加進場景
+ try{renderer.compile(ring3,lens)}finally{ring3.remove(rock);for(const [o,m] of odd)o.material=m}
+}
 function warmOff57(){
- for(const p of G.p)if(p.off57>=0&&!warmed57.has(p.off57)){
-  warmed57.add(p.off57);const h=arenaHero.held
-  equipShape(arenaHero,p.off57);renderer.render(ring3,lens);equipShape(arenaHero,h)
+ const map=G.wild26?(wildRun26().vale?'谷':'荒')+!!grove48.ready:'';if(map&&map!==warmMap66){warmMap66=map;compile66()}
+ const W26=G.wild26&&wildRun26(),n=W26?W26.foes.length+(W26.pending?.5:0):G.p.length;if(warmAt66===G&&warmN66===n)return
+ const late=warmAt66===G&&warmN66%1;warmAt66=G;warmN66=n
+ const want=new Set;for(const b of [...G.p,...(W26?[...W26.foes.map(f=>f.body),...W26.pending||[]]:[])])if(b)for(const w of [b.style,b.off57])if(w>=0&&!warmed57.has(w))want.add(w)
+ if(!want.size)return
+ const h=arenaHero.held,shown=arenaHero.root.visible;arenaHero.root.visible=true
+ for(const w of want){
+  warmed57.add(w);equipShape(arenaHero,w)
+  if(late){renderer.compile(arenaHero.root,lens,ring3);continue} // 打到一半才進場的人的副手：只編譯，不多畫一次場景
+  const hid=[];arenaHero.root.traverse(o=>{if(!o.visible&&/63$/.test(o.name)){hid.push(o);o.visible=true}}) // 傘、扇：收著與撐開都畫
+  renderer.shadowMap.needsUpdate=true;renderer.render(ring3,lens);for(const o of hid)o.visible=false
  }
+ equipShape(arenaHero,h);arenaHero.root.visible=shown;if(!late)renderer.shadowMap.needsUpdate=true
 }
 
 // 兵器所有權（使用者 2026-12-23）：創角一把，其餘在坊市或傳功堂用靈石買；沒買的也能在傳功堂免費試招。
@@ -24445,7 +24452,7 @@ function trialPage64(){
  const line=(t,k,L,note='')=>'<h3>'+t+(note?'　<small>'+note+'</small>':'')+'</h3><div class="caseTabs">'+L.map(([v,n])=>btn(n,"pick64('"+k+"',"+v+")",c64[k]===v?'chosen':'')).join('')+'</div>'
  const num=L=>L.map((n,i)=>[i,n]),arts=weaponArts26[c64.arm].map(i=>formsBook[i][0]).join('、'),man=T.foes[c64.foe][1]==='man'
  const books=g=>[[null,'不修'],...paths29.book.map((b,i)=>[i,b[0]]).filter(([i])=>paths29.group[i]===g)]
- show('自由試招','<div class="schoolLead"><b>全部已實裝的招式都能用</b><span>不用擁有、不漲熟練、不花東西，打完一切照舊</span>'+(fight?btn('繼續','resume()','btn'):btn('返回傳功堂','academy(2)','btn'))+btn(fight?'照新設定重開':'開始試招','trialGo64()',prime)+'</div>'+
+ show('自由試招','<div class="schoolLead"><b>全部已實裝的招式都能用</b><span>不用擁有、不漲熟練、不花東西，打完一切照舊</span>'+(fight?btn('繼續','resume()','btn'):btn('返回傳功堂','academy(2)','btn'))+btn(fight?'照新設定重開':'開始試招','trialGo64()',prime)+btn('鎖定練習 · 五名修士','lockDrill66()','btn')+'</div>'+
   line('兵器','arm',forms6.map((w,i)=>[i,w.name]),arts)+
   line('副手（易武）','off',[[-1,'不帶'],...forms6.map((w,i)=>[i,w.name]).filter(([i])=>i!==c64.arm)])+
   line('術法','art',universal26.map(i=>[i,formsBook[i][0]]))+
@@ -24644,7 +24651,7 @@ function artBook63(i){
 
 // 普攻四方向滑招的看得見的回饋，與各自獨立的操作靈敏度（使用者 2026-12-23）
 // 手勢判定成功（認出方向）和招式施展成功（真的出手）分開顯示：先亮招名，出手了才轉金色；沒出手寫原因
-const SENS63={cast63:['術法瞄準靈敏度',50,250,140,'%'],wheel63:['普攻輪盤靈敏度',50,200,100,'%'],trig63:['滑招觸發距離',24,72,40,''],dead63:['輪盤死區',6,30,16,''],lock63:['鎖敵切換靈敏度',50,200,100,'%'],assist63:['輔助瞄準強度',0,100,50,'%']}
+const SENS63={cast63:['術法瞄準靈敏度',50,250,140,'%'],wheel63:['普攻輪盤靈敏度',50,200,100,'%'],trig63:['滑招觸發距離',24,72,40,''],dead63:['手勢死區',6,30,16,''],hold66:['長按選敵時間',120,500,200,' 毫秒'],lock63:['鎖定拖曳靈敏度',50,200,100,'%'],assist63:['輔助瞄準強度',0,100,50,'%']}
 for(const k in SENS63)s.touch[k]??=SENS63[k][3]
 s.touch.hint63??=1
 const sens63=k=>s.touch[k]/100
@@ -24652,7 +24659,7 @@ const sens63=k=>s.touch[k]/100
 function slideZone63(dx,dy){
  const d=Math.hypot(dx,dy)*sens63('wheel63'),dead=Math.min(s.touch.dead63,s.touch.trig63-6)
  if(d<dead)return null
- if(d<s.touch.trig63)return 'lock'
+ if(d<s.touch.trig63)return 'near'
  return Math.abs(dx)>Math.abs(dy)?(dx>0?'swR':'swL'):(dy>0?'swD':'swU')
 }
 // 絕學落點離自己多遠：手指位移換世界距離
@@ -24714,7 +24721,7 @@ function sensPage63(){
  const row=([k,[name,min,max,,unit]])=>'<label class="sens63"><b>'+name+'</b><input type="range" aria-label="'+name+'" min="'+min+'" max="'+max+'" value="'+s.touch[k]+'" oninput="setSens63(\''+k+'\',+this.value,this)"><output>'+s.touch[k]+unit+'</output></label>'
  show('瞄準與滑招手感','<div class="feel63"><div>'+Object.entries(SENS63).map(row).join('')+
   '<div class="touchRow"><b>滑招提示</b><div class="controlOptions">'+['關閉','顯示'].map((n,i)=>btn(n,'s.touch.hint63='+i+';save();sensPage63()',s.touch.hint63===i?'chosen':'')).join('')+'</div></div></div>'+
-  '<div id="try63"><i data-try="k5">術法</i><i data-try="k0">普攻</i><canvas width="360" height="300"></canvas><p>在這裡試：按住「普攻」往四方滑，或按住「術法」拖曳瞄準</p></div></div>'+
+  '<div id="try63"><i data-try="k5">術法</i><i data-try="k0">普攻</i><canvas width="360" height="300"></canvas><p>在這裡試：「普攻」往四方快滑出招、按住不動進選敵；「術法」按住拖曳瞄準</p></div></div>'+
   '<div class="grid">'+btn('恢復預設','for(const k in SENS63)s.touch[k]=SENS63[k][3];s.touch.hint63=1;save();sensPage63()')+btn('返回','touchPage()')+'</div>')
  tryPad63()
 }
@@ -24737,16 +24744,179 @@ function tryPad63(){
   for(const [k,x,y] of [['swU',180,20],['swD',180,280],['swL',46,150],['swR',314,150]]){const on=(t?.fired||z)===k;q.fillStyle=on?'#ffd57e':'#cdbf9f';q.fillText(slideName63(act63(k)),x,y)}
   if(t){q.fillStyle='#8fe3d2';q.beginPath();q.arc(180+dx,150+dy,7,0,7);q.fill()}
  }
- box.onpointerdown=e=>{const id63=e.target.dataset?.try;if(!id63)return;e.preventDefault();e.stopPropagation();box.setPointerCapture(e.pointerId);t={id:e.pointerId,id63,o:local(e)};draw()}
+ const hold=()=>{const u=t;u.hold=setTimeout(()=>{if(t===u&&!u.fired){u.lock=true;say.textContent='長按成立：進入選敵，往敵人的方向拖'}},s.touch.hold66)}
+ box.onpointerdown=e=>{const id63=e.target.dataset?.try;if(!id63)return;e.preventDefault();e.stopPropagation();box.setPointerCapture(e.pointerId);t={id:e.pointerId,id63,o:local(e),dx:0,dy:0};if(id63==='k0')hold();draw()}
  box.onpointermove=e=>{
   if(t?.id!==e.pointerId)return
   const v=local(e),dx=v.x-t.o.x,dy=v.y-t.o.y
-  if(t.id63==='k0'&&!t.fired){const z=slideZone63(dx,dy);if(z&&z!=='lock'){t.fired=z;say.textContent='觸發：'+slideName63(act63(z))}else say.textContent=z?'鎖敵範圍（放開＝鎖定）':'死區（放開＝普攻）'}
+  if(t.id63==='k0'&&!t.fired){
+   if(!t.lock&&Math.hypot(dx-t.dx,dy-t.dy)>s.touch.dead63*.5){t.dx=dx;t.dy=dy;clearTimeout(t.hold);hold()}
+   const z=t.lock?null:slideZone63(dx,dy);if(z&&z!=='near'){t.fired=z;clearTimeout(t.hold);say.textContent='觸發：'+slideName63(act63(z))}else say.textContent=t.lock?'選敵中：往敵人的方向拖，放開＝鎖定':z?'還沒到觸發距離':'死區（放開＝普攻）'}
   if(t.id63==='k5')say.textContent='落點 '+Math.round(castReach63(Math.hypot(dx,dy))/10.4)+'% 射程'
   draw(dx,dy)
  }
- box.onpointerup=box.onpointercancel=()=>{t=null;draw()}
+ box.onpointerup=box.onpointercancel=()=>{clearTimeout(t?.hold);t=null;draw()}
  draw()
+}
+
+// 普攻長按選敵與手動鎖定（使用者 2026-12-24 規格）：快滑＝兵器招式；按住不動一小段時間＝選敵，拖向誰選誰，放開才鎖定。
+// 選敵中拖到普攻鍵旁的小圈＝取消這次切換（原本的鎖定留著）；平時那個位置是「解鎖」，點一下解除。
+const LOCK66={
+ cone:[.3,.72],near:.3,stick:.14,      // 偏離拖曳方向多少弧度內才算（輔助關／開）；拖短選近、拖長選遠的比重；已選的人多一點黏性
+ dead:.28,reach:1.7,                   // 死區、拖到底：普攻鍵半徑的倍數，大鍵小鍵、手機平板手感一致
+ every:.2,lose:4,out:1.9               // 幾秒重看一次視線；看不見幾秒後解除；交手中的敵人看得遠多少倍
+}
+s.touch.aid66??=1;s.touch.pick66??=0
+let lock66=null // {f:秘境的那個人, q:身體, x,y:最後看見的位置, t:最後看見的時間, next, sees, from:連線淡出}
+let near66={g:null,t:0,list:[]}
+const live66=()=>attack26?.lock||lockDrag26?.lock||null
+// 看得見才能選、才跟得住：盟友、倒下、隱去身形、隔著山石、超出視野的都不算
+function sees66(f,q){
+ if(!q.h||q.hidden||q.concealed)return false
+ if(!f)return true
+ const p=G.p[0]
+ return !f.dead&&!f.ally&&Math.hypot(q.x-p.x,q.y-p.y)<eyeRange26()*(f.engaged?LOCK66.out:1)&&clear65(p,q)
+}
+// 可選的敵人，編號同 wildPick26：秘境 100＋序號，其餘是 G.p 的索引。0.2 秒才重算一次，不每幀掃全場
+function foes66(){
+ const c=near66;if(c.g===G&&G.time>=c.t&&G.time-c.t<LOCK66.every)return c.list
+ near66={g:G,t:G.time,list:[]}
+ if(G.wild26)wildRun26().foes.forEach((f,i)=>{if(sees66(f,f.body||{x:f.x,y:f.y,h:1}))near66.list.push({i:100+i,q:bodyOf26(f),name:f.name})})
+ else for(let i=1;i<G.p.length;i++)if(sees66(null,G.p[i]))near66.list.push({i,q:G.p[i],name:G.p[i].title?.split(' · ')[1]||fight.name})
+ return near66.list
+}
+// 依拖曳方向挑人：那個方向沒人就回 0，不會改挑別的方向
+function dragTarget26(dx,dy,reach=0,was=0){
+ const p=G.p[0],base=project(p.x,p.y,p.lift||0),to=Math.atan2(dy,dx),L=foes66(),cone=LOCK66.cone[s.touch.aid66]
+ const far=Math.max(1,...L.map(o=>dist(p,o.q)))
+ let best=Infinity,pick=0
+ for(const o of L){
+  const q=o.q,b=project(q.x,q.y,q.lift||0)
+  const at=b.z>0?Math.atan2(b.y-base.y,b.x-base.x):Math.atan2(q.y-p.y,q.x-p.x)-yaw-pi/2
+  const off=Math.abs(Math.atan2(Math.sin(at-to),Math.cos(at-to)));if(off>cone)continue
+  const score=off+(reach?Math.abs(dist(p,q)/far-reach)*LOCK66.near:0)-(o.i===was?LOCK66.stick:0)
+  if(score<best){best=score;pick=o.i}
+ }
+ return pick
+}
+const name66=i=>foes66().find(o=>o.i===i)?.name||''
+// ── 手勢 ──
+// 手指停住才起算；一直在動就一直重算，慢滑也不會被當成長按
+function hold66(a,e){a.last=point(e);a.hold=hold62(e,s.touch.hold66,()=>{if(attack26===a&&!a.fired&&!a.lock&&fight&&!paused)open66(a,a.last)})}
+function open66(a,o){
+ a.hold?.end();a.hold=null;compass26(null)
+ a.lock={o,dx:0,dy:0,pick:0,cancel:false,moved:false,r:a.r};spot66();buzz(8)
+}
+function drag66(a,pos){
+ const L=a.lock,k=sens63('lock63'),r=L.r||69;L.dx=pos.x-L.o.x;L.dy=pos.y-L.o.y
+ const d=Math.hypot(L.dx,L.dy)*k
+ if(!L.moved&&d<r*LOCK66.dead)return
+ if(!L.moved){L.moved=true;if(a===attack26){pressed[0]=false;taps&=~1;if(G.p[0].queue===1)G.p[0].queue=0}} // 開始挑人就停手，挑完不會多砍一刀
+ L.cancel=a===attack26&&Math.hypot(pos.x-spot66.x,pos.y-spot66.y)<spot66.hit
+ L.near=d<r*LOCK66.dead;aim66(L)
+}
+function aim66(L){
+ L.pick=L.cancel||L.near?0:dragTarget26(L.dx,L.dy,Math.min(1,Math.hypot(L.dx,L.dy)*sens63('lock63')/((L.r||69)*LOCK66.reach)),L.pick)
+ const held=G.attackLock&&lock66?.name
+ slide63=null;slideShow63(L.cancel?held?'取消切換 · 仍鎖定 '+held:'取消':L.pick?'選定 · '+name66(L.pick):'未選中',L.cancel?'fail':L.pick?'done':'wait');button66()
+}
+// 放開：選到人才鎖定；取消、沒選到、系統收走手指都維持原樣
+function close66(L,ok){
+ if(!L?.moved)return
+ if(ok&&L.pick&&fight&&!paused)lockTo26(L.pick)
+ slide63={at:G?.time||0,end:(G?.time||0)+.7};if(!ok||!L.pick&&!L.cancel)slideEl63.hidden=true
+}
+// 傳功堂自由試招：五名會走動還手的修士，不受傷，專練選敵與切換
+function lockDrill66(){Object.assign(c64,{foe:1,n:5,act:2,skill:1,foeRealm:c64.realm});c64.opt.safe=true;trialGo64()}
+// ── 鎖定狀態 ──
+function lockTo26(pick){
+ const o=foes66().find(v=>v.i===pick);if(!o)return
+ const f=G.wild26?wildRun26().foes[pick-100]:null
+ if(G.wild26)pick=wildFocus26(pick)
+ G.attackLock=true;G.focus=pick;G.p[0].aimMode=1;lockKey.textContent='解鎖'
+ if(G.circle)G.circle.manual=G.time+BAL.circle.lockDelay
+ const q=G.p[pick];lock66={f,q,name:o.name,x:q.x,y:q.y,t:G.time,next:0,sees:true,from:G.time};near66.g=null
+}
+function clearLock26(){
+ if(!G?.attackLock)return
+ G.attackLock=false;G.p[0].aimMode=s.touch.aim;lock66=null
+ lockKey.textContent=['軟鎖','鎖敵','自由'][s.touch.aim]
+}
+// 每步：倒下、離場、變成盟友、太久看不見才解除；別人靠近或別的事件換了主目標，都換回來
+function lockTick66(){
+ const L=lock66;if(!L)return void(G.p[G.focus]?.h||clearLock26())
+ const W26=L.f&&wildRun26()
+ if(!L.f&&G.p[G.focus]!==L.q&&L.q.h&&G.p.includes(L.q))Object.assign(L,{q:G.p[G.focus],next:0,t:G.time,name:G.p[G.focus].title?.split(' · ')[1]||fight.name}) // 自己按了換敵
+ if(!L.q.h||(L.f?L.f.dead||L.f.ally||!W26?.foes.includes(L.f):!G.p.includes(L.q)))return clearLock26()
+ if(L.f&&W26.foes[W26.active]!==L.f)swapFoe26(W26.foes.indexOf(L.f))
+ if(G.time>=L.next){L.next=G.time+LOCK66.every;L.sees=sees66(L.f,L.q)}
+ if(L.sees){L.x=L.q.x;L.y=L.q.y;L.t=G.time}
+ else if(G.time-L.t>LOCK66.lose){battleNotice('失去 '+L.name+' 的蹤影 · 鎖定解除');clearLock26()}
+}
+// ── 普攻鍵旁的小圈：選敵中是「取消」，鎖定中是「解鎖」 ──
+const lockBtn66=document.createElement('button')
+lockBtn66.id='lockBtn66';lockBtn66.hidden=true;field.append(lockBtn66)
+lockBtn66.addEventListener('pointerdown',e=>{
+ e.preventDefault();e.stopPropagation()
+ if(live66()||!G?.attackLock)return
+ const n=lock66?.name;clearLock26();slide63={at:G.time,end:G.time+.8};slideShow63('已解除鎖定'+(n?' · '+n:''),'wait')
+})
+for(const name of ['touchstart','touchmove','contextmenu','dblclick'])lockBtn66.addEventListener(name,suppressNative,{passive:false})
+// 貼著普攻鍵外緣找空位：不壓到別的鍵、不出畫面，偏好右下角；普攻鍵搬到哪就跟到哪
+function spot66(){
+ const box=e=>{const b=e.getBoundingClientRect(),v=point({clientX:b.x+b.width/2,clientY:b.y+b.height/2});return {...v,w:(portrait?b.height:b.width)/zoom/2,h:(portrait?b.width:b.height)/zoom/2}}
+ const k=box($('k0')),r=zoom<.6?36:28,keys=[...field.querySelectorAll('button,#pad')].filter(e=>e!==lockBtn66&&e.id!=='k0'&&e.offsetWidth&&getComputedStyle(e).visibility!=='hidden').map(box),side=k.x<640?-1:1
+ let best=Infinity
+ for(const gap of [8,22,40,62])for(let i=0;i<24;i++){
+  const a=i*pi/12,x=k.x+Math.cos(a)*(k.w+r+gap),y=k.y+Math.sin(a)*(k.w+r+gap)
+  if(Math.abs(x-640)>Math.max(safeW24,1280)/2-r-4||Math.abs(y-360)>safeH24/2-r-4)continue
+  let hit=0;for(const o of keys)hit+=Math.max(0,r+6-Math.hypot(Math.max(0,Math.abs(x-o.x)-Math.max(0,o.w-o.h)),y-o.y)+Math.min(o.w,o.h))
+  const cost=hit*20+gap-(Math.cos(a)*side+Math.sin(a))*8
+  if(cost<best){best=cost;spot66.x=x;spot66.y=y}
+ }
+ spot66.hit=r*1.45
+ Object.assign(lockBtn66.style,{left:spot66.x-r+'px',top:spot66.y-r+'px',width:2*r+'px',height:2*r+'px'})
+}
+function button66(){
+ const L=attack26?.lock,mode=L?L.cancel?'cut hot':'cut':G.attackLock?'open':''
+ if(lockBtn66.dataset.mode===mode)return
+ lockBtn66.dataset.mode=mode;lockBtn66.hidden=!mode;if(!mode)return
+ if(mode==='open')spot66()
+ lockBtn66.className=mode;lockBtn66.setAttribute('aria-label',L?'取消選敵':'解除鎖定')
+ lockBtn66.innerHTML='<svg viewBox="0 0 32 32">'+(L?'<path d="M10 9L22 21M22 9L10 21"/>':'<path d="M8 14H24V25H8Z M11 14V10Q11 5 16 5Q20 5 21 8"/>')+'</svg><span>'+(L?'取消':'解鎖')+'</span>'
+}
+// ── 畫面：只有細線與四角道紋，先墊一道暗邊，亮暗場景都看得見，不發光 ──
+const ink66=(pts,a=1,w=1.7,col='234,205,142')=>{if(zoom<.6)w*=1.4;path(pts,'rgba(20,13,5,'+.6*a+')',w+2);path(pts,'rgba('+col+','+a+')',w)}
+function corner66(o,r,a){for(let k=0;k<4;k++)ink66(Array.from({length:6},(_,i)=>{const t=k*pi/2+pi/4-.34+i*.136;return project(o.x+Math.cos(t)*r,o.y+Math.sin(t)*r,(o.lift||0)*.02)}),a,2.1)}
+function gem66(q,a,lift=226){
+ const v=project(q.x,q.y,lift+(q.lift||0));if(v.z<48)return
+ const y=v.y+Math.sin(G.time*3)*1.5;ink66([[0,-7],[5,0],[0,7],[-5,0],[0,-7]].map(([x,b])=>({x:v.x+x,y:y+b,z:v.z})),a,1.5)
+}
+const body66=q=>q.kind==='boss'?92:q.kind==='elite'?80:72 // 比每個敵人腳下原有的圈（62）大一點，不疊在一起
+function line66(p,q,a){
+ const u=project(p.x,p.y),v=project(q.x,q.y);if(u.z<48||v.z<48)return
+ c.save();c.setLineDash([9,7]);ink66([u,v],a,1.3);c.restore()
+}
+function drawLock66(){
+ const p=G.p[0],L=live66();if(!L?.moved)button66()
+ if(L){
+  if(L.moved&&!foes66().some(o=>o.i===L.pick))aim66(L) // 手指沒動時，選好的人走動也不改挑別人
+  for(const o of foes66()){
+   if(o.i===L.pick)continue
+   circle3(o.q,body66(o.q)*.75,'rgba(234,205,142,.5)',1.2)
+  }
+  const o=L.pick&&foes66().find(v=>v.i===L.pick)
+  if(o){line66(p,o.q,.7);corner66(o.q,body66(o.q),1);gem66(o.q,1);const v=project(o.q.x,o.q.y,250+(o.q.lift||0));if(v.z>=48&&!o.q.arts)label(o.name,v.x,v.y,16,gold)}
+  else if(L.moved&&!L.cancel&&!L.near){ // 沒選到：短線加空心小準星，指出目前拖的方向
+   const u=project(p.x,p.y),n=Math.hypot(L.dx,L.dy)||1,x=u.x+L.dx/n*150,y=u.y+L.dy/n*150
+   c.save();c.setLineDash([9,7]);ink66([u,{x,y,z:99}],.4,1.3);c.restore()
+   ink66(Array.from({length:13},(_,i)=>({x:x+Math.cos(i*pi/6)*9,y:y+Math.sin(i*pi/6)*9,z:99})),.55,1.3)
+  }
+ }
+ const T=G.attackLock&&lock66;if(!T||L?.pick)return
+ const at=T.sees?T.q:{x:T.x,y:T.y,lift:0,kind:T.q.kind},a=T.sees?.95:.4 // 被擋住時只留最後看見的位置
+ corner66(at,body66(T.q),a);if(T.sees)gem66(at,a)
+ const fade=1-(G.time-T.from)/.25;if(fade>0&&T.sees)line66(p,T.q,.6*fade)
 }
 
 // The private courtyard and public plaza share art, never NPC or combat state.
