@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0;background:#09181e;color:#ffefcf;--gold:#ffdc94;--jade:#82efda;--edge:#cba66d99;font:16px/1.55 "Noto Serif TC","Noto Serif CJK TC","Songti TC",serif}button,input{font:inherit;color:inherit}button{background:none;border:none;cursor:pointer;padding:0;transition:filter .2s,scale .2s;letter-spacing:.08em;touch-action:manipulation}button:hover{filter:brightness(1.22);text-shadow:0 0 8px #ffcc77}button:active{scale:.96}button:disabled{opacity:.5;cursor:default}svg{height:1.4em;width:1.4em;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}main{position:relative;height:100vh;height:100dvh;min-height:610px;overflow:hidden;--nav:clamp(78px,10.3vh,106px);--gap:clamp(17px,2.5vw,55px)}
 #sky,main:before,main:after{content:'';position:absolute;inset:0;pointer-events:none}main:before{background:url(art/00faece78d50.webp) center center/100% 100%;bottom:calc(var(--nav) * .98);width:max(100%,130vh);left:50%;transform:translateX(-50%)}main:after{background:linear-gradient(#09142177,transparent 20%,transparent 54%,#07162099 69%,#06141cec calc(100% - var(--nav))),linear-gradient(90deg,#071e2933,transparent 23%,transparent 78%,#06203133)}
 #sky{overflow:hidden;z-index:1}#sky i{position:absolute;background:#ffb0ba;border-radius:90% 0;animation:drift linear infinite;box-shadow:0 0 4px #ffb9bc}@keyframes drift{from{transform:translate(30vw,-5vh) rotate(0)}to{transform:translate(-30vw,105vh) rotate(700deg)}}
-main>section,nav,aside,header{position:absolute;z-index:2}.art,.enemy{display:inline-block;background-image:url(art/51a23da7f1bf.webp);background-size:300% 300%;vertical-align:middle;width:var(--size,36px);height:var(--size,36px);mix-blend-mode:screen;flex-shrink:0}.enemy{background-image:url(art/0f12772746a9.webp);mix-blend-mode:normal;border-radius:6px;border:1px solid var(--edge)}
+main>section,nav,aside,header{position:absolute;z-index:2}.face72{display:inline-block;flex-shrink:0;vertical-align:middle;width:var(--size,64px);height:var(--size,64px);background-image:var(--face72);background-repeat:no-repeat}.art,.enemy{display:inline-block;background-image:url(art/51a23da7f1bf.webp);background-size:300% 300%;vertical-align:middle;width:var(--size,36px);height:var(--size,36px);mix-blend-mode:screen;flex-shrink:0}.enemy{background-image:url(art/0f12772746a9.webp);mix-blend-mode:normal;border-radius:6px;border:1px solid var(--edge)}
 header{left:var(--gap);top:26px;display:flex;align-items:center;width:322px;background:linear-gradient(90deg,#071821ef 60%,#071821aa 88%,transparent);padding:6px 30px 6px 0;border-radius:60px 0 0 60px}#avatar,.round{background:#0c2029;border:2px solid #e3c086;box-shadow:0 0 0 3px #0c2029,0 0 0 4px #be955c,0 4px 14px #0006;border-radius:50%;overflow:hidden;--size:84px;margin-right:17px}#avatar{width:84px;height:84px}#avatar i{scale:1.08}.grow{flex:1;min-width:0}.line,.row,.between{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.name{max-width:127px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:21px;font-weight:bold;letter-spacing:.12em}.tag{white-space:nowrap;color:var(--jade);font-size:12px;border:1px solid #88cdbb88;padding:0 7px;border-radius:3px;background:#19615a66}.bar{height:16px;border:1px solid #bbab7766;background:#010d15aa;position:relative;border-radius:4px;overflow:hidden;margin:6px 0;font:12px/14px sans-serif;text-shadow:0 1px 2px black;text-align:center;color:white}.bar i{display:block;height:100%;background:linear-gradient(#e57969,#b43538);transition:width .3s}.bar b{position:absolute;inset:0;font-weight:500}.bar.blue i{background:linear-gradient(#5ac6e2,#1b7fa8)}
 #fund{right:var(--gap);top:32px;display:flex;gap:15px;align-items:center}.money{display:flex;align-items:center;gap:7px;background:#071b28db;border:1px solid #e8c39188;height:32px;border-radius:25px;padding-right:14px;font:16px Georgia;letter-spacing:.03em;min-width:95px}.money i{margin-left:-4px;--size:38px}.circle{border:1px solid #ebce8eb0;border-radius:50%;width:40px;height:40px;background:#0a202ad9;color:#ffe6b1;display:grid;place-items:center}.circle svg{width:23px;height:23px}
 #task{top:160px;left:0;background:linear-gradient(95deg,#071c28ef 30%,#0c2632de 75%,transparent);padding:11px 46px 12px var(--gap);min-width:265px;border-block:1px solid;border-image:linear-gradient(to right,#ffda93,transparent) 1}#task button{text-align:left;width:100%;font-size:15px}#task strong{display:block;font-size:18px;letter-spacing:.13em;color:var(--gold);margin-bottom:6px}#task svg{margin-right:7px}em{color:var(--jade);font-style:normal}#task em{margin-left:10px}
@@ -739,6 +739,7 @@ body,button,input,select,textarea{font-family:"Noto Serif CJK TC",serif}
 #title26 .slot26.empty26 span{color:#5d6366}
 #title26 .slot26>b{flex:0 0 64px;color:#e9c97a}#title26 .slot26 span{flex:1;font-size:15px}
 #title26 .slot26 i{display:inline-block;width:10px;height:10px;margin-right:3px;border-radius:50%;vertical-align:-1px;box-shadow:0 0 7px currentColor;background:currentColor}
+#title26 .slot26 i.face72{flex:0 0 54px;width:54px;height:54px;margin:-6px 0;border-radius:0;box-shadow:none;background-color:transparent;background-image:var(--face72)}
 #title26 .slot26 em{font-style:normal;margin:0 7px;padding:0 6px;border:1px solid #33ffcc88;color:#7dffe0;background:#000;border-radius:3px;font-size:14px;text-shadow:0 0 6px #33ffccaa;box-shadow:0 0 8px #33ffcc33}
 #title26 .slot26 button{flex:0 0 auto;font-size:16px;padding:7px 14px;color:#ffe08a;background:linear-gradient(#3a2c10,#1d1607);border-color:#d4af37}
 .sync52{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:14px;color:#dfe6e0;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 3px #000}
@@ -763,7 +764,8 @@ body,button,input,select,textarea{font-family:"Noto Serif CJK TC",serif}
 #shell #profile{top:22px;width:auto;min-width:300px;height:84px;box-sizing:border-box;margin-left:62px;padding:8px 16px 6px 56px;background:var(--plate57);border:1px solid var(--bronze57);border-radius:0}
 #shell #profile #avatar{position:absolute;left:-62px;bottom:-20px;width:122px;height:122px;margin:0;--size:122px;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
 #shell #profile #avatar:before{content:'';position:absolute;inset:-6px;z-index:-1;background:radial-gradient(ellipse 38% 40% at 50% 50%,#050506 55%,transparent),radial-gradient(circle at 16% 66%,#050506cc 7%,transparent 13%),radial-gradient(circle at 88% 30%,#050506cc 4%,transparent 9%),radial-gradient(circle at 92% 44%,#050506 1.4%,transparent 2.6%),radial-gradient(circle at 8% 44%,#050506 1.8%,transparent 3%),radial-gradient(circle at 74% 92%,#050506cc 5%,transparent 10%)}
-#shell #profile #avatar i{--ink57:radial-gradient(ellipse 34% 42% at 50% 46%,#000 58%,transparent),radial-gradient(ellipse 22% 20% at 28% 72%,#000c 30%,transparent),radial-gradient(ellipse 22% 18% at 74% 74%,#000c 30%,transparent),radial-gradient(ellipse 12% 18% at 50% 88%,#000b 20%,transparent);
+#shell #profile #avatar i.face72{width:122px;height:122px}
+#shell #profile #avatar i:not(.face72){--ink57:radial-gradient(ellipse 34% 42% at 50% 46%,#000 58%,transparent),radial-gradient(ellipse 22% 20% at 28% 72%,#000c 30%,transparent),radial-gradient(ellipse 22% 18% at 74% 74%,#000c 30%,transparent),radial-gradient(ellipse 12% 18% at 50% 88%,#000b 20%,transparent);
  border:0;border-radius:0;box-shadow:none;transform:none;filter:grayscale(1) sepia(.38) contrast(1.35) brightness(.98);-webkit-mask-image:var(--ink57);mask-image:var(--ink57)}
 #shell #profile .between{justify-content:flex-start;gap:10px}
 #shell #profile .name{max-width:none;font-size:25px;letter-spacing:.08em;color:#e0c48a;text-shadow:0 1px 2px #000}
@@ -996,6 +998,10 @@ html #shell #field.trial28 #k0.reflow:not(#_)::after{inset:var(--reach);pointer-
 #shell #orders:has(button:nth-child(10)) button{width:82px;height:82px;transform:translate(6px,6px);font-size:18px}
 #orders [data-hint]:not([data-hint=""])::after{content:attr(data-hint);display:block;color:#f5bc91;font-size:16px}
 #shell #orders button{flex-direction:column}
+#shell #orders button[data-order]{border-color:var(--cat72)!important;color:var(--cat72)!important;line-height:1.15}
+#shell #orders button.pick72{background:var(--cat72)!important;color:#14110b!important;transform:scale(1.14)}
+#shell #orders button.now72{box-shadow:0 0 0 3px var(--cat72)}
+#shell #orders button.mid72{white-space:pre-line;font-size:17px;line-height:1.35;border-color:transparent!important;background:none!important}
 #weave .editDot.collision23:after{border:3px dashed #ffc097;background:#ec62343a}
 #panel.scene32 summary{font-size:21px;color:#ffdf9c;padding:12px;border:1px solid #928769;text-align:center}
 #panel.scene32 details[open]{background:#081b1a96;padding:12px}
@@ -1046,6 +1052,7 @@ html #shell #field.trial28 #k0.reflow:not(#_)::after{inset:var(--reach);pointer-
 .bent61{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px 14px}.bent61 i{font-style:normal;white-space:nowrap}.bent61 em{font-style:normal;color:#e0b45c;letter-spacing:1px}
 /* 普攻鍵旁的小圈：選敵中＝取消，鎖定中＝解鎖（位置由 lock66.js 跟著普攻鍵算） */
 html #shell #field button#lockBtn66{position:absolute;box-sizing:border-box;min-width:0;min-height:0;padding:0;border:1.5px solid #c9a46acc;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2b251ce6,#0d0c0bf0);color:#ead3a0;display:grid;place-items:center;z-index:31;box-shadow:0 2px 8px #0009;touch-action:none}
+html #shell #field #k0.aim72{outline:2px solid #ead3a0;outline-offset:4px;border-radius:50%}
 html #shell #field button#lockBtn66[hidden]{display:none}
 #lockBtn66::before{content:"";position:absolute;inset:-7px;border-radius:50%}
 html #shell #field button#lockBtn66 svg{width:64%;height:64%;margin-top:-20%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -1218,6 +1225,10 @@ i.t26{position:absolute;left:50%;transform:translateX(-50%);top:5%;font:600 12px
 html #shell #field.trial28 :is(#k0,#offKey57).open57:not(#_){box-shadow:0 0 0 2px #e8c56a,0 0 0 5px #0b0c0ed9,0 0 0 6px #8c734b,0 0 22px #e8c56aaa!important}
 #shell #field button#yuBtn26[hidden]{display:none}
 #shell #field button#shenBtn38{position:absolute;border-radius:50%;padding:0;border:2px solid #9fe6ffcc;background:radial-gradient(circle,#0a2030e8 0,#06141ee0 70%);color:#dff6ff;font:700 15px "Noto Serif CJK TC",serif;white-space:nowrap;box-shadow:0 0 14px #9fe6ff55;z-index:5}
+#shell #field button#shenBtn38 small{position:absolute;left:0;right:0;top:32%;text-align:center;font:700 max(14px,calc(9px*var(--u,1)))/1 "Noto Serif CJK TC",serif;color:#ffe9b8;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 4px #000}
+#shell #field button#shenBtn38 small:empty{display:none}
+#shell #field button#shenBtn38 .nm26{font-size:max(11px,calc(8.6px*var(--u,1)))}
+#shell #field button#shenBtn38.on{box-shadow:0 0 0 2px #ffe3a0,0 0 16px #9fe6ff88!important}
 #shell #field button#shenBtn38[hidden]{display:none}
 #shell #field button#shenBtn38.off{border-color:#9fe6ff44;color:#8aa0a8;box-shadow:none}
 #shell #field button#revBtn29{position:absolute;left:565px;top:196px;width:70px;height:70px;border-radius:50%;padding:0;border:2px solid #e0604ccc;background:radial-gradient(circle,#2a0c0ae8 0,#1a0606e0 70%);color:#ffd2c4;font:700 15px "Noto Serif CJK TC",serif;white-space:nowrap;box-shadow:0 0 14px #e0604c55;z-index:5}
@@ -1562,7 +1573,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 <section id="walkPad"><div id="thumb">✧</div></section>
 <section id="compass"><button onclick="home.inside?depart():streetMap()" aria-label="打開雲津渡輿圖"><b id="where">長安街</b><span id="mapCaption">雲津渡 · 輿圖  ›</span></button></section><button id="walkStatus" hidden onclick="stopRoute()"></button>
 <button id="school" onclick="academy()">傳功堂 <small>教學 · 招式</small></button>
-<section id="courtMenu" hidden><button onclick="garden()">靈圃</button><button onclick="openPage(4)">丹爐</button><button onclick="infuse()">聚靈陣 · 2 石</button><button onclick="depart()">出府</button></section>
+<section id="courtMenu" hidden><button onclick="garden()">靈圃</button><button onclick="openPage(4)">丹爐</button><button onclick="infuse()">聚靈陣 · 2 石</button><button onclick="openPage(2)">儲物袋</button><button onclick="depart()">出府</button></section>
 <section id="routes"><button onclick="openPage(2)">儲物袋</button><button onclick="openPage(7)">歷練</button><button onclick="skillBook26(null)">技藝</button><button onclick="openPage(26)">百寶卷</button></section>
 <button id="interact" onclick="interact()" hidden></button>
 <section id="guide">輕推慢行　推滿奔跑</section>
@@ -1794,6 +1805,7 @@ s.way??={focus:0,dead:[],bags:[],bodies:[],cores:0,visitors:[],days:0}
 const W=s.way
 let page=-1,fight=null,auto=false,timer,muted=!!s.muted,ac,storage=!saveWarning||!!originalSave
 let real64=null // 試招中：真存檔的內容（trial64.js）；這段期間一律不寫
+let saved72=0 // 這次開啟後最近一次成功寫入（異常紀錄用）
 let lastWrite=originalSave&&JSON.stringify(originalSave)
 function save(){
  if(!storage||real64!==null||fresh61())return // 創角確認前不建立正式角色
@@ -1802,7 +1814,7 @@ function save(){
   if(next===lastWrite)return
   if(lastWrite)localStorage.setItem(key+'.last',lastWrite)
   localStorage.setItem(key,next)
-  lastWrite=next
+  lastWrite=next;saved72=Date.now()
   mark52()
  }catch{toast('無法存檔，請確認瀏覽器的儲存空間與權限');storage=false}
 }
@@ -1839,7 +1851,7 @@ const gemOwn71=()=>gemSum71(s.purse71)+gemBags71()
   d=gemDraw71(s.purse71,-d) // 先花錢囊，再開隨身儲物袋
   for(const b of W.bags){if(d<=0)break;if(b.lots)d=gemDraw71(b.lots,d);const m=Math.min(d,b.contents?.gem||0);if(m>0){b.contents.gem-=m;d-=m}}
  }})
- Object.defineProperty(s,'toJSON',{value(){return {...s,gem:gemSum71(s.purse71)}}})
+ Object.defineProperty(s,'toJSON',{value(){const t=trip72();return {...s,gem:gemSum71(s.purse71),...(t&&{trip72:t})}}})
 }
 // ── 花靈石只走這裡：先花這一趟撿到的（秘境行囊、山行行囊與掛袋），再花家裡帶來的；不夠就一塊都不動 ──
 const gemLoot71=()=>fight?.wild26?[fight.wild26.bag]:run?[run.pack,...run.pack.filter(o=>o.items).map(o=>o.items)]:[]
@@ -2239,6 +2251,11 @@ const LOOK61={
 }
 const STEPS61=[['look','塑身立名'],['origin','擇定出身'],['root','鑑測靈根'],['body','命格體質'],['pts','分配天賦'],['arms','初修兵器'],['sum','天命已定']]
 const look61=()=>s.look61||{g:0,robe:0,hair:0}
+// 頭像（tools/face72.py 裁自原有水墨圖）：一格一張，第 0 格男、第 1 格女；往右加圖就能擴充。s.face72 有值就用它（之後選頭像、收藏用），沒有就照性別
+const FACE72={n:2,img:Object.assign(new Image,{src:'art/9b7fece47134.webp'})}
+document.documentElement.style.setProperty('--face72','url('+FACE72.img.src+')')
+const faceId72=(d=s)=>{const i=d.face72??d.look61?.g;return i>0&&i<FACE72.n?i:0}
+const face72=d=>'<i class="face72" style="background-position:'+faceId72(d)/(FACE72.n-1)*100+'% 0;background-size:'+FACE72.n*100+'% 100%"></i>'
 // 必須創角才能玩：新角色，或轉世後還沒重新定命。沒定過命的舊存檔不強迫
 const must61=()=>!fate26()&&(fresh61()||L.root<0)&&!navigator.webdriver
 const nameOk61=v=>/^[\p{L}0-9]{1,6}$/u.test(v)
@@ -2510,7 +2527,7 @@ function skill(j){if(pay('gem',cost(j))){s.skills[j]++;refresh('功法精進')}}
 
 function equip(j){let x=s.bag.splice(j,1)[0];if(s.gear[x.t])s.bag.unshift(s.gear[x.t]);s.gear[x.t]=x;refresh('已裝備'+x.name)}
 function sell(x){return (x.r+1)*12+floor(x.v/4)}
-function sale(j){s.gem+=stones26(sell(s.bag.splice(j,1)[0]));refresh('已售出')}
+function sale(j){if(!s.bag[j]||s.bag[j].lock72)return;s.gem+=stones26(sell(s.bag.splice(j,1)[0]));refresh('已售出')}
 // 碎靈砂不夠時自動破開靈石找零（1 靈石＝100 碎靈砂）
 function pay(k,n){if(k==='gold'&&s.gold<n){const need=Math.ceil((n-s.gold)/100);if(s.gem>=need){s.gem-=need;s.gold+=need*100}}if(k==='gem'?!gemPay71(n):s[k]<n){toast(({gold:'碎靈砂',gem:'靈石',herb:'靈草'})[k]+'不足');return false}if(k!=='gem')s[k]-=n;return true}
 const afford26=n=>s.gold+s.gem*100>=n
@@ -2544,7 +2561,7 @@ function hud(){
  $('hub').innerHTML=[['命格',17,7],['仙緣',18,1],[L.event?'奇遇 ✦':'秘境',19,3],['論劍',20,2]].map(([n,i,k])=>go(svg(k)+n,i,'')).join('')
 
 $('aura').classList.toggle('active',s.practice)
-$('profile').innerHTML=btn(art(0),'sitOpen26()','av').replace('class="av"','id="avatar"')+'<div class="grow"><div class="between">'+go(s.dao26||s.name,1,'name')+go(realms[stage()],1,'seal57')+go(sects[s.sect],5,'tag')+'</div>'+bar(s.hp,hp())+bar(s.mp,mp(),'blue')+'</div>';lagBars26()
+$('profile').innerHTML=btn(face72(),'sitOpen26()','av').replace('class="av"','id="avatar"')+'<div class="grow"><div class="between">'+go(s.dao26||s.name,1,'name')+go(realms[stage()],1,'seal57')+go(sects[s.sect],5,'tag')+'</div>'+bar(s.hp,hp())+bar(s.mp,mp(),'blue')+'</div>';lagBars26()
 $('fund').innerHTML=['gem','gold','herb'].map((k,i)=>go(art(i+4)+s[k],i===2?4:6,'money')).join('')+btn(svg(9)+(muted?'<span style="position:absolute">'+svg(11)+'</span>':''),'music()','circle').replace('<button','<button aria-label="音效"')+go(svg(10),12,'circle').replace('<button','<button aria-label="設定"')+tag52()
 let q=quests()
 showErrand()
@@ -2571,7 +2588,7 @@ function show(title,html){counter25.hidden=true;previous25=0;if(home.inside&&s.p
 function openPage(i){
 if(i===0)return enterHome()
 if(i===13&&!home.inside&&!run&&!fight)enterHome()
-if(home.inside&&![4,13,16,12].includes(i))depart()
+if(home.inside&&![2,4,13,16,12].includes(i))depart()
 if(i===26)return scrollMenu()
 if(i===34)return folkOpen43()
 if(i!==page)panel.scrollTop=0
@@ -2581,7 +2598,7 @@ if(i===8)return town();if(i===2)return stash(page===4?1:tab);if(i===23)return sp
 page=i;let h='',q=quests(),st=stage()
 switch(i){
 case 1:
-h=row(art(0),(s.dao26?s.dao26+'（'+s.name+'）':s.name)+'　'+realm(),sects[s.sect]+'　斬妖 '+s.kills+'　奪寶 '+s.duels,go('改名',12))+
+h=row(face72(),(s.dao26?s.dao26+'（'+s.name+'）':s.name)+'　'+realm(),sects[s.sect]+'　斬妖 '+s.kills+'　奪寶 '+s.duels,go('改名',12))+
 '<div class="between"><span>氣血 '+s.hp+'/'+hp()+'</span>靈力 '+s.mp+'/'+mp()+'</div><p>攻擊 '+atk()+'　防禦 '+def()+'　修煉 +'+rate()+' / 秒</p>'+(s.brew50?'<p>'+brewSay50()+'</p>':'')+'<h3>隨身裝備</h3>'+s.gear.map((x,j)=>row(icon(j),x?itemName(x):slots[j],x?stat(x):'尚未裝備',go('更換',2))).join('')+go('查看境界之路',16,wide);break
 case 3:
 h='<p>可用靈石　'+s.gem+'　｜　功法最高三十重</p>'+['太虛吐納訣','流雲劍法','金剛護體功'].map((x,j)=>row(svg(3),x+' · '+s.skills[j]+' 重',['每秒修為 +1','攻擊 +3','防禦 +2'][j],btn(s.skills[j]>=30?'圓滿':'研習 '+cost(j),'skill('+j+')',prime,s.skills[j]>=30))).join('');break
@@ -4923,7 +4940,7 @@ function frame(t){
     if(impactPause>0)break
    }
    if(G.wild26&&!p.h)fateLock48(p)
-   if(G.wild26&&!p.h)relicLamp26(p)
+   if((G.wild26||run)&&!p.h&&!fight.spar&&!fight.trial64)relicLamp26(p)
    if(!p.h||!hasOpponent(G)||G.wildDone)break
   }
   if(!p.h||!hasOpponent(G)||G.wildDone){
@@ -5117,13 +5134,39 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){
   resetKeys();clearTravel()
   if(fight&&!fight.net&&!paused)pauseGame()
  }})
-// 戰鬥中每兩秒記一筆，正常離開就清掉；開頁時還在，代表上次是被系統強制關閉（標題畫面會寫出來）
+// 遊玩中每兩秒記一筆，正常離開就清掉；開頁時還在，代表上次是被系統強制關閉（標題畫面會寫出來）
+// 歷次異常與錯誤另存 diag72，標題與設定的診斷頁可複製
 const crash53=(()=>{try{const v=JSON.parse(localStorage.getItem('crash53'));localStorage.removeItem('crash53');return v}catch{return null}})()
 const calm53=()=>{try{localStorage.removeItem('crash53')}catch{}}
+const DIAG72={crash:3,errs:6,acts:8}
+let diag72={crash:[],errs:[]},acts72=[]
+try{const v=JSON.parse(localStorage.getItem('diag72'));if(Array.isArray(v?.crash)&&Array.isArray(v?.errs))diag72=v}catch{}
+const keepDiag72=()=>{try{localStorage.setItem('diag72',JSON.stringify(diag72))}catch{}}
+if(crash53){diag72.crash.unshift(crash53);diag72.crash.length=Math.min(DIAG72.crash,diag72.crash.length);keepDiag72()}
+const where72=()=>{try{return fight?fight.name:run?'山谷探索':home.inside?'洞府':'主城'}catch{return '開啟中'}} // 載入到一半就出錯時，後面的變數還沒有
+function fault72(text){
+ text=String(text).slice(0,240);const last=diag72.errs[0]
+ if(last?.text===text){last.n=(last.n||1)+1;if(last.n>50)return} // 每幀都報的同一個錯不洗版、不一直寫
+ else{diag72.errs.unshift({text,at:Date.now(),where:where72(),n:1});diag72.errs.length=Math.min(DIAG72.errs,diag72.errs.length)}
+ keepDiag72()
+}
+window.addEventListener('error',e=>{if(e.message)fault72(e.message+' @'+(e.lineno||0)+':'+(e.colno||0))})
+window.addEventListener('unhandledrejection',e=>fault72('未處理：'+(e.reason?.message||e.reason)))
+const act72=t=>{t=String(t||'').replace(/\s+/g,' ').trim().slice(0,14);if(t){acts72.push(t);if(acts72.length>DIAG72.acts)acts72.shift()}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,[data-tap]');if(b)act72(b.getAttribute('aria-label')||b.textContent||b.id)},true)
+document.addEventListener('keydown',e=>{if(!e.repeat&&!/INPUT|TEXTAREA/.test(e.target.tagName))act72(e.code)},true)
 setInterval(()=>{
- if(!fight||document.hidden)return calm53()
- try{localStorage.setItem('crash53',JSON.stringify({name:fight.name.replace(/[<&]/g,''),sec:Math.round(G.time),level:gfxLevel,size:display.width+'×'+display.height}))}catch{}
+ if(document.hidden||title26?.isConnected)return calm53()
+ if(fight?.wild26&&!paused)save() // 秘境行囊跟著存檔走，被系統關掉也找得回來
+ const i=renderer?.info.memory,[done,all]=art26.load()
+ try{localStorage.setItem('crash53',JSON.stringify({name:where72().replace(/[<&]/g,''),sec:Math.round(fight?G.time:performance.now()/1000),level:gfxLevel,size:display.width+'×'+display.height,at:Date.now(),on:Math.round(performance.now()/1000),acts:acts72,tex:i?.textures,geo:i?.geometries,load:done+'/'+all,saved:saved72}))}catch{}
 },2000)
+const time72=t=>t?new Date(t).toLocaleString('zh-TW',{hour12:false}):'無'
+function diagFaults72(){
+ const c=diag72.crash.map(v=>'・'+time72(v.at)+' 在「'+v.name+'」第 '+v.sec+' 秒被強制關閉｜開啟後 '+(v.on??'？')+' 秒｜畫質 '+v.level+'，'+v.size+'｜貼圖 '+(v.tex??'？')+'、幾何 '+(v.geo??'？')+'、模型 '+(v.load||'？')+'｜最後存檔 '+time72(v.saved)+'｜最近操作 '+((v.acts||[]).join(' → ')||'無'))
+ const e=diag72.errs.map(v=>'・'+time72(v.at)+' 「'+v.where+'」'+v.text+(v.n>1?' ×'+v.n:''))
+ return '異常關閉：'+(c.length?'\n'+c.join('\n'):'無')+'\n程式錯誤：'+(e.length?'\n'+e.join('\n'):'無')
+}
 window.addEventListener('pagehide',calm53)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)calm53()})
 
@@ -5296,6 +5339,7 @@ function pollController(){
  const edge=now&~padBits
  padBits=now
  if(fight){
+  if(!fight.net&&!G.lesson)padOrders72(!!pad.buttons[8]?.pressed,rx,ry)
   if(edge&8192&&G.circle&&!G.sky)cycleFocus(G)
   if(edge&8192&&G.sky)taps|=8192
   if(edge&4096&&!fight.net)return pauseGame()
@@ -5570,7 +5614,6 @@ function draw(dt){
   if(renderer)combatDecoration(a,i);else actor(a,i)
   if(i!==netIndex&&a.h)warn26(a)
   if(G.circle&&i){
-   if(i===G.focus&&!G.attackLock)circle3(a,46,'#e9cf9a99',1.3)
    // 有名牌（含境界）時不再疊一行名字
    if(!(a.arts&&!fight.net)){const spot=project(a.x,a.y,198)
    label((i===G.circle.lead?'◆ ':'')+a.title.split(' · ')[1]+(G.ffa?(a.enemy?' ↔ 道友':' → 你'):''),spot.x,spot.y,17,i===G.focus?gold:'#fff7ea')}
@@ -5783,7 +5826,11 @@ function trail26(a,i){
  while(list.length&&now-list[0].t>.35)list.shift()
  if(list.length<2)return
  c.save();c.globalCompositeOperation='lighter';c.lineCap='round'
- const col=i===netIndex?[120,255,236]:[255,150,120]
+ const walk=voidWalk26(a),col=walk?[236,228,200]:i===netIndex?[120,255,236]:[255,150,120]
+ if(walk)for(let k=0;k<2;k++){ // 御空：腳下沒有劍，只有踏開的氣紋一圈圈散去
+  const t=(now*.9+k*.5)%1,r=16+44*t;path(Array.from({length:21},(_,j)=>project(a.x+cs(j*pi/10)*r,a.y+sn(j*pi/10)*r,a.lift)),'rgba(236,228,200,'+(.5*(1-t)).toFixed(3)+')',1.6)
+ }
+ if(!walk&&renderer)return void c.restore() // 御劍的拖尾由 3D 劍身帶出
  for(let k=1;k<list.length;k++){
   const u=project(list[k-1].x,list[k-1].y,list[k-1].h),v=project(list[k].x,list[k].y,list[k].h),f=1-(now-list[k].t)/.35
   c.strokeStyle='rgba('+col+','+(f*.55).toFixed(3)+')';c.lineWidth=2+f*9
@@ -5974,7 +6021,7 @@ function special(i){
  else if(i===21){
  if(!L.lot)newLot()
  let a=L.lot
- h=trade23(true)+'<p>持有靈石 '+s.gem+'　與雲遊修士競價，每次加價 2 靈石。</p>'+row(art(7),itemName(a.item),stat(a.item)+'　'+a.who+' 出價 '+a.bid,btn('出價 '+(a.bid+2),'offer()',prime))+btn('放棄 · 下一件','newLot();refresh()','btn wide')
+ h=trade23(true)+'<p>持有靈石 '+s.gem+'　與雲遊修士競價，每次加價 2 靈石。</p>'+row(art(7),itemName(a.item),stat(a.item)+'　'+a.who+' 出價 '+a.bid,btn('出價 '+(a.bid+2),'offer()',prime))+(relicOwn26('mirror')?'<p>照心古鏡映出：'+a.who+(a.limit-a.bid>=6?'志在必得，眼裡只有這一件。':a.limit-a.bid>=2?'還想再跟，心裡已在盤算。':'只是撐著面子，再加便要收手。')+'</p>':'')+btn('放棄 · 下一件','newLot();refresh()','btn wide')
  }else if(i===22)h='<p>確定要重返煉氣一層嗎？靈根與體質將重新抽取，境界、善惡、宗門、主線與妖王進度重置。每轉一世永久獲得攻擊 +3、每秒修為 +1 及壽元 +25。</p>'+btn('確認轉世','reincarnate();openPage(17);hud()',wide)+go('取消',17,'btn wide')
  show(['命格與道心','仙緣與師承','雲遊四海','論劍','珍寶拍賣場','轉世重修'][i-17],h)
 }
@@ -11575,11 +11622,18 @@ const ARMS63={
   [J63([-.22,1.2,-.14],[.12,-.42,.9],{tw:-.5,pt:.12}),J63([-.14,.98,.22],[.02,.42,.9],{tw:.1,lg:.7,g:.28}),J63([-.14,.96,.12],[.02,.85,.55],{tw:0,pt:-.12,lg:.5,g:.3})], // 挑
   [J63([-.36,1.08,.02],[-.85,.12,.5],{tw:-.8}),J63([-.14,1.08,.24],[.05,.02,1],{tw:.05,lg:.6,g:.26}),J63([.02,1.08,.2],[.92,.06,.4],{tw:.75,lg:.6})]], // 橫掃
   heavy:[J63([-.2,1.62,-.18],[.04,.6,.8],{tw:-.3,pt:-.22}),J63([-.1,1.06,.32],[0,-.2,1],{tw:.2,pt:.34,lg:1.1,g:.2}),J63([-.1,.92,.26],[0,-.32,.95],{tw:.2,pt:.42,lg:1.1,g:.24})]}, // 崩砸
- 6:{idle:J63([-.2,1.2,.36],[.72,.12,-.5],{L:[.16,1.26,.36],pt:.14,lg:.5}),guard:J63([-.02,1.4,.4],[.95,.2,.05],{L:[.08,1.3,.34],lg:.5}),moves:[ // 反手持刃：刃朝小指側
-  [J63([-.52,1.34,.04],[-.5,.1,-.85],{L:[.14,1.32,.32],tw:-.7,pt:.14,lg:.5}),J63([.02,1.34,.6],[.9,.05,.3],{L:[.2,1.2,.1],tw:.4,pt:.2,lg:.8}),J63([.34,1.26,.34],[.6,0,-.7],{L:[.22,1.16,.04],tw:.9,pt:.18,lg:.7})], // 反手橫抹
-  [J63([-.3,1.12,.02],[.05,.05,1],{L:[.14,1.36,.34],tw:-.5,pt:.16,lg:.6}),J63([-.04,1.3,.7],[.02,.06,1],{L:[.22,1.2,.04],tw:.65,pt:.26,lg:1}),J63([-.12,1.26,.5],[.08,.1,1],{L:[.2,1.24,.16],tw:.3,pt:.18,lg:.7})], // 貼身直刺
-  [J63([-.24,1.78,.12],[.1,.55,-.6],{L:[.12,1.4,.4],tw:-.3,lg:.5}),J63([-.05,1.3,.56],[.02,-.82,.58],{L:[.12,1.2,.3],tw:.3,pt:.34,lg:.9}),J63([-.04,1.06,.46],[.02,-.98,.2],{L:[.14,1.14,.24],tw:.4,pt:.42,lg:.9})]], // 下扎
-  heavy:[J63([-.4,1.02,-.2],[.1,.1,1],{L:[.12,1.3,.42],tw:-.95,pt:.24,lg:.8}),J63([0,1.18,.74],[0,.1,1],{L:[.3,1.1,-.12],tw:.95,pt:.4,lg:1.3}),J63([-.04,1.16,.6],[0,.12,1],{L:[.28,1.1,0],tw:.7,pt:.32,lg:1.1})]},
+ // 血影匕兩種握法（使用者 2026-12-24）：平時正握，刺擊、正面鬥法；閃身之後、繞到背後、對手露破綻、抽暗匕時轉成反握（back），貼身抹與下扎。
+ // 反握時匕首在掌中倒轉，W 是拇指那一側的方向，刃在另一頭。只換姿勢與刀光，不改判定；以後熟練度解鎖姿態時改 grip72 就好
+ 6:{idle:J63([-.2,1.16,.4],[.22,.2,.95],{L:[.16,1.26,.34],tw:-.2,pt:.1,lg:.45}),run:J63([-.26,1.08,.2],[.05,-.1,1]),guard:J63([-.04,1.36,.44],[.8,.45,.3],{L:[.1,1.28,.32],lg:.5}),moves:[
+  [J63([-.32,1.16,-.04],[.08,.05,1],{L:[.14,1.32,.32],tw:-.5,pt:.12,lg:.5}),J63([-.04,1.32,.7],[.02,.04,1],{L:[.22,1.18,.04],tw:.55,pt:.2,lg:.9}),J63([-.14,1.26,.5],[.1,.1,1],{L:[.2,1.22,.16],tw:.25,pt:.14,lg:.6})], // 直刺
+  [J63([.2,1.24,.2],[.55,.1,.8],{L:[.24,1.14,.1],tw:.6,pt:.14,lg:.5}),J63([-.1,1.22,.68],[-.12,.02,1],{L:[.24,1.2,-.04],tw:-.1,pt:.22,lg:.9}),J63([-.42,1.24,.4],[-.65,.1,.75],{L:[.2,1.24,.18],tw:-.5,pt:.14,lg:.6})], // 翻腕斜刺外撥
+  [J63([-.26,.94,.06],[.06,.1,1],{L:[.14,1.34,.34],tw:-.55,pt:.26,lg:.8}),J63([-.04,1.5,.64],[.02,.42,.9],{L:[.24,1.12,-.04],tw:.6,pt:.1,lg:1}),J63([-.08,1.58,.46],[.06,.7,.7],{L:[.22,1.16,.1],tw:.35,lg:.7})]], // 低身上挑刺
+  heavy:[J63([-.4,1.02,-.2],[.1,.1,1],{L:[.12,1.3,.42],tw:-.95,pt:.24,lg:.8}),J63([0,1.18,.74],[0,.1,1],{L:[.3,1.1,-.12],tw:.95,pt:.4,lg:1.3}),J63([-.04,1.16,.6],[0,.12,1],{L:[.28,1.1,0],tw:.7,pt:.32,lg:1.1})],
+  back:{flip:true,idle:J63([-.18,1.2,.36],[.35,.25,.9],{L:[.18,1.24,.36],pt:.2,lg:.65}),run:J63([-.26,1.1,.16],[.2,.35,.9],{pt:.14}),guard:J63([-.02,1.38,.4],[-.75,.6,.25],{L:[.1,1.28,.32],pt:.1,lg:.6}),moves:[
+   [J63([-.54,1.34,.06],[.35,.2,.9],{L:[.14,1.32,.32],tw:-.75,pt:.16,lg:.6}),J63([0,1.34,.58],[.95,.05,-.1],{L:[.2,1.2,.1],tw:.4,pt:.22,lg:.9}),J63([.34,1.26,.32],[.6,.1,-.75],{L:[.24,1.14,0],tw:.95,pt:.2,lg:.8})], // 貼身橫抹
+   [J63([.3,1.28,.24],[.7,.2,.5],{L:[.24,1.1,.06],tw:.85,pt:.18,lg:.7}),J63([-.14,1.28,.62],[.55,.05,-.8],{L:[.24,1.14,.02],tw:-.15,pt:.24,lg:.9}),J63([-.5,1.26,.26],[.75,.05,-.3],{L:[.2,1.22,.2],tw:-.8,pt:.16,lg:.7})], // 反手回抹
+   [J63([-.22,1.82,.14],[.05,.4,.9],{L:[.12,1.4,.4],tw:-.35,lg:.6}),J63([-.04,1.36,.58],[0,.75,-.6],{L:[.12,1.2,.3],tw:.3,pt:.36,lg:1}),J63([-.04,1.04,.46],[0,.95,-.2],{L:[.14,1.14,.24],tw:.4,pt:.44,lg:1})]], // 下扎
+   heavy:[J63([-.46,1.62,-.1],[-.1,.45,.85],{L:[.12,1.34,.42],tw:-1,pt:.16,lg:.9}),J63([.02,1.24,.66],[.25,.5,-.85],{L:[.28,1.1,-.1],tw:.85,pt:.42,lg:1.3}),J63([.24,1.04,.44],[.6,.5,-.6],{L:[.28,1.08,-.06],tw:1.05,pt:.38,lg:1.2})]}},
  7:{idle:J63([-.16,1.22,.36],[.2,.86,.46],{L:[.24,1.04,-.18]}),guard:J63([-.06,1.36,.46],[.12,.96,.22],{L:[.24,1.1,.02],lg:.3}),open:true,moves:[
   [J63([.24,1.3,.26],[.85,.25,.1],{tw:.6,L:[.24,1.02,-.14]}),J63([-.14,1.34,.62],[-.1,.08,1],{tw:-.1,L:[.28,1.1,-.1],lg:.4}),J63([-.56,1.42,.26],[-.9,.3,.3],{tw:-.6,L:[.34,1.2,.1],lg:.4})], // 展扇外揮
   [J63([-.54,1.24,.1],[-.85,.1,.1],{tw:-.6,L:[.3,1.16,.1]}),J63([-.06,1.24,.62],[.08,0,1],{tw:.15,L:[.26,1.08,-.1],lg:.4}),J63([.28,1.34,.34],[.85,.3,.3],{tw:.65,L:[.26,1.04,-.18],lg:.4})], // 回手內撥
@@ -11625,14 +11679,22 @@ const ARMS63={
 }
 // 刃口方向 e：由兵器尖端在這一段的走向推得（前搖與擊中看劈下去的方向、收招看收勢方向）；直刺幾乎沒有橫向移動，用預設（朝前下）
 const EDGE66=[0,-.5,1]
-for(const K of Object.values(ARMS63))for(const m of [...K.moves,K.heavy,...Object.values(K.arts||{})])if(m&&m[0].W)for(const i of [0,1,2]){
- const a=m[i===2?1:0],b=m[i===2?2:1],d=[0,1,2].map(k=>b.R[k]+b.W[k]-a.R[k]-a.W[k]),W=m[i].W,n=Math.hypot(...W),c=d.reduce((s,v,k)=>s+v*W[k]/n,0),e=d.map((v,k)=>v-c*W[k]/n),L=Math.hypot(...e)
+for(const K of Object.values(ARMS63).flatMap(K=>K.back?[K,K.back]:[K]))for(const m of [...K.moves,K.heavy,...Object.values(K.arts||{})])if(m&&m[0].W)for(const i of [0,1,2]){
+ const a=m[i===2?1:0],b=m[i===2?2:1],d=[0,1,2].map(k=>b.R[k]-a.R[k]+(b.W[k]-a.W[k])*(K.flip?-1:1)),W=m[i].W,n=Math.hypot(...W),c=d.reduce((s,v,k)=>s+v*W[k]/n,0),e=d.map((v,k)=>v-c*W[k]/n),L=Math.hypot(...e)
  if(L>.35*Math.hypot(...d))m[i].e=e.map(v=>v/L)
 }
+// 這一刻該正握還是反握；出手途中不換手。閃身後 1.2 秒內、抽暗匕、對手背對或露破綻＝反握
+function grip72(p){
+ if(p.dash>0||p.ambush26||p.shadow26>0)p.slip72=G.time
+ if(p.slash>0)return
+ const i=G.p.indexOf(p),j=i<0?-1:opponent(G,i)
+ p.rev72=G.time-(p.slip72??-9)<1.2||!!G.p[j]&&dist(p,G.p[j])<260&&!!dagger26(G,p,G.p[j],j)
+}
+const kit72=p=>p.rev72&&ARMS63[p.style]?.back||ARMS63[p.style]
 const arms63=(()=>{
  if(typeof T==='undefined')return {proc:()=>false,layer(){}}
  const v=()=>new T.Vector3(),q=()=>new T.Quaternion(),S=v(),E=v(),H=v(),D=v(),P=v(),A=v(),B=v(),Q=q(),Q1=q(),Q2=q(),M=new T.Matrix4(),X=v(),Y=v(),Z=v(),ZERO={}
- const move=p=>{const K=ARMS63[p.style];return K&&p.slash>0?p.heavy?K.heavy:K.moves[((p.combo||1)-1)%K.moves.length]:null}
+ const move=p=>{const K=kit72(p);return K&&p.slash>0?p.heavy?K.heavy:K.moves[((p.combo||1)-1)%K.moves.length]:null}
  // 有專屬招式的出手就不播單手揮劍的動作檔
  const proc=p=>!!(p&&(move(p)||act67(p)))
  // 長鐮、重刀的招式（techniques.js begin67）：記著哪一招、蓄勢多久。疊浪刀一斬換一式
@@ -11697,25 +11759,27 @@ const arms63=(()=>{
  function roll66(r,x,st,edge,e,w,root,rate){
   const k=x.socket63;k.updateWorldMatrix(true,false);k.getWorldQuaternion(Q1).invert();D.fromArray(e).applyQuaternion(root).applyQuaternion(Q1)
   if(Math.hypot(D.x,D.y)>.12){
-   let a=Math.atan2(D.y,D.x)-(edge==='face'?Math.PI/2:0)-(st.roll||0);const T0=edge===2||edge==='face'?Math.PI:Math.PI*2 // 雙刃與扇面正反一樣，轉近的那邊
+   let a=Math.atan2(D.y,D.x)-(edge==='face'?Math.PI/2:0)+(st.flip>1.57?Math.PI:0)-(st.roll||0);const T0=edge===2||edge==='face'?Math.PI:Math.PI*2 // 雙刃與扇面正反一樣，轉近的那邊
    a-=T0*Math.round(a/T0);st.roll=(st.roll||0)+a*rate
   }
-  r.blade.quaternion.setFromAxisAngle(X63.z,st.roll*w)
+  r.blade.quaternion.setFromAxisAngle(X63.z,st.roll*w).multiply(Q.setFromAxisAngle(X63.y,st.flip||0))
  }
  function layer(r,p,dt,run){
-  const x=r.external,style=r.held,K=ARMS63[style]
+  const x=r.external,style=r.held;if(p&&style===6&&p.style===6&&typeof G!=='undefined'&&G)grip72(p)
+  const K=p&&p.style===style?kit72(p):ARMS63[style]
   shape(r,p,dt)
   const busy=!p||p.down||p.hit>0||p.dash>0||(p.cast>0||p.storm||p.chant)&&!act67(p)||p.sipping||p.stun>0||p.lift>0&&!(p.slash>0)
   const goal=K&&!busy&&x.model?pick(K,x,p,run):null,st=x.arms63??={w:0}
   if(goal&&x.turn67){r.root.rotation.y+=x.turn67%(Math.PI*2);r.spin67=x.turn67%(Math.PI*2)}
   const swing=p?.slash>0||!!p?.act67,rate=1-Math.exp(-dt*(swing?42:14))
   st.w+=((goal?1:0)-st.w)*(1-Math.exp(-dt*(swing?30:14)))
+  st.flip=style===6?(st.flip||0)+((p?.rev72?Math.PI:0)-(st.flip||0))*(1-Math.exp(-dt*20)):0 // 在掌中轉刃
   if(goal){
    if(st.style!==style||!st.pose||st.w<.05)st.pose=blend63(goal,goal,1),st.style=style
    else st.pose=blend63(st.pose,{...st.pose,...goal,e:goal.e||EDGE66,tw:goal.tw||0,pt:goal.pt||0,lg:goal.lg||0},rate)
    if(!goal.L)st.pose.L=null;if(!goal.W)st.pose.W=null;st.pose.solo=goal.solo;st.pose.g=goal.g??K.two
   }
-  const g=st.pose,w=st.w,edge=r.arm66?.W?.edge;if(!g?.W||!edge||w<.02){st.roll=0;r.blade.quaternion.identity()} // 動作檔自己的單手揮劍照原本握法
+  const g=st.pose,w=st.w,edge=r.arm66?.W?.edge;if(!g?.W||!edge||w<.02){st.roll=0;r.blade.quaternion.setFromAxisAngle(X63.y,st.flip)} // 動作檔自己的單手揮劍照原本握法
   if(!g||w<.02)return
   r.root.updateMatrixWorld(true)
   const root=st.root??=q();r.root.getWorldQuaternion(root);const k=r.root.scale.x||1
@@ -12442,8 +12506,9 @@ function hud28(p,q,title,sub){
   if(!seen)continue
   text28(i?q.title||fight.name:s.name,x,34,21,'#fff6da',i?'right':'left')
   c.globalAlpha=seen*.6;text28(Math.ceil(a.h)+' / '+a.max,x+d*w,37,13,'#f5ecd6',i?'left':'right');c.globalAlpha=seen
-  c.save();c.translate(x-d*17,57);c.rotate(pi/4)
-  c.strokeStyle='#e7ca8d';c.strokeRect(-8,-8,16,16);c.fillStyle=tint;c.fillRect(-4,-4,8,8);c.restore()
+  if(!i&&!fight.net&&FACE72.img.complete)c.drawImage(FACE72.img,faceId72()*256,0,256,256,x-52,24,50,50) // 自己：與主城同一張頭像
+  else{c.save();c.translate(x-d*17,57);c.rotate(pi/4)
+  c.strokeStyle='#e7ca8d';c.strokeRect(-8,-8,16,16);c.fillStyle=tint;c.fillRect(-4,-4,8,8);c.restore()}
   // 墨韻血條：氣血朱砂暗紅、靈力玉青、架勢暗金；扣血時暗金殘條慢半拍追上、整條抖一下；耗靈時閃一絲微光
   const v=a.h/a.max,mv=a.m/a.cap;a.lag26=v>=(a.lag26??v)?v:Math.max(v,a.lag26-.006)
   if(v<(a.lastV26??v))a.hit26=G.time;if(mv<(a.lastM26??mv)-.001)a.glow26=G.time;a.lastV26=v;a.lastM26=mv
@@ -13585,7 +13650,7 @@ const renderer=gpu?new T.WebGLRenderer({canvas:display,context:gpu,antialias:tru
 if(renderer){
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
  renderer.shadowMap.enabled=true
- {const draw=renderer.render.bind(renderer);renderer.render=(scene,cam)=>{const t=performance.now();cam.updateMatrixWorld();lodStep59(scene,cam);draw(scene,cam);work25+=performance.now()-t}}
+ {const draw=renderer.render.bind(renderer);renderer.render=(scene,cam)=>{const t=performance.now();if(phone53)shed72(scene);cam.updateMatrixWorld();lodStep59(scene,cam);draw(scene,cam);work25+=performance.now()-t}}
  if(mobileGPU)renderer.debug.checkShaderErrors=false // 逐支查編譯結果會讓著色程式一支等一支，進場與第一次出招時卡住
  // 手機：陰影每 50 毫秒更新一次（約每秒 20 次），不再每幀重畫全部投影物件
  if(mobileGPU){renderer.shadowMap.autoUpdate=false;setInterval(()=>{renderer.shadowMap.needsUpdate=true},50)}
@@ -13593,6 +13658,17 @@ if(renderer){
  renderer.toneMappingExposure=1.21
  renderer.outputColorSpace=T.SRGBColorSpace
 }
+// 手機記憶體緊：換場景穩定一秒後，放掉只有上一個場景用到的貼圖；圖檔還在，回去時會自動重新上傳。著色程式不動，不會重編
+let scene72=null,since72=0
+const maps72=(scene,out=new Set())=>{scene.traverse(o=>{for(const m of [].concat(o.material||[]))for(const k in m)if(m[k]?.isTexture&&!m[k].isRenderTargetTexture)out.add(m[k])});return out}
+function shed72(scene){
+ if(![town3,ring3,valleyWorld,courtScene].includes(scene))return
+ if(scene===scene72){if(since72&&performance.now()-since72>1000){since72=0;const keep=maps72(scene);for(const other of [town3,ring3,valleyWorld,courtScene])if(other&&other!==scene)for(const t of maps72(other))if(!keep.has(t))t.dispose()}return}
+ scene72=scene;since72=performance.now()
+}
+// 顯示晶片把畫面收走：先存檔、停住，等它還回來（three 會自己重建），回來後降一級畫質
+display.addEventListener('webglcontextlost',()=>{fault72('顯示晶片重置（畫面被系統收回）');save();if(fight&&!fight.net&&!paused)pauseGame();toast('畫面被系統收回，正在恢復；進度已保存')})
+display.addEventListener('webglcontextrestored',()=>{applyDetail(Math.max(0,gfxLevel-1));toast('畫面已恢復')})
 let rng=472
 function random(){rng=(Math.imul(1664525,rng)+1013904223)>>>0;return rng/4294967296}
 const wood='#76342a',redwood='#b14426',roof='#234157',clay='#e4ceaa',grass='#476850'
@@ -14288,15 +14364,26 @@ function fieldEdge(){
  ringEdge.position.set(0,.022,atZ(567));ringEdge.scale.set(w*battleScale,1,h*battleScale)
  arenaSet.position.y=G.sky?-3.1:0;arenaSet.updateMatrix();arenaSet.updateMatrixWorld(true)
 }
-function rideSword(model,i){
- if(!model.mount){
-  const blade=forgeModel(0)
-  blade.position.set(0,-.06,-.74);blade.scale.set(4.4,1.6,1.94)
-  const color=paint(i?'#ffc3aa':'#8affe8',true)
-  for(const x of [-.035,.035])beam(blade,color,[x,0,.39],[x*.5,0,-1.06],.012,.001)
-  model.root.add(blade);model.mount=blade
+// 御劍：腳踏正式劍模型。劍修踩自己那把的劍影（連材質一起），拳套、匕首、長鐮這些不拿來踩，改踩飛劍。模型用到才下載，幾何與貼圖共用
+// ride＝獨立的飛行法器：之後開放配置時，給角色 ride72＝WARE66 的編號即可
+const RIDE72={own:[0,1,4],spare:2,len:2.5,wide:1.5,y:-.05}
+function rideSword(model,i,dt){
+ const p=G.p[i],id=p.ride72??(RIDE72.own.includes(p.style)?p.style:RIDE72.spare),B=p.ride72==null&&BLADES67[p.look67]?.style===id?BLADES67[p.look67]:null
+ const from=B?B.ware:id,far=model.costume!==9||phone53,key=from+(far?'_far':'')+(B?.skin||''),rack=model.rides72??=new Map
+ let R=rack.get(key)
+ if(!R){
+  const W=wareOf67(from),k=RIDE72.len/W.len,ware=art26.ware(from,far);R={box:new T.Group(),trail:trail40(),real:false};rack.set(key,R)
+  R.box.position.set(0,RIDE72.y,-(.5-W.at)*RIDE72.len);R.box.scale.set(k*RIDE72.wide,k,k);R.seg=[[-.03,-W.at*W.len],[.03,-W.at*W.len]]
+  const stand=forgeModel(0);R.box.add(stand) // 還沒下載好先用程式造型
+  ware.ready?.then(()=>{if(!ware.obj)return
+   const o=ware.obj.clone();if(B?.skin)o.traverse(m=>{if(m.isMesh)m.material=[].concat(m.material).map(t=>skin67(t,B.skin))[0]})
+   R.box.clear();R.box.add(o);R.real=true;if(renderer&&ring3&&lens)renderer.compile(R.box,lens,ring3)})
+  model.root.add(R.box)
  }
- model.mount.visible=true
+ const up=a=>a.lift>0,el=p.imbue26>=0?p.imbue26:i===netIndex?yiEls26()[0]:-1
+ for(const o of rack.values()){o.box.visible=o===R&&up(p);if(o!==R)o.trail.m.visible=false}
+ if(up(p))trailStep40(R.trail,R.box,R.seg,EL40[el]??(i===netIndex?0x8affe8:0xffc3aa),dt,1.2,.2);else{R.trail.m.visible=false;R.trail.age=9}
+ model.mount=R
 }
 // 招式特效先跟第一幀一起畫一次（透明）：等第一次出招才編譯著色、上傳貼圖，手機會當場頓一下
 const warm53=new Set() // 霧的種類不同（問劍台／秘境），著色程式也不同
@@ -14313,7 +14400,7 @@ function battleSetup(){
  if(!renderer)return
  fieldEdge();skyRocks()
  if(lens.view?.enabled)lens.clearViewOffset()
- for(const model of foePool.values())model.root.visible=false
+ for(const model of foePool.values()){model.root.visible=false;if(model.mount)model.mount.trail.m.visible=false}
  if(G.circle&&!foePool.has(5)){const second=human(ring3,5,'sect_disciple');shadow(second.root);foePool.set(5,second)}
  let type=fight.npc?fight.npc.j:fight.net?3:fight.type===4?5:10+(G.p[1].look51??beasts[fight.id])
  if(!foePool.has(type)){
@@ -14358,8 +14445,8 @@ function battleRender(dt){
     speed<.35&&!a.guard&&!a.slash&&!a.charge&&!a.cast&&!a.chant&&!a.dash)dir=model.root.rotation.y
   if(a.face51!=null)dir=pi/2-a.face51 // 轉身慢的妖獸：照牠真正面向畫，才看得出背後
   if(!battleLast[i])model.root.rotation.y=dir
-  if(G.sky&&a.lift>0&&!voidWalk26(a))rideSword(model,i)
-  else if(model.mount)model.mount.visible=false
+  const sword72=G.sky&&!voidWalk26(a)
+  if(!sword72&&model.mount){model.mount.box.visible=model.mount.trail.m.visible=false;model.mount.trail.age=9;model.mount=null}
   model.root.position.set(atX(a.x),(a.lift||0)*battleScale,atZ(a.y))
   // 御劍姿態：順著移動前傾、轉向側傾、輕微浮動（只改外觀，不動判定）
   {
@@ -14371,6 +14458,7 @@ function battleRender(dt){
    model.root.rotation.z+=(limit(-side*.09,-.34,.34)-model.root.rotation.z)*k
    if(riding)model.root.position.y+=.07*sn(G.time*2.3+i*1.7)
   }
+  if(sword72)rideSword(model,i,dt) // 位置擺好才算拖尾
   const shade=model.root.userData.contact
   if(shade){
    const altitude=(a.lift||0)*battleScale
@@ -14745,9 +14833,9 @@ const vfx26=(()=>{
   play('sword',null,color,life,(o,k)=>{const m=o.m,L=len*(.35+.65*ease(Math.min(1,k*4)));m.noHilt=true
    m.position.set(x+b.vx*L*.5,y,z+b.vy*L*.5);aim(m,b);m.scale.set(L*w*.8,L,L*w*.8);m.material.opacity=alpha*Math.min(1,k*14)*(1-k)**1.2},delay,2.2)
  }
- function arc(x,z,angle,color,r,side,life=.22,y=.9){ // 水墨刀光：沿出手方向掃過
+ function arc(x,z,angle,color,r,side,life=.22,y=.9,wide=1,deep=1,alpha=1.2){ // 水墨刀光：沿出手方向掃過；wide 橫寬、deep 刃厚
   play('flat','slash',color,life,(o,k)=>{const m=o.m;m.position.set(x+Math.cos(angle)*r*.45,y,z+Math.sin(angle)*r*.45)
-   m.rotation.set(0,-angle+Math.PI/2+side*(.9-1.4*ease(k)),0);m.scale.set(r*side,1,r);m.material.opacity=Math.min(1,k*12)*(1-k)**1.2*1.2})
+   m.rotation.set(0,-angle+Math.PI/2+side*(.9-1.4*ease(k)),0);m.scale.set(r*wide*side,1,r*deep);m.material.opacity=Math.min(1,k*12)*(1-k)**1.2*alpha})
  }
  // 發光菱形飛劍從高空墜下；落地瞬間收起劍影，原地起光柱＋地裂紋（＋鏡頭微震）
  // 破空下墜：0.15 秒高速俯衝、劍尾綁一道垂直流光尾焰；劍尖觸地後繼續貫入地底（地面會遮住），0.2 秒內縮短淡出，
@@ -14768,6 +14856,16 @@ const vfx26=(()=>{
   crack(x,z,cc,big?3.2:1.1,big?1.4:.8,d,.6*alpha+.1)
   if(big){ring(x,z,color,4.2,.5,d,.5);smoke(x,.3,z,color,4,{life:1,rise:.6,grow:2.2,alpha:.35,delay:d})}
   pending.push({at,big})
+ }
+ // 各兵器的刀芒（使用者 2026-12-24）：一律銀白、灰白、淡金，靠形狀分：[顏色, 大小, 橫寬, 刃厚, 秒數, 亮度, 直刺的長與寬（沒有＝揮掃）]。附魔才染屬性色
+ const LIGHT72={0:[C.silver,1.9,1.25,.62,.2,1.05],1:[0xffeccb,2.3,1,1.45,.27,1.1],3:[0xd3dae2,1.15,.8,1,.13,.8],4:[C.silver,1.7,1,.6,.17,1,[2.1,.75]],5:[0xe4eaf0,2.2,1.1,.6,.22,.95,[2.9,.9]],
+  6:[C.silver,1.25,1.05,.62,.12,1.1,[1.5,.65]],7:[0xf0ead8,1.8,1.3,.85,.2,.85],8:[0xd3dae2,1.8,1,1,.2,.85],9:[0xe9edf2,1.8,1.25,.7,.26,.7],10:[0xf4ecd6,1.2,.8,.6,.14,.9,[1.4,.55]],11:[0xd3dae2,1.8,1,.7,.24,.6],
+  12:[0xdcdfe3,2.2,.95,1.55,.26,1.1],13:[0xe6edf5,2.5,1.25,.85,.26,1.05],14:[0xfff0dc,2.35,1.3,1.3,.27,1.1]}
+ function light72(f,x,z,p,st,tint){
+  const L=LIGHT72[st];if(!L)return
+  const [c,r,wide,deep,life,alpha,stab]=L,col=tint??c,big=f.heavy?1.33:1,last=f.heavy?1.25:1
+  if(stab&&!(st===5&&p?.combo===3&&!f.heavy)&&!(st===6&&p?.rev72))return thrust(x,z,f.angle,col,stab[0]*big,stab[1]*(f.heavy?1.25:1),{life:life*last,alpha:alpha*.8}) // 槍的第三式是橫掃、匕首反握是抹
+  arc(x,z,f.angle,col,r*big,f.side||1,life*last,.9,wide,deep,alpha*(f.heavy?1.1:1))
  }
  const pending=[] // 劍落地時要震鏡頭／頓幀
  // 讀新出現的戰鬥特效，對應到招式
@@ -14860,8 +14958,8 @@ const vfx26=(()=>{
    for(const [u,v] of [[f.x0,f.y0],[f.x,f.y]])if(u!=null)for(let k=0;k<3;k++)smoke(atX(u)+(k-1)*.15,.6+k*.25,atZ(v),0x140c22,1.7+k*.2,{life:.4,grow:1.3,alpha:2.4,dark:true}) // 疊三團、透明度放大（貼圖偏灰）才夠濃
   }
   else if(f.type==='slash'&&f.angle!==undefined){ // 揮砍刀光：依兵器上色
-   const st=f.style??G.p[f.team]?.style,im=G.p[f.team]?.imbue26,col=im>=0&&typeof YI26!=='undefined'?parseInt(YI26.els[im][3].slice(1),16):st===6?C.blood:st===4?C.ice:st===1?C.gold:st===13?0x8fe6d2:st===14?0xff9a5a:C.silver // 附魔時刀光染成屬性色
-   if(st!==5)arc(atX(f.x),atZ(f.y),f.angle,col,(f.heavy?2.4:1.8)*(st===1||st===14?1.25:st===13?1.4:1),f.side||1,f.heavy?.28:.2)
+   const p=G.p[f.team],im=p?.imbue26
+   light72(f,atX(f.x),atZ(f.y),p,f.style??p?.style??0,im>=0&&typeof YI26!=='undefined'?parseInt(YI26.els[im][3].slice(1),16):null) // 附魔時刀光染成屬性色
   }
  }
  // 飛劍：三才劍訣、追魂劍、劍河、青冥飛劍的劍氣，每支換成一把程式劍跟著飛，劍尖朝前、劍面朝上，後面拖殘影
@@ -15021,18 +15119,19 @@ function trail40(){
  return {m,pos,alpha,n,last:new V(),age:9}
 }
 const base66=new V(),tip66=new V()
-function trailStep40(tr,b,[a,z],col,dt){
+function trailStep40(tr,b,[a,z],col,dt,min=7,gap=0){ // min：每秒幾公尺以上才拖尾；gap：每隔幾公尺留一節（0＝每幀一節）
  if(tr.m.parent!==ring3)ring3.add(tr.m)
  b.updateWorldMatrix(true,false)
  const base=base66.set(a[0],a[2]||0,a[1]).applyMatrix4(b.matrixWorld),tip=tip66.set(z[0],z[2]||0,z[1]).applyMatrix4(b.matrixWorld)
- const fast=dt>0&&tip.distanceTo(tr.last)/dt>7 // 劍尖每秒 7m 以上才算揮劍
+ const fast=dt>0&&tip.distanceTo(tr.last)/dt>min // 劍尖每秒 7m 以上才算揮劍
  tr.last.copy(tip)
  if(fast&&tr.age>=.15)for(let i=0;i<tr.n;i++)tr.pos.set([base.x,base.y,base.z,tip.x,tip.y,tip.z],i*6) // 新一刀：不從上一刀的位置拉過來
  tr.age=fast?0:tr.age+dt
  tr.m.visible=tr.age<.15
  if(!tr.m.visible)return
  tr.m.material.uniforms.color.value.setHex(col)
- tr.pos.copyWithin(6,0,tr.pos.length-6);tr.pos.set([base.x,base.y,base.z,tip.x,tip.y,tip.z],0)
+ if(!gap||Math.hypot(tip.x-tr.pos[9],tip.y-tr.pos[10],tip.z-tr.pos[11])>gap)tr.pos.copyWithin(6,0,tr.pos.length-6)
+ tr.pos.set([base.x,base.y,base.z,tip.x,tip.y,tip.z],0)
  for(let i=0;i<tr.n;i++)tr.alpha[i*2]=tr.alpha[i*2+1]=(1-i/(tr.n-1))*.7*(1-tr.age/.15)
  tr.m.geometry.attributes.position.needsUpdate=true;tr.m.geometry.attributes.alpha.needsUpdate=true
 }
@@ -15415,7 +15514,8 @@ function meet(i,step=0){
  step===5?'算了，今日就到這裡。下回有什麼想問的，直說便是。':
  step===6?'咦，剛剛那陣風……罷了。道友方才說到哪了？':chatBack
  if(n.sword&&!n.alert&&[0,2].includes(step))line=swordLines[n.sword]
- let h='<div class="encounter"><section>'+face(n.j)+'<h3>'+folk[n.j]+'</h3>'+levelText(n.lv)+' · '+trades[n.j]+'<small>交情 '+n.favor+'　'+(n.alert?'戒備':n.favor>=2?'知己':n.favor?'相識':'初見')+'</small></section><section><p>「'+line+'」</p>'
+ const glass=mirrorSay72(n.lv,...FACE_NATURE72[n.j],n.alert?'，此刻正防著你':n.favor>=2?'，待你有幾分真心':'')
+ let h='<div class="encounter"><section>'+face(n.j)+'<h3>'+folk[n.j]+'</h3>'+levelText(n.lv)+' · '+trades[n.j]+'<small>交情 '+n.favor+'　'+(n.alert?'戒備':n.favor>=2?'知己':n.favor?'相識':'初見')+'</small>'+(glass?'<small>'+glass+'</small>':'')+'</section><section><p>「'+line+'」</p>'
  if(step===1&&!n.story)h+=btn(choice,'respond()',wide)+btn('改日再敘','meet(current)','btn wide')
  else{
   if(!n.alert){
@@ -15600,9 +15700,9 @@ function describe(x){
  if(x.k==='bag')return x.data.name+'的儲物袋'
  if(x.k==='gear')return gradeName(x.data)+' · '+x.data.name+'　'+stat(x.data)
  if(x.k==='body')return x.data.name+'屍身'
- return itemTitles[x.k]+' ×'+x.n
+ return (x.name||itemTitles[x.k])+(x.uniq?'':' ×'+(x.n||1))
 }
-const findIcon=(x,interactive=true)=>treasures30.badge(x,interactive)
+const findIcon=(x,interactive=true)=>x.uniq?relicArt26(RELIC26.unique[x.uniq][1],1):x.forbid!=null?relicArt26(RELIC26.unique.scroll[1],1):treasures30.badge(x.k==='treasure'?{k:RELIC26.items[x.relic]?.[6]||'herb',n:x.n}:x,interactive)
 const artFallback30=x=>x.k==='parcel'||x.k==='bag'?art(7):x.k==='gear'?icon(x.data.t):x.k==='body'?icon(6):x.k==='gem'?art(4):x.k==='gold'?art(5):x.k==='herb'?art(6):icon(({mana:7,rest:4,jade:3,cores:5,pot:4,elixir:8})[x.k])
 let riftSec26=false
 // 兩種秘境各一張卡；規則與行囊擴充收在「規則與行囊」一列裡
@@ -15678,7 +15778,7 @@ function checkNode(i){
  if(unsafe(n)){
   let rogue=n.enemy==='rogue'
   const risk=limit(40+s.lv*6-2*(sense()-20),4,96)
-  return riftPanel(riftName(n),(rogue?row(face(3),'「此地是我先到的。你要過去，拿本事來。」','神識探查若被察覺，對方會搶先出手。')+(!n.seen?btn('探查儲物袋 · 察覺 '+risk+'%','scanRogue('+i+','+risk+')','btn wide'):cargoList(n.goods)):'<p>守在'+n.name+'的'+riftName(n)+'察覺了你的氣息。'+(n.enemy==='king'?'若能取勝，北辰星門也會開啟。':'')+'</p>')+(rogue?btn('切磋 · 不掉裝','sparAt('+i+')',wide):'')+btn('拔劍迎戰','riftFight('+i+')','btn wide blood')+btn('繞道而行','avoidNode('+i+')','btn wide'))
+  return riftPanel(riftName(n),(rogue?row(face(3),'「此地是我先到的。你要過去，拿本事來。」','神識探查若被察覺，對方會搶先出手。'+(relicOwn26('mirror')?'<br>照心古鏡映出：心性「'+FACE_NATURE72[3][0]+'」，脾氣「'+FACE_NATURE72[3][1]+'」。':''))+(!n.seen?btn('探查儲物袋 · 察覺 '+risk+'%','scanRogue('+i+','+risk+')','btn wide'):cargoList(n.goods)):'<p>守在'+n.name+'的'+riftName(n)+'察覺了你的氣息。'+(n.enemy==='king'?'若能取勝，北辰星門也會開啟。':'')+'</p>')+(rogue?btn('切磋 · 不掉裝','sparAt('+i+')',wide):'')+btn('拔劍迎戰','riftFight('+i+')','btn wide blood')+btn('繞道而行','avoidNode('+i+')','btn wide'))
  }
  if(run.hard)return hillLoot(i)
  n.seen=true;save()
@@ -15811,16 +15911,9 @@ function settleRift(win,why,gate=0){
  const haul=win?run.pack.slice():[]
  if(run.safe)haul.push(run.safe)
  if(win&&gate===1)haul.push(bundle('jade',2))
- const left=win?0:run.pack.length
+ const left=win?0:run.pack.length,view72=haulView72(haul)
  for(const x of haul){
-  if(x.worn)installFind(x)
-  else if(x.k==='body')W.bodies.unshift(x.data)
-  else if(isPouch(x))homeLot(x)
-  else if(x.k==='gear'){
-   if(s.bag.length<30)s.bag.unshift(x.data)
-   else W.bags.unshift({name:'沉星谷',contents:{gear:x.data}})
-  }else if(x.k==='cores')W.cores+=x.n
-  else s[x.k]+=x.n
+  if(x.worn)installFind(x);else homeLot(x)
  }
  const old=s.xp
  if(win){s.escapes++;gain((haul.length?20:0)+run.wins*35)}
@@ -15831,7 +15924,7 @@ function settleRift(win,why,gate=0){
  shell.classList.remove('inRift')
  if(renderer)renderer.shadowMap.needsUpdate=true
  page=15;note(why+'，帶回 '+haul.length+' 件。','沉星谷');hud();cloudPush52()
- show(why,found+'<p>勝場 '+count+'　修為 +'+(s.xp-old)+'　帶回 '+haul.length+' 件'+(left?'　遺失 '+left+' 件':'')+'</p>'+cargoList(haul)+go('查看儲物袋',2,wide)+btn('再次入谷','riftGate()','btn wide')+btn('返回長安街','closePanel()','btn wide'))
+ show(why,found+'<p>勝場 '+count+'　修為 +'+(s.xp-old)+'　帶回 '+haul.length+' 件'+(left?'　遺失 '+left+' 件':'')+'</p>'+view72+go('查看儲物袋',2,wide)+btn('再次入谷','riftGate()','btn wide')+btn('返回長安街','closePanel()','btn wide'))
  sound(win?'pick':'burst')
 }
 
@@ -16384,7 +16477,9 @@ function valueOfLot(x){
  if(charts32.data[x.k])return x.n*charts32.data[x.k].price
  if(x.k==='gear')return sell(x.data)*2
  if(x.k==='body')return x.data.price
- if(x.k==='parcel')return x.items.reduce((v,o)=>v+valueOfLot(o),0)
+ if(x.items)return x.items.reduce((v,o)=>v+valueOfLot(o),0)
+ if(x.uniq)return 0
+ if(x.relic)return x.n*RELIC26.items[x.relic][5]*10
  return x.n*({gold:.1,gem:10,herb:5,pot:7,mana:10,rest:12,elixir:42,jade:75,cores:40,forbid29:300}[x.k]||1)
 }
 function worth(items){return items.reduce((sum,o)=>sum+valueOfLot(o),0)}
@@ -16610,7 +16705,7 @@ function hillEncounter(i){
  const risk=limit(38-5*favour+6*n.lv-2*(sense()-20)+(n.agent===4?19:0),3,95)
  const perceived=levelText(n.agent===4&&!n.seen?Math.max(0,n.lv-4):n.lv)
  const line=n.seen?'真實境界 '+levelText(n.lv)+'　氣血 '+n.health+' / '+n.max+(n.claim30?'<br>腰間另掛 · '+n.claim30.data.name+'（'+n.claim30.data.tag+'）':''):'氣息似在'+perceived+'，或有斂息之術。'
- riftPanel(n.name+' · '+n.job,row(face(n.agent),forms6[n.style].name+'　'+n.state,line+(favour?'　交情 +'+favour:''))+(busy?'':suppliesTalk(n,i))+
+ riftPanel(n.name+' · '+n.job,row(face(n.agent),forms6[n.style].name+'　'+n.state,line+(favour?'　交情 +'+favour:'')+(relicOwn26('mirror')?'<br>'+mirrorSay72(n.lv,...FACE_NATURE72[n.agent]):''))+(busy?'':suppliesTalk(n,i))+
  (n.seen?cargoList(n.goods):btn('神識探查 · 察覺 '+risk+'%','scanRogue('+i+','+risk+')','btn wide',!!busy))+
  (busy?'<p>兩名修士正在交鋒，可以退開等待勝負。</p>':'<div class="grid">'+btn('切磋 · 不掉裝','sparAt('+i+')',prime)+btn('生死鬥法','riftFight('+i+')','btn blood')+'</div>')+btn('繞道而行','avoidNode('+i+')','btn wide'))
 }
@@ -16686,18 +16781,22 @@ function homeLot(o){
   o.data.history??=[]
   if(o.data.history.at(-1)!==s.name)o.data.history.push(s.name)
   if(s.bag.length<30)s.bag.unshift(o.data)
-  else W.bags.unshift({name:'黑風山脈',contents:{gear:o.data}})
- }else if(o.k==='parcel')W.bags.unshift({name:o.data.name.slice(0,-4),lots:o.items,tag:o.data.tag,capacity:o.data.capacity,contents:{}})
- else if(o.k==='cores')W.cores+=o.n
+  else claim72(o)
+ }else if(o.items)W.bags.unshift(pouch72(o))
+ else if(o.relic||o.uniq)return relicGet26(o)
+ else if(o.forbid!=null)return '<p>'+paths29.unlock(o.forbid)+'</p>'
+ else if(o.k==='treasure'){s.jade+=o.jade??3;s.elixir+=o.elixir??1} // 沒有品名的舊款天材地寶
+ else if(o.k==='cores')W.cores=(W.cores||0)+o.n
  else if(o.k==='gem')gemPut71(s.purse71,o)
- else s[o.k]+=o.n
+ else s[o.k]=(s[o.k]||0)+o.n
 }
 function settleHill(win,why,gate){
- let r=run
+ let r=run,view72=''
  const left=r.pack.splice(0),reward=win?settleOrder(r,left):''
  if(win){
   for(let j=0;j<3;j++)if(r.stored[j])s.gear[j]=r.stored[j]
   if(gate===1)left.push(bundle('jade',2))
+  view72=haulView72(left)
   for(const x of left)if(x.worn)installFind(x);else homeLot(x)
   hills.returns++;s.escapes++;gain((left.length?25:0)+r.wins*40)
  }else{
@@ -16730,7 +16829,7 @@ function settleHill(win,why,gate){
  walkingTo=focusNode=-1;channel=0;shell.classList.remove('inRift')
  if(renderer)renderer.shadowMap.needsUpdate=true
  page=15;hud();cloudPush52()
- show(why,found+reward+'<h3>'+tally+' '+left.length+' 件 · 估值 '+stones26(worth(left))+' 靈石</h3>'+cargoList(left)+'<p>洞府寄存已歸還。'+(win?'整袋物品可從儲物袋的隨身袋分頁開啟。':'可到黑風坊查看寄售。')+'</p>'+btn('查看黑風坊','hillMarket()',wide)+btn('重整行裝','mountainGate()','btn wide')+btn('返回街上','closePanel()','btn wide'))
+ show(why,found+reward+'<h3>'+tally+' '+left.length+' 件 · 估值 '+stones26(worth(left))+' 靈石</h3>'+(win?view72:cargoList(left))+'<p>洞府寄存已歸還。'+(win?'整袋物品可從儲物袋的隨身袋分頁開啟。':'可到黑風坊查看寄售。')+'</p>'+btn('查看黑風坊','hillMarket()',wide)+btn('重整行裝','mountainGate()','btn wide')+btn('返回街上','closePanel()','btn wide'))
 }
 
 // The vault holds actual equipment objects. Only the three equipped slots
@@ -16748,6 +16847,8 @@ function comparison(x){
 const identifyTime=()=>Math.max(1,6-floor(sense()/9)-floor(study.appraisal/20))
 function itemLore(o){
  if(charts32.data[o.k])return charts32.data[o.k].hint+' 隨身即可展卷。'
+ if(o.relic)return RELIC26.items[o.relic][7]
+ if(o.forbid!=null)return '禁術殘卷，取出即可參悟。'
  if(o.unknown)return '以神識鑑定需 '+identifyTime()+' 秒，鑑定後才能單獨取走。'
  if(o.k==='gear')return o.worn?'佩戴中 · '+stat(o.data)+'　卸下後換回原裝備。':comparison(o.data)
  if(o.k==='body')return '可取妖丹 ×'+o.data.num+'、靈草 ×'+o.data.herb+'，也可回城整具變賣。'
@@ -16803,6 +16904,7 @@ function gearPage(vault){
 function askSale(j){
  const x=s.bag[j]
  if(!x||run)return
+ if(x.lock72)return toast('已鎖定，先解除才能變賣')
  show('確認變賣',row(icon(x.t),itemName(x),comparison(x))+'<p>售出後無法購回。若只想騰出空間，可選擇存入洞府。</p><div class="choices">'+btn('取消','stash(0)')+btn('存入洞府','storeRelic('+j+',0)',prime)+btn('變賣 '+stones26(sell(x))+' 靈石','sale('+j+')','btn blood')+'</div>')
 }
 // 儲物袋：分類頁籤＋格子（品階色框、四角徽章）＋右側玉簡詳情卡；貨幣固定在最下方
@@ -16815,25 +16917,25 @@ function bagItems26(t){
  if(gear){
   s.gear.forEach((x,i)=>x&&add({id:'w'+i,o:{k:'gear',data:x},q:x.r,tl:['劍','衣','佩'][x.t],tr:'佩',bl:['凡','法','寶','靈'][x.r],name:itemName(x),grade:gradeName(x)+' · '+slots[x.t]+' · 佩戴中',lore:stat(x),act:btn('卸下','removeGear('+i+')')}))
   relicBag26(0).forEach(add)
-  s.bag.map((x,i)=>({x,i})).sort((a,b)=>b.x.r-a.x.r||b.x.v-a.x.v).forEach(({x,i})=>add({id:'b'+i,o:{k:'gear',data:x},q:x.r,tl:['劍','衣','佩'][x.t],bl:['凡','法','寶','靈'][x.r],name:itemName(x),grade:gradeName(x)+' · '+slots[x.t],
+  s.bag.map((x,i)=>({x,i})).sort((a,b)=>b.x.r-a.x.r||b.x.v-a.x.v).forEach(({x,i})=>add({id:'b'+i,o:{k:'gear',data:x},q:x.r,tr:x.lock72?'鎖':'',tl:['劍','衣','佩'][x.t],bl:['凡','法','寶','靈'][x.r],name:itemName(x),grade:gradeName(x)+' · '+slots[x.t],
    lore:comparison(x)+(x.history?.length?'<br>流轉 · '+x.history.slice(-3).join(' → '):''),value:'變賣估值 '+stones26(sell(x))+' 靈石',
-   act:btn('佩戴','equip('+i+')',prime)+btn('存入','storeRelic('+i+',0)')+btn('變賣 '+stones26(sell(x))+' 靈石','askSale('+i+')')}))
+   act:btn('佩戴','equip('+i+')',prime)+btn('存入洞府','storeRelic('+i+',0)')+lockBtn72(x.lock72,"'bag',"+i)+(x.lock72?'':btn('變賣 '+stones26(sell(x))+' 靈石','askSale('+i+')'))}))
  }
- if(t===5)s.vault.forEach((x,i)=>add({id:'v'+i,o:{k:'gear',data:x},q:x.r,tl:['劍','衣','佩'][x.t],bl:['凡','法','寶','靈'][x.r],name:itemName(x),grade:gradeName(x)+' · 洞府寄存',lore:comparison(x),act:btn('取回','storeRelic('+i+',1)',prime)}))
+ if(t===5){L.push(...homeItems72());s.vault.forEach((x,i)=>add({id:'v'+i,o:{k:'gear',data:x},q:x.r,tl:['劍','衣','佩'][x.t],bl:['凡','法','寶','靈'][x.r],name:itemName(x),grade:gradeName(x)+' · 洞府寄存',lore:comparison(x),act:btn('取回','storeRelic('+i+',1)',prime)}))}
  if(pills){
   for(const k of bottled){
    const on=k==='rest'?s.slowSlot:s.flask===k
    add({id:'p'+k,o:{k,n:drugCount(k)},q:1,n:drugCount(k),tr:on?(k==='rest'?'息':'行'):'',bl:'靈',name:itemTitles[k],grade:'一品丹藥 · '+(k==='rest'?'調息':'急救'),lore:itemLore({k}),
-    act:btn(on?'卸下 · '+(k==='rest'?'調息':'行路'):'裝入'+(k==='rest'?'調息':'行路'),"doseSlot('"+k+"',-1)",on?prime:'btn')+btn('服用',"drinkKey('"+k+"')",'btn',!drugCount(k))})
+    act:btn(on?'卸下 · '+(k==='rest'?'調息':'行路'):'裝入'+(k==='rest'?'調息':'行路'),"doseSlot('"+k+"',-1)",on?prime:'btn')+btn('服用',"drinkKey('"+k+"')",'btn',!drugCount(k))+stockAct72(k)})
   }
-  if(s.elixir||t===1)add({id:'pelixir',o:{k:'elixir',n:s.elixir},q:2,n:s.elixir,bl:'寶',name:'聚靈丹',grade:'二品丹藥 · 修為',lore:itemLore({k:'elixir'}),act:btn('服用','pill()',prime,!s.elixir||full()||s.lv>=capLevel)+go('前往丹房',4)})
-  if(s.king33)add({id:'pking33',o:{k:'king33',n:s.king33},q:2,n:s.king33,bl:'寶',name:'王級妖丹',grade:'妖王內丹 · 療傷',lore:itemLore({k:'king33'}),act:btn('服用','kingPill33()',prime)})
-  if(s.zhuji33)add({id:'pzhuji33',o:{k:'zhuji33',n:s.zhuji33},q:pill26.zhuji33,n:s.zhuji33,bl:'寶',name:'築基丹',grade:'三品丹藥 · 衝關',lore:itemLore({k:'zhuji33'}),act:''})
+  if(s.elixir||t===1)add({id:'pelixir',o:{k:'elixir',n:s.elixir},q:2,n:s.elixir,bl:'寶',name:'聚靈丹',grade:'二品丹藥 · 修為',lore:itemLore({k:'elixir'}),act:btn('服用','pill()',prime,!s.elixir||full()||s.lv>=capLevel)+go('前往丹房',4)+stockAct72('elixir')})
+  if(s.king33)add({id:'pking33',o:{k:'king33',n:s.king33},q:2,n:s.king33,bl:'寶',name:'王級妖丹',grade:'妖王內丹 · 療傷',lore:itemLore({k:'king33'}),act:btn('服用','kingPill33()',prime)+stockAct72('king33')})
+  if(s.zhuji33)add({id:'pzhuji33',o:{k:'zhuji33',n:s.zhuji33},q:pill26.zhuji33,n:s.zhuji33,bl:'寶',name:'築基丹',grade:'三品丹藥 · 衝關',lore:itemLore({k:'zhuji33'}),act:stockAct72('zhuji33')})
  }
  if(mats){
-  if(s.herb)add({id:'mherb',o:{k:'herb',n:s.herb},q:0,n:s.herb,bl:'凡',name:'靈草',grade:'靈材',lore:itemLore({k:'herb'}),act:go('前往丹房',4)})
+  if(s.herb)add({id:'mherb',o:{k:'herb',n:s.herb},q:0,n:s.herb,bl:'凡',name:'靈草',grade:'靈材',lore:itemLore({k:'herb'}),act:go('前往丹房',4)+stockAct72('herb')})
   relicBag26(4).forEach(add)
-  if(W.cores)add({id:'mcores',o:{k:'cores',n:W.cores},q:1,n:W.cores,bl:'靈',name:'妖丹',grade:'靈材',lore:itemLore({k:'cores'}),act:go('前往丹房',4)})
+  if(W.cores)add({id:'mcores',o:{k:'cores',n:W.cores},q:1,n:W.cores,bl:'靈',name:'妖丹',grade:'靈材',lore:itemLore({k:'cores'}),act:go('前往丹房',4)+stockAct72('cores')})
   for(const k of charts32.keys)if(charts32.owned(k)){const d=charts32.data[k];add({id:'c'+k,o:{k},q:1,name:d.name,grade:'輿圖',lore:d.hint,act:k==='townChart'&&!home.inside?btn('展卷','streetMap()',prime):''})}
  }
  if(loot){
@@ -16841,7 +16943,7 @@ function bagItems26(t){
   W.bodies.forEach((x,j)=>add({id:'d'+j,o:{k:'body',data:x},art:icon(6),q:1,name:x.name+'屍身',grade:'戰利品 · 取丹與變賣只能擇一',lore:itemLore({k:'body',data:x}),value:'變賣估值 '+stones26(x.price)+' 靈石',
    act:btn('取丹','settleCorpse('+j+',1,this)',prime)+btn('變賣 '+stones26(x.price)+' 靈石','settleCorpse('+j+',0,this)')}))
   if(W.left)add({id:'l',o:{k:'bag'},art:art(7),q:1,tr:'!',name:W.left.name+'的儲物袋',grade:'戰利品 · 仍在原地',lore:'下次擊殺修士後消失。',act:btn('搜刮','inspectBag(-1)',prime)})
-  W.bags.forEach((x,j)=>add({id:'g'+j,o:{k:'bag'},art:art(7),q:1,n:x.lots?.length??Object.values(x.contents).filter(Boolean).length,name:x.name+'的儲物袋',grade:'戰利品 · '+(x.tag||'寄存'),lore:'回城後可開袋存取。',act:btn('查看袋中物','inspectBag('+j+')',prime)}))
+  W.bags.forEach((x,j)=>add({id:'g'+j,o:{k:'bag'},art:art(7),q:1,n:x.lots?.length??Object.values(x.contents).filter(Boolean).length,name:x.name+'的儲物袋',grade:'戰利品 · '+(x.tag||'寄存'),lore:'可開袋存取、整理，也能整袋存進洞府。',act:btn('查看袋中物','inspectBag('+j+')',prime)+btn('存入洞府','moveBag72('+j+')')}))
  }
  return L
 }
@@ -16851,7 +16953,7 @@ function stash(t=tab){
  if(t===3)t=2
  const turn=t!==tab||page!==2
  page=2;tab=t
- const names=[[6,'全部'],[0,'法寶 '+s.bag.length+'/30'],[1,'丹藥'],[4,'靈材'],[2,'戰利品'],[5,'洞府 '+s.vault.length+'/90'],[7,'寶錄 '+relicCount26()]]
+ const names=[[6,'全部'],[0,'法寶 '+s.bag.length+'/30'],[1,'丹藥'],[4,'靈材'],[2,'戰利品'],[5,'洞府 '+(s.vault.length+Object.keys(s.store72.n).length+s.store72.bags.length)],[7,'寶錄 '+relicCount26()]]
  let h='<div class="caseTabs">'+names.map(([i,n])=>btn(n,'stash('+i+')',i===tab?'chosen':'')).join('')+'</div>'
  if(W.left&&t!==2)h+=btn('尚未搜取 · '+W.left.name+'的儲物袋　›','inspectBag(-1)','btn wide')
  if(t===1)h+='<div class="vitals">氣血 '+s.hp+' / '+hp()+'　靈力 '+s.mp+' / '+mp()+'　行路可選一瓶，鬥法固定雙瓶，調息需脫戰</div>'
@@ -16859,9 +16961,10 @@ function stash(t=tab){
  const cell=o=>'<button type="button" class="bslot26'+(o===cur?' on':'')+'" style="--q:'+tier26[o.q||0]+'" onclick="bagPick26(\''+o.id+'\')">'+(o.art||findIcon(o.o,false))+
   (o.tl?'<i class="tl">'+o.tl+'</i>':'')+(o.tr?'<i class="tr">'+o.tr+'</i>':'')+(o.bl?'<i class="bl">'+o.bl+'</i>':'')+(o.n!=null?'<b>×'+o.n+'</b>':'')+'</button>'
  const card=cur?'<div class="plate26" style="--q:'+tier26[cur.q||0]+'">'+(cur.art||findIcon(cur.o))+'</div><h4>'+cur.name+'</h4><small>'+cur.grade+(cur.n!=null?'　·　共 '+cur.n+' 件':'')+'</small><p>'+cur.lore+'</p>'+(cur.value?'<p class="worth26">'+cur.value+'</p>':'')+'<div class="acts26">'+cur.act+'</div>'+(cur.art?'':'<small class="btap26">點圖可展開鑑賞</small>')
-  :'<p class="none26">'+(t===5?'在法寶頁點「存入」，可騰出隨身空間。':t===2?'尚無戰利品。擊敗修士後選「整袋帶走」，回城後在這裡開袋。':'這一格空空如也。')+'</p>'+(t===0?go('前往坊市',6,prime):'')
+  :'<p class="none26">'+(t===5?'法寶、丹藥、靈材、整只儲物袋都能存進洞府，不受秘境影響。':t===2?'尚無戰利品。擊敗修士後選「整袋帶走」，回城後在這裡開袋。':'這一格空空如也。')+'</p>'+(t===0?go('前往坊市',6,prime):'')
  h+='<div class="bag26"><div class="bgrid26">'+(L.map(cell).join('')||'')+'</div><div class="card26">'+card+'</div></div>'
  if(t===2&&remains29.loose(W.field29))h+='<p>'+W.field29.name+'的遺物 · 下次擊殺城中修士後消失</p>'+remains29.list(W.field29,-1)
+ if(t===0||t===4||t===6)h+=btn('出售雜物 · 先看清單','junkPage72()','btn wide')
  h+='<div class="purse26">'+[['gold',s.gold,go('功法',3)],['gem',s.gem,btn('整理','gemPage71()')],['jade',s.jade,btn('擴充行囊','riftSec26=true;riftGate()')]].map(([k,n,a])=>'<span>'+findIcon({k,n},false)+'<b>'+itemTitles[k]+'</b>'+n+a+'</span>').join('')+'</div>'
  show('儲物袋',h);if(turn)panel.scrollTop=0
 }
@@ -18126,9 +18229,9 @@ function lotsView(j){
  b.tag??=pouchID();b.capacity??=Math.max(6,list.length)
  page=25
  let h='<div class="vitals">'+b.tag+'　袋內 '+list.length+' / '+b.capacity+' 件　法寶格 '+s.bag.length+' / 30</div>'
- h+=list.map((o,i)=>row(findIcon(o),lotTitle(o),itemLore(o),btn('取走','openLots('+j+','+i+')',prime,o.k==='gear'&&s.bag.length>=30))).join('')||'<p>空袋 · 可存放法寶</p>'
- h+='<div class="grid">'+btn('返回隨身袋','stash(3)')+btn('取出所有可放物品','openLots('+j+',-1)',prime,!list.length)+'</div>'
- if(b.capacity>list.length)h+='<h3>存入法寶</h3>'+s.bag.map((x,i)=>row(icon(x.t),itemName(x),stat(x),btn('存入','storeInBag('+j+','+i+')'))).join('')
+ h+=list.map((o,i)=>row(findIcon(o),lotTitle(o),itemLore(o),btn('取走','openLots('+j+','+i+')',prime,o.k==='gear'&&s.bag.length>=30)+(o.n>1?btn('拆一半','splitLot72('+j+','+i+')'):''))).join('')||'<p>空袋 · 可存放法寶</p>'
+ h+='<div class="grid">'+btn('返回隨身袋','stash(3)')+btn('取出所有可放物品','openLots('+j+',-1)',prime,!list.length)+btn('一鍵整理','tidyBag72('+j+')','btn',!list.length)+btn('整袋存入洞府','moveBag72('+j+')')+'</div>'
+ if(b.capacity>list.length)h+='<h3>存入法寶</h3>'+s.bag.map((x,i)=>row(icon(x.t),itemName(x),stat(x),btn('存入','storeInBag('+j+','+i+')'))).join('')+'<h3>存入物資</h3>'+stockKeys72().map(k=>row(findIcon(lot72(k,held72(k))),name72(k)+' ×'+held72(k),'整疊放進袋裡，要用時再取出。',btn('存入','stockIn72('+j+',\''+k+'\')'))).join('')
  show(b.name+'的儲物袋',h)
 }
 function openLots(j,i){
@@ -18141,6 +18244,7 @@ function openLots(j,i){
   if(o.k==='gold'&&L.path===2&&b.street)o.n=Math.ceil(o.n*1.3)
   homeLot(o);count++
  }
+ if(b.claim72&&!b.lots.length){W.bags.splice(j,1);hud();stash(2);return toast('待領取的收穫已全部收好')}
  hud();lotsView(j);toast(count?'已取出 '+count+' 件 · 原袋保留':'法寶格已滿，物品留在原袋')
 }
 function wearPouch(i,j,from){
@@ -18337,14 +18441,14 @@ const touchOptions=[
  ['quick','劍訣施放',['拖曳瞄準','按下即放']],
  ['left','慣用手',['右手出招','左手出招']],['size','戰鬥按鍵',['小','標準','大']],
  ['place','按鍵位置',['靠外','內移','上移']],['fade','按鍵透明度',['不透明','半透','淡化']],
- ['aim','輔助瞄準',['軟鎖','鎖敵','自由']],['pick66','自動選敵',['距離最近','氣血最低','面向優先']],['aid66','鎖定輔助',['關','開']],['shake','鏡頭震動',['關','輕','完整']],['hud','血條大小',['小','標準','大']],['buzz','觸覺回饋',['關','開']],
+ ['aim','輔助瞄準',['軟鎖','鎖敵','自由']],['pick66','自動選敵',['距離最近','氣血最低','面向優先']],['aid66','鎖定輔助',['關','開']],['mark72','鎖定標記大小',['小','標準','大']],['markCol72','鎖定標記顏色',['暗金','霜白','朱砂','青碧']],['markFade72','鎖定標記透明度',['不透明','半透','淡化']],['shake','鏡頭震動',['關','輕','完整']],['hud','血條大小',['小','標準','大']],['buzz','觸覺回饋',['關','開']],
  ['mapR71','小地圖範圍',['近','標準','遠']],['mapUp71','小地圖方向',['固定北方','跟角色轉']],
  ['stam71','身旁體力條',['關','開']],['stamSide71','體力條左右',['左側','右側']],['stamGap71','體力條遠近',['貼近','標準','靠外']],['stamSize71','體力條大小',['小','標準','大']],['stamFade71','體力條透明度',['不透明','半透','淡化']],['stamFoe71','切磋顯示對手體力',['關','開']]
 ]
 function touchPage(){
  page=32
- let h=btn('自由布陣 · 2 至 6 指 ／ 裝置測試','edit23()',wide)+btn('瞄準與滑招手感 · 練習區','sensPage63()',wide)+'<p>點按蓄滿會自動蓄力到頂出手，仍消耗體力。角色靠搖桿移動。「拖曳瞄準」可指定方向，放開發招。「按下即放」省去等待抬指的時間，單人戰鬥依瞄準模式出招。自由模式依最後移動方向出招，鎖敵模式始終指向對手。</p>'
- h+='<details><summary>空戰、飛劍與多指操作</summary><p>點御劍起落，上下拖調高度。遁步可在失衡下墜時受身。高度超過 80、距離小於 498 可俯衝。看到敵人升空，可開御令選禁空。走出紅圈、卸勢或閃避都可反制。</p><p>按御令或長按法寶開輪盤。飛行與三劍會同時耗靈，回靈前先落地召回。點劍訣或絕學後可拖曳選方向與落點，沿提示拖到螢幕邊緣取消。按鍵靠頂時改從底端取消。備招在傳功堂指定，共用同類冷卻。</p><p>六指方案建議左拇指移動，左食指卸勢，左中指升降，右拇指瞄準，右食指普攻，右中指控制法寶。多指同時輸入仍需遵守收招與冷卻。</p></details>'
+ let h=btn('自由布陣 · 2 至 6 指 ／ 裝置測試','edit23()',wide)+btn('瞄準與滑招手感 · 練習區','sensPage63()',wide)+btn('御令輪盤 · 順序與位置','orderPage72()',wide)+'<p>點按蓄滿會自動蓄力到頂出手，仍消耗體力。角色靠搖桿移動。「拖曳瞄準」可指定方向，放開發招。「按下即放」省去等待抬指的時間，單人戰鬥依瞄準模式出招。自由模式依最後移動方向出招，鎖敵模式始終指向對手。</p>'
+ h+='<details><summary>空戰、飛劍與多指操作</summary><p>點御劍起落，上下拖調高度。遁步可在失衡下墜時受身。高度超過 80、距離小於 498 可俯衝。看到敵人升空，可開御令選禁空。走出紅圈、卸勢或閃避都可反制。</p><p>按御令或長按法寶開輪盤，按住往指令滑、放開就施展，滑回原處取消。飛行與三劍會同時耗靈，回靈前先落地召回。點劍訣或絕學後可拖曳選方向與落點，沿提示拖到螢幕邊緣取消。按鍵靠頂時改從底端取消。備招在傳功堂指定，共用同類冷卻。</p><p>六指方案建議左拇指移動，左食指卸勢，左中指升降，右拇指瞄準，右食指普攻，右中指控制法寶。多指同時輸入仍需遵守收招與冷卻。</p></details>'
  h+=touchOptions.map(([key,title,options])=>'<div class="touchRow"><b>'+title+'</b><div class="controlOptions">'+options.map((n,i)=>btn(n,"changeTouch('"+key+"',"+i+")",s.touch[key]===i?'chosen':'')).join('')+'</div></div>').join('')
  h+='<small>自由布陣會優先使用各鍵的設定。選「原版」回到此頁的左右手與大小設定。點「收起面板」騰出全屏。拖動按鍵可貼近螢幕邊緣，點「展開面板」再保存。</small>'
  show('手勢與按鍵',h+btn(fight?'返回戰鬥':'返回設定',fight?'resume()':'openPage(12)',wide))
@@ -18858,20 +18962,6 @@ function order23(id){
  if(id==='tactic')return wheelOpen()
  if(!orders23.includes(id))orders23.push(id)
 }
-function wheelOpen(){
- if(!wheel23.hidden){wheel23.hidden=true;return}
- wheel23.hidden=false
- const ids=extra23.filter(n=>!['tactic','switch','up','down'].includes(n)&&permits23(n))
- wheel23.innerHTML=''
- ids.forEach((id,i)=>{
-  const b=document.createElement('button'),a=2*pi*i/ids.length,rr=ids.length>9?187:145
-  b.dataset.order=id;b.textContent=orderCaption23(id);b.style.left=157+rr*sn(a)+'px';b.style.top=157-rr*cs(a)+'px'
-  b.onpointerdown=e=>{e.stopPropagation();order23(id);wheel23.hidden=true}
-  wheel23.append(b)
- })
- const close=document.createElement('button');close.textContent='收起';close.onclick=()=>wheel23.hidden=true
- wheel23.append(close);wheelHints23()
-}
 function reset23(){
  for(const v of pointers23.values()){v.hold?.end();v.el.classList.remove('on')}
  pointers23.clear();repeat23.clear();orders23.length=0;charged23=false;focusSince23=0;point23=queued23=null
@@ -18928,21 +19018,23 @@ field.addEventListener('pointerdown',e=>{
  e.stopPropagation();e.preventDefault()
  for(const [k,v] of pointers23)if(v.id===id){v.hold?.end();pointers23.delete(k)} // 同普攻鍵：遺失放開訊號時以新的手指為準
  el.setPointerCapture(e.pointerId)
- const t={id,el,mode,mask,p:point(e)}
+ const t={id,el,mode,mask,p:point(e)};t.last=t.p
  pointers23.set(e.pointerId,t);el.classList.add('on')
  if(id==='cycleKey')return
  if(el.classList.contains('extra23')){
   if(!['upKey','downKey'].includes(id))order23(id.slice(0,-3))
+  if(id==='tacticKey'&&!wheel23.hidden)t.slide=t.p
  }else if(mode===3){
   if(repeat23.has(id))repeat23.delete(id);else repeat23.add(id)
  }else if(mode)taps|=mask
  else if(id==='relic'&&s.relic===6&&!G.p[0].relicCd){t.seal=sealTouch52=true;taps|=256} // 玄黃印：按下就起印，按住變鎮世；冷卻中長按仍是御令
- else if(id==='relic')t.hold=hold62(e,360,()=>{if(permits23('tactic'))wheelOpen()})
+ else if(id==='relic')t.hold=hold62(e,360,()=>{if(permits23('tactic')){wheelOpen('relic');t.slide=t.last}})
 },true)
 window.addEventListener('pointermove',e=>{
  const t=pointers23.get(e.pointerId)
  if(!t)return
  const a=point(e),dy=t.p.y-a.y
+ t.last=a;slideOrder72(t,a)
  if(t.id==='cycleKey'&&G.sky&&Math.abs(dy)>18){
   if(!t.drag&&!G.p[0].flying)taps|=8192
   t.drag=true;t.axis=limit(dy/84,-1,1)
@@ -18963,7 +19055,8 @@ function finish23(e){
  if(!t)return
  if(t.seal)sealTouch52=false
  pointers23.delete(e.pointerId);const long=t.hold?.end(e)&&permits23('tactic');t.el.classList.remove('on')
- if(e.type==='pointerup'&&!t.cancel&&!t.mode){
+ if(t.slid)dropOrder72(e.type==='pointerup')
+ else if(e.type==='pointerup'&&!t.cancel&&!t.mode){
   if(t.id==='cycleKey'&&!t.drag){if(G.sky)taps|=8192;else cycleFocus(G)}
   if(t.id==='k5'){queued23=point23;taps|=32}
   if(t.hold){
@@ -18977,7 +19070,7 @@ function finish23(e){
 for(const k of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(k,finish23,true)
 window.addEventListener('keydown',e=>{
  if(!fight||paused||fight.net||G.lesson||e.repeat)return
- const id={KeyL:'seal',KeyP:'dive',Digit1:'chase',Digit2:'protect',Digit3:'recall',Digit4:'array',Digit5:'trio',KeyN:'dao'}[e.code]
+ const id={KeyL:'seal',KeyP:'dive',Digit1:'chase',Digit2:'protect',Digit3:'recall',Digit4:'array',Digit5:'trio',Digit6:'dao'}[e.code]
  if(id)order23(id)
 })
 // A spell placed at the top needs a cancellation strip on the opposite side.
@@ -19062,15 +19155,14 @@ function orderCaption23(id){
 }
 function orderLimit23(id){
  const p=G.p[0],q=G.p[opponent(G,0)]
- let cost=0,wait=0
+ let wait=0
  const j=['artOne','artTwo','artThree'].indexOf(id)
  if(j>=0){
   wait=[p.cd[1],p.ult,p.supportCd][j]
-  cost=spellCost(p,study.reserve[j])
  }else if(id==='dao'){
   const d=DAO[Math.min(7,p.rank)]
   if(!d)return '未悟'
-  cost=Math.ceil(d[1]*p.cap);wait=p.soulCD
+  wait=p.soulCD
   if(dist(p,q)>DAO_RULE.maxRange)return '過遠'
   if(p.disrupt)return '失神'
  }else if(id==='dive'){
@@ -19079,23 +19171,15 @@ function orderLimit23(id){
   if(p.stamina<SKY.dive.cost)return '缺體'
   wait=p.diveCD
  }else if(id==='seal'){
-  cost=Math.ceil(SKY.seal.cost*p.cap);wait=p.sealCD
+  wait=p.sealCD
   if(dist(p,q)>SKY.seal.range)return '過遠'
  }else if(['array','trio','protect','chase','recall','robe','jade'].includes(id)){
   wait=p.relicCd
-  if(id==='robe')cost=BAL.relic.cost
-  else if(!p.orbit&&!['jade','recall'].includes(id))cost=DUEL.blade.start
   if(['array','trio'].includes(id)&&(p.damaged||p.wounds?.soul))return '受損'
  }
  if(wait>0)return wait.toFixed(1)+' 秒'
- if(p.m<cost)return '缺靈 '+cost
+ const cost=orderCost72(id);if(p.m<cost)return '缺靈 '+cost
  return ''
-}
-function wheelHints23(){
- for(const b of wheel23.children)if(b.dataset.order){
-  const msg=orderLimit23(b.dataset.order)
-  if(msg!==(b.dataset.hint||'')){b.dataset.hint=msg;b.classList.toggle('dry',!!msg)}
- }
 }
 function hintLayout23(){
  if(testing23)return
@@ -19803,17 +19887,8 @@ act26.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
 window.addEventListener('keydown',e=>{if(e.code==='KeyG'&&fight?.wild26&&!e.repeat){e.preventDefault();wildAct26()}})
 // 結算：活著從傳送陣離開才帶得走；倒下則行囊盡失
 function wildHaul26(bag){
- const lines=[],sum={};let big=''
- for(const o of bag){
-  if(o.relic||o.uniq){big+=relicGet26(o);lines.push(o.name+(o.n>1?' ×'+o.n:''));continue}
-  if(o.forbid!=null){lines.push(paths29.unlock(o.forbid));continue} // 禁術殘卷
-  if(o.k==='gear'){homeLot(o);lines.push(gradeName(o.data)+' · '+o.data.name);continue}
-  if(o.k==='treasure'){const j=o.jade??3,e=o.elixir??1;s.jade+=j;s.elixir+=e;lines.push(o.name+'（星髓 +'+j+(e?'、聚靈丹 +'+e:'')+'）');continue}
-  if(o.k==='cores')W.cores=(W.cores||0)+o.n;else if(o.k==='gem')gemPut71(s.purse71,o);else s[o.k]=(s[o.k]||0)+o.n
-  sum[o.k]=(sum[o.k]||0)+o.n
- }
- for(const k in sum)lines.push(itemTitles[k]+' ×'+sum[k])
- return {big,text:lines.join('　')}
+ const text=bag.length?haulView72(bag):''
+ return {big:bringHome72(bag),text}
 }
 function wildEnd26(out){
  const W26=fight.wild26,ratio=G?.p?.[0]?G.p[0].h/G.p[0].max:1;fight=null;auto=false;page=15;L.age++;relicRunEnd26()
@@ -19821,20 +19896,21 @@ function wildEnd26(out){
  hideWild26();zoomTo26(zoom26)
  if(!out||out==='collapse'){
   s.hp=Math.ceil(hp()*.3);const kept=W26.safe47&&wildHaul26([W26.safe47]);save();hud();cloudPush52() // 護心玉匣：失手也帶得回
-  return show('秘境失手',sceneArt41('poison','昏迷倒地的修士')+'<p>'+(out?(WILD26.fall||'秘境崩塌，被捲入空間亂流'):'重傷遁出')+'，秘境所得盡數散落。氣血恢復三成。</p>'+(kept?kept.big+'<p>護心玉匣護住：'+kept.text+'</p>':'')+go('回洞府',0,'btn wide'))
+  return show('秘境失手',sceneArt41('poison','昏迷倒地的修士')+'<p>'+(out?(WILD26.fall||'秘境崩塌，被捲入空間亂流'):'重傷遁出')+'，秘境所得盡數散落。氣血恢復三成。</p>'+(kept?kept.big+'<p>護心玉匣護住：</p>'+kept.text:'')+go('回洞府',0,'btn wide'))
  }
  let lost=0;eyeUp43(W26.eye43||0)
  if(out!=='burn')mxGift41(W26)
- W26.bag=W26.bag.flatMap(o=>o.k==='bag26'?o.items:[o]) // 整袋帶走的，回來再倒出來
  if(out==='burn'){ // 燃血破界：行囊隨機丟一半；築基丹、王級妖丹各自五成；身上兵器不在行囊，照留
-  const rare=o=>o.k==='zhuji33'||o.k==='king33',rest=W26.bag.filter(o=>!rare(o)).sort(()=>Math.random()-.5)
-  const keep=[...rest.slice(0,Math.ceil(rest.length/2)),...W26.bag.filter(o=>rare(o)&&Math.random()<.5)];lost=W26.bag.length-keep.length;W26.bag=keep
+  const rare=o=>o.k==='zhuji33'||o.k==='king33',all=W26.bag.flatMap(o=>o.items||[o]),rest=all.filter(o=>!rare(o)).sort(()=>Math.random()-.5) // 袋裡的東西也逐件算，袋子本身留著
+  const keep=[...rest.slice(0,Math.ceil(rest.length/2)),...all.filter(o=>rare(o)&&Math.random()<.5)];lost=all.length-keep.length
+  for(const o of W26.bag)if(o.items)o.items=o.items.filter(v=>keep.includes(v))
+  W26.bag=W26.bag.filter(o=>o.items||keep.includes(o))
   s.hp=Math.max(1,Math.ceil(hp()*ratio));s.scar33=Math.min(CYCLE33.scarCap,s.scar33+1);s.scarAt33=0
  }
  if(W26.safe47)W26.bag.push(W26.safe47)
  const trip=W26.vale?valeEnd47(W26,out):'',{big,text}=wildHaul26(W26.bag)
  s.kills+=W26.kills;save();hud();cloudPush52()
- show('秘境歸來',sceneArt41('array','上古傳送殘陣')+big+trip+fateMsg+(lost?'<p>燃血破界，重傷而回，行囊散落 '+lost+' 件，添一層衝關暗傷。</p>':'')+'<p>斬妖 '+W26.kills+' 隻'+(W26.slain?'、擊殺修士 '+W26.slain+' 人':'')+'，帶回：</p><p>'+(text||'兩手空空')+'</p>'+go('回洞府',0,'btn wide'))
+ show('秘境歸來',sceneArt41('array','上古傳送殘陣')+big+trip+fateMsg+(lost?'<p>燃血破界，重傷而回，行囊散落 '+lost+' 件，添一層衝關暗傷。</p>':'')+'<p>斬妖 '+W26.kills+' 隻'+(W26.slain?'、擊殺修士 '+W26.slain+' 人':'')+'，帶回：</p>'+(text||'<p>兩手空空</p>')+go('查看儲物袋',2,wide)+go('回洞府',0,'btn wide'))
 }
 // ── 3D 場景：大片地面、樹與石、邊緣灰霧牆，妖獸各自一具模型 ──
 const EDGE63=300 // 地板比擺東西的範圍 WILD26.rim 多出 350，留 50 當崖邊
@@ -21427,9 +21503,8 @@ function talkPick26(fn){
  if(f&&TALK_DO26[fn])TALK_DO26[fn](f)
 }
 function talkOpen26(f){
- const mirror=s.relic26?.own.mirror!==undefined,p=G.p[0],lv=mirror?s.lv+f.lv:shownLv26(f),head=f.name+'　'+rankOf26(lv)+(f.ally?'　· 盟友':'')
+ const mirror=mirrorSees72(s.lv+f.lv),p=G.p[0],lv=mirror?s.lv+f.lv:shownLv26(f),head=f.name+'　'+rankOf26(lv)+(f.ally?'　· 盟友':'')
  const lines=[f.lookText+'。'+aimText58(f)]
- if(mirror)lines.push('照心古鏡映出：真實境界'+rankOf26(s.lv+f.lv)+'，心性「'+f.habit+'」，脾氣「'+f.trait+'」'+(f.uniq?'，懷中藏著'+RELIC26.unique[f.uniq][0]:'')+'。')
  if(foeOpen43(f)||meetOpen35(f)||roverOpen47(f))return
  if(f.ally)return talkPanel26(f,head,lines,[['解除盟約','part'],[f.oath?'撕毀盟約，偷襲盟友':'翻臉偷襲','betray35'],['告辭','none']])
  if(f.engaged)return talkPanel26(f,head,[f.name+' 殺氣未消。'],[['求饒：獻出一半行囊','beg'],['虛張聲勢：「我師尊就在附近」','bluff'],['繼續打','none']])
@@ -21807,12 +21882,12 @@ function packDrop26(j){
  sound('rustle');battleNotice('丟下 '+name26(v));packDraw26()
 }
 // 懸停提示：名稱、品階、估值、一句效果
-// 天材地寶回城化為星髓與聚靈丹，照兩者的價算；機緣至寶無價
-function est26(v){try{return v.uniq||v.relic?Infinity:v.items?v.items.reduce((a,x)=>a+est26(x),0):v.k==='treasure'?(v.n||1)*(75*(v.jade??3)+42*(v.elixir??1)):valueOfLot(v)||0}catch(e){return 0}}
+// 天材地寶照變賣價；機緣至寶無價
+function est26(v){try{return v.uniq||v.relic?Infinity:v.items?v.items.reduce((a,x)=>a+est26(x),0):v.k==='treasure'&&!v.relic?(v.n||1)*(75*(v.jade??3)+42*(v.elixir??1)):valueOfLot(v)||0}catch(e){return 0}}
 function lore26(v){
  const u=v.uniq&&RELIC26.unique[v.uniq]
- const t=v.items?'整只儲物袋，出秘境後拆封':u?u[3]:v.k==='treasure'?'天材地寶，活著帶出秘境回城可化為星髓與聚靈丹':itemLore(v)||''
- return String(t).replace(/<[^>]+>/g,'').split('。')[0]
+ const t=v.items?'整只儲物袋，出秘境後拆封':u?u[3]:v.relic?RELIC26.items[v.relic][7]+' 用途：'+RELIC26.use[RELIC26.items[v.relic][3]]:v.k==='treasure'?'天材地寶，活著帶出秘境回城可化為星髓與聚靈丹':itemLore(v)||''
+ return v.relic?t:String(t).replace(/<[^>]+>/g,'').split('。')[0]
 }
 let tipAt26=null
 function tipShow26(c,x,y,pin){
@@ -21979,6 +22054,7 @@ function stallBuy26(k,n,price,what){
 function stallSell26(what,n,stones){
  const have=what==='cores'?W.cores||0:s[what]
  if(run||fight)return
+ if(s.lock72[what])return toast('已鎖定，先在儲物袋解除才能賣')
  if(have<n)return toast(({cores:'妖丹',herb:'靈草'})[what]+'不足')
  if(what==='cores')W.cores-=n;else s[what]-=n
  s.gem+=stones;refresh('賣出 · 靈石 +'+stones)
@@ -22305,10 +22381,11 @@ const shown41=f=>shownLv26(f)-s.lv
 // 插畫＋姓名列＋內文；title 為「姓名　境界　· 附註」或整句標題
 function sceneTalk41(f,title,lines){
  const [art,state,warn]=sceneOf41(f),[name,rank,note]=title.split('　'),look=f.lookText,tell=f.mx41&&!f.mx41.done&&f.mx41.look;meet43(f)
- const text=lines.map(t=>t.startsWith(look)?t.slice(look.length).replace(/^。/,'').replace(/^，/,'他'):t).filter(Boolean)
+ const glass=rank&&f.trait&&mirrorSay72(s.lv+f.lv,f.habit,f.trait,f.uniq?'，懷中藏著'+RELIC26.unique[f.uniq][0]:'')
+ const text=[...lines,glass].filter(Boolean).map(t=>t.startsWith(look)?t.slice(look.length).replace(/^。/,'').replace(/^，/,'他'):t).filter(Boolean)
  if(!text.length)text.push('他'+f.origin.look+'，停步望來，等你開口。')
  return {head:rank?note?'同行盟友':'遭遇'+f.origin.name:title,
-  html:sceneArt41(art,f.name+'，'+state)+'<div class="who41"><b>'+f.name+'</b><i>'+(rank||rankOf26(shownLv26(f)))+'</i><em'+(warn?' class="warn"':'')+'>「'+state+' · '+look+(tell?'，'+tell:'')+'」</em></div>'+text.map(t=>'<p>'+pron41(f,t)+'</p>').join('')}
+  html:sceneArt41(art,f.name+'，'+state)+'<div class="who41"><b>'+f.name+'</b><i>'+(mirrorSees72(s.lv+f.lv)?rankOf26(s.lv+f.lv):rank||rankOf26(shownLv26(f)))+'</i><em'+(warn?' class="warn"':'')+'>「'+state+' · '+look+(tell?'，'+tell:'')+'」</em></div>'+text.map(t=>'<p>'+pron41(f,t)+'</p>').join('')}
 }
 
 // 上古秘境 · 奇遇事件：每局從五種裡抽三種，在探索期與靈潮之間隨機出現（排進 event26 的時間表）
@@ -22774,7 +22851,7 @@ function meet43(f){
   if(!old)o.log.push('初逢於'+WILD26.name+(art.startsWith('demon')?'，恍惚間只見其面目猙獰':'，彼時其'+state));else if(o.dead)sayLog43(o,f.name,'again')
   if(shift)sayLog43(o,f.name,'shift')
   o.dead=false;f.sus43=+((NATURE43[f.habit]==='sly')===(Math.random()<EYE43.tell))
-  if(s.relic26?.own.mirror!==undefined)o.tags=natureTags43(f) // 照心古鏡照得一清二楚
+  if(mirrorSees72(s.lv+f.lv))o.tags=natureTags43(f) // 照心古鏡照得一清二楚
  }
  if(!f.sensed43||mx&&f.sensed43!==mx.ev){f.sensed43=mx?.ev||'any';const L=SENSE43[mx?.ev==='wound'?'wound':'any'][mx?mx.sus:f.sus43]||SENSE43.any[0];o.sense=L[floor(Math.random()*L.length)]}
  Object.assign(o,{lv:shownLv26(f),art,state,ally:!!f.ally,aim:f.aim58,urgent:!!f.urgent58})
@@ -23723,16 +23800,23 @@ const RELIC26={
  // id:[名稱, 字, 出處提示, 效用]
  unique:{
   scroll:['太虛劍意殘卷','卷','上古秘境 · 寶庫深處','研讀後，手上兵器的造詣立升一重，此後這把兵器熟練加倍，意境悟得「勢」。只能參悟一次。'],
-  lamp:['續命魂燈','燈','上古秘境 · 修士遺骸','在秘境中氣血耗盡時，魂燈代你一死，以半數氣血重生。燈滅後要再進出秘境三次才重新點燃。'],
+  lamp:['續命魂燈','燈','上古秘境 · 修士遺骸','在秘境、山脈與沉星谷氣血耗盡時，魂燈代你一死，以半數氣血重生。燈滅後要再進出秘境三次才重新點燃。'],
   seed:['芥子洞天種','種','沉星谷 · 谷底','種進洞府，長出一方小洞天，閉關修為永久增加五成。'],
   shell:['玄龜斂息甲','甲','黑風山脈 · 山腹','穿上後氣息內斂，秘境裡的修士看你比實際低兩層，貪婪之輩更敢來搶，正好扮豬吃老虎。可隨時穿脫。'],
-  mirror:['照心古鏡','鏡','上古秘境 · 空間裂縫','與秘境修士交談時，鏡中照出他的真實境界、心性與脾氣，偽君子、笑面虎無所遁形。'],
+  mirror:['照心古鏡','鏡','上古秘境 · 空間裂縫','與人面對面時照出他的真實境界、心性與脾氣：秘境、山中、街市、拍賣場都照得見。高你兩個大境界的人照不透；照得見此刻，照不見將來。'],
   fruit:['洗髓朱果','果','上古秘境 · 靈潮','吃下脫胎換骨：吐納修為每次多 3，氣血、靈力上限各加 30。一生只能吃一顆。']
  },
- odds:{scroll:.03,lamp:.03,seed:.02,shell:.02,mirror:.06,riftMirror:.01,fruit:.02,holder:.05,trip:.18}
+ // 使用者 2026-12-24：第一次進秘境就得古鏡，太常見。改成一趟秘境走完、氣運持平，六件合計約 0.4%（先前約兩成，古鏡一件就佔一成）；山脈、沉星谷一趟約 0.2%。trip 是天材地寶，不是至寶
+ // lamp 每具屍身、mirror 最後一道裂縫、riftMirror 其餘四道、seed/shell 每勝一場、holder 有人先得手，其餘每趟一次；都再乘氣運
+ odds:{scroll:.0006,lamp:.0001,seed:.0005,shell:.0005,mirror:.0006,riftMirror:.0001,fruit:.0005,holder:.002,trip:.18}
 }
 const R26=()=>s.relic26??={bag:{},seen:{},own:{},hp:0,mp:0} // 讀進舊存檔或重開也會補上
 const relicOwn26=id=>R26().own[id]!==undefined
+// 照心古鏡：面對面才照得到。lv 是對方真實境界；高你兩個大境界照不透
+const mirrorSees72=lv=>relicOwn26('mirror')&&floor(lv/9)-floor(s.lv/9)<2
+const mirrorSay72=(lv,habit,trait,more='')=>!relicOwn26('mirror')?'':mirrorSees72(lv)?'照心古鏡映出：真實境界'+rankOf26(lv)+'，心性「'+habit+'」，脾氣「'+trait+'」'+more+'。':'照心古鏡鏡面起霧：此人修為遠在你之上，照不透。'
+// 街市與山中的九位熟面孔（順序同 folk）：他們沒有秘境修士的性情欄位，照鏡時看這裡。用詞同 NATURE，只增不減
+const FACE_NATURE72=[['仁厚','重義'],['仁厚','寡言'],['貪婪','健談'],['陰狠','沉穩'],['偽君子','健談'],['仁厚','沉穩'],['好戰','魯莽'],['仁厚','寡言'],['謹慎','多疑']]
 // 這一局已經出現過（地上、寶庫、修士身上）就不再出第二件
 function relicFree26(id){
  if(relicOwn26(id))return false
@@ -23812,6 +23896,7 @@ function relicUse26(id){
 }
 function relicSell26(id){
  const R=R26();if(!R.bag[id])return
+ if(s.lock72['r:'+id])return toast('已鎖定，先解除才能變賣')
  R.bag[id]--;s.gem+=RELIC26.items[id][5];sound('coin');toast('賣出 '+RELIC26.items[id][0]+'，得 '+RELIC26.items[id][5]+' 靈石');save();hud();stash(tab)
 }
 function relicAct26(id){
@@ -23846,7 +23931,7 @@ function relicBag26(t){
  if(t===4||t===6)for(const id in R.bag)if(R.bag[id]){
   const d=RELIC26.items[id],kind=d[3]
   L.push({id:'r'+id,art:findIcon({k:d[6]},false),q:d[2],n:R.bag[id],bl:['凡','黃','玄'][d[2]],name:d[0],grade:'天材地寶 · '+RELIC26.regions[d[1]]+' · '+RELIC26.grades[d[2]],lore:d[7],value:'變賣 '+d[5]+' 靈石',
-   act:(kind==='sell'?'':btn(RELIC26.use[kind],"relicUse26('"+id+"')",prime))+btn('變賣 '+d[5]+' 靈石',"relicSell26('"+id+"')")})
+   act:(kind==='sell'?'':btn(RELIC26.use[kind],"relicUse26('"+id+"')",prime))+btn('變賣 '+d[5]+' 靈石',"relicSell26('"+id+"')")+stockAct72('r:'+id)})
  }
  return L
 }
@@ -23874,7 +23959,7 @@ function slotInfo26(i){
  try{
   const d=JSON.parse(localStorage.getItem(slotKey26(i)));if(!d||!Number.isInteger(d.lv)||!d.fate26&&!d.lv&&!d.kills&&!d.q&&!d.life?.re)return null // 還沒創角的自動存檔視為空欄
   const F=d.fate26,R=F&&FATE26.roots[F.root],B=F&&FATE26.bodies[F.body]
-  return {name:d.dao26||d.name,realm:d.lv>=capLevel?'真仙':realms[floor(d.lv/9)]+num[d.lv%9]+'層',fate:R?R.name+' · '+B.name:'尚未定命',els:F?.els||[],life:(d.life?.re||0)+1}
+  return {face:face72(d),name:d.dao26||d.name,realm:d.lv>=capLevel?'真仙':realms[floor(d.lv/9)]+num[d.lv%9]+'層',fate:R?R.name+' · '+B.name:'尚未定命',els:F?.els||[],life:(d.life?.re||0)+1}
  }catch{return null}
 }
 let title26=null
@@ -23886,15 +23971,16 @@ function titleShow26(sec){
  if(!sec&&needLogin52()||sec==='acct')h+=form52()+(sec?'<button class="back26" onclick="titleShow26()">返回</button>':'')
  else if(!sec&&boot52)h+='<p class="load52">雲端比對中……</p>'
  else if(!sec){
-  h+=(crash53?'<p class="foot52">上次在「'+crash53.name+'」第 '+crash53.sec+' 秒被系統強制關閉（畫質 '+crash53.level+'，'+crash53.size+'）</p>':'')+'<div class="tbtn26">'+(cur?'<button onclick="titleGo26()">繼續遊戲<small>'+cur.name+' · '+cur.realm+' · 第 '+cur.life+' 世</small></button>':'')+
+  h+=(crash53?'<p class="foot52">上次在「'+crash53.name+'」第 '+crash53.sec+' 秒被系統強制關閉（畫質 '+crash53.level+'，'+crash53.size+'）'+(back72?'<br>'+back72:'')+'</p>':'')+'<div class="tbtn26">'+(cur?'<button onclick="titleGo26()">繼續遊戲<small>'+cur.name+' · '+cur.realm+' · 第 '+cur.life+' 世</small></button>':'')+
    '<button onclick="titleShow26(\'new\')">開始新遊戲<small>選一個存檔欄，建立新角色</small></button>'+
-   '<button onclick="titleShow26(\'load\')">讀取存檔<small>'+TITLE26.slots+' 個存檔欄</small></button></div>'+foot52()
- }else{
+   '<button onclick="titleShow26(\'load\')">讀取存檔<small>'+TITLE26.slots+' 個存檔欄</small></button></div>'+(diag72.crash.length||diag72.errs.length?'<button class="back26" onclick="titleShow26(\'diag\')">異常紀錄</button>':'')+foot52()
+ }else if(sec==='diag')h+='<div class="slots26"><h3>異常紀錄</h3><textarea id="diag70" readonly>'+diagText70().replace(/[<&]/g,'')+'</textarea><button class="back26" onclick="copy70()">複製</button><button class="back26" onclick="titleShow26()">返回</button><p id="copied72"></p></div>'
+ else{
   h+='<div class="slots26"><h3>'+(sec==='new'?'選一個存檔欄建立新角色':'選擇要讀取的存檔')+'</h3>'
   for(let i=0;i<TITLE26.slots;i++){
    const o=slotInfo26(i)
    const act=sec==='new'?'<button onclick="titleNew26('+i+')">'+(o?'覆蓋並新建':'在此新建')+'</button>':o?'<button onclick="titleLoad26('+i+')">'+(i===slot26?'繼續':'讀取')+'</button>':''
-   h+='<div class="slot26'+(i===slot26?' on':'')+(o?'':' empty26')+'"><b>存檔 '+(i+1)+'</b><span>'+(o?o.els.map(e=>'<i style="color:'+TITLE26.el[e]+'"></i>').join('')+o.name+'<em>'+o.realm+'</em>'+o.fate+'　第 '+o.life+' 世':'空欄')+'</span>'+act+'</div>'
+   h+='<div class="slot26'+(i===slot26?' on':'')+(o?'':' empty26')+'"><b>存檔 '+(i+1)+'</b>'+(o?o.face:'')+'<span>'+(o?o.els.map(e=>'<i style="color:'+TITLE26.el[e]+'"></i>').join('')+o.name+'<em>'+o.realm+'</em>'+o.fate+'　第 '+o.life+' 世':'空欄')+'</span>'+act+'</div>'
   }
   h+='<button class="back26" onclick="titleShow26()">返回</button></div>'
  }
@@ -24171,6 +24257,7 @@ const SHEN38={cost:35,cd:15,len:7,lenSame:9, // lenSame＝神通屬性與主修�
  r:190,push:110,power:.6,
  modes:{土:['玄黃厚土罩','#f2c54a'],金:['庚金銳氣','#ffd36a'],水:['玄冥弱水障','#6fd0ff'],木:['青帝長生訣','#7ed67a'],
   火:['離火焚身障','#ff7a3a'],雷:['九霄紫電鎧','#c28cff'],風:['御風無形訣','#bfefff'],冰:['玄冰凝霜甲','#a8e6ff'],無:['混元煞氣罩','#e0604c']},
+ icon:{土:'shield',金:'sword',水:'wave',木:'vine',火:'heavy',雷:'thunder',風:'step',冰:'wave',無:'fist'},
  shield:.25,regen:[.02,.03],slow:.6,ward:{r:260,push:90,cd:1},haste:1.3,guard:.77,
  fire:{r:150,tick:1,power:.25,boost:1.15},thunder:{speed:.83,r:300,power:.35,jumps:2,stun:.3,backCd:1.8,thick:1.5,colors:{藍:0x9fdcff,紫:0x9a6bff,紅:0xff3a3a,黑:0x3a1450}},wind:{dodge:.1},ice:{stacks:3,freeze:1.5},
  blade:{power:.5,sunder:.4}}
@@ -24186,11 +24273,16 @@ function strike38(q,n){ // 不在 G.p 的秘境敵人輪流站上 G.p[1] 吃傷�
  const main=G.p[1],k=G.p.indexOf(q);if(k<0)G.p[1]=q
  hurt(G,k>0?k:1,n,false,undefined,0);G.p[1]=main
 }
+// 放不出來：在自己頭上寫原因；連按不疊字
+let shenSaid72=0
+function shenSay72(text){
+ const t=performance.now();if(t-shenSaid72<700)return
+ shenSaid72=t;effect(G,'remedy',G.p[0].x,G.p[0].y,0,.8,{text,tint:'#ff9c86'})
+}
 function shen38(){
- const p=G?.p?.[0];if(!fight||fight.spar||fight.net||!p?.h||G.finish)return
- if(p.shenCd38>G.time)return
- if(p.m<SHEN38.cost)return effect(G,'remedy',p.x,p.y,0,.8,{text:'靈力不足'})
- const el=shenEl38(),[name]=SHEN38.modes[el]
+ const p=G?.p?.[0];if(!fight||!p?.h||G.finish)return
+ const el=shenEl38(),[name]=SHEN38.modes[el],why=blocked63(p,'shen')
+ if(why||p.shenCd38>G.time)return shenSay72(name+' · '+why)
  p.m-=SHEN38.cost;p.shenCd38=G.time+SHEN38.cd;p.shen38=G.time+(el===p.heart38?SHEN38.lenSame:SHEN38.len);p.shenEl38=el;p.shenWave38=G.time;p.mLast38=p.m;p.tick38=G.time
  p.cast=.4;p.guard=p.parry=0 // 播結印動作（models.js 看 p.cast 起手）
  if(el==='土'){p.shield=Math.max(p.shield||0,Math.ceil(p.max*SHEN38.shield));p.ward=Math.max(p.ward||0,p.shen38-G.time)} // 同靈氣護罩：ward 秒數到了護盾消失
@@ -24269,8 +24361,11 @@ function shenStep38(g,dt){
  p.mLast38=p.m
  if(typeof shenBtn38==='undefined')return
  shenBtn38.hidden=!!g.finish
- const cd=Math.ceil((p.shenCd38||0)-g.time),text=on?'神通 '+Math.ceil(p.shen38-g.time):cd>0?'神通 '+cd:'神通'
- if(shenBtn38.textContent!==text)shenBtn38.textContent=text;shenBtn38.classList.toggle('off',!on&&cd>0)
+ const now=shenEl38(),cd=Math.ceil((p.shenCd38||0)-g.time),why=blocked63(p,'shen')
+ const text=on?'護體 '+Math.ceil(p.shen38-g.time):cd>0?cd+' 秒':why==='切磋中不可用'?'切磋禁用':why
+ hudKey26(shenBtn38,SHEN38.modes[now][0],SHEN38.icon[now]) // 名稱、圖示跟著靈根屬性
+ if(shenBtn38.lastChild.textContent!==text)shenBtn38.lastChild.textContent=text
+ shenBtn38.classList.toggle('off',!on&&!!why);shenBtn38.classList.toggle('on',on)
 }
 // 震波圈與身旁三道旋轉符文光印：光圈裡寫屬性字並自轉（view.js 每幀）
 function shenDraw38(){
@@ -24288,7 +24383,7 @@ function shenDraw38(){
 }
 if(typeof document!=='undefined'){
  var shenBtn38=document.createElement('button')
- shenBtn38.id='shenBtn38';shenBtn38.type='button';shenBtn38.title='神通（N）';shenBtn38.textContent='神通';shenBtn38.hidden=true;field.appendChild(shenBtn38)
+ shenBtn38.id='shenBtn38';shenBtn38.type='button';shenBtn38.title='神通（N）';shenBtn38.innerHTML='<small></small>';shenBtn38.setAttribute('aria-label','護體神通');shenBtn38.hidden=true;field.appendChild(shenBtn38)
  shenBtn38.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();shen38()})
  keyPoints.shenBtn38=[800,410,88] // 第②格：招式一（Q）左上
  window.addEventListener('keydown',e=>{if(e.code==='KeyN'&&fight&&!e.repeat){e.preventDefault();shen38()}})
@@ -25332,7 +25427,7 @@ function text70(raw,rows){
   (best&&best.fps>base.fps*1.08?'\n最有效的一項：'+best.name.trim()+'（'+f(base.fps)+' → '+f(best.fps)+' FPS）':'\n逐項關閉都沒有明顯變快：多半是瀏覽器限速、省電模式或程式本身')
 }
 function diagText70(){
- return ['《萬劫問道》診斷',navigator.userAgent.replace(/^Mozilla\/5.0 /,''),last70||'（還沒跑過效能測試）','走不動的記錄：'+(stuckLog70.length?'\n'+stuckLog70.join('\n'):'無')].join('\n')
+ return ['《萬劫問道》診斷',navigator.userAgent.replace(/^Mozilla\/5.0 /,''),last70||'（還沒跑過效能測試）','走不動的記錄：'+(stuckLog70.length?'\n'+stuckLog70.join('\n'):'無'),diagFaults72()].join('\n')
 }
 function diagPage70(){
  if(fight&&!paused){paused=true;field.inert=true;resetKeys()}
@@ -25340,7 +25435,7 @@ function diagPage70(){
  show('診斷與效能測試','<p>測試約一分鐘：自動跑空場、單挑、五人混戰、上古秘境、沉星谷，過程請勿觸碰。不會動到存檔。跑完按「複製」貼給開發者。</p>'+(fight?'':btn('開始效能測試','benchGo70()',wide))+
   '<textarea id="diag70" readonly>'+diagText70().replace(/[<&]/g,'')+'</textarea>'+btn('複製','copy70()',wide)+(fight?btn('返回戰鬥','resume()','btn wide'):btn('返回設定','openPage(12)','btn wide')))
 }
-function copy70(){const e=$('diag70');e.select();(navigator.clipboard?.writeText(e.value)||Promise.reject()).then(()=>toast('已複製'),()=>toast(document.execCommand('copy')?'已複製':'請長按文字自行複製'))}
+function copy70(){const e=$('diag70'),toast=t=>title26?.isConnected?$('copied72').textContent=t:window.toast(t);e.select();(navigator.clipboard?.writeText(e.value)||Promise.reject()).then(()=>toast('已複製'),()=>toast(document.execCommand('copy')?'已複製':'請長按文字自行複製'))}
 
 // 身邊看得到的小東西：角色旁的體力弧條、採集互動的字與聲音
 // ── 體力弧條：交手時或沒回滿時亮，全滿又沒事就淡掉。只畫兩三筆，不增加 3D ──
@@ -25431,6 +25526,119 @@ const spot71=(f,o,d)=>d<(s.lv+f.lv>=9?HERB71.sense:HERB71.eye)&&(s.lv+f.lv>=9||c
 function herbTake71(f,o){
  if(o.k==='stanch36'){f.body.h=Math.min(f.body.max,f.body.h+f.body.max*.25);return}
  f.c.bag.push({k:o.k,n:o.n,name:o.name,jade:o.jade,elixir:o.elixir,relic:o.relic,uniq:o.uniq})
+}
+
+// 收穫與洞府庫存：撤離只搬東西、不換成靈石；儲物袋整只留著；法寶格滿了放「待領取」；秘境途中閃退，存檔裡的行囊快照在下次開啟時歸還
+// s.store72＝洞府庫存（不算隨身，不受秘境影響）：n 是一疊疊的物資、bags 是整只儲物袋；s.lock72＝鎖定的物資（法寶的鎖記在自己身上）
+s.store72??={n:{},bags:[]};s.lock72??={}
+const STOCK72=['herb','cores','jade','pot','mana','rest','elixir','king33','zhuji33'] // 天材地寶用 r:代號
+const relicKey72=k=>k.startsWith('r:')&&k.slice(2)
+const held72=k=>k==='cores'?W.cores||0:relicKey72(k)?R26().bag[k.slice(2)]||0:s[k]||0
+function hold72(k,d){if(k==='cores')W.cores=held72(k)+d;else if(relicKey72(k))R26().bag[k.slice(2)]=held72(k)+d;else s[k]=held72(k)+d}
+const lot72=(k,n)=>relicKey72(k)?{...relicItem26(k.slice(2)),n}:bundle(k,n)
+const name72=k=>relicKey72(k)?RELIC26.items[k.slice(2)][0]:itemTitles[k]
+// ── 一只儲物袋、待領取區 ──
+function pouch72(o){return {name:(o.data?.name||o.name||'無名').replace(/的?(儲物袋|屍身)$/,''),lots:o.items,tag:o.data?.tag||pouchID(),capacity:Math.max(6,o.data?.capacity||0,o.items.length),contents:{}}}
+function claim72(o){
+ let b=W.bags.find(b=>b.claim72)
+ if(!b)W.bags.unshift(b={name:'待領取',claim72:1,lots:[],tag:'收穫暫存',capacity:6,contents:{}})
+ b.lots.push(o);b.capacity=Math.max(b.capacity,b.lots.length)
+}
+// 至寶直接歸主，不留在袋裡；其餘整袋原封不動
+function bringHome72(items){
+ let big=''
+ for(const o of items){
+  const uniq=(o.items||[]).filter(v=>v.uniq);if(uniq.length)o.items=o.items.filter(v=>!v.uniq)
+  for(const v of [...uniq,...(o.items&&!o.items.length?[]:[o])])big+=homeLot(v)||''
+ }
+ return big
+}
+// ── 撤離結算清單：東西都還在，估值只是參考 ──
+function haulView72(items){
+ const flat=items.flatMap(o=>o.items||[o]),bags=items.filter(o=>o.items),loose=items.filter(o=>!o.items&&o.k!=='gem'),gem=gemSum71(flat),inBag=gemSum71(bags.flatMap(o=>o.items))
+ const kinds=[['兵器、法寶、功法',o=>o.k==='gear'||o.uniq||o.forbid!=null],['丹藥',o=>['pot','mana','rest','elixir','king33','zhuji33'].includes(o.k)],['靈草、材料、妖丹',()=>true]]
+ const rare=flat.filter(o=>grade26(o)>=2&&o.k!=='gem'),rest=loose.slice()
+ let h='<div class="between haul72"><b>靈石 ×'+gem+'</b>'+(inBag?'<span>其中 '+inBag+' 在儲物袋裡</span>':'')+'<em>預估總值 約 '+stones26(worth(flat))+' 靈石（未出售）</em></div>'
+ if(rare.length)h+='<p class="rare72">稀有 · '+rare.map(lotTitle).join('、')+'</p>'
+ for(const [t,ok] of kinds){const L=rest.filter(ok);if(!L.length)continue;for(const o of L)rest.splice(rest.indexOf(o),1);h+='<h3>'+t+'</h3>'+cargoList(L)}
+ for(const o of bags)h+='<h3>儲物袋 · '+pouch72Name(o)+'　'+o.items.length+' 件</h3>'+(o.items.length?cargoList(o.items):'<p>空袋</p>')
+ return h
+}
+const pouch72Name=o=>(o.data?.name||o.name||'無名').replace(/的?(儲物袋|屍身)$/,'')
+// ── 閃退保全：每次存檔都帶著當下的秘境行囊（gem71.js 的 toJSON），所以行囊和存檔永遠同一刻，不會重複領 ──
+function trip72(){
+ const W26=fight?.wild26;if(!W26||fight.trial64)return
+ try{return JSON.parse(JSON.stringify({name:fight.name,items:[...W26.bag,...(W26.safe47?[W26.safe47]:[])]}))}catch(e){console.warn('行囊快照失敗',e)}
+}
+let back72=''
+function restore72(){
+ const t=s.trip72;delete s.trip72
+ if(!t?.items?.length)return
+ back72='上次在「'+t.name+'」中斷，已尋回行囊 '+t.items.length+' 件，放在儲物袋 → 戰利品'
+ const loose=t.items.filter(o=>!o.items&&!o.uniq&&o.forbid==null)
+ bringHome72(t.items.filter(o=>!loose.includes(o)));loose.forEach(claim72)
+ note(back72+'。','沉浮')
+}
+restore72();if(back72){save();setTimeout(()=>toast(back72),1200)}
+// ── 洞府庫存：存入、取出、鎖定 ──
+function move72(k,home,half){
+ if(run||fight)return
+ const V=s.store72.n,have=home?V[k]||0:held72(k),n=half?have>>1:have;if(!(n>0))return
+ V[k]=(V[k]||0)+(home?-n:n);if(!V[k])delete V[k];hold72(k,home?n:-n)
+ hud();sound('pick');stash(tab);toast(name72(k)+' ×'+n+(home?' 已取出':' 已存入洞府'))
+}
+function moveBag72(j,home){
+ if(run||fight)return
+ const [a,b]=home?[s.store72.bags,W.bags]:[W.bags,s.store72.bags];if(!a[j])return
+ if(!home)pouchLots(a[j])
+ const o=a.splice(j,1)[0];b.unshift(o);hud();sound('pick');stash(tab);toast(o.name+'的儲物袋'+(home?'已帶在身上':'已存入洞府'))
+}
+function lock72(k,i){
+ if(i!=null){const x=s[k][i];if(!x)return;if(x.lock72)delete x.lock72;else x.lock72=1}
+ else if(s.lock72[k])delete s.lock72[k];else s.lock72[k]=1
+ save();stash(tab)
+}
+const lockBtn72=(on,arg)=>btn(on?'解除鎖定':'鎖定',"lock72("+arg+")",'btn')
+const stockAct72=k=>{const n=held72(k);return n>0?btn('存入洞府',"move72('"+k+"',0)")+(n>1?btn('存一半',"move72('"+k+"',0,1)"):'')+lockBtn72(s.lock72[k],"'"+k+"'"):''}
+// 儲物袋介面的洞府頁籤
+function homeItems72(){
+ const L=[]
+ for(const k in s.store72.n){const n=s.store72.n[k],o=lot72(k,n);L.push({id:'h'+k,o,art:findIcon(o,false),q:grade26(o),n,name:name72(k),grade:'洞府庫存',lore:itemLore(o),act:btn('全部取出',"move72('"+k+"',1)",prime)+(n>1?btn('取一半',"move72('"+k+"',1,1)"):'')})}
+ s.store72.bags.forEach((b,j)=>L.push({id:'hb'+j,o:{k:'bag'},art:art(7),q:1,n:b.lots.length,name:b.name+'的儲物袋',grade:'洞府庫存 · '+(b.tag||'寄存'),lore:b.lots.map(lotTitle).join('、')||'空袋',act:btn('帶在身上','moveBag72('+j+',1)',prime)}))
+ return L
+}
+// ── 儲物袋內：整理、拆分、存入物資 ──
+const same72=(a,b)=>a.k===b.k&&a.relic===b.relic&&a.g===b.g&&a.el===b.el&&a.n>0&&b.n>0&&!a.items&&!a.uniq&&a.forbid==null&&!a.data
+function tidy72(L){
+ const out=[];for(const o of L){const t=out.find(v=>same72(v,o));if(t)t.n+=o.n;else out.push(o)}
+ L.splice(0,L.length,...out.sort((a,b)=>grade26(b)-grade26(a)||a.k.localeCompare(b.k)||valueOfLot(b)-valueOfLot(a)))
+}
+function tidyBag72(j){const b=W.bags[j];if(run||fight||!b)return;tidy72(pouchLots(b));save();sound('rustle');lotsView(j)}
+function splitLot72(j,i){
+ const b=W.bags[j],o=b?.lots?.[i];if(run||fight||!(o?.n>1))return
+ if(b.lots.length>=b.capacity)return toast('袋中已滿，無法再拆')
+ const m=o.n>>1;o.n-=m;b.lots.splice(i+1,0,{...o,n:m});save();lotsView(j)
+}
+function stockIn72(j,k){
+ const b=W.bags[j],n=held72(k);if(run||fight||!b||!(n>0))return
+ const o=lot72(k,n),t=pouchLots(b).find(v=>same72(v,o))
+ if(t)t.n+=n;else if(b.lots.length>=b.capacity)return toast('袋中已滿');else b.lots.push(o)
+ hold72(k,-n);hud();lotsView(j)
+}
+const stockKeys72=()=>[...STOCK72,...Object.keys(R26().bag).map(k=>'r:'+k)].filter(k=>held72(k)>0)
+// ── 一鍵出售雜物：玩家自己選類型、看過清單再確認；鎖定的與玄階以上不列入 ──
+const JUNK72=[['凡品法寶',()=>s.bag.filter(x=>x.r===0&&!x.lock72)],['黃階法寶',()=>s.bag.filter(x=>x.r===1&&!x.lock72)],['只能變賣的天材地寶',()=>Object.keys(R26().bag).filter(k=>R26().bag[k]>0&&RELIC26.items[k][3]==='sell'&&!s.lock72['r:'+k])]]
+const junkOf72=t=>{const L=JUNK72[t][1]();return {L,sum:L.reduce((v,x)=>v+(t<2?stones26(sell(x)):RELIC26.items[x][5]*R26().bag[x]),0)}}
+function junkPage72(t=-1){
+ if(run||fight)return
+ if(t<0)return show('出售雜物','<p>選一類，看過清單再決定。鎖定的物品、玄階以上的法寶不會列入。</p>'+JUNK72.map(([n],i)=>{const {L,sum}=junkOf72(i);return row(art(7),n+'　'+L.length+' 件','可得 '+sum+' 靈石',btn('看清單','junkPage72('+i+')',prime,!L.length))}).join('')+btn('返回儲物袋','stash()','btn wide'))
+ const {L,sum}=junkOf72(t)
+ show('確認出售 · '+JUNK72[t][0],'<div class="cargo">'+L.map(x=>'<div>'+(t<2?icon(x.t)+itemName(x):findIcon({k:RELIC26.items[x][6]},false)+RELIC26.items[x][0]+' ×'+R26().bag[x])+'</div>').join('')+'</div><p>售出後無法購回。</p><div class="choices">'+btn('取消','junkPage72()')+btn('全部出售 '+sum+' 靈石','junkSell72('+t+','+L.length+','+sum+')','btn blood',!L.length)+'</div>')
+}
+function junkSell72(t,n,want){
+ const {L,sum}=junkOf72(t);if(run||fight||!n||L.length!==n||sum!==want)return junkPage72(t) // 清單變了就重看
+ if(t<2)s.bag=s.bag.filter(x=>!L.includes(x));else for(const k of L)R26().bag[k]=0
+ s.gem+=sum;hud();sound('coin');stash(0);toast('售出 '+n+' 件，靈石 +'+sum)
 }
 
 // 各玩法說明書（共用架構）：新增玩法＝GUIDE69 加一筆。brief 是第一次進場前的短導覽，body 是整本 [章名, [條目…]]。
@@ -25539,7 +25747,7 @@ function artBook63(i){
 
 // 普攻四方向滑招的看得見的回饋，與各自獨立的操作靈敏度（使用者 2026-12-23）
 // 手勢判定成功（認出方向）和招式施展成功（真的出手）分開顯示：先亮招名，出手了才轉金色；沒出手寫原因
-const SENS63={cast63:['術法瞄準靈敏度',50,250,140,'%'],wheel63:['普攻輪盤靈敏度',50,200,100,'%'],trig63:['滑招觸發距離',24,72,40,''],dead63:['手勢死區',6,30,16,''],hold66:['長按選敵時間',120,500,200,' 毫秒'],lock63:['鎖定拖曳靈敏度',50,200,100,'%'],assist63:['輔助瞄準強度',0,100,50,'%']}
+const SENS63={cast63:['術法瞄準靈敏度',50,250,140,'%'],wheel63:['普攻輪盤靈敏度',50,200,100,'%'],trig63:['滑招觸發距離',24,72,40,''],dead63:['手勢死區',6,30,16,''],hold66:['長按選敵時間',120,500,200,' 毫秒'],lock63:['鎖定拖曳靈敏度',50,200,100,'%'],cone72:['選敵方向範圍',15,60,41,' 度'],assist63:['輔助瞄準強度',0,100,50,'%']}
 for(const k in SENS63)s.touch[k]??=SENS63[k][3]
 s.touch.hint63??=1
 const sens63=k=>s.touch[k]/100
@@ -25558,7 +25766,7 @@ function slideName63(act,p=G?.p[0]){
  if(!act)return '無'
  const art=j=>p?.arts?formsBook[p.arts[j]]?.[1]:0
  if(act==='infuse')return '五行灌注'
- if(act==='shen')return '護體神通'
+ if(act==='shen')return SHEN38.modes[shenEl38()][0]
  return {64:'重擊',4:'卸勢',2:art(0)||'劍訣',32:art(1)||'絕學',128:art(2)||'奇術',8:'遁步',256:relicBook[s.relic]?.[0]||'法寶',16:'回春丹',65536:p?.off57>=0?'易武·'+forms6[p.off57].name.slice(-2):'易武'}[act]
 }
 // 招式真的出手時會變大的那個數（冷卻、施展中的計時）
@@ -25566,9 +25774,9 @@ const pulse63=(p,act)=>act==='infuse'?(p.infuse26>=0?1:0):act==='shen'?p.shenCd3
 // 現在放不出來的原因；空字串＝放得出來（或只是還沒收招）
 function blocked63(p,act){
  const cd=t=>t>.12?'冷卻 '+t.toFixed(1)+' 秒':'',mp=n=>p.m<n?'靈力不足':'',sp=n=>p.stamina<n?'體力不足':'',cost=j=>mp(spellCost(p,p.arts[j]))
+ if(act==='shen')return fight.spar||fight.net?'切磋中不可用':cd((p.shenCd38||0)-G.time)||mp(SHEN38.cost) // 受制時也放得出來
  if(p.stun>.24)return '受制中'
  if(act==='infuse')return mp(10)
- if(act==='shen')return cd((p.shenCd38||0)-G.time)||mp(SHEN38.cost)||(fight.spar?'切磋中不可用':'')
  if(act===2)return cd(p.cd[1])||cost(0)
  if(act===32)return cd(p.ult)||cost(1)
  if(act===128)return cd(p.supportCd)||cost(2)
@@ -25647,14 +25855,133 @@ function tryPad63(){
  draw()
 }
 
+// 御令輪盤（使用者 2026-12-24）：御器、御空、布陣、備招、神通五類排成一圈，用顏色分，不分層。
+// 點一下御令鍵＝打開慢慢點；按住往某個方向滑、放開＝施展，滑回按下的地方放開＝取消。法寶鍵長按開出來後也能直接滑
+// 鍵盤 ` 開關、開著時按 1～9 選第幾個；手把按住 Back，右搖桿選、放開施展
+const ORDER72={
+ cat:{御器:['#ead3a0',['chase','protect','recall','robe','jade']],御空:['#9fd4e8',['dive','seal']],布陣:['#c9a6e8',['array','trio']],備招:['#e8b48a',['artThree']],神通:['#9fe0b4',['dao','shen']]},
+ slide:26,at:['中央','靠左','靠右','貼著按鍵'],size:[.82,1,1.15],fade:[1,.85,.68]
+}
+const ALL72=Object.values(ORDER72.cat).flatMap(v=>v[1]),catOf72=id=>Object.keys(ORDER72.cat).find(k=>ORDER72.cat[k][1].includes(id))
+s.touch.orderAt72??=0;s.touch.orderSize72??=1;s.touch.orderFade72??=0
+// 玩家排的順序與收起的項目；以後新增的指令自動接在後面
+function orders72(){
+ const o=s.touch.order72??={ids:[],hide:[]}
+ o.ids=[...new Set([...o.ids.filter(id=>ALL72.includes(id)),...ALL72])];return o
+}
+const orderName72=id=>id==='shen'?SHEN38.modes[shenEl38()][0]:orderCaption23(id)
+// 還不能用的原因：境界不到、沒佩戴。空字串＝能用；null＝這個場地用不到，不列出來
+function locked72(id){
+ const p=G.p[0],rank=p.airTrial?Math.max(2,p.rank):p.rank
+ if(id==='shen')return ''
+ if(permits23(id))return ''
+ if(id==='dive'||id==='seal')return null
+ if(id==='dao')return realms[3]+'解鎖'
+ if(id==='artThree')return p.rank<3?realms[3]+'解鎖':'未設備招'
+ if(['array','trio','robe','jade'].includes(id)&&rank<2)return realms[2]+'解鎖'
+ return '未佩'+(id==='robe'?'法衣':id==='jade'?'玉佩':'飛劍')
+}
+function orderCost72(id){
+ const p=G.p[0]
+ if(id==='shen')return SHEN38.cost
+ if(id==='artThree')return spellCost(p,study.reserve[2])
+ if(id==='dao')return Math.ceil(DAO[Math.min(7,p.rank)]?.[1]*p.cap)||0
+ if(id==='seal')return Math.ceil(SKY.seal.cost*p.cap)
+ if(id==='robe')return BAL.relic.cost
+ return !p.orbit&&['array','trio','protect','chase'].includes(id)?DUEL.blade.start:0
+}
+const limit72=id=>locked72(id)||(id==='shen'?blocked63(G.p[0],'shen').replace('切磋中不可用','切磋禁用'):orderLimit23(id))
+function orderFire72(id){
+ const why=locked72(id);if(why)return battleNotice(orderName72(id)+' · '+why)
+ if(id==='shen')shen38();else order23(id)
+}
+function wheelOpen(from){
+ if(!wheel23.hidden){wheel23.hidden=true;return}
+ const o=orders72(),ids=o.ids.filter(id=>!o.hide.includes(id)&&locked72(id)!==null)
+ wheel23.hidden=false;wheel23.innerHTML='';wheel23.pick72=null
+ const k=ORDER72.size[s.touch.orderSize72],half=209*k,at=s.touch.orderAt72,w=Math.max(safeW24,1280)/2
+ let x=at===1?640-w+half+10:at===2?640+w-half-10:640,y=360
+ if(at===3){const b=($(from)||tacticKey).getBoundingClientRect();if(b.width){const v=point({clientX:b.x+b.width/2,clientY:b.y+b.height/2});x=v.x;y=v.y-half}}
+ x=limit(x,640-w+half,640+w-half);y=limit(y,360-safeH24/2+half,360+safeH24/2-half)
+ Object.assign(wheel23.style,{left:x-209+'px',top:y-209+'px',transform:'scale('+k+')',opacity:ORDER72.fade[s.touch.orderFade72]})
+ ids.forEach((id,i)=>{
+  const b=document.createElement('button'),a=2*pi*i/ids.length,rr=ids.length>9?187:145
+  b.dataset.order=id;b.textContent=orderName72(id);b.style.left=157+rr*sn(a)+'px';b.style.top=157-rr*cs(a)+'px'
+  b.style.setProperty('--cat72',ORDER72.cat[catOf72(id)][0]);b.angle72=a
+  b.onpointerdown=e=>{e.stopPropagation();orderFire72(id);wheel23.hidden=true}
+  wheel23.append(b)
+ })
+ const close=document.createElement('button');close.className='mid72';close.onclick=()=>wheel23.hidden=true
+ wheel23.append(close);wheelHints23()
+}
+// 滑選：dx、dy 是離按下處多遠；太近＝沒選
+function aimOrder72(dx,dy,near=ORDER72.slide){
+ let best=null
+ if(Math.hypot(dx,dy)>=near){
+  const to=Math.atan2(dx,-dy);let gap=9
+  for(const b of wheel23.children)if(b.dataset.order){const d=Math.abs(Math.atan2(Math.sin(to-b.angle72),Math.cos(to-b.angle72)));if(d<gap){gap=d;best=b}}
+ }
+ if(best===wheel23.pick72)return
+ wheel23.pick72?.classList.remove('pick72');best?.classList.add('pick72');wheel23.pick72=best;if(best)buzz(6);wheelHints23()
+}
+function slideOrder72(t,a){
+ if(!t.slide||wheel23.hidden)return
+ const dx=a.x-t.slide.x,dy=a.y-t.slide.y
+ if(Math.hypot(dx,dy)>=ORDER72.slide)t.slid=true
+ aimOrder72(dx,dy)
+}
+function dropOrder72(ok){
+ const b=wheel23.hidden?null:wheel23.pick72;wheel23.hidden=true
+ if(ok&&b)orderFire72(b.dataset.order)
+}
+// 每幀：各鍵下方寫冷卻或缺什麼；中央寫目前指著的指令、消耗，沒指著就寫飛劍現在的指令
+function wheelHints23(){
+ let mid=null
+ for(const b of wheel23.children){
+  if(!b.dataset.order){mid=b;continue}
+  const id=b.dataset.order,msg=limit72(id)
+  if(msg!==(b.dataset.hint||'')){b.dataset.hint=msg;b.classList.toggle('dry',!!msg)}
+  b.classList.toggle('now72',!!G.p[0].orbit&&id===['','chase','protect','array','trio'][G.p[0].orbit])
+ }
+ if(!mid)return
+ const p=G.p[0],id=wheel23.pick72?.dataset.order,cost=id&&!locked72(id)&&orderCost72(id)
+ const text=id?catOf72(id)+'\n'+orderName72(id)+'\n'+(limit72(id)||(cost?'靈力 '+cost:'可施展')):(p.orbit?'飛劍\n'+['','追擊','護主','鎮空陣','雙攻一守'][p.orbit]+'\n':'')+'收起'
+ if(mid.textContent!==text)mid.textContent=text
+}
+let padOrder72=false
+function padOrders72(down,rx,ry){
+ if(down&&!padOrder72&&wheel23.hidden&&permits23('tactic'))wheelOpen()
+ if(down&&!wheel23.hidden)aimOrder72(rx,ry,.45)
+ if(!down&&padOrder72)dropOrder72(true)
+ padOrder72=down
+}
+window.addEventListener('keydown',e=>{
+ if(!fight||paused||fight.net||G.lesson||e.repeat)return
+ if(e.code==='Backquote'&&permits23('tactic')){e.preventDefault();return wheelOpen()}
+ const n=/^Digit([1-9])$/.exec(e.code);if(!n||wheel23.hidden)return
+ e.stopImmediatePropagation();const b=wheel23.children[n[1]-1];if(b?.dataset.order){wheel23.hidden=true;orderFire72(b.dataset.order)}
+},true)
+// ── 設定頁：順序、收起、位置大小 ──
+function orderPage72(){
+ page=72
+ const o=orders72(),name=id=>id==='shen'?'護體神通':id==='artThree'?'備用奇術':deckSpec[id+'Key'][0]
+ show('御令輪盤','<p>點一下御令鍵：打開慢慢點。按住往指令的方向滑、放開：施展；滑回按下的地方放開：取消。這裡排在前面的從正上方開始順時針排。</p>'+
+  [['orderAt72','輪盤位置',ORDER72.at],['orderSize72','輪盤大小',['小','標準','大']],['orderFade72','輪盤透明度',['不透明','半透','淡化']]].map(([k,t,L])=>'<div class="touchRow"><b>'+t+'</b><div class="controlOptions">'+L.map((n,i)=>btn(n,"s.touch."+k+"="+i+";save();orderPage72()",s.touch[k]===i?'chosen':'')).join('')+'</div></div>').join('')+
+  o.ids.map((id,i)=>'<div class="touchRow"><b style="color:'+ORDER72.cat[catOf72(id)][0]+'">'+catOf72(id)+' · '+name(id)+'</b><div class="controlOptions">'+btn('往前',"moveOrder72("+i+")",'',!i)+btn(o.hide.includes(id)?'已收起':'顯示中',"hideOrder72('"+id+"')",o.hide.includes(id)?'':'chosen')+'</div></div>').join('')+
+  '<p>常用的指令可以拉成獨立按鍵：到「自由布陣」把它設為顯示。</p>'+btn('自由布陣','edit23()','btn wide')+btn('恢復預設','s.touch.order72=null;s.touch.orderAt72=0;s.touch.orderSize72=1;s.touch.orderFade72=0;save();orderPage72()','btn wide')+btn('返回','touchPage()','btn wide'))
+}
+function moveOrder72(i){const L=orders72().ids;[L[i-1],L[i]]=[L[i],L[i-1]];save();orderPage72()}
+function hideOrder72(id){const o=orders72(),i=o.hide.indexOf(id);if(i<0)o.hide.push(id);else o.hide.splice(i,1);save();orderPage72()}
+
 // 普攻長按選敵與手動鎖定（使用者 2026-12-24 規格）：快滑＝兵器招式；按住不動一小段時間＝選敵，拖向誰選誰，放開才鎖定。
 // 選敵中拖到普攻鍵旁的小圈＝取消這次切換（原本的鎖定留著）；平時那個位置是「解鎖」，點一下解除。
 const LOCK66={
- cone:[.3,.72],near:.3,stick:.14,      // 偏離拖曳方向多少弧度內才算（輔助關／開）；拖短選近、拖長選遠的比重；已選的人多一點黏性
+ cone:.3,near:.3,stick:.14,      // 輔助關掉時，偏離拖曳方向多少弧度內才算（開著用 SENS63.cone72）；拖短選近、拖長選遠的比重；已選的人多一點黏性
  dead:.28,reach:1.7,                   // 死區、拖到底：普攻鍵半徑的倍數，大鍵小鍵、手機平板手感一致
  every:.2,lose:4,out:1.9               // 幾秒重看一次視線；看不見幾秒後解除；交手中的敵人看得遠多少倍
 }
-s.touch.aid66??=1;s.touch.pick66??=0
+s.touch.aid66??=1;s.touch.pick66??=0;s.touch.mark72??=1;s.touch.markCol72??=0;s.touch.markFade72??=0
+const cone72=()=>s.touch.aid66?s.touch.cone72*pi/180:LOCK66.cone
 let lock66=null // {f:秘境的那個人, q:身體, x,y:最後看見的位置, t:最後看見的時間, next, sees, from:連線淡出}
 let near66={g:null,t:0,list:[]}
 const live66=()=>attack26?.lock||lockDrag26?.lock||null
@@ -25675,7 +26002,7 @@ function foes66(){
 }
 // 依拖曳方向挑人：那個方向沒人就回 0，不會改挑別的方向
 function dragTarget26(dx,dy,reach=0,was=0){
- const p=G.p[0],base=project(p.x,p.y,p.lift||0),to=Math.atan2(dy,dx),L=foes66(),cone=LOCK66.cone[s.touch.aid66]
+ const p=G.p[0],base=project(p.x,p.y,p.lift||0),to=Math.atan2(dy,dx),L=foes66(),cone=cone72()
  const far=Math.max(1,...L.map(o=>dist(p,o.q)))
  let best=Infinity,pick=0
  for(const o of L){
@@ -25693,7 +26020,8 @@ const name66=i=>foes66().find(o=>o.i===i)?.name||''
 function hold66(a,e){a.last=point(e);a.hold=hold62(e,s.touch.hold66,()=>{if(attack26===a&&!a.fired&&!a.lock&&fight&&!paused)open66(a,a.last)})}
 function open66(a,o){
  a.hold?.end();a.hold=null;compass26(null)
- a.lock={o,dx:0,dy:0,pick:0,cancel:false,moved:false,r:a.r};spot66();buzz(8)
+ a.lock={o,dx:0,dy:0,pick:0,cancel:false,moved:false,r:a.r};spot66();button66();buzz(8)
+ slide63=null;slideShow63('選敵 · 拖向目標，拖到小圈取消','wait')
 }
 function drag66(a,pos){
  const L=a.lock,k=sens63('lock63'),r=L.r||69;L.dx=pos.x-L.o.x;L.dy=pos.y-L.o.y
@@ -25768,42 +26096,55 @@ function spot66(){
 function button66(){
  const L=attack26?.lock,mode=L?L.cancel?'cut hot':'cut':G.attackLock?'open':''
  if(lockBtn66.dataset.mode===mode)return
+ $('k0').classList.toggle('aim72',!!L);if(!L&&!slide63)slideEl63.hidden=true
  lockBtn66.dataset.mode=mode;lockBtn66.hidden=!mode;if(!mode)return
  if(mode==='open')spot66()
  lockBtn66.className=mode;lockBtn66.setAttribute('aria-label',L?'取消選敵':'解除鎖定')
  lockBtn66.innerHTML='<svg viewBox="0 0 32 32">'+(L?'<path d="M10 9L22 21M22 9L10 21"/>':'<path d="M8 14H24V25H8Z M11 14V10Q11 5 16 5Q20 5 21 8"/>')+'</svg><span>'+(L?'取消':'解鎖')+'</span>'
 }
-// ── 畫面：只有細線與四角道紋，先墊一道暗邊，亮暗場景都看得見，不發光 ──
+// ── 畫面：只有細線與頭頂小菱形，先墊一道暗邊，亮暗場景都看得見，不發光 ──
 const ink66=(pts,a=1,w=1.7,col='234,205,142')=>{if(zoom<.6)w*=1.4;path(pts,'rgba(20,13,5,'+.6*a+')',w+2);path(pts,'rgba('+col+','+a+')',w)}
-function corner66(o,r,a){for(let k=0;k<4;k++)ink66(Array.from({length:6},(_,i)=>{const t=k*pi/2+pi/4-.34+i*.136;return project(o.x+Math.cos(t)*r,o.y+Math.sin(t)*r,(o.lift||0)*.02)}),a,2.1)}
-function gem66(q,a,lift=226){
- const v=project(q.x,q.y,lift+(q.lift||0));if(v.z<48)return
- const y=v.y+Math.sin(G.time*3)*1.5;ink66([[0,-7],[5,0],[0,7],[-5,0],[0,-7]].map(([x,b])=>({x:v.x+x,y:y+b,z:v.z})),a,1.5)
+// 頭頂標記：下指的小菱形，畫在名字與血條上方。空心＝預覽，實心＝已鎖定；flash 1→0 是剛換人那一下
+const MARK72={size:[1.2,1.7,2.3],col:['234,205,142','236,242,246','226,92,72','120,214,190'],fade:[1,.75,.5]}
+function gem66(q,a,full,flash=0){
+ const v=project(q.x,q.y,198+(q.lift||0));if(v.z<48)return
+ const m=zoom<.6?1.4:1,k=MARK72.size[s.touch.mark72]*m*(1+flash*.45),col=MARK72.col[s.touch.markCol72]
+ const y=Math.max(24,v.y-24*m-9*k+Math.sin(G.time*3)*1.5) // 讓開名字那一行
+ a*=MARK72.fade[s.touch.markFade72]
+ const P=[[0,-8],[6,-2],[0,9],[-6,-2],[0,-8]].map(([x,b])=>({x:v.x+x*k,y:y+b*k,z:v.z}))
+ if(full){c.beginPath();P.forEach((o,i)=>i?c.lineTo(o.x,o.y):c.moveTo(o.x,o.y));c.fillStyle='rgba('+(flash>0?'255,248,226':col)+','+a+')';c.fill()}
+ ink66(P,a,2.4,col);return {x:v.x,y:y-13*k}
 }
-const body66=q=>q.kind==='boss'?92:q.kind==='elite'?80:72 // 比每個敵人腳下原有的圈（62）大一點，不疊在一起
+// 選敵範圍：拖向哪邊，左右各多少角度內算選到
+function fan72(u,dx,dy){
+ const at=Math.atan2(dy,dx),w=cone72(),r=170,dot=(t,n)=>({x:u.x+Math.cos(t)*n,y:u.y+Math.sin(t)*n,z:99})
+ ink66([dot(at-w,56),dot(at-w,r)],.55,1.8);ink66([dot(at+w,56),dot(at+w,r)],.55,1.8)
+ ink66(Array.from({length:15},(_,i)=>dot(at-w+w*i/7,r)),.8,2.2)
+}
 function line66(p,q,a){
  const u=project(p.x,p.y),v=project(q.x,q.y);if(u.z<48||v.z<48)return
- c.save();c.setLineDash([9,7]);ink66([u,v],a,1.3);c.restore()
+ c.save();c.setLineDash([9,7]);ink66([u,v],a,2);c.restore()
 }
 function drawLock66(){
  const p=G.p[0],L=live66();if(!L?.moved)button66()
  if(L){
   if(L.moved&&!foes66().some(o=>o.i===L.pick))aim66(L) // 手指沒動時，選好的人走動也不改挑別人
-  for(const o of foes66()){
-   if(o.i===L.pick)continue
-   circle3(o.q,body66(o.q)*.75,'rgba(234,205,142,.5)',1.2)
-  }
+  const u=project(p.x,p.y,p.lift||0)
+  if(L.moved){if(!L.cancel&&!L.near)fan72(u,L.dx,L.dy)}
+  else ink66(Array.from({length:33},(_,i)=>({x:u.x+Math.cos(i*pi/16)*56,y:u.y+Math.sin(i*pi/16)*56,z:99})),.8,2.2) // 剛進選敵、還沒拖：腳邊一圈，往哪拖都行
+  for(const o of foes66())if(o.i!==L.pick&&!(G.attackLock&&lock66?.q===o.q))gem66(o.q,.6)
   const o=L.pick&&foes66().find(v=>v.i===L.pick)
-  if(o){line66(p,o.q,.7);corner66(o.q,body66(o.q),1);gem66(o.q,1);const v=project(o.q.x,o.q.y,250+(o.q.lift||0));if(v.z>=48&&!o.q.arts)label(o.name,v.x,v.y,16,gold)}
+  if(o){line66(p,o.q,.9);const v=gem66(o.q,1,false,.5);if(v&&!o.q.arts)label(o.name,v.x,v.y-4,16,gold)}
   else if(L.moved&&!L.cancel&&!L.near){ // 沒選到：短線加空心小準星，指出目前拖的方向
-   const u=project(p.x,p.y),n=Math.hypot(L.dx,L.dy)||1,x=u.x+L.dx/n*150,y=u.y+L.dy/n*150
+   const n=Math.hypot(L.dx,L.dy)||1,x=u.x+L.dx/n*150,y=u.y+L.dy/n*150
    c.save();c.setLineDash([9,7]);ink66([u,{x,y,z:99}],.4,1.3);c.restore()
    ink66(Array.from({length:13},(_,i)=>({x:x+Math.cos(i*pi/6)*9,y:y+Math.sin(i*pi/6)*9,z:99})),.55,1.3)
   }
  }
- const T=G.attackLock&&lock66;if(!T||L?.pick)return
+ const T=G.attackLock&&lock66;if(!T&&!L&&G.circle&&G.p[G.focus]?.h)gem66(G.p[G.focus],.5) // 沒鎖定：軟鎖的對象只有淡淡的空心
+ if(!T||L?.pick)return
  const at=T.sees?T.q:{x:T.x,y:T.y,lift:0,kind:T.q.kind},a=T.sees?.95:.4 // 被擋住時只留最後看見的位置
- corner66(at,body66(T.q),a);if(T.sees)gem66(at,a)
+ gem66(at,a,T.sees,Math.max(0,1-(G.time-T.from)/.4))
  const fade=1-(G.time-T.from)/.25;if(fade>0&&T.sees)line66(p,T.q,.6*fade)
 }
 
