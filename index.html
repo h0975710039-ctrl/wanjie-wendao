@@ -3837,28 +3837,87 @@ function fistAura(){
 // 顏色：附魔屬性 → 主角靈根屬性 → 土黃
 function fistTick(r,p,t,arc){
  const col=EL40[p?.imbue26>=0?p.imbue26:r.costume===9?yiEls26()[0]??4:4]
- for(const g of r.fists){for(const m of g.userData.mats)m.color.setHex(col);g.userData.palm.material.rotation=t*2;g.scale.setScalar(1+arc*.7)}
+ const k=r.arm66?.real?.16+.7*arc:1 // 有正式拳套時，平時只留一點靈光，出拳才亮，不蓋住拳套
+ for(const g of r.fists){g.userData.mats.forEach((m,i)=>{m.color.setHex(col);m.opacity=[.8,1,.4][i]*k});g.userData.palm.material.rotation=t*2;g.scale.setScalar(1+arc*.7)}
 }
-function flySword(){const m=art26.swordModel();m?.scale.setScalar(.72);return m||forgeModel(2)} // 飛劍沿用流雲長劍模型縮小
-function equipShape(r,id){
+// 兵器資產表（使用者 2026-12-24）：一把一列，換模型只改這裡。原檔都是斜著放的，量過柄尾與刃尖才擺正
+// file＝public/models 檔名（_far 是 2.6 千面版，NPC 用）；a、b＝模型座標裡的柄尾與刃尖；len＝a 到 b 幾公尺；at＝右手握在 a 到 b 的幾成；n＝兵器扁平面的法線；thin＝粗細倍率；long＝[起,迄,多幾公尺] 只拉長桿身
+// 以下是兵器座標：+z 朝刃尖、+x 朝刃口。glow＝附魔靈光沿著走的折線 [x,z,y]；r＝離折線多遠；trail＝拖尾兩端（沒寫＝這把不拖刃光）
+// edge＝出招時誰朝著揮動方向：1 單刃、2 雙刃（正反都行）、face 扇面、down 自然下垂
+const WARE66={
+ 0:{file:'sword',a:[0,0,0],b:[0,1,0],len:1.1,at:.09,tint:0x6fdcff,edge:2,glow:[[0,.14],[0,.98]],r:.05,trail:[[0,.25],[0,1]]},
+ 1:{file:'greatsword',a:[.35,1,0],b:[-.358,0,0],len:1.75,at:.2,edge:2,glow:[[0,.24],[0,1.36]],r:.1,trail:[[0,.3],[0,1.4]]},
+ 2:{file:'flying_sword',a:[.411,.995,0],b:[-.421,0,0],len:.85,at:.2,edge:2,glow:[[0,.05],[0,.66]],r:.04,trail:[[-.05,.2],[.05,.2]]},
+ 3:{file:'gauntlet',glove:{at:[-.07,.5,.02],finger:[-.54,-.59,.12],back:[0,0,1],size:.33},glow:[[-.05,.03,.12],[.05,.03,.12]],r:.05,trail:[[-.06,.02,.13],[.06,.02,.13]]},
+ 4:{file:'medium_sword',a:[.33,.998,0],b:[-.38,0,0],len:1.15,at:.17,edge:2,glow:[[.02,.2],[.02,.94]],r:.04,trail:[[.02,.6],[0,.95]]},
+ 5:{file:'spear',a:[-.4,0,0],b:[.402,1,0],len:2.17,at:.2,thin:.75,long:[.08,.52,.85],edge:2,glow:[[0,1.76],[0,2.34]],r:.06,trail:[[0,1.8],[0,2.35]]},
+ 6:{file:'dagger',a:[.364,.974,-.132],b:[-.39,.004,.186],len:.56,at:.15,edge:1,glow:[[0,.14],[.03,.27],[.03,.39],[0,.47]],r:.025,trail:[[.01,.14],[0,.47]]},
+ 7:{file:'fan',a:[0,.025,0],b:[0,.7,0],len:.47,at:.06,edge:'face',glow:[[-.34,.18],[-.24,.33],[0,.44],[.24,.33],[.34,.18]],r:.03,trail:[[-.28,.28],[.28,.28]]},
+ 8:{file:'umbrella',a:[-.251,.051,.013],b:[.163,.977,.007],len:1.32,at:.15,glow:[...Array(9)].map((_,i)=>[Math.cos(i*Math.PI/4)*.52,.62,Math.sin(i*Math.PI/4)*.52]),r:.05},
+ 9:{file:'whisk',a:[-.36,.039,.013],b:[.198,.673,.03],len:.68,at:.25,edge:'down',glow:[[0,.33],[.02,.62],[.2,.62],[.37,.32]],r:.06},
+ 10:{file:'judge_brush',a:[-.351,.007,.02],b:[.36,1,-.012],len:.88,at:.25,glow:[[0,.46],[0,.68]],r:.05,trail:[[0,.57],[0,.67]]},
+ 11:{file:'jade_flute',a:[-.372,.003,0],b:[.33,.951,-.007],len:.94,at:.25,thin:.8,glow:[[0,-.15],[0,.7]],r:.08},
+ 12:{file:'axe',a:[.337,.001,0],b:[-.141,.93,0],len:1.5,at:.28,thin:.85,edge:1,glow:[[.25,.42],[.34,.62],[.36,.8],[.34,.98],[.3,1.08]],r:.04,trail:[[.27,.45],[.31,1.06]]}
+}
+// 把模型擺成兵器座標；拳套改成手掌座標（+x 朝小指、+y 朝指尖、+z 朝手背）
+function seat66(obj,W){
+ const at=(x,y,z)=>new V(x,y,z),box=new T.Group(),M=new T.Matrix4()
+ obj.updateMatrixWorld(true)
+ if(W.glove){
+  const g=W.glove,f=at(...g.finger).normalize(),d=at(...g.back).addScaledVector(f,-f.dot(at(...g.back))).normalize(),x=new V().crossVectors(f,d)
+  M.makeBasis(x,f,d).invert().multiply(new T.Matrix4().makeTranslation(...g.at.map(v=>-v))).premultiply(new T.Matrix4().makeScale(g.size,g.size,g.size))
+ }else{
+  const a=at(...W.a),u=at(...W.b).sub(a),k=W.len/u.length(),w=k*(W.thin||1);u.normalize()
+  const y=at(...(W.n||[0,0,1]));y.addScaledVector(u,-u.dot(y)).normalize();const x=new V().crossVectors(y,u)
+  M.makeBasis(x,y,u).invert().multiply(new T.Matrix4().makeTranslation(-a.x,-a.y,-a.z)).premultiply(new T.Matrix4().makeScale(w,w,k))
+  M.premultiply(new T.Matrix4().makeTranslation(0,0,-W.at*W.len))
+ }
+ obj.traverse(m=>{if(!m.isMesh)return
+  const mesh=new T.Mesh(m.geometry.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(M,m.matrixWorld)),m.material) // 直接擺進頂點：之後每把只是一個沒有旋轉縮放的網格
+  if(W.long){const [p,q,add]=W.long,z0=(p-W.at)*W.len,z1=(q-W.at)*W.len,v=mesh.geometry.attributes.position,grow=z=>add*limit((z-z0)/(z1-z0),0,1),mine=grow(0);for(let i=0;i<v.count;i++)v.setZ(i,v.getZ(i)+grow(v.getZ(i))-mine);mesh.geometry.computeBoundingBox();mesh.geometry.computeBoundingSphere()}
+  for(const t of [].concat(m.material))t.shadowSide=T.DoubleSide // 影子沿用場上已編好的著色程式，換兵器不卡
+  if(W.tint)for(const t of [].concat(m.material)){t.emissive?.setHex(W.tint);t.emissiveIntensity=.22}
+  mesh.castShadow=mesh.receiveShadow=true;box.add(mesh)
+ })
+ return box
+}
+// 每個角色拿過的每把兵器各留一份（換回來不重建、不重複複製材質）。模型還沒下載好先用程式造型，下載完只換自己那一格：切得再快也不會蓋到別把
+function rack66(r,id,far){
+ const rack=r.rack66??=new Map,key=id+(far?'_far':'');if(rack.has(key))return rack.get(key)
+ const R={id,W:WARE66[id],main:new T.Group(),mounts:[],real:false,fx:null},own=typeof art26!=='undefined',ware=own&&art26.ware(id,far)
+ const slot=par=>R.mounts[R.mounts.push(put(par,new T.Group()))-1]
+ if(id===2){R.swarm=new T.Group();if(own)art26.ware(2,true);for(let i=-1;i<=1;i++)slot(R.swarm)}
+ else if(id===3){R.pair=new T.Group();slot(R.main);slot(R.pair);R.fists=[fistAura(),fistAura()];R.main.add(R.fists[0]);R.pair.add(R.fists[1])}
+ else slot(R.main)
+ const fill=()=>{for(const m of R.mounts){m.clear();m.add(ware.obj.clone())}R.real=true;if(r.costume===9)fx66(R);if(id===3&&r.arm66===R)glove66(r)
+  if(renderer&&ring3&&lens)for(const o of [R.main,R.pair,R.swarm])if(o)renderer.compile(o,lens,ring3)} // 模型到了就先編譯，不等換上手那一刻才卡
+ if(ware?.obj)fill()
+ else{if(id!==3)for(const m of R.mounts)m.add(forgeModel(id));if(ware)ware.ready.then(()=>ware.obj&&fill())}
+ if(r.costume===9&&R.W.trail&&id!==2&&id!==3)halo26(R.main,0x76eeff,.38,R.W.trail[1][0],0,R.W.trail[1][1],Math.min(.66,R.W.len*.5)) // 刃尖一點靈光
+ if(own)rack.set(key,R);return R
+}
+// 拳套貼著手骨擺：左手的手骨座標是鏡像的，同一個模型套上去就是左手（法線由 three 依行列式翻面）
+function glove66(r){
+ const R=r.arm66,x=r.external;if(!x||!R?.real)return
+ r.root.updateMatrixWorld(true)
+ for(const [i,side] of ['Right','Left'].entries()){
+  const at=n=>x.model.getObjectByName('mixamorig'+side+'Hand'+n)?.getWorldPosition(new V()),h=at(''),f=at('Middle1'),a=at('Index1'),b=at('Pinky1'),m=R.mounts[i];if(!h||!f||!a||!b)return
+  f.sub(h).normalize();const p=b.sub(a);p.addScaledVector(f,-f.dot(p)).normalize();const d=new V().crossVectors(p,f);if(i)d.negate()
+  m.matrixAutoUpdate=false;m.matrix.makeBasis(p,f,d).setPosition(h).premultiply(m.parent.matrixWorld.clone().invert());m.updateMatrixWorld(true)
+ }
+}
+function equipShape(r,id,far=r.costume!==9||id===2&&phone53){ // 主角用完整模型，其他人用低面數版
  if(r.held===id)return
  r.held=id
- r.blade.clear()
+ r.blade.clear();r.blade.quaternion.identity() // 上一把轉過柄：歸零再掛，拳套才量得準
  if(r.pair)r.pair.removeFromParent()
  if(r.swarm)r.swarm.removeFromParent()
- r.swarm=r.pair=null
- if(id===2){
-  r.swarm=group(r.root)
-  for(let i=-1;i<=1;i++)put(r.swarm,flySword(),i*.59,1.51,-.31)
- }else if(id===3){
-  r.fists=[fistAura(),fistAura()]
-  r.blade.add(r.fists[0])
-  r.pair=put(r.limbs[1].hand,new T.Group().add(r.fists[1]),0,-.026,0)
-  if(r.external)art26.attach(r.external.left,r.pair)
- }else{
-  const own=r.costume===9&&typeof art26!=='undefined'
-  r.blade.add(own&&(id===0?art26.swordModel():id===1&&art26.thunderModel())||forgeModel(id)) // 主角流雲長劍用 sword.glb、鎮岳重劍用 thunder_greatsword.glb（有檔才換）
-  if(r.costume===9)halo26(r.blade,0x76eeff,.38,0,0,id===4?.83:1.22,.66)
+ const R=r.arm66=rack66(r,id,far)
+ r.blade.add(R.main);r.fists=R.fists;r.swarm=R.swarm||null;r.pair=R.pair||null
+ if(R.swarm)r.root.add(R.swarm)
+ if(R.pair){
+  r.limbs[1].hand.add(R.pair);R.pair.position.set(0,-.026,0)
+  if(r.external){art26.attach(r.external.left,r.pair);glove66(r)}
  }
 }
 function weaponPose(r,p,t,arc,slash,guard,talk){
@@ -3930,7 +3989,7 @@ function effect(g,type,x,y,team,life,extra={}){
 // The unit index remains stable for the whole match, including after a lock
 // change. Unit zero is the challenger, the other slots are the opposing side.
 function opponent(g,i){return i===0?(g.focus||1):g.ffa?(g.p[i].enemy??0):0}
-function hostile(i,j,g){if(g?.ffa&&!(g.treaty>g.time))return i!==j;return (i===0)!==(j===0)}
+function hostile(i,j,g){if(g?.brawl66)return i!==j;if(g?.ffa&&!(g.treaty>g.time))return i!==j;return (i===0)!==(j===0)}
 function victims(g,i){if(g.ffa)return [0,1,2].filter(j=>hostile(i,j,g));return i===0&&g.p.length>2?[1,2]:[opponent(g,i)]}
 function weaponXp26(g,p,i,w=p.style){
  if(typeof study==='undefined'||!study.weapon26)return
@@ -4017,6 +4076,21 @@ function hurt(g,i,n,strong=false,weapon,source=opponent(g,i),proof){
  p.combo26=0
  p.impact=Math.min(1.6,.5+dmg/p.max*4);p.lean=g.p[source].x>p.x?-1:1
  effect(g,'damage',p.x,p.y,i,.75,{dmg,weapon,source,strong})
+}
+// 修士、盟友、妖獸彼此出手：借 1、2 號位走同一套 hurt（防禦、護盾、受擊、死亡）。攻方不是 0 號，熟練、噬靈、頓悟都不會算到玩家頭上
+function hurtNpc66(g,a,b,n,weapon){
+ const keep=g.p,mad=a.confuse26,old=b.h
+ g.p=[keep[0],b,a];a.confuse26=0;g.brawl66=true
+ try{hurt(g,1,n,false,weapon,2)}finally{g.p=keep;a.confuse26=mad;g.brawl66=false}
+ return old-b.h
+}
+// 不走完整判定的傷害（背刺、暗器、遠處擲勝負）：先由護盾吸收，回傳剩下要扣的血
+function soak66(g,p,n){
+ const took=Math.min(p.shield||0,Math.round(n));if(!took)return n
+ const i=g.p.indexOf(p);p.shield-=took
+ if(!p.shield){p.ward=0;p.broke63=g.time}
+ if(i>=0)effect(g,p.shield?'guard':'broken',p.x,p.y,i,p.shield?.2:.52)
+ return n-took
 }
 function update(g,dt){
  g.time+=dt
@@ -11285,7 +11359,7 @@ const ARMS63={
   [J63([-.54,1.24,.1],[-.85,.1,.1],{tw:-.6,L:[.3,1.16,.1]}),J63([-.06,1.24,.62],[.08,0,1],{tw:.15,L:[.26,1.08,-.1],lg:.4}),J63([.28,1.34,.34],[.85,.3,.3],{tw:.65,L:[.26,1.04,-.18],lg:.4})], // 回手內撥
   [J63([-.2,1.82,.06],[0,.85,-.4],{pt:-.14,L:[.28,1.2,.12]}),J63([-.08,1.36,.64],[0,.12,1],{pt:.2,L:[.28,1.02,-.12],lg:.6}),J63([-.1,1.04,.5],[0,-.45,.9],{pt:.28,L:[.28,1,-.16],lg:.6})]], // 壓扇下拍
   heavy:[J63([-.5,1.5,-.24],[-.6,.5,-.6],{tw:-1,L:[.2,1.3,.3]}),J63([-.06,1.4,.66],[.05,.16,1],{tw:.25,L:[.34,1.2,-.1],pt:.12,lg:.8}),J63([.3,1.6,.36],[.6,.75,.2],{tw:.9,L:[.32,1.1,-.2],lg:.7})]},
- 8:{two:-.2,idle:J63([-.16,1.14,.32],[.05,.92,.32],{L:[.24,1.04,-.1],solo:true}),guard:J63([-.06,1.32,.42],[0,.16,1],{lg:.4}),moves:[
+ 8:{two:-.2,idle:J63([-.24,1.2,.2],[-.3,.78,-.55],{L:[.24,1.04,-.1],solo:true}),guard:J63([-.06,1.32,.42],[0,.16,1],{lg:.4}),moves:[
   [J63([-.46,1.3,.06],[-.75,.4,-.4],{tw:-.6,solo:true,L:[.24,1.2,.2]}),J63([-.08,1.2,.6],[.02,.05,1],{tw:.2,solo:true,L:[.26,1.1,0],lg:.5}),J63([.26,1.14,.42],[.85,0,.5],{tw:.7,solo:true,L:[.26,1.06,-.1],lg:.5})], // 收傘橫擊
   [J63([-.24,1.12,-.02],[.06,.06,1],{tw:-.45}),J63([-.08,1.26,.56],[0,.06,1],{tw:.15,pt:.12,lg:.8}),J63([-.08,1.28,.5],[0,.1,1],{tw:.1,lg:.7})]], // 直刺開傘
   heavy:[J63([-.18,1.1,.04],[.1,.3,.9],{tw:-.5,pt:.1}),J63([-.05,1.32,.56],[0,.04,1],{pt:.12,lg:.9}),J63([-.05,1.34,.52],[0,.06,1],{pt:.08,lg:.8})]}, // 撐傘旋擊
@@ -11300,13 +11374,19 @@ const ARMS63={
   [J63([.16,1.72,.42],[.1,.4,.9],{tw:.3,L:[.2,1.14,.14]}),J63([-.1,1.4,.62],[-.05,.05,1],{tw:0,L:[.22,1.1,.1],lg:.3}),J63([-.42,1.06,.46],[-.3,-.3,.9],{tw:-.4,pt:.12,L:[.22,1.1,.1],lg:.3})]], // 撇：一筆劃下
   heavy:[J63([-.08,1.9,.3],[0,.5,.86],{L:[.16,1.3,.3],pt:-.12}),J63([-.06,1.3,.64],[0,-.05,1],{L:[.24,1.1,0],pt:.18,lg:.6}),J63([-.06,.92,.52],[0,-.5,.86],{L:[.24,1.06,-.04],pt:.32,lg:.6})]}, // 豎：畫符一貫到底
  11:{idle:J63([-.18,1.08,.3],[.4,.8,.42],{L:[.24,1.06,-.12]}),guard:J63([-.1,1.4,.42],[.75,.65,.1],{L:[.1,1.32,.32],lg:.3}),two:.34,moves:[ // 橫簫近唇：打人靠音波，不揮
-  [J63([-.4,1.5,.2],[.98,.14,.02],{tw:-.12}),J63([-.42,1.58,.2],[.98,.08,.02],{tw:.1,pt:-.05}),J63([-.42,1.56,.2],[.98,.08,.02],{tw:.16,pt:.05})],
-  [J63([-.42,1.56,.2],[.98,.06,.02],{tw:.2,pt:.1}),J63([-.42,1.6,.18],[.98,.12,.02],{tw:-.12,pt:-.1}),J63([-.42,1.58,.2],[.98,.1,.02],{tw:-.18})]],
-  heavy:[J63([-.4,1.46,.22],[.98,.02,.04],{tw:-.2,pt:.24}),J63([-.42,1.62,.16],[.98,.16,.02],{pt:-.2,lg:.3}),J63([-.42,1.6,.18],[.98,.14,.02],{tw:.1,pt:-.12,lg:.3})]},
+  [J63([-.4,1.43,.2],[.98,.14,.02],{tw:-.12}),J63([-.42,1.51,.2],[.98,.08,.02],{tw:.1,pt:-.05}),J63([-.42,1.49,.2],[.98,.08,.02],{tw:.16,pt:.05})],
+  [J63([-.42,1.49,.2],[.98,.06,.02],{tw:.2,pt:.1}),J63([-.42,1.53,.18],[.98,.12,.02],{tw:-.12,pt:-.1}),J63([-.42,1.51,.2],[.98,.1,.02],{tw:-.18})]],
+  heavy:[J63([-.4,1.39,.22],[.98,.02,.04],{tw:-.2,pt:.24}),J63([-.42,1.55,.16],[.98,.16,.02],{pt:-.2,lg:.3}),J63([-.42,1.53,.18],[.98,.14,.02],{tw:.1,pt:-.12,lg:.3})]},
  12:{two:-.22,idle:J63([-.12,1.06,.36],[-.12,.86,.42],{lg:.3}),run:J63([-.24,1.14,.12],[-.25,.7,-.66]),guard:J63([-.36,1.34,.34],[.94,.28,.2],{g:.4,lg:.4}),moves:[
   [J63([-.36,1.66,-.08],[-.55,.6,-.6],{tw:-.75,pt:-.1}),J63([-.02,1.1,.56],[.15,-.1,1],{tw:.35,pt:.3,lg:.8}),J63([.22,.82,.4],[.65,-.45,.6],{tw:.8,pt:.4,lg:.8})], // 斜砍
   [J63([-.04,1.94,-.06],[0,.5,-.86],{pt:-.3}),J63([-.04,1.02,.58],[0,-.25,1],{pt:.46,lg:1}),J63([-.04,.7,.5],[0,-.58,.82],{pt:.6,lg:1})]], // 劈柴式
   heavy:[J63([-.1,1.98,-.16],[-.05,.2,-1],{pt:-.4,tw:-.25}),J63([-.04,.92,.6],[0,-.38,.95],{pt:.6,lg:1.2}),J63([-.04,.56,.52],[0,-.7,.72],{pt:.78,lg:1.3})]}
+}
+// 刃口方向 e：由兵器尖端在這一段的走向推得（前搖與擊中看劈下去的方向、收招看收勢方向）；直刺幾乎沒有橫向移動，用預設（朝前下）
+const EDGE66=[0,-.5,1]
+for(const K of Object.values(ARMS63))for(const m of [...K.moves,K.heavy])if(m&&m[0].W)for(const i of [0,1,2]){
+ const a=m[i===2?1:0],b=m[i===2?2:1],d=[0,1,2].map(k=>b.R[k]+b.W[k]-a.R[k]-a.W[k]),W=m[i].W,n=Math.hypot(...W),c=d.reduce((s,v,k)=>s+v*W[k]/n,0),e=d.map((v,k)=>v-c*W[k]/n),L=Math.hypot(...e)
+ if(L>.35*Math.hypot(...d))m[i].e=e.map(v=>v/L)
 }
 const arms63=(()=>{
  if(typeof T==='undefined')return {proc:()=>false,layer(){}}
@@ -11324,7 +11404,7 @@ const arms63=(()=>{
   return .45+.55*(1-p.slash/x.rest63)
  }
  const ease=t=>t*t*(3-2*t),mix=(a,b,t)=>a==null?b:b==null?a:Array.isArray(a)?a.map((n,i)=>n+(b[i]-n)*t):a+(b-a)*t
- const blend63=(a,b,t)=>({R:mix(a.R,b.R,t),W:mix(a.W,b.W,t),L:mix(a.L,b.L,t),g:mix(a.g,b.g,t),solo:t<.5?a.solo:b.solo,tw:mix(a.tw||0,b.tw||0,t),pt:mix(a.pt||0,b.pt||0,t),lg:mix(a.lg||0,b.lg||0,t)})
+ const blend63=(a,b,t)=>({R:mix(a.R,b.R,t),W:mix(a.W,b.W,t),e:mix(a.e||EDGE66,b.e||EDGE66,t),L:mix(a.L,b.L,t),g:mix(a.g,b.g,t),solo:t<.5?a.solo:b.solo,tw:mix(a.tw||0,b.tw||0,t),pt:mix(a.pt||0,b.pt||0,t),lg:mix(a.lg||0,b.lg||0,t)})
  function pick(K,x,p,run){
   if(p.guard>0||p.parry>0)return K.guard
   const m=move(p),rest=run>.25?K.run:K.idle
@@ -11363,6 +11443,15 @@ const arms63=(()=>{
   h.getWorldQuaternion(Q1);Q2.copy(k.quaternion).invert();Q.multiply(Q2)
   Q1.slerp(Q,w);h.parent.getWorldQuaternion(Q2);h.quaternion.copy(Q2.invert().multiply(Q1));h.updateMatrixWorld(true)
  }
+ // 兵器在掌中轉到刃口朝 e：手腕不動，只轉柄
+ function roll66(r,x,st,edge,e,w,root,rate){
+  const k=x.socket63;k.updateWorldMatrix(true,false);k.getWorldQuaternion(Q1).invert();D.fromArray(e).applyQuaternion(root).applyQuaternion(Q1)
+  if(Math.hypot(D.x,D.y)>.12){
+   let a=Math.atan2(D.y,D.x)-(edge==='face'?Math.PI/2:0)-(st.roll||0);const T0=edge===2||edge==='face'?Math.PI:Math.PI*2 // 雙刃與扇面正反一樣，轉近的那邊
+   a-=T0*Math.round(a/T0);st.roll=(st.roll||0)+a*rate
+  }
+  r.blade.quaternion.setFromAxisAngle(X63.z,st.roll*w)
+ }
  function layer(r,p,dt,run){
   const x=r.external,style=r.held,K=ARMS63[style]
   shape(r,p,dt)
@@ -11372,10 +11461,11 @@ const arms63=(()=>{
   st.w+=((goal?1:0)-st.w)*(1-Math.exp(-dt*(swing?30:14)))
   if(goal){
    if(st.style!==style||!st.pose||st.w<.05)st.pose=blend63(goal,goal,1),st.style=style
-   else st.pose=blend63(st.pose,{...st.pose,...goal,tw:goal.tw||0,pt:goal.pt||0,lg:goal.lg||0},rate)
+   else st.pose=blend63(st.pose,{...st.pose,...goal,e:goal.e||EDGE66,tw:goal.tw||0,pt:goal.pt||0,lg:goal.lg||0},rate)
    if(!goal.L)st.pose.L=null;if(!goal.W)st.pose.W=null;st.pose.solo=goal.solo;st.pose.g=goal.g??K.two
   }
-  const g=st.pose,w=st.w;if(!g||w<.02)return
+  const g=st.pose,w=st.w,edge=WARE66[style]?.edge;if(!g?.W||!edge||w<.02){st.roll=0;r.blade.quaternion.identity()} // 動作檔自己的單手揮劍照原本握法
+  if(!g||w<.02)return
   r.root.updateMatrixWorld(true)
   const root=st.root??=q();r.root.getWorldQuaternion(root);const k=r.root.scale.x||1
   const up=X63.y,side=X63.x
@@ -11388,7 +11478,7 @@ const arms63=(()=>{
   // 上身轉了，手的目標也跟著帶一點，手臂不會被拉直
   const world=p0=>r.root.localToWorld(p0)
   reach(x,'Right',world(R),w,root)
-  if(dir)aimHand(x,dir.applyQuaternion(root),w)
+  if(dir){aimHand(x,dir.applyQuaternion(root),w);if(edge)roll66(r,x,st,edge,edge==='down'?[0,-1,0]:g.e||EDGE66,w,root,rate)}
   if(st.l){
    if(!g.solo&&dir&&K.two!==undefined){ // 握在桿上的是掌心不是手腕：先伸過去，量掌心差多少再補
     const palm=x.left,grip=st.g??=v();x.socket63.getWorldPosition(grip).addScaledVector(dir,g.g*k)
@@ -11409,7 +11499,7 @@ const arms63=(()=>{
    if(o.name==='open63'){o.visible=u.k>=.35;const s=(u.k-.2)/.8;o.scale.set(s,s,1.25-.25*s);if(p?.heavy&&p.slash>0||shade63(p))o.rotation.z+=dt*16}
   })
  }
- const X63={x:new T.Vector3(1,0,0),y:new T.Vector3(0,1,0)}
+ const X63={x:new T.Vector3(1,0,0),y:new T.Vector3(0,1,0),z:new T.Vector3(0,0,1)}
  return {proc,layer}
 })()
 
@@ -11453,6 +11543,7 @@ const art26=(()=>{
     obj.updateMatrixWorld(true);obj.traverse(m=>m.isSkinnedMesh&&m.skeleton.update()) // 蒙皮的精確包圍盒要先算骨骼矩陣，否則量到的身高不對
     const box=new T.Box3().setFromObject(obj,true),size=box.getSize(new V())
     if(missing||!count||!Number.isFinite(size.length())||size.y<.0001)throw Error('模型或貼圖不完整')
+    for(const c of source.animations)if(c.name==='Cast')for(const t of c.tracks)if(/Hips\.position$/.test(t.name))for(let i=0;i<t.values.length;i++)if(i%3!==1)t.values[i]=t.values[i%3]+(t.values[i]-t.values[i%3])*.2 // 結印原本往前踏半公尺，判定點卻在原地：水平位移只留兩成重心晃動，上下起伏不動
     return {obj,clips:source.animations,box,size}
    }catch(e){if(files)console.warn(file+' 保留原模型',e)}
   }
@@ -11492,19 +11583,16 @@ const art26=(()=>{
   item.scale.set(1/size.x,1/size.y,1/size.z)
   item.position.set(0,0,0)
  }
- // 主角仙劍 sword.glb：包圍盒最長軸當劍身（低端為劍柄），長 1.1、劍尖朝 +Z（遊戲兵器軸），握點在原點，微弱冰藍自發光
- // 太古雷紋重劍 thunder_greatsword.glb：鎮岳重劍的外觀（使用者 2026-12-21），同一套對齊，劍身略長
- const blade=(key,len,glow,name)=>(async()=>{
-  const a=await read(key);if(!a)return null
-  const {obj,box,size}=a,ax=['x','y','z'].reduce((p,q)=>size[q]>size[p]?q:p),k=len/size[ax],g=new T.Group(),m=ModelLib26.clone(obj)
-  if(glow)m.traverse(o=>{if(o.isMesh)for(const t of [].concat(o.material)){t.emissive?.setHex(glow);t.emissiveIntensity=.22}})
-  const along=new V(),grip=box.getCenter(new V());along[ax]=1;grip[ax]=box.min[ax]+size[ax]*.09
-  m.scale.setScalar(k);m.quaternion.setFromUnitVectors(along,new V(0,0,1));m.position.copy(grip).applyQuaternion(m.quaternion).multiplyScalar(-k)
-  g.add(m);g.name=name;return g
- })().catch(e=>{console.warn(key+' 保留原兵器',e);return null})
- let swordArt=null,thunderArt=null
- const swordReady=blade('sword',1.1,0x6fdcff,'仙劍').then(g=>swordArt=g),thunderReady=blade('thunder_greatsword',1.45,0,'雷紋重劍').then(g=>thunderArt=g)
- const swordModel=()=>swordArt&&ModelLib26.clone(swordArt),thunderModel=()=>thunderArt&&ModelLib26.clone(thunderArt)
+ // 兵器：用到才下載（WARE66），擺正一次後大家共用幾何與貼圖；沒有檔或壞檔回傳 null，留著程式造型
+ const wares=new Map()
+ function ware(id,far){
+  const key=WARE66[id].file+(far?'_far':'');if(wares.has(key))return wares.get(key)
+  const w={obj:null};wares.set(key,w)
+  w.ready=read(key).then(a=>{if(!a)return
+   w.obj=seat66(a.obj,WARE66[id]);w.obj.traverse(m=>{for(const t of [].concat(m.material||[]))if(t.map)renderer?.initTexture(t.map)}) // 下載完就傳上顯示卡，不等第一次看到
+  }).catch(e=>console.warn(key+' 保留原兵器',e))
+  return w
+ }
  // 一模多色：只把貼圖裡偏白、低彩度的道袍乘上袍色；膚色彩度高、黑髮與眼珠太暗，都不染
  const robes={player:0xffffff,sect_disciple:0x7ec8e3,enemy_cultivator:0x8b1e24,market_npc:[0x8fbc8f,0xe6c88a]}
  // neck：網格綁定姿勢下脖子的高度，以上（白玉髮冠、臉、頭髮）一律不染；waist、back：腰以上、身體後半的黑色是披髮，染髮色用
@@ -11532,7 +11620,6 @@ const art26=(()=>{
  }
  // 人形角色工廠：男女兩套素體（player.glb／female.glb，各快取一次、SkeletonUtils 複製，同一套動作）、材質各自複製後依身份染袍、各自的動畫混合器
  function createCultivatorCharacter(roleType,r,gender='male'){
-  if(roleType==='player')Promise.all([swordReady,thunderReady]).then(()=>{const h=r.held;if(h<3){r.held=null;equipShape(r,h)}})
   const originals=r.base61??=r.root.children.filter(c=>c!==r.swarm)
   mount(r.root,gender==='female'?'female':'player',0,(model,clips)=>{
    let robe=robes[roleType]??robes.sect_disciple
@@ -11551,7 +11638,7 @@ const art26=(()=>{
    r.external={model,mixer,actions,hero:roleType==='player',current:null,left:model.getObjectByName('Weapon_L')}
    const socket=model.getObjectByName('Weapon_R')
    socket?.quaternion.copy(gripRotation(model)) // 只設一次握姿，之後劍完全跟手骨動畫走
-   if(roleType!=='market_npc'){attach(socket,r.blade);attach(r.external.left,r.pair)} // 路人不帶兵器
+   if(roleType!=='market_npc'){const h=r.held;r.held=null;attach(socket,r.blade);equipShape(r,h??0)} // 路人不帶兵器；重掛一次，拳套才貼得到手骨
    if(roleType!=='player')model.scale.multiplyScalar(.96+Math.random()*.09) // 路人同門高矮略有不同
    if(r.backSword26)backSword(model)
    if(roleType==='player')dye61(r)
@@ -11581,7 +11668,7 @@ const art26=(()=>{
   }})
  }
  function drop61(r){
-  const x=r.external;r.external=null;x.mixer.stopAllAction();x.seal?.removeFromParent();x.veil?.removeFromParent();x.model.parent?.removeFromParent()
+  const x=r.external;r.external=null;r.rack66=r.arm66=null;x.mixer.stopAllAction();x.seal?.removeFromParent();x.veil?.removeFromParent();x.model.parent?.removeFromParent()
   x.model.traverse(m=>{if(m.isSkinnedMesh)m.skeleton.dispose();if(m.isMesh)for(const t of [].concat(m.material))t.dispose()}) // 貼圖與幾何是共用快取，不動
  }
  let lastShadow=0
@@ -11685,7 +11772,7 @@ const art26=(()=>{
    renderer.shadowMap.needsUpdate=true;lastShadow=performance.now()
   }
  }
- return {load:()=>[cache.size-loading,cache.size],player,dye61,drop61,createCultivatorCharacter,building,animate,attach,seal,swordModel,thunderModel}
+ return {load:()=>[cache.size-loading,cache.size],player,dye61,drop61,createCultivatorCharacter,building,animate,attach,seal,ware}
 })()
 // 門派換色：改某個角色（預設主角）的道袍色，只染道袍遮罩區；材質在工廠裡已各自複製
 function setCultivatorRobeColor(hexColor,root=heroRig?.external?.model){
@@ -13964,6 +14051,7 @@ function warmFx53(){
  const fog=ring3.fog?.isFogExp2
  if(warm53.has(fog))return
  warm53.add(fog)
+ if(!arenaHero.fx40)bladeFx40(arenaHero,G.p[0],0)
  const off=[...vfx26.warm(),spellLight31.warm()],f=arenaHero.fx40,blade=f?[f.trail.m,f.group,f.arc].map(m=>[m,m.visible]):[] // 刀光與附魔光
  for(const [m] of blade)m.visible=true
  return ()=>{off.forEach(f=>f());for(const [m,v] of blade)m.visible=v}
@@ -14345,6 +14433,13 @@ const vfx26=(()=>{
   g.material=lit;g.sync=()=>{face.opacity=dark.opacity=Math.min(.96,lit.opacity)}
   return g
  }
+ // 青冥飛劍射出去的那把：用正式模型的低面數版，材質自己一份（染色不影響手邊那三把），用完回池
+ function makeFly66(){
+  const g=new T.Group(),mats=[],obj=art26.ware(2,true).obj.clone();obj.rotation.x=Math.PI/2;g.add(obj)
+  obj.traverse(m=>{if(!m.isMesh)return;const t=m.material=m.material.clone();t.emissiveMap=t.map;t.emissiveIntensity=1.1;mats.push(t)})
+  g.material={color:new T.Color(),opacity:1};g.sync=()=>{for(const t of mats)t.emissive.copy(g.material.color)}
+  return g
+ }
  const pool=[],live=[]
  function grab(kind,map){
   let o=pool.find(o=>!o.used&&o.kind===kind&&o.map===map)
@@ -14353,6 +14448,7 @@ const vfx26=(()=>{
    const m=kind==='sprite'?new T.Sprite(new T.SpriteMaterial({...look,transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false}))
     :kind==='sword'?makeSword()
     :kind==='seal'?makeSeal()
+    :kind==='fly66'?makeFly66()
     :new T.Mesh(flat,dk?new T.MeshBasicMaterial({...look,transparent:true,opacity:0,depthWrite:false,fog:false,side:T.DoubleSide}):mat(src))
    if(kind==='sprite'&&map==='pillar')m.center.set(.5,0)
    m.renderOrder=10;m.frustumCulled=false;ring3.add(m)
@@ -14500,7 +14596,7 @@ const vfx26=(()=>{
  }
  // 飛劍：三才劍訣、追魂劍、劍河、青冥飛劍的劍氣，每支換成一把程式劍跟著飛，劍尖朝前、劍面朝上，後面拖殘影
  const flying=new Map(),down=new V(0,-1,0),dir=new V(),zw=new V(),qa=new T.Quaternion(),qb=new T.Quaternion()
- const boltColor=b=>b.team!==netIndex?C.amber:b.art===9?0xb89bff:b.art===12?0x7fffe8:C.silver
+ const boltColor=b=>b.weapon===2&&b.art==null&&G.p[b.team]?.imbue26>=0?EL40[G.p[b.team].imbue26]:b.team!==netIndex?C.amber:b.art===9?0xb89bff:b.art===12?0x7fffe8:C.silver
  function aim(m,b){
   dir.set(b.vx,0,b.vy).normalize()
   qa.setFromUnitVectors(down,dir);zw.set(0,0,1).applyQuaternion(qa)
@@ -14515,7 +14611,7 @@ const vfx26=(()=>{
     const a=Math.atan2(atZ(b.y+b.vy)-atZ(b.y),atX(b.x+b.vx)-atX(b.x));o.m.position.set(atX(b.x),.9,atZ(b.y));o.m.rotation.set(0,-a+Math.PI/2,0);o.m.scale.set(1.4,1,1.4);o.m.material.opacity=1;continue}
    if(b.ice||!(b.art!=null||b.weapon===2))continue
    let o=flying.get(b)
-   if(!o){o=grab('sword',null);o.m.material.color.setHex(boltColor(b)).multiplyScalar(1.25);flying.set(b,o)}
+   if(!o){o=grab(b.weapon===2&&b.art==null&&art26.ware(2,true).obj?'fly66':'sword',null);o.m.material.color.setHex(boltColor(b)).multiplyScalar(1.25);flying.set(b,o)}
    const m=o.m,len=b.art===12?1.3:1.55;m.position.set(atX(b.x),.88+(b.lift||0)*battleScale,atZ(b.y));aim(m,b);m.scale.setScalar(len);m.material.opacity=1;m.sync()
    if(ghost){const p=m.position.clone(),q=m.quaternion.clone()
     play('sword',null,boltColor(b),.14,(g,k)=>{g.m.position.copy(p);g.m.quaternion.copy(q);g.m.scale.setScalar(len*(1-.15*k));g.m.material.opacity=.45*(1-k)},0,1.4)}
@@ -14542,7 +14638,7 @@ const vfx26=(()=>{
    l.o.m.visible=true;l.o.m.quaternion?.identity?.();l.draw(l.o,age/l.life,age);l.o.m.sync?.()}
  }
  // 每種特效拿一個出來給 warmFx53 畫，畫完放回物件池
- tick.warm=()=>[...Object.keys(URL).flatMap(k=>[['sprite',k],['flat',k],['sprite',k+'Dark'],['flat',k+'Dark']]),['sword',null],['seal',null]].map(([kind,map])=>{const o=grab(kind,map);return ()=>{o.used=o.m.visible=false}})
+ tick.warm=()=>[...Object.keys(URL).flatMap(k=>[['sprite',k],['flat',k],['sprite',k+'Dark'],['flat',k+'Dark']]),['sword',null],['seal',null],...G.p.some(p=>p.style===2||p.off57===2)&&art26.ware(2,true).obj?[['fly66',null]]:[]].map(([kind,map])=>{const o=grab(kind,map);return ()=>{o.used=o.m.visible=false}})
  return tick
 })()
 
@@ -14607,30 +14703,42 @@ function forge40Tick(dt,t){
  for(let i=0;i<e.seed.length;i++){const s=e.seed[i],u=(t*.25+s)%1,r=1+s*3,a=s*40+t*.3;p.set([cs(a)*r,1.3+u*7,sn(a)*r],i*3)} // 火星繞底座上升
  e.geometry.attributes.position.needsUpdate=true
 }
-// 主角兵器：附魔時兵器自發光轉屬性色、劍身繞屬性光點（雷另有電弧）；快速揮動時留同色拖尾
+// 主角兵器：附魔時照貼圖明暗染上屬性色、靈光沿 WARE66 的 glow 折線走（雷另有電弧）；快速揮動時留同色拖尾。拳套兩隻、飛劍三把各有各的
+// 材質只在第一次拿到這把時複製一次（跟別人分開），換回來沿用；沒附魔就還原
+const seg66=(line,s,out)=>{const u=s*(line.length-1),i=Math.min(line.length-2,u|0),k=u-i,a=line[i],b=line[i+1];return out.set(a[0]+(b[0]-a[0])*k,(a[2]||0)+((b[2]||0)-(a[2]||0))*k,a[1]+(b[1]-a[1])*k)}
+function fx66(R){
+ const f={mats:[],sets:[],next:0},W=R.W,line=W.glow
+ for(const mount of R.mounts){
+  mount.traverse(m=>{if(!m.isMesh)return;const t=m.material=m.material.clone();if(t.map&&t.emissive)t.emissiveMap=t.map;f.mats.push([t,t.emissive?.clone(),t.emissiveIntensity])})
+  const group=new T.Group(),arc=bolt40(8,.02,0xffffff),arc2=bolt40(8,.02,0xffffff),a=new V(line[0][0],line[0][2]||0,line[0][1]),b=new V(line.at(-1)[0],line.at(-1)[2]||0,line.at(-1)[1])
+  if(line.length>8)b.copy(a).negate().setY(a.y),b.z=a.z // 傘緣是一圈：電弧橫過傘面
+  for(const m of [arc,arc2]){m.position.copy(a);m.quaternion.setFromUnitVectors(new V(0,1,0),b.clone().sub(a).normalize())}
+  arc2.rotateY(pi/2);group.add(arc,arc2);group.visible=false;mount.add(group)
+  f.sets.push({group,arc,arc2,span:a.distanceTo(b),dots:sparks40(group,R.mounts.length>1?8:18,0xffffff,W.r<.04?.06:.09)})
+ }
+ return R.fx=f
+}
+const P66=new V()
 function bladeFx40(r,p,dt){
- const b=r.blade
- if(!b)return
- let f=r.fx40
- if(!f||f.held!==r.held||f.group.parent!==b){ // 換兵器時 blade 會清空：材質各自複製，效果重新掛上
-  const mats=[];b.traverse(m=>{if(m.isMesh){m.material=m.material.clone();mats.push([m.material,m.material.emissive?.clone(),m.material.emissiveIntensity])}})
-  const group=new T.Group(),arc=bolt40(8,.025,0xffffff),arc2=bolt40(8,.025,0xffffff)
-  arc.rotation.x=arc2.rotation.x=pi/2;arc2.rotation.y=pi/2;group.add(arc,arc2)
-  f=r.fx40={held:r.held,mats,group,arc,arc2,dots:sparks40(group,18,0xffffff,.09),next:0,trail:f?.trail??trail40()}
-  b.add(group)
+ const R=r.arm66;if(!R)return
+ const f=R.fx||fx66(R),W=R.W,el=p&&p.imbue26>=0&&(p.m>=1||p.dao26>=3)?p.imbue26:-1,t=G.time,col=EL40[el]
+ r.fx40=f;f.group=f.sets[0].group;f.arc=f.sets[0].arc
+ for(const [m,c,k] of f.mats)if(m.emissive){if(el>=0){m.emissive.setHex(col);m.emissiveIntensity=(m.emissiveMap?.95:.45)+.25*sn(t*6)}else{m.emissive.copy(c);m.emissiveIntensity=k}}
+ const thunder=el===5,spin=[1,2.5,.6,3,.4,4,6,.5][el],rise=el===3?1.2:el===1?-.5:el===7?-.3:0,zap=thunder&&t>f.next;if(zap)f.next=t+.06
+ for(const S of f.sets){
+  S.group.visible=el>=0;if(el<0)continue
+  S.dots.material.color.setHex(col);S.arc.material.color.setHex(col);S.arc2.material.color.setHex(col)
+  const q=S.dots.geometry.attributes.position.array
+  for(let i=0;i<S.dots.seed.length;i++){const s=S.dots.seed[i],a=s*30+t*spin,rr=W.r*(1+.7*sn(s*9+t*3));seg66(W.glow,((s*1.3+t*(.3+rise*.3))%1+1)%1,P66);q.set([P66.x+cs(a)*rr,P66.y+sn(a)*rr+(rise?((t*rise+s)%1)*W.r:0),P66.z],i*3)}
+  S.dots.geometry.attributes.position.needsUpdate=true
+  S.arc.visible=S.arc2.visible=thunder
+  if(zap){S.arc.regen(S.span,.1);S.arc2.regen(S.span,.1)}
  }
- const el=p&&p.imbue26>=0&&(p.m>=1||p.dao26>=3)?p.imbue26:-1,t=G.time,col=EL40[el]
- f.group.visible=el>=0
- for(const [m,c,k] of f.mats)if(m.emissive){if(el>=0){m.emissive.setHex(col);m.emissiveIntensity=.45+.2*sn(t*6)}else{m.emissive.copy(c);m.emissiveIntensity=k}}
- if(el>=0){
-  f.dots.material.color.setHex(col);f.arc.material.color.setHex(col);f.arc2.material.color.setHex(col)
-  const thunder=el===5,spin=[1,2.5,.6,3,.4,4,6,.5][el],rise=el===3?1.2:el===1?-.5:el===7?-.3:0,q=f.dots.geometry.attributes.position.array
-  for(let i=0;i<f.dots.seed.length;i++){const s=f.dots.seed[i],a=s*30+t*spin,z=((s*1.3+t*(.3+rise*.3))%1+1)%1*1.3,rr=.07+.05*sn(s*9+t*3);q.set([cs(a)*rr,sn(a)*rr+(rise?((t*rise+s)%1)*.08:0),z],i*3)}
-  f.dots.geometry.attributes.position.needsUpdate=true
-  f.arc.visible=f.arc2.visible=thunder
-  if(thunder&&t>f.next){f.next=t+.06;f.arc.regen(1.3,.12);f.arc2.regen(1.3,.12)}
- }
- trailStep40(f.trail,b,el>=0?col:0xcfefff,dt)
+ const tr=r.trails66??=[trail40()];
+ if(r.last66!==R){r.last66=R;for(const t of tr)t.last.setScalar(NaN),t.age=9} // 剛換兵器：不從上一把的位置拉一道過來
+ if(W.trail)while(tr.length<R.mounts.length)tr.push(trail40())
+ r.fx40.trail=tr[0]
+ for(let i=0;i<tr.length;i++){const m=W.trail&&R.mounts[i];if(m&&r.blade.visible)trailStep40(tr[i],m,W.trail,el>=0?col:0xcfefff,dt);else{tr[i].m.visible=false;tr[i].age=9}} // 換兵器、收起來：上一把的尾巴立刻收掉
 }
 function trail40(){
  const n=12,pos=new Float32Array(n*6),alpha=new Float32Array(n*2),idx=[]
@@ -14642,10 +14750,12 @@ function trail40(){
  const m=new T.Mesh(geo,mat);m.frustumCulled=false;ring3.add(m)
  return {m,pos,alpha,n,last:new V(),age:9}
 }
-function trailStep40(tr,b,col,dt){
+const base66=new V(),tip66=new V()
+function trailStep40(tr,b,[a,z],col,dt){
  if(tr.m.parent!==ring3)ring3.add(tr.m)
- const base=b.localToWorld(new V(0,0,.3)),tip=b.localToWorld(new V(0,0,1.3))
- const fast=b.visible&&dt>0&&tip.distanceTo(tr.last)/dt>7 // 劍尖每秒 7m 以上才算揮劍
+ b.updateWorldMatrix(true,false)
+ const base=base66.set(a[0],a[2]||0,a[1]).applyMatrix4(b.matrixWorld),tip=tip66.set(z[0],z[2]||0,z[1]).applyMatrix4(b.matrixWorld)
+ const fast=dt>0&&tip.distanceTo(tr.last)/dt>7 // 劍尖每秒 7m 以上才算揮劍
  tr.last.copy(tip)
  if(fast&&tr.age>=.15)for(let i=0;i<tr.n;i++)tr.pos.set([base.x,base.y,base.z,tip.x,tip.y,tip.z],i*6) // 新一刀：不從上一刀的位置拉過來
  tr.age=fast?0:tr.age+dt
@@ -17097,13 +17207,17 @@ function castArt(g,i,ult,aim){
  if(ult)p.landing=null
  artEffect26(g,p,q,i,id,spec,proof,direction,spot)
 }
+// 護盾秒數：每人每步只走一次（主目標由 artTick 走，其他人由 wildStep26 補），中途換鎖定也不會多扣或漏扣
+function wardTick66(p,dt,now){
+ if(!(p.ward>0)||p.wardAt66===now)return
+ p.wardAt66=now
+ p.ward=Math.max(0,p.ward-dt)
+ if(!p.ward)p.shield=0
+}
 function artTick(g,dt,i){
  const p=g.p[i],q=g.p[opponent(g,i)]
  tickEffects(g,p,q,dt,i)
- if(p.ward>0){
-  p.ward=Math.max(0,p.ward-dt)
-  if(!p.ward)p.shield=0
- }
+ wardTick66(p,dt,g.time)
  if(p.rush){
   const j=p.rushTarget,q=g.p[j]
   if(!p.dash)p.rush=false
@@ -17405,8 +17519,7 @@ function confuse26(g,i,source,n){
  const a=g.p[source],spec=BAL.spells[28],say=t=>effect(g,'remedy',a.x,a.y,source,.85,{text:t,tint:'#d59bff'})
  const other=crowd26(g,0).filter(b=>b!==a).sort((x,y)=>dist(a,x)-dist(a,y))[0]??(g.wild26&&g.p[1]!==a&&g.p[1]?.h?g.p[1]:null)
  if(other&&dist(a,other)<360){
-  const dmg=Math.min(other.h,Math.max(1,Math.round(n)));other.h-=dmg;other.hit=.14
-  effect(g,'damage',other.x,other.y,1,.75,{dmg,source});say('心神恍惚 · 誤傷同伴');return true
+  hurtNpc66(g,a,other,n);say('心神恍惚 · 誤傷同伴');return true
  }
  if(Math.random()<(a.kind==='boss'?spec.kingMiss:spec.miss)){a.stun=Math.max(a.stun||0,.3);a.slash=a.charge=0;say('心神恍惚');return true}
  return false
@@ -19161,6 +19274,7 @@ function wildStep26(dt){
   if(fight.trial64&&calm64(b,f.ai,dt));else if(f.kind==='cult')masterInput(G,1,b===main?dt:dt*.7);else monster(b===main?dt:dt*.7,G,f.ai,fight) // 圍攻者出手慢三成：壓力在，但不是站著就被秒
  }
  G.p[1]=main;[fight.name,fight.l]=keep
+ for(const f of W26.foes)if(f.body&&!f.dead)wardTick66(f.body,dt,G.time) // 沒被鎖定、走遠、結盟的人，護盾也照世界時間倒數
  p.assist=engaged26()&&s.touch.follow!==0
  const g=W26.gather
  if(g){
@@ -20407,7 +20521,7 @@ function backstab26(f){
 function stabHit26(f){
  const p=G.p[0];f.c.stabAt=0;folk43(f,'stabbed',-10,true)
  if(p.guard>0){effect(G,'remedy',p.x,p.y,0,.8,{text:'格擋背刺'});sound('parry');return cultEngage26(f,'你回身架住 '+f.name+' 的背刺！')}
- const dmg=Math.round(p.max*CULT26.stab);p.h=Math.max(1,p.h-dmg);effect(G,'damage',p.x,p.y,0,1,{dmg});shake=6
+ const dmg=Math.round(soak66(G,p,p.max*CULT26.stab));p.h=Math.max(1,p.h-dmg);effect(G,'damage',p.x,p.y,0,1,{dmg});shake=6
  cultEngage26(f,f.name+' 自暗處閃到你身後——背刺！')
 }
 // 背刺前的紅光殺意圈（2D 疊在場上）
@@ -20451,13 +20565,13 @@ function cultBrawl26(f,dt,near){
  c.state='roam'
  const pack=W26.foes.filter(g=>g.pack===br.pack&&!g.dead&&!g.engaged)
  if(!pack.length)return
- const mine=(s.lv+f.lv+3)*(b.h/b.max),theirs=pack.reduce((v,g)=>v+(s.lv+(g.lv||0)+3)*({common:.35,elite:.8,boss:6}[g.kind]),0)
+ const mine=(s.lv+f.lv+3)*((b.h+(b.shield||0))/b.max),theirs=pack.reduce((v,g)=>v+(s.lv+(g.lv||0)+3)*({common:.35,elite:.8,boss:6}[g.kind]),0)
  if(Math.random()<mine/(mine+theirs)){
   for(const g of pack){g.dead=true;g.by=f.name;emptyCorpse63(g);c.bag.push({k:'cores',n:g.kind==='boss'?3:g.kind==='elite'?2:1})}
-  b.h=Math.max(1,b.h-b.max*(.1+Math.random()*.3))
+  b.h=Math.max(1,b.h-soak66(G,b,b.max*(.1+Math.random()*.3)))
   if(pack.some(g=>g.kind==='boss')){G.title26={text:'妖王隕落',sub:f.name+' 斬了 '+pack[0].name.replace('妖王 · ',''),until:G.time+2.6};shake=6}
  }else{
-  b.h-=b.max*(.4+Math.random()*.3);c.avoid.add(br.pack)
+  b.h-=soak66(G,b,b.max*(.4+Math.random()*.3));c.avoid.add(br.pack)
   if(b.h<=0){b.h=0;cultDown26(f,!near);return}
  }
  c.hp=b.h
@@ -20829,7 +20943,7 @@ const TALK26={
  bluff:{重義:.5,魯莽:.25,多疑:.2,膽小:.85,沉穩:.15,傲慢:0,健談:.5,寡言:.4},
  fake:{謹慎:.1,貪婪:.4,記仇:.5,偽君子:.9,仁厚:0,好戰:.05,陰狠:0,惜命:.05}, // 求饒是假的機率（重義不作假、膽小少三分之二）；陰狠另走 feint
  beg:.2,begOdds:.5,feint:.4,dart:.1, // 兩成氣血以下、五成機率求饒；陰狠四成假投降，暗器扣一成氣血
- hit:.6                              // 盟友每秒出手：攻擊力的六成
+ hit:12                              // 盟友每秒出手的招式威力（同兵器普攻的算法；約等於舊制攻擊力六成，但會被防禦與護盾擋）
 }
 const traitOf26=f=>f.trait
 function talkInit26(f){
@@ -20948,7 +21062,7 @@ const TALK_DO26={
   const bag={k:'bag26',n:1,name:f.name+(feint?'拋下的布包':'交出的東西'),x:b.x+Math.cos(a)*70,y:b.y+Math.sin(a)*70,got:false,items:give}
   wildRun26().loot.push(bag)
   if(feint){ // 陰狠假投降：拋下空布包的同時射出暗器
-   const dmg=Math.round(p.max*TALK26.dart);p.h=Math.max(1,p.h-dmg);effect(G,'damage',p.x,p.y,0,.8,{dmg})
+   const dmg=Math.round(soak66(G,p,p.max*TALK26.dart));p.h=Math.max(1,p.h-dmg);effect(G,'damage',p.x,p.y,0,.8,{dmg})
    c.fled=true;b.hidden26=true;folk43(f,'feint',-20,true);return cultEngage26(f,f.name+' 假意投降，拋下布包的同時袖中暗器激射！')
   }
   const fake=Math.random()<(f.trait==='重義'?0:(TALK26.fake[f.habit]+(f.quirk==='狡詐'?.3:0))*(f.trait==='膽小'?.33:1))
@@ -21004,9 +21118,7 @@ function allyStep26(f,dt){
  b.heading=Math.atan2(t.body.y-b.y,t.body.x-b.x)
  if((c.swing=(c.swing||0)-dt)>0)return
  c.swing=1;b.slash=.25
- const dmg=Math.max(1,Math.round(b.a*TALK26.hit))
- t.body.h=Math.max(0,t.body.h-dmg);t.helped=(t.helped||0)+dmg
- effect(G,'damage',t.body.x,t.body.y,1,.6,{dmg})
+ t.helped=(t.helped||0)+hurtNpc66(G,b,t.body,TALK26.hit,b.style) // 出力只算真的打掉的氣血
 }
 // 殘血修士求饒（謹慎的會先捏遁符，不在這裡）
 function begCheck26(f){
@@ -21027,7 +21139,7 @@ function ambushCheck26(f){
  if(Math.hypot(o.x-p.x,o.y-p.y)>70&&!o.got)return true
  folk43(f,'ambush',-20,true)
  f.c.ambush=null;f.c.fled=true;f.body.hidden26=true // 偷襲得手就拚到底，不再負傷遁走
- const dmg=Math.round(p.max*.12);p.h=Math.max(1,p.h-dmg);effect(G,'damage',p.x,p.y,0,.8,{dmg})
+ const dmg=Math.round(soak66(G,p,p.max*.12));p.h=Math.max(1,p.h-dmg);effect(G,'damage',p.x,p.y,0,.8,{dmg})
  cultEngage26(f,f.name+' 袖中寒光一閃——假意求饒，趁你撿袋偷襲！')
  return true
 }
@@ -21044,8 +21156,8 @@ function preyStep26(f,dt,near){
  const r=Math.hypot(g.body.x-b.x,g.body.y-b.y)
  if(r>150){cultWalk26(f,g.body.x,g.body.y,dt,near);return true}
  c.prey=null
- const mine=(s.lv+f.lv+3)*(b.h/b.max),theirs=(s.lv+g.lv+3)*(g.body.h/g.body.max),[win,lose]=Math.random()<mine/(mine+theirs)?[f,g]:[g,f]
- win.body.h=Math.max(1,win.body.h-win.body.max*(.2+Math.random()*.3));win.c.hp=win.body.h
+ const life=v=>(v.h+(v.shield||0))/v.max,mine=(s.lv+f.lv+3)*life(b),theirs=(s.lv+g.lv+3)*life(g.body),[win,lose]=Math.random()<mine/(mine+theirs)?[f,g]:[g,f]
+ win.body.h=Math.max(1,win.body.h-soak66(G,win.body,win.body.max*(.2+Math.random()*.3)));win.c.hp=win.body.h
  lose.body.h=0;lose.engaged=false
  const seen=senseOf26(b)
  cultDown26(lose,!seen)
@@ -24451,7 +24563,7 @@ function warmOff57(){
  if(!want.size)return
  const h=arenaHero.held,shown=arenaHero.root.visible;arenaHero.root.visible=true
  for(const w of want){
-  warmed57.add(w);equipShape(arenaHero,w)
+  warmed57.add(w);equipShape(arenaHero,w,w!==G.p[0].style&&w!==G.p[0].off57) // 別人的兵器只備低面數版
   if(late){renderer.compile(arenaHero.root,lens,ring3);continue} // 打到一半才進場的人的副手：只編譯，不多畫一次場景
   const hid=[];arenaHero.root.traverse(o=>{if(!o.visible&&/63$/.test(o.name)){hid.push(o);o.visible=true}}) // 傘、扇：收著與撐開都畫
   renderer.shadowMap.needsUpdate=true;renderer.render(ring3,lens);for(const o of hid)o.visible=false
