@@ -1,5 +1,29 @@
 <!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>萬劫問道 · V2.4.1 凌霄問丹</title>
+<script>
+// 開機保險：獨立的小段程式，早於遊戲本體。記下開到哪一步，沒走完就被系統關掉的話，下次開啟會改用輕量開場並寫進異常紀錄；
+// 本體沒跑完（語法、資源、畫布不足）就在原地寫出第一個錯誤，並能匯出存檔。不清資料、不自動重新載入
+var last84=null,ready84=false
+function step84(name){try{name?localStorage.setItem('boot84',JSON.stringify({at:name,on:Date.now()})):localStorage.removeItem('boot84')}catch(e){}}
+try{last84=JSON.parse(localStorage.getItem('boot84'))}catch(e){}
+step84('標題之前')
+addEventListener('pagehide',function(){step84()})
+document.addEventListener('visibilitychange',function(){if(document.hidden)step84()})
+function fail84(text){
+ var e=document.getElementById('boot84');if(ready84||!e||e.dataset.bad)return
+ e.dataset.bad=1;step84();var out={at:0,slots:{}},code=''
+ try{
+  out.at=+localStorage.getItem('cloudDao1.slot')||0
+  for(var i=0;i<3;i++){var v=localStorage.getItem('cloudDao1'+(i?'.s'+i:''));if(v)out.slots[i]=JSON.parse(v)}
+  if(Object.keys(out.slots).length)code='XTWG2:'+btoa(unescape(encodeURIComponent(JSON.stringify(out))))
+ }catch(x){}
+ e.innerHTML='<b>萬劫問道</b><p>沒有順利開啟。存檔還在這台裝置裡，請不要清除網站資料。</p><p>請把下面的文字複製給開發者：</p><textarea readonly></textarea>'+(code?'<p>存檔字串（可在別處「設定 → 匯入存檔字串」貼上）：</p><textarea readonly></textarea>':'')+'<button onclick="location.reload()">再試一次</button>'
+ var t=e.querySelectorAll('textarea');t[0].value=text+'\n'+navigator.userAgent+'\n'+innerWidth+'×'+innerHeight+' ×'+devicePixelRatio+(navigator.standalone?' 主畫面捷徑':'');if(code)t[1].value=code
+}
+addEventListener('error',function(e){if(e.message)fail84(e.message+' @'+(e.lineno||0)+':'+(e.colno||0))})
+document.addEventListener('DOMContentLoaded',function(){fail84('遊戲本體沒有跑完')})
+</script>
 <style>
+#boot84{position:fixed;inset:0;z-index:9998;display:grid;place-content:center;justify-items:center;gap:8px;padding:24px;background:#06080a;color:#c9b98a;text-align:center}#boot84 b{font-size:26px;letter-spacing:.2em;color:#ffe3a0}#boot84 p{margin:0}#boot84 textarea{width:min(520px,84vw);height:84px;font-size:12px;color:#eee;background:#111b}#boot84 button{padding:10px 22px;border:1px solid #d4af37;border-radius:8px}
 *{box-sizing:border-box}body{margin:0;background:#09181e;color:#ffefcf;--gold:#ffdc94;--jade:#82efda;--edge:#cba66d99;font:16px/1.55 "Noto Serif TC","Noto Serif CJK TC","Songti TC",serif}button,input{font:inherit;color:inherit}button{background:none;border:none;cursor:pointer;padding:0;transition:filter .2s,scale .2s;letter-spacing:.08em;touch-action:manipulation}button:hover{filter:brightness(1.22);text-shadow:0 0 8px #ffcc77}button:active{scale:.96}button:disabled{opacity:.5;cursor:default}svg{height:1.4em;width:1.4em;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}main{position:relative;height:100vh;height:100dvh;min-height:610px;overflow:hidden;--nav:clamp(78px,10.3vh,106px);--gap:clamp(17px,2.5vw,55px)}
 #sky,main:before,main:after{content:'';position:absolute;inset:0;pointer-events:none}main:before{background:url(art/00faece78d50.webp) center center/100% 100%;bottom:calc(var(--nav) * .98);width:max(100%,130vh);left:50%;transform:translateX(-50%)}main:after{background:linear-gradient(#09142177,transparent 20%,transparent 54%,#07162099 69%,#06141cec calc(100% - var(--nav))),linear-gradient(90deg,#071e2933,transparent 23%,transparent 78%,#06203133)}
 #sky{overflow:hidden;z-index:1}#sky i{position:absolute;background:#ffb0ba;border-radius:90% 0;animation:drift linear infinite;box-shadow:0 0 4px #ffb9bc}@keyframes drift{from{transform:translate(30vw,-5vh) rotate(0)}to{transform:translate(-30vw,105vh) rotate(700deg)}}
@@ -1064,16 +1088,18 @@ html #shell #field button#lockBtn66 span{position:absolute;bottom:13%;left:0;rig
 html #shell #field button#lockBtn66.hot{background:#8c2a22f0;border-color:#ffd9b0;color:#fff;transform:scale(1.18)}
 /* 玩法說明：菱形入口與說明書；布陣裡的資訊塊 */
 #shell :is(.gem69,#rGuide):not(#_){box-sizing:border-box;width:44px;height:44px;min-width:0;min-height:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#f3dca6;display:inline-grid;grid-template:100%/100%;place-items:center;vertical-align:middle;margin:0 0 0 8px;touch-action:none}
+#shell #body .gem69:not(#_){position:relative;margin:0 6px}#shell #body .gem69:after{content:"";position:absolute;inset:-13px} /* 手機上圖示只有 24 像素，觸控範圍往外擴，外觀不變 */
 #shell .gem69[hidden]{display:none!important}
 #shell :is(.gem69,#rGuide) i{width:62%;height:62%;margin:0;display:grid;place-items:center;position:relative;font:600 max(15px,calc(10.5px*var(--u,1)))/1 "Noto Serif CJK TC",serif;background:none}
 #shell :is(.gem69,#rGuide) i:before{content:"";position:absolute;inset:0;transform:rotate(45deg);border:1.5px solid #d6b06a;outline:1px solid #d6b06a55;outline-offset:2px;background:#0d0f12d9;z-index:-1}
 #shell :is(.gem69,#rGuide) i{isolation:isolate}
-#shell #body>.gem69:not(#_){float:right}
+#shell #body>.gem69:not(#_){float:right;margin:14px 6px}
 #shell #field #guide69:not(.reflow):not(#_),#shell #riftUI #rGuide:not(.placed63):not(#_){position:absolute;margin:0;right:92px;top:97px;left:auto;bottom:auto;width:55px;height:55px}
 #shell #field #guide69:not(#_){margin:0;position:absolute}
 #shell #riftUI #rGuide:not(#_){margin:0}
 #shell #riftUI #rGuide:not(.placed63):not(#_){right:140px;top:154px}
 .guide69{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:4px 34px;text-align:left}
+#panel.scene8 .guide69{background:#0a1014e6;padding:4px 18px 14px} /* 渡口的背景圖太亮，說明要墊深色底 */
 .guide69 h3{margin:12px 0 4px}.guide69 ul,.brief69{margin:0;padding-left:22px;font-size:18px;line-height:1.65}
 .brief69{text-align:left;font-size:20px;line-height:1.9}
 #weave .editDot.info69,#weave .editDot.info69:after{border-radius:5px;--reach:0px}
@@ -1552,7 +1578,7 @@ html #shell #field.trial28 #stick:not(#_){background:radial-gradient(circle at 5
 #shell #field.bare70>:is(button,#pad){display:none!important}
 
 </style>
-<body><script type="application/octet-stream" id="asset-yun.glb" data-src="art/5d41305c2879.glb"></script><script type="application/octet-stream" id="asset-wushu.glb" data-src="art/9756b0b996ea.glb"></script><script type="application/octet-stream" id="asset-courtyard.glb" data-src="art/e64eb5eae38d.glb"></script><script type="application/octet-stream" id="asset-moss.glb" data-src="art/7c970aef03af.glb"></script><script type="application/octet-stream" id="asset-slate.jpg" data-src="art/040a01291df2.jpg"></script><script type="application/octet-stream" id="asset-relief.jpg" data-src="art/ff642ad32acd.jpg"></script><script type="application/octet-stream" id="asset-bank.jpg" data-src="art/951306e92abc.jpg"></script><script type="application/octet-stream" id="asset-ford.glb" data-src="art/24cba29fe658.glb"></script><script>/*The MIT License
+<body><div id="boot84"><b>萬劫問道</b><p>載入中……</p></div><script type="application/octet-stream" id="asset-yun.glb" data-src="art/5d41305c2879.glb"></script><script type="application/octet-stream" id="asset-wushu.glb" data-src="art/9756b0b996ea.glb"></script><script type="application/octet-stream" id="asset-courtyard.glb" data-src="art/e64eb5eae38d.glb"></script><script type="application/octet-stream" id="asset-moss.glb" data-src="art/7c970aef03af.glb"></script><script type="application/octet-stream" id="asset-slate.jpg" data-src="art/040a01291df2.jpg"></script><script type="application/octet-stream" id="asset-relief.jpg" data-src="art/ff642ad32acd.jpg"></script><script type="application/octet-stream" id="asset-bank.jpg" data-src="art/951306e92abc.jpg"></script><script type="application/octet-stream" id="asset-ford.glb" data-src="art/24cba29fe658.glb"></script><script>/*The MIT License
 
 Copyright © 2010-2023 three.js authors
 
@@ -2647,7 +2673,7 @@ h='<h3>姓名</h3><input id="nick" maxlength="6" value="'+s.name+'">'+btn('更�
 case 13:
 if(s.lv>=capLevel)return openPage(16)
 let locked=boss()&&st>=2&&!s.won[st] // 升築基、金丹不必先勝妖王
-h='<div class="center"><h3>'+realm()+'　→　'+(boss()?realms[st+1]+(st===8?'':'一層'):realms[st]+num[s.lv%9+1]+'層')+'</h3>'+bar(s.xp,need())+'<p>氣血 +18　靈力 +5　攻擊 +4</p>'+(locked?'尚需擊敗'+zones[st]+'妖王'+go('前往歷練',7,wide):full()?cycleUse33()?btn(boss()?'周天衝關':'凝氣突破','cycleOpen33()',wide)+(zhujiOk33()?btn('服築基丹再衝關（持有 '+s.zhuji33+'）','cycleOpen33(1)',wide):''):btn('迎戰天劫','start(5,4)',wide):go('回洞府修煉',0,wide))+'</div>';break
+h=gem69('rise')+'<div class="center"><h3>'+realm()+'　→　'+(boss()?realms[st+1]+(st===8?'':'一層'):realms[st]+num[s.lv%9+1]+'層')+'</h3>'+bar(s.xp,need())+'<p>氣血 +18　靈力 +5　攻擊 +4</p>'+(locked?'尚需擊敗'+zones[st]+'妖王'+go('前往歷練',7,wide):full()?cycleUse33()?btn(boss()?'周天衝關':'凝氣突破','cycleOpen33()',wide)+(zhujiOk33()?btn('服築基丹再衝關（持有 '+s.zhuji33+'）','cycleOpen33(1)',wide):''):btn('迎戰天劫','start(5,4)',wide):go('回洞府修煉',0,wide))+'</div>';break
 case 16:h=realms.map((x,j)=>row(svg(7),x,j===9?'飛升成仙':zones[j]+' · '+foes[j],j<st?'已突破':j===st?realm():'未至')).join('');break
 }
 if(i===1)h=go('神識 '+sense()+' · 修習凝神訣',23,wide)+go('命格 · '+(fate26()?fateSummary26():L.root<0?'尚未定命':roots[L.root]+' · '+bodies[L.body]),17,'btn wide')+h
@@ -5255,6 +5281,7 @@ const act72=t=>{t=String(t||'').replace(/\s+/g,' ').trim().slice(0,14);if(t){act
 document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,[data-tap]');if(b)act72(b.getAttribute('aria-label')||b.textContent||b.id)},true)
 document.addEventListener('keydown',e=>{if(!e.repeat&&!/INPUT|TEXTAREA/.test(e.target.tagName))act72(e.code)},true)
 const beat53=()=>{
+ step84() // 開機那段走完了，之後由下面這筆接手
  if(document.hidden||title26?.isConnected)return calm53()
  art26.settle73()
  if(!paused)keep73() // 秘境整局跟著存檔走，被系統關掉也接得回來
@@ -5318,7 +5345,7 @@ function applyDetail(level){
 }
 function chooseDetail(){
  target25=Math.min(60,cap25());peak25=0
- const initial=softwareGL?0:tablet25?(cap25()>60?3:4):mobileGPU?2:4
+ const initial=softwareGL||phone53&&last84?0:tablet25?(cap25()>60?3:4):mobileGPU?2:4
  applyDetail([initial,0,4,5,2][s.detail]??initial)
 }
 // Observe actual frame delivery before aiming for a sub-16ms budget.
@@ -6048,7 +6075,7 @@ function rotateVisitor(keep){
 function town(){
  page=8
  if(!W.visitors.length)visitors()
- show('雲津渡','<div class="between"><span>渡口過客　·　第 '+(W.days+1)+' 日</span>'+go('神識 '+sense()+'　修習 ›',23,'btn')+'</div><div class="people">'+W.visitors.map((n,i)=>btn(face(n.j)+'<strong>'+folk[n.j]+'</strong><small>'+levelText(n.lv)+' · '+trades[n.j]+'</small><em>'+(n.alert?'心生戒備':n.seen?'已探明':n.favor?'相識':'上前攀談')+'</em>','meet('+i+')','person')).join('')+'</div><div class="between"><small>可結交、探查或鬥法。已隕落的修士此世不再出現。</small>'+btn('等下一班渡船','nextDay()',prime)+'</div>')
+ show('雲津渡','<div class="between"><span>渡口過客　·　第 '+(W.days+1)+' 日'+gem69('ferry')+'</span>'+go('神識 '+sense()+'　修習 ›',23,'btn')+'</div><div class="people">'+W.visitors.map((n,i)=>btn(face(n.j)+'<strong>'+folk[n.j]+'</strong><small>'+levelText(n.lv)+' · '+trades[n.j]+'</small><em>'+(n.alert?'心生戒備':n.seen?'已探明':n.favor?'相識':'上前攀談')+'</em>','meet('+i+')','person')).join('')+'</div><div class="between"><small>可結交、探查或鬥法。已隕落的修士此世不再出現。</small>'+btn('等下一班渡船','nextDay()',prime)+'</div>')
 }
 function nextDay(){
  W.days++;marketDay23()
@@ -6071,9 +6098,11 @@ function befriend(){
  if(s.pot<cost)return toast('回春丹不足')
  s.pot-=cost;n.gift=true;n.alert=false;n.favor=Math.max(1,n.favor);hud();meet(current,cost===2?5:4)
 }
+const DUEL83={cut:10,max:5,karma:6,evil:1} // 生死鬥法：敗了散失幾分之一靈石、最多幾塊；勝了扣的善惡（對沈某一類陰狠修士較少）
+const sin83=n=>n.j===3?DUEL83.evil:DUEL83.karma
 function challenge(){
  const n=W.visitors[current];page=24
- show('生死鬥法','<p>與'+folk[n.j]+'不死不休？</p><p>若勝，可取走對方的儲物袋，善惡 −'+(n.j===3?1:6)+'。若敗，損失一成靈石，至多 5 塊。</p>'+btn('拔劍','start(6,2)','btn wide blood')+btn('收手','meet(current)','btn wide'))
+ show('生死鬥法','<p>與'+folk[n.j]+'不死不休？</p><p>若勝，可取走對方的儲物袋，善惡 −'+sin83(n)+'。若敗，損失一成靈石，至多 '+DUEL83.max+' 塊。</p>'+btn('拔劍','start(6,2)','btn wide blood')+btn('收手','meet(current)','btn wide'))
 }
 function spirit(){
  page=23
@@ -6095,7 +6124,7 @@ function end(win){
  if(f.type===4&&win){advance();return}
  const duel=f.type===2,name=f.name
  if(!win){
-  let lost=duel?Math.min(5,floor(s.gem/10)):0
+  let lost=duel?Math.min(DUEL83.max,floor(s.gem/DUEL83.cut)):0
   s.gem-=lost;s.hp=Math.ceil(hp()*.3);note('不敵'+name+'，遁回洞府。','鬥法')
   hud();show('遁回洞府','<p>根基未損，氣血恢復三成。'+(lost?'散失靈石 '+lost+' 塊。':'')+'</p>'+go('研習功法',3,wide)+go('回洞府',0,'btn wide'));return
  }
@@ -6105,7 +6134,7 @@ function end(win){
   const n=W.visitors.splice(current,1)[0]
   if(n===undefined)return
   if(n.sword==='found'||n.sword==='seek')note('故人已逝，尋劍之約就此作罷。','斷劍歸人')
-  s.duels++;L.karma-=n.j===3?1:6;if(n.j!==3)demon34('slay');W.dead.push(n.j);delete W.known[n.j];replenish()
+  s.duels++;L.karma-=sin83(n);if(n.j!==3)demon34('slay');W.dead.push(n.j);delete W.known[n.j];replenish()
   W.field29={name}
   remains29.split(n,W.field29)
   h+=remains29.list(W.field29,-1)
@@ -13845,7 +13874,7 @@ const display=$('space'),gpu=display.getContext('webgl2',contextOptions27)||disp
 const gpuInfo=gpu?.getExtension('WEBGL_debug_renderer_info')
 const softwareGL=!gpu||/SwiftShader|llvmpipe|software/i.test(gpuInfo?gpu.getParameter(gpuInfo.UNMASKED_RENDERER_WEBGL):gpu.getParameter(gpu.RENDERER))
 const economical=softwareGL||mobileGPU
-const renderer=gpu?new T.WebGLRenderer({canvas:display,context:gpu,antialias:true}):null
+const renderer=(()=>{try{return gpu?new T.WebGLRenderer({canvas:display,context:gpu,antialias:true}):null}catch(e){fault72('繪圖引擎建立失敗：'+e.message);return null}})()
 if(renderer){
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
  renderer.shadowMap.enabled=true
@@ -17586,7 +17615,7 @@ function academy(j=7){
   h+='<div class="schoolLead"><b>'+realm()+'　'+forms6[s.stance||0].name+'</b><span>滿狀態 · 不掉裝</span>'+btn('自由試招 · 全部能力','trialPage64()',prime)+btn('同階試招','practicePeer()',prime)+btn('雙修士合圍','practicePeer(true)')+'</div>'
   h+='<h3>兵器譜　·　點「翻閱」看熟練之路，「試招」免費、不用先買</h3>'
   h+=forms6.map((w,i)=>row(inkIcon26(i),w.name+(own63(i)?'':'　<small>未擁有</small>')+'　'+wieldLine26(i),w.text,btn('翻閱','weaponBook26('+i+')','btn')+btn('試招','armTrial63('+i+')','btn')+btn((s.stance||0)===i?'使用中':own63(i)?'切換':'購買 '+armFee63(i)+' 靈石','switchSword('+i+')',prime,(s.stance||0)===i||!own63(i)&&s.gem<armFee63(i)))).join('')
-  h+='<h3>試劍場</h3>'
+  h+='<h3>試劍場'+gem69('drill')+'</h3>'
   h+=row(glyph26('trial2','演武考核'),'演武考核 · 評分'+(s.exam26Best?'　<em>最佳 '+s.exam26Best+' 分</em>':''),'三關：見危反應、連招流暢、術法克制。考你看不看得懂「危」、招式接不接得上、克制用不用得對。',btn('開始考核','examStart26()',prime))
   h+=row(glyph26('realm','境界神通'),'境界神通','練氣不可空戰；築基御劍，金丹御空（不踩劍、耗靈較少、更快），可佈陣與雙攻一守。元嬰後於御令施展當境神通。',btn('參悟','daoList23()'))
   h+=row(glyph26('trial0','竹林試劍'),'竹林試劍 · 雲棲殿','借流雲長劍與同階劍侍切磋，不改配裝。可切換追身與俯瞰視角。',btn('竹林試劍','bambooTrial27()',prime))
@@ -17758,7 +17787,7 @@ function alchemyName(){
  return !study.taught?'未入門':study.alchemy<20?'藥徒':study.alchemy<50?'丹師':study.alchemy<100?'大丹師':'丹道宗師'
 }
 function alchemyPage(){
- const head=sceneArt41('furnace','古丹爐')+'<div class="between"><b>丹道 · '+alchemyName()+'</b><span>熟練 '+study.alchemy+' / 100　碎靈砂 '+s.gold+'　靈石 '+s.gem+'</span></div>'
+ const head=sceneArt41('furnace','古丹爐')+'<div class="between"><b>丹道 · '+alchemyName()+gem69('brew')+'</b><span>熟練 '+study.alchemy+' / 100　碎靈砂 '+s.gold+'　靈石 '+s.gem+'</span></div>'
  const lesson='<div class="tip24 between"><span>初學先試煉歸元丸。拜師後可照丹方配藥，或自由研丹。</span>'+btn('第一爐教學 · 免費試煉','apprentice24()',prime)+'</div>'
  if(!study.taught)return head+lesson+'<div class="tutor">'+face(5)+'<div><h3>丹師 · 沈青蘿</h3><p>「先以赤髓花為君，佐月露草，甘霖子調和。三味有了，還得看地火。」</p><small>入門得青銅爐、回春丹方與兩爐試藥。亦可在坊市購買成藥。</small><div class="grid">'+go('坊市買藥',6,prime)+btn('拜師 · 5 靈石','learnAlchemy()')+'</div></div></div>'
  return head+lesson+(home.inside&&(woundLabel23()||journal.active)?'<p>'+woundLabel23()+'</p>'+btn('洗髓修劍 · 2 石','care23();openPage(4)'):'')+btn(journal.live?'續煉 · 自由研丹':'自由研丹 · 圖鑑與手札','researchHub()',wide)+labLinks()+(home.batch?btn('爐火尚溫 · 繼續煉製','heatPage()',wide):'')+remedies.map(([k,lv,cost,n,xp],i)=>{
@@ -24452,7 +24481,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1225 · 2bc8750' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1225 · 1f27502' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -24475,9 +24504,28 @@ function titleShow26(sec){
   h+='<button class="back26" onclick="titleShow26()">返回</button></div>'
  }
  title26.innerHTML=h+'</div>'
- title26.prepend(scene26())
+ if(!last84)title26.prepend(scene26()) // 上次沒開起來：這次不畫會動的山景
 }
-function titleGo26(){title26?.remove();cancelAnimationFrame(sceneRaf26);if(!fate26())setTimeout(()=>fateOpen26(),300);else resume73()}
+// 手機先只出標題：主城、戰場、人物等按下「繼續」才建立，開頁時不會一次吃滿記憶體。其他裝置照舊先建好
+let worldUp84=false
+const title84=()=>phone53&&!!renderer&&!navigator.webdriver&&!fight&&new61===null&&!sessionStorage.getItem('title26')&&!new URLSearchParams(location.search).has('scene')
+function world84(){
+ if(worldUp84)return
+ worldUp84=true
+ startup()
+ if(home.inside)enterHome()
+ if(run)mountValley()
+ if(!renderer)setInterval(()=>{if(run){stepPad(.05);valleyTick(.05)}},50)
+}
+function titleGo26(){
+ if(!worldUp84){
+  if(title26.querySelector('.enter84'))return // 連點
+  title26.querySelector('.body26').innerHTML='<p class="load52 enter84">踏入仙途……</p>';sceneDrop26();step84('建立主城')
+  requestAnimationFrame(()=>setTimeout(()=>{world84();titleGo26()},30)) // 先讓這行字畫出來
+  return
+ }
+ title26?.remove();sceneDrop26();if(!fate26())setTimeout(()=>fateOpen26(),300);else resume73()
+}
 function titleLoad26(i){if(i===slot26)return titleGo26();localStorage.setItem('cloudDao1.slot',i);sessionStorage.setItem('title26','go');location.reload()}
 function titleNew26(i){
  const o=slotInfo26(i)
@@ -24488,7 +24536,8 @@ function titleNew26(i){
 }
 // 開遊戲：剛換欄或新建就直接進；否則先看開頭畫面
 setTimeout(()=>{
- if(navigator.webdriver||fight)return
+ if(last84)fault72('上次開啟時停在「'+last84.at+'」就被關閉')
+ if(navigator.webdriver||fight||title26)return // 手機的標題在開頁時就出來了
  const go=sessionStorage.getItem('title26');sessionStorage.removeItem('title26')
  if(go==='new'&&new61===null)sessionStorage.setItem('new61',new61=slot26)
  if(new61!==null)fateOpen26() // 創角途中重整、閃退：回到原來那一步
@@ -24498,11 +24547,12 @@ setTimeout(()=>{
 
 // 暗夜仙山燈火背景：五層險峰剪影（可無縫捲動）、山腰兩層雲霧帶、山谷後的琥珀暮光與古剎燈火、
 // 遠峰旁幾隻小水墨飛鳥、只在下半部山霧裡上飄搖曳的燈籠餘燼；上半部夜空留白。只在開頭畫面時播放
-let sceneCv26=null,sceneRaf26=0
+let sceneCv26=null,sceneRaf26=0,sceneFree26=null
+function sceneDrop26(){cancelAnimationFrame(sceneRaf26);sceneRaf26=0;sceneFree26?.();sceneCv26=sceneFree26=null} // 離開標題就把山景的畫布還給系統
 function scene26(){
  if(sceneCv26)return sceneCv26
  const cv=sceneCv26=document.createElement('canvas'),c=cv.getContext('2d')
- let W,H,d,layers,wide=innerWidth,drawn=0,t0=performance.now(),mists=[],embers=[],birds=[]
+ let W,H,d,layers=[],wide=innerWidth,drawn=0,t0=performance.now(),mists=[],embers=[],birds=[]
  const rnd=(a,b)=>a+Math.random()*(b-a)
  function crags(n){ // 中點位移：頭尾相接的險峰輪廓，0（谷）～1（峰）
   let p=Array.from({length:n},()=>Math.random()<.35?rnd(.65,1):rnd(.05,.5)),amp=.35
@@ -24510,10 +24560,14 @@ function scene26(){
   return x=>{const u=(x%1+1)%1*p.length,j=floor(u),f=u-j;return Math.max(0,Math.min(1.1,p[j]*(1-f)+p[(j+1)%p.length]*f))}
  }
  const ember=any=>({x:rnd(0,W),y:any?rnd(H*.6,H):H+rnd(5,40),r:rnd(.7,1.8)*d,v:rnd(8,20)*d,sw:rnd(0,6.28),ph:rnd(0,6.28),col:Math.random()<.35?'255,96,40':'255,172,60'})
+ const free=()=>{for(const L of layers)L.o.width=L.o.height=0}
  function build(){
   d=Math.min(2,devicePixelRatio||1);W=cv.width=innerWidth*d;H=cv.height=innerHeight*d
+  free()
+  const q=phone53?1/d:1 // 山景剪影：手機用一倍解析度；每層只留峰頂以下那一截，上面本來就是空的
   layers=[0,1,2,3,4].map(i=>{
-   const o=document.createElement('canvas'),w=o.width=Math.ceil(Math.max(W*1.6,H*2.4)),g=o.getContext('2d');o.height=H
+   const o=document.createElement('canvas'),w=Math.ceil(Math.max(W*1.6,H*2.4)),top=Math.floor(H*(.5+i*.1-1.2*(.32-i*.04))),g=o.getContext('2d')
+   o.width=Math.ceil(w*q);o.height=Math.ceil((H-top)*q);g.scale(o.width/w,o.height/(H-top));g.translate(0,-top)
    const f=crags(5+i*2),base=H*(.5+i*.1),amp=H*(.32-i*.04),ink=[30,22,15,9,4][i],a=[.75,.86,.94,1,1][i]
    const y=x=>base-amp*f(x/w)**1.7
    g.beginPath();g.moveTo(0,H);for(let x=0;x<=w;x+=2)g.lineTo(x,y(x));g.lineTo(w,H);g.closePath()
@@ -24521,7 +24575,7 @@ function scene26(){
    gr.addColorStop(0,`rgba(${ink+6},${ink+14},${ink+16},${a})`);gr.addColorStop(.5,`rgba(${ink},${ink+8},${ink+10},${a})`);gr.addColorStop(1,`rgba(5,7,8,${a})`)
    g.fillStyle=gr;g.fill()
    const lights=i===1||i===2?Array.from({length:i===1?4:3},()=>{const x=rnd(0,w);return {x,y:y(x)+rnd(6,30)*d,ph:rnd(0,6.28)}}):[]
-   return {o,w,speed:4+i*7,lights}
+   return {o,w,top,speed:4+i*7,lights}
   })
   mists=[1,3].flatMap(i=>Array.from({length:6},()=>({i,x:rnd(0,W*1.4),y:H*(.6+i*.075)+rnd(-.03,.03)*H,r:rnd(.3,.55)*W,v:rnd(6,14)*d,a:rnd(.16,.3)})))
   embers=Array.from({length:60},()=>ember(true))
@@ -24535,7 +24589,7 @@ function scene26(){
   let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#06080a');g.addColorStop(.6,'#11181c');g.addColorStop(1,'#0a0e10');c.fillStyle=g;c.fillRect(0,0,W,H)
   layers.forEach((L,i)=>{
    const off=(t*L.speed*d)%L.w
-   c.drawImage(L.o,-off,0);c.drawImage(L.o,L.w-off,0)
+   c.drawImage(L.o,-off,L.top,L.w,H-L.top);c.drawImage(L.o,L.w-off,L.top,L.w,H-L.top)
    if(i===0){ // 山谷後方的琥珀暮光：夾在最遠山與中山之間，橫向暈開
     const glow=.9+.1*Math.sin(t*.7)
     c.save();c.globalCompositeOperation='lighter';const gr=Math.max(W*.65,H*.7);c.translate(W*.55,H*.62);c.scale(1,.25);g=c.createRadialGradient(0,0,0,0,0,gr)
@@ -24568,8 +24622,10 @@ function scene26(){
   }
   c.globalCompositeOperation='source-over'
  }
- build();addEventListener('resize',()=>{if(cv.isConnected&&innerWidth!==wide){wide=innerWidth;build()}}) // 網址列收合、鍵盤彈出只改高度：不重畫，山景才不會跳掉
- addEventListener('focusout',()=>{if(cv.isConnected)scrollTo(0,0)}) // iPhone 收鍵盤後頁面會停在被推高的位置
+ sceneFree26=()=>{free();cv.remove();cv.width=cv.height=0;stop.abort()}
+ const stop=new AbortController(),on={signal:stop.signal}
+ build();addEventListener('resize',()=>{if(cv.isConnected&&innerWidth!==wide){wide=innerWidth;build()}},on) // 網址列收合、鍵盤彈出只改高度：不重畫，山景才不會跳掉
+ addEventListener('focusout',()=>{if(cv.isConnected)scrollTo(0,0)},on) // iPhone 收鍵盤後頁面會停在被推高的位置
  sceneRaf26=requestAnimationFrame(frame)
  return cv
 }
@@ -26308,12 +26364,53 @@ const GUIDE69={
    ['撤離',['暫停後可離開戰場，沒有獎勵，也不掉東西；氣血、靈力維持離開時的狀態。']],
    ['死亡風險',['落敗會遁回洞府，氣血剩三成，不掉落物品與靈石。']],
    ['獎勵',['修為，妖獸越強越多。','妖獸屍身一具，可取妖丹、靈草與皮骨等妖獸材料，或整具換靈石。','妖王的妖丹與王級妖丹當場就給，屍身裡只剩靈草與材料；首次斬殺多得妖丹並獲稱號。']]
+  ]}},
+ // 下面四本沒有進場前的短導覽（不是一趟趟進場的玩法），只從頁面上的「說」打開
+ brew:{name:'煉丹',back:()=>openPage(4),
+  body(){const H=HERBAL,names=remedies.map(([k,lv])=>itemTitles[k]+(lv?'（熟練 '+lv+'）':''));return [
+   ['目的',['用靈草煉出丹藥，備著修煉、歷練與秘境用。']],
+   ['進場條件',['先向沈青蘿拜師，再到靈圃種藥或買藥材。戰鬥與秘境中不能開爐。','「第一爐教學」免費，不扣材料，也不留成品。']],
+   ['規則',['照方配藥：君藥藥性加倍，佐藥與藥引各算一份。三味的生息、凝神越接近丹方越好，寒熱決定起火的候數。','自由研丹：自選藥材、份量、火源與丹爐，不能超過爐容與神識。每爐 1 靈石，另耗靈力。','兩種煉法共用藥櫃與爐位，一次只能煉一爐。','紫砂鼎耐熱、容量都比青銅爐好；火源各有長處，熟練與境界夠了才能引。']],
+   ['階段',['照方配藥：'+phases.join('、')+'三步，每步看「宜幾候」選火法。守火不變、催火加二、收火減二，火源本身每輪也會升降。','自由研丹：提煉、融合、調和、凝丹四步。先投主藥，相剋的藥不要接著投。']],
+   ['撤離',['煉到一半可以關閉，之後回丹房續爐；已投的藥材不退。']],
+   ['死亡風險',['煉丹不會受傷。成了廢丹，藥材與靈石就沒了，仍會漲一點熟練。','自煉的研丹有丹毒，積得太多就不能再服，過半還會在戰鬥中流失靈力。入定、洗髓修劍都能化解。']],
+   ['獎勵',['照方可煉：'+names.join('、')+'。品質越高，成丹越多。','研丹成品收在丹匣，最多 '+H.capacity+' 批。初次煉成殘卷上的方子，就會補全丹方。','同一張普通私方成功 '+H.master+' 爐後，可以三爐連煉。']]
+  ]}},
+ rise:{name:'突破',back:()=>openPage(13),
+  body(){const c=CYCLE33;return [
+   ['目的',['修為圓滿後衝關，升上下一層或下一個大境界。']],
+   ['進場條件',['修為圓滿，回洞府衝關。',realms[2]+'起，升大境界前要先斬殺當地妖王，再渡天劫。']],
+   ['規則',['周天運氣：靈珠落在金區時按「運氣」（或空白鍵），得一周天。','按到心魔區：倒退一周天，並損 '+pct69(c.hurt)+' 氣血上限。按在兩區之外沒有影響。','主修心法越高，金區越寬；神識心法越高，心魔傷害越輕、走得越慢。','九霄天劫：與雷劫化身一戰，勝了才能突破。']],
+   ['階段',['小境界：滿 '+c.need+' 周天，心魔不動。','升'+realms[1]+'、'+realms[2]+'：滿 '+c.needBig+' 周天，靈珠更快，心魔會沿經脈游走。','升'+realms[3]+'起的大境界：改渡九霄天劫。']],
+   ['撤離',['運氣途中關閉就作罷，修為不減；已損的氣血、已服的築基丹不退。','天劫中暫停後可離開，沒有損失，之後再渡。']],
+   ['死亡風險',['還沒有周天就碰到心魔，或氣血耗盡，就是衝關失敗：修為倒退 '+pct69(c.lose)+'，添一層衝關暗傷。','暗傷讓靈珠更快，最多 '+c.scarCap+' 層。閉關每 '+c.scarHeal+' 息退一層，或服王級妖丹。','天劫落敗：氣血剩三成，修為不退，沒有暗傷。']],
+   ['獎勵',['氣血、靈力全滿，各項根基提升；大境界另有新的神通與歷練地點。','築基丹：升'+realms[1]+'時服下，可抵一次心魔，金區加寬。秘境妖王偶爾掉落，傳功堂終身限購一顆（'+ZHUJI33.price+' 靈石）。']]
+  ]}},
+ ferry:{name:'雲津渡',back:()=>openPage(8),
+  body(){const d=DUEL83;return [
+   ['目的',['結識往來修士：攀談、切磋、換藥，或是奪寶。']],
+   ['進場條件',['不限境界。渡口同時有四位過客，修為在你上下。點「等下一班渡船」會換人。']],
+   ['規則',['攀談、贈丹結交會漲交情。初次切磋也漲一點。','神識探查可看見對方的法寶與儲物袋，按鈕上寫著被察覺的機率；交情與神識越高越安全。','被察覺後對方會戒備，不肯切磋，善惡也會降。贈兩枚回春丹可賠禮。','切磋點到為止，生死鬥法不死不休，兩者不同。']],
+   ['階段',['沒有時限，也沒有分期。']],
+   ['撤離',['切磋暫停後可收手。生死鬥法也能暫停離開，不掉東西，對方仍在渡口。']],
+   ['死亡風險',['切磋：雙方氣血、靈力、物品照舊。','生死鬥法落敗：散失 '+pct69(1/d.cut)+' 靈石（最多 '+d.max+' 塊），氣血剩三成。','殺人會降善惡：一般 −'+d.karma+'，對陰狠的'+folk[3]+'只 −'+d.evil+'。隕落的修士此世不再出現。']],
+   ['獎勵',['切磋得交情，也能練招。','生死鬥法得修為、對方的儲物袋與屍身上的兵器。袋子留在原地，下次再殺修士就拿不回來了。']]
+  ]}},
+ drill:{name:'試劍場',back:()=>academy(2),
+  body(){return [
+   ['目的',['免費試兵器、練招、考較身手。']],
+   ['進場條件',['戰鬥與秘境之外隨時可進。沒買的兵器也能試。']],
+   ['規則',['每場都是滿狀態，不掉裝，打完氣血、靈力與物品照舊。','自由試招：兵器、術法、法寶、對手與境界任選，可開無限靈力、無冷卻與傷害統計，不漲熟練。','同階試招：對手與你同層、同兵器、同數值。','雙修士合圍、三方爭鋒：練換敵與走位。凌雲試劍：練御劍升降與禁空。竹林試劍、墨溪夜渡：換個場地切磋。']],
+   ['階段',['演武考核三關：'+EXAM26.stages.map(o=>o.name+'（'+o.time+' 秒）').join('、')+'。','操作教學（演武譜）共 '+lessonOrder.length+' 課，先看示範，再跟著練。']],
+   ['撤離',['暫停後隨時可以離開，沒有任何損失。']],
+   ['死亡風險',['沒有。倒下就是這一場結束。']],
+   ['獎勵',['沒有掉落。考核會記下最佳分數。','同階試招打完會列出命中次數與傷害，可用來比較配招。']]
   ]}}
 }
 s.guide69??={}
 const gem69=k=>'<button type="button" class="gem69" aria-label="'+GUIDE69[k].name+'玩法說明" title="玩法說明" onclick="guideOpen69(\''+k+'\')"><i>說</i></button>'
-// 現在這場屬於哪個玩法；切磋、試招、鬥法沒有說明書
-const guideKey69=()=>fight?fight.spar||fight.net||fight.trial64||fight.npc&&!fight.rift?null:fight.wild26?realm47:fight.rift?run.hard?'hill':null:fight.type<2?'hunt':null:run?.hard?'hill':null
+// 現在這場屬於哪個玩法；切磋、試招、線上鬥法不放菱形鍵
+const guideKey69=()=>fight?fight.spar||fight.net||fight.trial64?null:fight.wild26?realm47:fight.rift?run.hard?'hill':null:['hunt','hunt','ferry',null,'rise'][fight.type]:run?.hard?'hill':null
 let guideBack69=null
 function guideShow69(k,html,back){
  if(fight&&!paused){paused=true;field.inert=true;resetKeys()}
@@ -27290,7 +27387,7 @@ function notes23(){
 function codex23(){
  lab23('百草圖鑑',tabs23()+'<p>神識 '+mind23()+'　丹道 '+study.alchemy+'　熟練 40 後可精調異火。每次試煉認識一層藥性。</p>'+HERBAL.herbs.map(([el,main,a,b,t,po,energy,purity,age,vol,at,link],i)=>{
   const n=journal.seen[i]
-  return '<article class="entry23"><div class="between"><b>'+herbTitle(i)+' · '+age+' 年 · '+el+' · '+main+'</b>'+labBtn('鑑定 · 耗一株','identify23('+i+',0)',n>=3||!home.stock[i])+labBtn('請益沈師 · 60 碎靈砂','identify23('+i+',1)',n>=3||s.gold<6)+'</div><p>生息 '+a+'　凝神 '+b+'　寒熱 '+signed(t)+'　'+(n?'宜 '+at+' 候 · 揮發 '+vol:'火候未辨')+'</p><small>'+(n>1?'純度 '+purity+'% · 毒 '+po+' · 靈氣 '+energy:'藥力未辨')+'　'+(n>2?'承接 '+link+' 行藥液可相和':'相和未辨')+'</small></article>'
+  return '<article class="entry23"><div class="between"><b>'+herbTitle(i)+' · '+age+' 年 · '+el+' · '+main+'</b>'+labBtn('鑑定 · 耗一株','identify23('+i+',0)',n>=3||!home.stock[i])+labBtn('請益沈師 · 60 碎靈砂','identify23('+i+',1)',n>=3||!afford26(60))+'</div><p>生息 '+a+'　凝神 '+b+'　寒熱 '+signed(t)+'　'+(n?'宜 '+at+' 候 · 揮發 '+vol:'火候未辨')+'</p><small>'+(n>1?'純度 '+purity+'% · 毒 '+po+' · 靈氣 '+energy:'藥力未辨')+'　'+(n>2?'承接 '+link+' 行藥液可相和':'相和未辨')+'</small></article>'
  }).join(''))
 }
 function identify23(i,teacher){
@@ -27626,10 +27723,7 @@ function vessel(b){
 
 document.querySelectorAll("#routes button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",svg([2,7,3,8][i])))
 mountScreen()
-startup()
-if(home.inside)enterHome()
-if(run)mountValley()
-if(!renderer)setInterval(()=>{if(run){stepPad(.05);valleyTick(.05)}},50)
+if(title84())titleShow26();else world84()
 setInterval(()=>{
 tickRestore()
 if(fight||run)return
@@ -27642,4 +27736,5 @@ hud()
 if(saveWarning)toast(saveWarning)
 if(new URLSearchParams(location.search).get('scene')==='ink'&&!run&&!home.inside&&!panel.open&&!s.restore)moonTrial31()
 if(new URLSearchParams(location.search).get('scene')==='bamboo'&&!run&&!home.inside&&!panel.open&&!s.restore)bambooTrial27()
+ready84=true;$('boot84').remove()
 </script></html>
