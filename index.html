@@ -7,13 +7,19 @@ var last84=null,ready84=false
 function step84(name){try{name?localStorage.setItem('boot84',JSON.stringify({at:name,on:Date.now()})):localStorage.removeItem('boot84')}catch(e){}}
 try{last84=JSON.parse(localStorage.getItem('boot84'))}catch(e){}
 step84('標題之前')
-addEventListener('pagehide',function(){step84()})
-document.addEventListener('visibilitychange',function(){if(document.hidden&&ready84)step84()})
-function fail84(text){
+// 還沒走完就切到背景：紀錄留著（白屏時使用者多半直接離開），只註記是在背景，不算成開機失敗
+function away84(){
+ var off=document.hidden||arguments[0].type==='pagehide'
+ if(ready84){if(off)step84();return}
+ try{var v=JSON.parse(localStorage.getItem('boot84'));if(v){v.hid=off;localStorage.setItem('boot84',JSON.stringify(v))}}catch(e){}
+}
+document.addEventListener('visibilitychange',away84);addEventListener('pagehide',away84)
+// soft＝只是還沒畫出來（沒有錯誤）：之後畫得出來會自己收掉；期間若真的出錯，照樣換成錯誤頁
+function fail84(text,soft){
  if(ready84)return
- var e=document.getElementById('boot84');if(e&&e.dataset.bad)return
+ var e=document.getElementById('boot84');if(e&&e.dataset.bad&&(soft||e.dataset.bad!=='soft'))return
  if(!e){if(!document.body)return;e=document.createElement('div');e.id='boot84';document.body.append(e)}
- e.dataset.bad=1
+ e.dataset.bad=soft?'soft':1
  try{storage=false}catch(x){} // 只建到一半的狀態不寫回存檔
  try{document.querySelectorAll('dialog[open]').forEach(function(d){d.close()})}catch(x){} // 對話框在最上層，會蓋住這一頁
  var at='';try{at=JSON.parse(localStorage.getItem('boot84')).at}catch(x){}
@@ -23,7 +29,7 @@ function fail84(text){
   for(var i=0;i<3;i++){var v=localStorage.getItem('cloudDao1'+(i?'.s'+i:''));if(v)out.slots[i]=JSON.parse(v)}
   if(Object.keys(out.slots).length)code='XTWG2:'+btoa(unescape(encodeURIComponent(JSON.stringify(out))))
  }catch(x){}
- e.innerHTML='<b>萬劫問道</b><p>沒有順利開啟。存檔還在這台裝置裡，請不要清除網站資料。</p><p>請把下面的文字複製給開發者：</p><textarea readonly></textarea>'+(code?'<p>存檔字串（可在別處「設定 → 匯入存檔字串」貼上）：</p><textarea readonly></textarea>':'')+'<button onclick="location.reload()">再試一次</button>'
+ e.innerHTML='<b>萬劫問道</b><p>'+(soft?'主城還沒有畫出來，畫好會自動繼續，也可以再試一次。':'沒有順利開啟。')+'存檔還在這台裝置裡，請不要清除網站資料。</p><p>請把下面的文字複製給開發者：</p><textarea readonly></textarea>'+(code?'<p>存檔字串（可在別處「設定 → 匯入存檔字串」貼上）：</p><textarea readonly></textarea>':'')+'<button onclick="step84();location.reload()">再試一次</button>'
  var t=e.querySelectorAll('textarea');t[0].value=text+(at?'\n停在：'+at:'')+'\n'+navigator.userAgent+'\n'+innerWidth+'×'+innerHeight+' ×'+devicePixelRatio+(navigator.standalone?' 主畫面捷徑':'');if(code)t[1].value=code
 }
 addEventListener('error',function(e){if(e.message)fail84(e.message+' @'+(e.lineno||0)+':'+(e.colno||0))})
@@ -3393,7 +3399,7 @@ function martialInput(g,i,u,dt){
  }
  // 出手、收招途中按下的重擊等到這一式收完，不會先過期
  if(p.queue===64&&p.wait74&&!p.stun&&(p.charge>0||p.live>0||p.recover>0))p.buffer=Math.max(p.buffer,BAL.buffer)
- k|=p.queue
+ k|=p.queue;p.more88=!!(k&65) // 還要接著出手：只給姿勢看（arms63.js）
  if(p.stun>0){
   if(k&8&&p.stun<.25&&p.stamina>=30&&!p.cd[3])p.stun=0
   else return
@@ -11841,7 +11847,7 @@ const artAssets27=(()=>{
 // tw 上身轉（＋朝左）、pt 上身前傾、lg 弓步深淺
 const J63=(R,W,o={})=>({R,W,...o})
 const ARMS63={
- 0:{moves:[
+ 0:{link:true,moves:[ // link：還要接著出手時不回待機，收勢順著帶進下一式起手（只改姿勢；其他兵器看過實機再開）
   [J63([-.42,1.7,0],[-.45,.72,-.52],{tw:-.55,pt:-.06}),J63([-.04,1.24,.62],[.1,.04,1],{tw:.25,pt:.16,lg:.5}),J63([.3,.9,.34],[.72,-.45,.5],{tw:.7,pt:.22,lg:.5})], // 斜風：右肩斜斬到左下
   [J63([.22,1.3,.28],[.75,.35,-.3],{tw:.65}),J63([-.12,1.3,.6],[-.1,.05,1],{tw:-.2,lg:.4}),J63([-.55,1.32,.28],[-.95,.12,.25],{tw:-.7,lg:.4})], // 反手橫斬
   [J63([-.34,1.18,-.12],[.12,.08,1],{tw:-.55}),J63([-.08,1.34,.66],[.02,.02,1],{tw:.5,pt:.16,lg:.8}),J63([-.14,1.28,.5],[.05,.02,1],{tw:.3,pt:.1,lg:.6})]], // 穿雲：弓步直刺
@@ -11994,7 +12000,7 @@ const arms63=(()=>{
  }
  // 前搖佔 0～.45（擊中那一刻＝charge 歸零），之後是擊中→收招；蓄力按住時停在舉起的姿勢
  function phase(x,p){
-  if(p.slash>(x.last63||0)+.01){x.wind63=p.charge||0;x.rest63=0}
+  if(p.slash>(x.last63||0)+.01){x.wind63=p.charge||0;x.rest63=0;x.from88=kit72(p)?.link&&x.end88?x.arms63?.pose:null}
   x.last63=p.slash
   if(p.charge===undefined)return 1-p.slash/(p.length||.55)
   if(p.charge>0){x.wind63=Math.max(x.wind63,p.charge);return p.heavy&&p.hold?Math.min(.28,.45*(1-p.charge/x.wind63)):.45*(1-p.charge/x.wind63)}
@@ -12003,15 +12009,29 @@ const arms63=(()=>{
  }
  const ease=t=>t*t*(3-2*t),mix=(a,b,t)=>a==null?b:b==null?a:Array.isArray(a)?a.map((n,i)=>n+(b[i]-n)*t):a+(b-a)*t
  const blend63=(a,b,t)=>({R:mix(a.R,b.R,t),W:mix(a.W,b.W,t),e:mix(a.e||EDGE66,b.e||EDGE66,t),L:mix(a.L,b.L,t),g:mix(a.g,b.g,t),solo:t<.5?a.solo:b.solo,tw:mix(a.tw||0,b.tw||0,t),pt:mix(a.pt||0,b.pt||0,t),lg:mix(a.lg||0,b.lg||0,t)})
+ // 兩個指向差很多時照角度轉，劍尖走一道弧；直接混會從中間穿過去，一幀就翻面
+ function turn88(a,b,t){
+  const g=blend63(a,b,t);if(!a.W||!b.W)return g
+  Q.setFromUnitVectors(Z.fromArray(a.W).normalize(),X.fromArray(b.W).normalize());g.W=Z.applyQuaternion(Q1.identity().slerp(Q,t)).toArray();return g
+ }
  function pick(K,x,p,run){
   if(p.guard>0||p.parry>0)return K.guard
   const a=act67(p),m=a?a.m:move(p),rest=run>.25?K.run:K.idle
-  if(!m)return p.slash>0?null:rest
+  if(!K.link)x.end88=null // 易武換成別把，不帶著長劍的收勢
+  if(!m){
+   if(K.link&&p.more88&&x.end88&&G.time-x.at88<.3)return x.end88 // 下一式已按下、還沒出得了手：留在收勢（追不上人時最多 .3 秒）
+   x.end88=null;return p.slash>0?null:rest
+  }
   const u=a?a.u:phase(x,p)
   x.turn67=K.spin&&round76(p)&&!a?ease(Math.min(1,Math.max(0,(u-.3)/.42)))*Math.PI*2:0
+  if(u<.28&&x.from88)return turn88(x.from88,m[0],ease(Math.min(1,u/.23))) // 比擊出早一點到位，擊中那一刻才跟單發一樣準
   if(u<.28)return rest?blend63(rest,m[0],ease(u/.28)):m[0]
   if(u<.45)return blend63(m[0],m[1],Math.pow((u-.28)/.17,1.6)) // 傷害判定那一刻正好打到底
   if(u<.7)return blend63(m[1],m[2],ease((u-.45)/.25))
+  if(K.link){ // 下一式是普攻就先往它的起手帶三成；重擊有好幾種起手，只留在收勢
+   const next=p.more88&&p.queue!==64&&K.moves[(p.combo||0)%K.moves.length]
+   x.at88=G?.time;return x.end88=next?turn88(m[2],next[0],.3*ease((u-.7)/.3)):m[2]
+  }
   return rest?blend63(m[2],rest,ease((u-.7)/.3)):m[2]
  }
  const bone=(x,n)=>(x.bones63??={})[n]??=x.model.getObjectByName('mixamorig'+n)
@@ -12063,6 +12083,7 @@ const arms63=(()=>{
   const K=p&&p.style===style?kit72(p):ARMS63[style]
   shape(r,p,dt)
   const busy=!p||p.down||p.hit>0||p.dash>0||(p.cast>0||p.storm||p.chant)&&!act67(p)||p.sipping||p.stun>0||p.lift>0&&!(p.slash>0)
+  if(busy)x.end88=null
   const goal=K&&!busy&&x.model?pick(K,x,p,run):null,st=x.arms63??={w:0}
   if(goal&&x.turn67){r.root.rotation.y+=x.turn67%(Math.PI*2);r.spin67=x.turn67%(Math.PI*2)}
   const swing=p?.slash>0||!!p?.act67,rate=1-Math.exp(-dt*(swing?42:14))
@@ -16044,7 +16065,7 @@ function enterRift(hard=false){
  add('月華藥圃',-3,7,'herb',[bundle('herb',4+pick(6)),bundle('pot',2)])
  add('沉香木匣',6,6,'chest',[bundle('gold',20+pick(80)),bundle('gem',8+pick(8)),relic(1)])
  add('寒潭狼穴',-8,0,'den',[{k:'body',data:{name:'蒼牙狼',num:1,herb:3,price:65+s.lv*5}},jade()],'wolf')
- const bag={name:'烏行舟',contents:{gear:npcRelic87(s.lv+3,true,'烏行舟'),gold:50+pick(50),herb:6,pot:2,gem:19+pick(10),valeChart:1}}
+ const bag={name:'烏行舟',contents:{gear:npcRelic87(s.lv,true,'烏行舟'),gold:50+pick(50),herb:6,pot:2,gem:19+pick(10),valeChart:1}}
  add('烏行舟',7,-3,'duel',Object.entries(bag.contents).map(([k,n])=>k==='gear'?{k,data:n}:bundle(k,n)),'rogue')
  add('星隕古匣',-1,-7,'chest',[jade(),bundle('elixir',1),bundle('gem',6+pick(6))])
  add('龍眠臺',5,-12,'den',[{k:'body',data:{name:'青鱗妖蛟',num:3,herb:6,price:170+s.lv*8}},bundle('jade',3),bundle('king33',1),...(Math.random()<ZHUJI33.drop*luck26()?[bundle('zhuji33',1)]:[]),relic(3)],'king')
@@ -17243,7 +17264,7 @@ function comparison(x){
 // 數值怎麼來的：器階、品質、煉製火候各佔多少。火候差得多時，低品的也可能比高品的強
 function made87(x){
  const l=forgeLv87(x),need=x.q==null?0:gradeNeed26[x.r]
- return '<small>'+grades[x.r]+'（'+(x.q==null?'舊制器物，不受境界限制':realms[need]+'起可完全驅使')+'）'+(x.q==null?'':'　'+quality26[x.q]+' ×'+qualityMul26[x.q])+(l==null?'':'　煉製火候 '+levelText(Math.min(l,capLevel)))+'</small>'
+ return '<small>'+grades[x.r]+'（'+(x.q==null?'舊制器物，不受境界限制':realms[need]+'起可完全驅使')+'）'+(x.q==null?'':'　'+quality26[x.q]+' ×'+qualityMul26[x.q])+(l==null?'':'　煉製火候 '+levelText(Math.min(l,capLevel))+([-2,-1,1,2].some(k=>l+k>=0&&forgeV87(l+k,x.t,x.r,x.q)===x.v)?'上下':''))+'</small>'
 }
 const identifyTime=()=>Math.max(1,6-floor(sense()/9)-floor(study.appraisal/20))
 function itemLore(o){
@@ -24602,7 +24623,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1225 · f968eab' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1225 · 4dfdf5c' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -24638,14 +24659,19 @@ function world84(){
  if(run)mountValley()
  if(!renderer)setInterval(()=>{if(run){stepPad(.05);valleyTick(.05)}},50)
 }
-// 開機走完了沒：標題階段馬上算；建了主城的要真的畫出兩幀（最多等 30 幀，選單擋住畫面時不會一直等）。沒走完前出錯，都由 fail84 寫在畫面上
+// 開機走完了沒：標題階段馬上算；建了主城的只認真的畫出兩幀，沒畫就一直等。沒走完前出錯，都由 fail84 寫在畫面上
+// 選單、暫停、背景本來就不畫，不計時；該畫卻累計 8 秒沒畫（卡頓一次最多算 .25 秒）就蓋上可重試的提示，之後畫出來會自己收掉
+const WAIT84=8000
 function settle84(){
  if(!worldUp84||!renderer)return ready84=true
- ready84=false;const from=renderer.info.render.frame;let n=0
- requestAnimationFrame(function look(){
-  if($('boot84'))return
+ ready84=false;const from=renderer.info.render.frame;let wait=0,last=performance.now(),kept
+ requestAnimationFrame(function look(now){
+  const e=$('boot84');if(e&&e.dataset.bad!=='soft')return
   if(renderer.getContext().isContextLost())return fail84('顯示晶片重置，主城沒有畫出來')
-  if(renderer.info.render.frame>from+1||++n>30)ready84=true;else requestAnimationFrame(look)
+  if(renderer.info.render.frame>from+1){if(e){e.remove();storage=kept}return ready84=true}
+  if(!panel.open&&!(fight&&paused)&&!document.hidden)wait+=limit(now-last,0,250)
+  last=now;if(wait>WAIT84&&!e){kept=storage;fail84('主城一直沒有畫出來',true)}
+  requestAnimationFrame(look)
  })
 }
 function titleGo26(){
@@ -25473,7 +25499,7 @@ function valePlan47(){
 // 烏行舟入場：邊走邊搜，不因袋滿離谷；妖獸認得他，不為難
 function rover47(f){
  const c=f.c;c.peace=VALE47.rover.peace;c.leaveAt=Infinity;c.gate=VALE47.gates[0];c.avoid=new Set(WILD26.packs.map((_,i)=>i))
- c.bag=[gear47(0,0,npcRelic87(s.lv+3,true,'烏行舟')),{k:'gold',n:50+pick(50)},{k:'herb',n:6},{k:'pot',n:2},{k:'gem',n:19+pick(10)},{k:'valeChart',n:1}]
+ c.bag=[gear47(0,0,npcRelic87(f.body.lv,true,f.name)),{k:'gold',n:50+pick(50)},{k:'herb',n:6},{k:'pot',n:2},{k:'gem',n:19+pick(10)},{k:'valeChart',n:1}]
 }
 // ── 每個物理步 ──
 function valeStep47(dt){
@@ -26359,7 +26385,7 @@ function restore72(){
  const t=s.trip72;delete s.trip72
  if(!t||!t.all&&!t.items?.length)return
  wait73=t
- if(crash53&&t.all)t.tries=(t.tries||0)+1 // 只有被強制關閉才算失敗；自己關掉再開，永遠回到原局
+ if((crash53||last84?.at==='建立主城'&&!last84.hid)&&t.all)t.tries=(t.tries||0)+1 // 只有被強制關閉才算失敗（第一幀還沒畫出來就被關掉的，只留得下開機紀錄）；自己關掉再開，永遠回到原局
  back72='上次在「'+t.name+'」中斷，'+(t.all?'進度已保留，會從中斷處接續':'行囊 '+t.items.length+' 件已尋回')
 }
 // 進遊戲時呼叫；接不回去回傳 false
