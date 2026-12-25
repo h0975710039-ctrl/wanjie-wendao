@@ -4415,6 +4415,7 @@ function hurt(g,i,n,strong=false,weapon,source=opponent(g,i),proof){
   if(striker.wield26!==undefined&&!g.lesson&&!g.trial64)weaponXp26(g,striker,source,by57)
   if(proof&&!(striker.charge>0))g.impact=Math.max(g.impact||0,strong?2:1) // 招式命中也頓一下；自己正在蓄力出招時不頓，免得接招像卡住
  }
+ if(p.poise!=null&&p.kind&&typeof weakHit89==='function')weakHit89(g,i,striker) // 妖獸弱點：側背反擊多削架勢，不加傷害
  p.combo26=0
  p.impact=Math.min(1.6,.5+dmg/p.max*4);p.lean=g.p[source].x>p.x?-1:1
  effect(g,'damage',p.x,p.y,i,.75,{dmg,weapon,source,strong})
@@ -4848,7 +4849,7 @@ function start(id,type,spar=null){
   }
   empower(q,!spar?.practice||s.auraOn!==false)
   if(spar){fight.spar=spar;fight.name=spar.name;p.h=p.max;p.m=p.cap}
- }else q=wildBody(918,l,kind||'common')
+ }else {q=wildBody(918,l,kind||'common');if(kind==='common'&&foes[id]==='蒼牙狼')q.breed89='狼'}
  if(foe64)q=foeStart64()
  G=match(p,q);if(spar?.circle){enterCircle(G);if(spar.circle==='feud'){G.ffa=true;G.p[2].mind=6;G.p[1].enemy=2;G.p[2].enemy=1;G.p[2].x=807;G.p[2].y=593}}if(spar?.sky){G.sky=true;setGround(G,5);for(const fighter of G.p)fighter.lift=0;fight.name='照影劍侍'}
  // 寺前場地與竹林：對打範圍擴到整片看得到的地面（欄杆、花樹、山崖之內），不隨境界縮小；御劍空戰另有場地
@@ -4925,6 +4926,7 @@ function monster(dt,G=globalFight(),ai=globalAI(),fight=globalEncounter()){
   q.stun=Math.max(0,q.stun-dt);q.walk=0;q.windup=0
   ai.timer=.7;ai.zone=null;return
  }
+ if(q.breed89&&q.face51!=null)weakTurn89(G,p,q,dt)
  if(q.sort51&&beastStep51(dt,G,ai,p,q,spec))return
  ai.timer-=dt*(q.confuse26>G.time?.5:1) // 亂神：出手慢一半
  if(!ai.zone&&ai.timer<=0){
@@ -4954,6 +4956,7 @@ function monster(dt,G=globalFight(),ai=globalAI(),fight=globalEncounter()){
     q.stun=spec.miss
     effect(G,'remedy',q.x,q.y,1,spec.miss,{text:'重擊落空 · 破綻'})
    }
+   if(q.breed89&&ai.count%2===1&&(dist(p,z)>z.r||p.dash))weakOpen89(G,q,Math.atan2(z.y-q.y,z.x-q.x))
    q.windup=0;q.slash=.19;effect(G,'burst',z.x,z.y,1,.5,z);ai.zone=null;ai.timer=spec.period
 
   }
@@ -20157,7 +20160,7 @@ const WILD26={
   {x:700,y:1200,m:['狼','狼','狼']},{x:2000,y:2000,m:['狼','狼','像']},{x:-600,y:-900,m:['像','像']},
   {x:1400,y:-300,m:['狼','狼','狼','狼']},{x:2900,y:-1000,m:['像','像']},{x:3300,y:-1300,m:['王']}
  ],
- kinds:{狼:{name:'蒼牙狼',kind:'common',look:0},像:{name:'青苔獨眼石像',kind:'elite',look:9,sort:'像'},王:{name:'妖王 · 蒼牙狼王',kind:'boss',look:0,lv:1}},
+ kinds:{狼:{name:'蒼牙狼',kind:'common',look:0,breed:'狼'},像:{name:'青苔獨眼石像',kind:'elite',look:9,sort:'像'},王:{name:'妖王 · 蒼牙狼王',kind:'boss',look:0,lv:1}},
  treasure:{k:'treasure',n:1,x:3500,y:-1550,name:'百年玄參',relic:'xuanshen',pack:8,tide:1,jade:3,elixir:1,gather:true},
  // 隨機散布：靈礦要停下來採；丹藥直接撿。普通靈草長在路邊（tide26 的 pathHerb26）
  scatter:[['gem',8,'gather'],['pot',3],['mana',2],['bones43',2,'gather']],herbs:10
@@ -20220,7 +20223,7 @@ function nearestFoe26(p,range,engagedOnly){
  return best
 }
 function bodyFor26(f){
- if(!f.body){f.body=wildBody(f.x,s.lv+(f.lv||0),f.kind);f.body.y=f.y;f.body.rim=G.rim;if(f.sort){f.body.sort51=f.sort;f.body.h=f.body.max=Math.round(f.body.max*(BEAST51[f.sort].hp||1))}}
+ if(!f.body){f.body=wildBody(f.x,s.lv+(f.lv||0),f.kind);f.body.y=f.y;f.body.rim=G.rim;if(f.breed)f.body.breed89=f.breed;if(f.sort){f.body.sort51=f.sort;f.body.h=f.body.max=Math.round(f.body.max*(BEAST51[f.sort].hp||1))}}
  return f.body
 }
 // 交手中的敵人裡，照玩家選的自動選敵方式挑
@@ -20244,7 +20247,7 @@ function engage26(f){
  const W26=wildRun26()
  for(const g of W26.foes)if(g.pack===f.pack&&!g.dead&&!g.engaged){bodyFor26(g);g.engaged=true;g.ai={timer:.6+Math.random()*.8,count:0};if(W26.foes[W26.active]===g)ai=g.ai}
  const n=W26.foes.filter(g=>g.pack===f.pack&&!g.dead).length
- if(f.kind!=='boss')battleNotice(n>1?f.name+'群察覺到你（'+n+' 隻）'+(f.sort?'：'+BEAST51[f.sort].tip:''):f.name+' 察覺到你'+(f.sort?'：'+BEAST51[f.sort].tip:''))
+ if(f.kind!=='boss'){const tip=f.sort?BEAST51[f.sort].tip:WEAK89.on&&WEAK89.beasts[f.breed]?.tip;battleNotice(f.name+(n>1?'群察覺到你（'+n+' 隻）':' 察覺到你')+(tip?'：'+tip:''))}
 }
 // 圍攻靠戰術留活路，不靠停掉計時，也不看玩家鎖定誰：修士同時最多 press 人壓上來，其餘拉開守著，每輪換人；妖獸越多，每隻隔越久才起手
 const CROWD66={press:2,turn:[2.2,1.4],rest:1.6,gap:1,beast:.7} // gap：四人以上圍攻，每多一人，換手前多停這麼久
@@ -24623,7 +24626,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1225 · 4dfdf5c' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1225 · a1f21fa' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -25274,6 +25277,33 @@ function beastHit51(g,q,a,dmg,strong,proof){
  if(strong){drainFlow(g,g.p.indexOf(q),18);return dmg}
  say('鐵甲難傷');return Math.max(1,Math.round(dmg*B.front))
 }
+// ── 弱點戰法（第四十五節 八，甲案）：讀招走位只多削架勢，傷害不加倍。先試兩種，on 改 false 就整個關掉 ──
+// side 離牠正面多遠算側背（弧度）；open 撲空後露側幾秒（沒寫＝平時就在）、turn 這段時間每秒轉回多少；flow 多削的架勢（滿是 60）。同一隻隔 gap 秒才有下一次；妖王不列
+const WEAK89={on:true,gap:4,see:300,beasts:{
+ 狼:{side:.8,open:.9,turn:1,flow:30,tip:'撲空會露側，從旁反擊可破勢'},
+ 甲:{side:1.2,flow:30}}}
+const weakOf89=q=>WEAK89.on&&q.kind!=='boss'&&WEAK89.beasts[q.sort51||q.breed89]||null
+// 現在打得到破綻嗎：撲空型要在露側那段時間裡
+const weakNow89=(g,q)=>{const W=weakOf89(q);return W&&q.h>0&&!(q.stun>0)&&!(q.weakAt89>g.time)&&(!W.open||q.open89>g.time)?W:null}
+function weakOpen89(g,q,a){ // 撲空：衝過頭，側身露出來
+ const W=weakOf89(q);if(!W?.open||q.stun>0||q.weakAt89>g.time)return
+ q.open89=g.time+W.open;q.face51=a;effect(g,'remedy',q.x,q.y,1,W.open,{text:'撲空 · 露側'})
+}
+function weakTurn89(g,p,q,dt){ // 露側時照常走動，只是慢慢轉回來面向人（站住不動會讓圍攻變好打也變慢，量過不划算）；時間到就恢復平常
+ if(!(q.open89>g.time)){q.face51=null;return}
+ const d=Math.atan2(p.y-q.y,p.x-q.x)-q.face51,W=weakOf89(q);q.face51+=limit(Math.atan2(sn(d),cs(d)),-W.turn*dt,W.turn*dt)
+}
+function weakHit89(g,i,a){ // rules.js 的 hurt() 打中後問這裡：玩家、修士、盟友同一套
+ const q=g.p[i],W=a&&weakNow89(g,q);if(!W||q.face51==null)return
+ const d=Math.atan2(a.y-q.y,a.x-q.x)-q.face51;if(Math.abs(Math.atan2(sn(d),cs(d)))<W.side)return
+ q.weakAt89=g.time+WEAK89.gap;effect(g,'remedy',q.x,q.y,i,.8,{text:'側擊 · 破勢'});drainFlow(g,i,W.flow)
+}
+// 地上的青色弧＝站在這一側出手有效（只畫近處）
+function drawWeak89(q){
+ const W=q&&weakNow89(G,q);if(!W||q.face51==null||dist(G.p[0],q)>WEAK89.see)return
+ const from=q.face51+W.side,span=tau-2*W.side
+ path(Array.from({length:25},(_,i)=>project(q.x+cs(from+span*i/24)*78,q.y+sn(from+span*i/24)*78,2)),'#7fe8cfcc',4)
+}
 // 每個物理步：毒沼減速、蟾毒扣血並減速（留一點氣血，不直接毒死）
 function beastTick51(dt){
  const p=G.p[0],L=fight.pools51=(fight.pools51||[]).filter(o=>o.until>G.time)
@@ -25282,7 +25312,7 @@ function beastTick51(dt){
  p.venom51-=dt*(p.brew50==='herb'?2:1);p.slow36=Math.max(p.slow36||0,.15)
  p.h=Math.max(Math.min(p.h,1),p.h-p.max*BEAST51.venom.rate*(1-paths29.poisonCut())*dt)
 }
-function drawPools51(){for(const o of fight.pools51||[]){const left=o.until-G.time;circle3(o,o.r,'#a6d45a'+(left<1.5?'55':'aa'),2,'#5d7f1f'+(left<1.5?'33':'66'));const v=project(o.x,o.y,10);if(v.z>=48)label('毒沼',v.x,v.y,14,'#d5f09a')}}
+function drawPools51(){for(const q of fight.wild26?fight.wild26.foes.filter(f=>f.engaged&&!f.dead&&f.body).map(f=>f.body):[G.p[1]])drawWeak89(q);for(const o of fight.pools51||[]){const left=o.until-G.time;circle3(o,o.r,'#a6d45a'+(left<1.5?'55':'aa'),2,'#5d7f1f'+(left<1.5?'33':'66'));const v=project(o.x,o.y,10);if(v.z>=48)label('毒沼',v.x,v.y,14,'#d5f09a')}}
 // ── 招式的 3D 特效：岩刺、光束與長舌、殘影；播完就拆 ──
 // 材質沒有貼圖，拆的時候不 dispose：著色程式會跟著釋放，下次出招又要重編，當場卡 5～19 毫秒
 let rock51=null
@@ -25948,6 +25978,7 @@ function body64(x){
  }
  const b=wildBody(x,lv,kind==='dummy'?'elite':kind);b.look51=look
  if(kind==='dummy')b.kind='dummy' // 木樁照尋常人的抗性挨打
+ if(TRIAL64.foes[c64.foe][0]==='蒼牙狼')b.breed89='狼'
  if(sort){b.sort51=sort;b.h=b.max=Math.round(b.max*(BEAST51[sort].hp||1))}
  return b
 }
@@ -26490,13 +26521,14 @@ const min69=t=>t%60?timeText26(t):t/60+' 分鐘',at69=t=>'第 '+floor(t/60)+' �
 const conf69=(o,vale)=>{const i=SET47.findIndex(([t])=>t===o);return vale?{...o,...SET47[i][1]}:realm47==='vale'?{...o,...base47[i]}:o}
 const flee69=()=>'燃血破界（隨處可用）：耗當前氣血 '+pct69(TIDE26.burn.hp)+'，讀條 '+TIDE26.burn.time+' 秒。行囊隨機丟一半，王級妖丹、築基丹各有一半機會保住，另添一層衝關暗傷。'
 const MATS69='妖獸屍身除了妖丹，還有皮、牙、鱗、精血等材料，佔行囊格，目前可以變賣。秘境裡取材要花時間：牙爪約一秒，皮鱗兩秒，精血三秒。「快速」先取值錢的，「完整」連獸肉、獸骨一起取；走動、受擊會停手，已取下的留著。常取材會提升採集技藝，最多省四成時間。尋常的蒼牙狼、赤尾靈蜂可以整具帶走，佔 3 格，每局最多 2 具，回洞府再取材或變賣。'
+const WEAK69=()=>'破綻：蒼牙狼撲空後會側身露出一瞬，鐵甲穿山甲的背側隨時都是。站到地上青色弧那一側打中牠，會多削架勢、更快打到失衡；傷害不變，同一隻要隔 '+WEAK89.gap+' 秒。'
 const GUIDE69={
  wild:{name:'上古秘境',back:()=>riftGate(),
   brief(){const t=conf69(TIDE26);return ['採藥、開寶庫、斬妖、與修士周旋，活著帶出來的才算你的。',at69(t.gate.open)+'起可用古傳送陣，'+at69(t.open)+'開單人傳送陣，'+at69(t.close)+'秘境崩塌。','倒下或來不及走，行囊全失；危急時可燃血破界。']},
   body(){const t=conf69(TIDE26),w=conf69(WILD26);return [
    ['目的',['在'+w.name+'搜寶、斬妖、奪寶，趕在崩塌前把行囊帶出去。']],
    ['進場條件',['不限境界，不收費用。以目前的氣血、靈力入場，服下的丹藥、用掉的符籙照常扣除。']],
-   ['規則',['行囊 '+(LOOT26.slots+LOOT26.perPouch*(s.pouch||0))+' 格，靈石不佔格。擴充行囊可再加。','妖獸成群守地，驚動一隻，整群都會撲上來；追出太遠會退回巢穴並復原。',CULT26.names.length+' 名修士各懷心思，可交談、結盟、買賣，也可能搶你或背叛你。','寶庫要站著破禁，靈力波動會引來貪婪的修士。','草叢可藏身，神識可探查附近的寶物、妖獸與修士。']],
+   ['規則',['行囊 '+(LOOT26.slots+LOOT26.perPouch*(s.pouch||0))+' 格，靈石不佔格。擴充行囊可再加。','妖獸成群守地，驚動一隻，整群都會撲上來；追出太遠會退回巢穴並復原。',WEAK69(),CULT26.names.length+' 名修士各懷心思，可交談、結盟、買賣，也可能搶你或背叛你。','寶庫要站著破禁，靈力波動會引來貪婪的修士。','草叢可藏身，神識可探查附近的寶物、妖獸與修士。']],
    ['階段',['探索期（開場到'+at69(t.tides[0])+'）：普通靈草、散落的丹藥與靈礦。',at69(t.tides[0])+'、'+at69(t.tides[1])+'靈潮：珍稀靈草成熟，寶庫禁制鬆動。','撤離期（'+at69(t.open)+'起）：'+'單人傳送陣開啟，毒瘴逐漸擴大到 '+t.grow+' 倍，瘴中每秒損 '+pct69(t.poison)+' 氣血。',at69(t.close)+'秘境崩塌。途中另有空間裂縫、遊商、散修破境等變數。']],
    ['撤離',['古傳送陣（入口西南）：'+at69(t.gate.open)+'起，獻 '+t.gate.cost+' 靈石，聚能 '+t.gate.time+' 秒。光柱會引來四方修士。','單人傳送陣：'+at69(t.open)+'起隨機開兩座，免費，聚能 '+t.solo1.time+' 秒，每座只能用一次，修士也會搶。','聚能時不能移動、出招；受創就從頭再來，獻出的靈石不退。',flee69()]],
    ['死亡風險',['倒下、中途離開或崩塌時還沒走：行囊全失，氣血剩三成。','已穿戴的裝備與留在洞府的家當不受影響，角色不會永久失去。']],
@@ -26507,7 +26539,7 @@ const GUIDE69={
   body(){const v=VALE47,w=conf69(WILD26,true),a=v.ambush;return [
    ['目的',['在封陣前搜尋藥圃與古匣，帶著收穫走進傳送陣。']],
    ['進場條件',['不限境界，不收費用。以目前的氣血、靈力入場，服下的丹藥、用掉的符籙照常扣除。']],
-   ['規則',['行囊 '+runLimit()+' 格，另有護心玉匣一格，只能放散物，不能放整袋。','妖獸各守其地；修士與妖獸就地交手，不換場景。',v.rover.names[0]+'在東側石徑擺攤，前 '+min69(v.rover.peace)+'內肯做買賣，輿圖 '+v.rover.price+' 靈石。沒有輿圖時，羅盤只有方位。']],
+   ['規則',['行囊 '+runLimit()+' 格，另有護心玉匣一格，只能放散物，不能放整袋。','妖獸各守其地；修士與妖獸就地交手，不換場景。',WEAK69(),v.rover.names[0]+'在東側石徑擺攤，前 '+min69(v.rover.peace)+'內肯做買賣，輿圖 '+v.rover.price+' 靈石。沒有輿圖時，羅盤只有方位。']],
    ['階段',['開場到'+at69(v.tide)+'：採藥、開匣、避開或清掉守護的妖獸。',at69(v.tide)+'星潮：剩 '+(v.close-v.tide)+' 秒。未開的古匣、藥圃採集時間減半，'+pct69(v.bonus)+' 機會多出一件稀有物；妖獸離巢巡邏，修士也來搶。',at69(v.close)+'封陣。']],
    ['撤離',v.gates.map(g=>g.name+(g.star?'（北側）：斬殺'+w.kinds.王.name.split(' · ')[1]+'後開啟，另得星髓 ×2。':'（西南）：隨時可用，免費。')).concat(['靜守 '+conf69(TIDE26,true).gate.time+' 秒即可離開，受創就從頭再來。','撤離時可能遇上攔路劫殺，基礎機率 '+pct69(a.base)+'；斬過妖王、有收穫或玉匣露財都會提高，氣運可降低。可應戰、丟 '+a.fee+' 靈石或自爆護身符脫身。',flee69()])],
    ['死亡風險',['倒下、中途離開或逾時：只帶得回玉匣裡的東西，氣血剩三成。','已穿戴的裝備與原有家當不受影響。']],
@@ -26529,7 +26561,7 @@ const GUIDE69={
   body(){return [
    ['目的',['到各地獵妖，累積修為與材料，斬妖王取得突破資格。']],
    ['進場條件',['共 '+zones.length+' 處地點，每升一個大境界開放一處，目前到'+zones[Math.min(stage(),zones.length-1)]+'。','不收費用，以目前的氣血、靈力入場。']],
-   ['規則',['一對一，不限時間。紅圈是落點預警，重擊的圈較大。','狩獵：斬妖越多，下一隻會略強，之後又從頭輪起。','妖王：等級較高，招式更多，傷勢越重越凶。']],
+   ['規則',['一對一，不限時間。紅圈是落點預警，重擊的圈較大。',WEAK69(),'狩獵：斬妖越多，下一隻會略強，之後又從頭輪起。','妖王：等級較高，招式更多，傷勢越重越凶。']],
    ['階段',['「'+realms[2]+'」起，突破大境界前要先斬殺當地妖王。']],
    ['撤離',['暫停後可離開戰場，沒有獎勵，也不掉東西；氣血、靈力維持離開時的狀態。']],
    ['死亡風險',['落敗會遁回洞府，氣血剩三成，不掉落物品與靈石。']],
