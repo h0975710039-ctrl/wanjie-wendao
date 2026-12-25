@@ -933,6 +933,8 @@ html,body{overflow:hidden;overscroll-behavior:none;height:100%;width:100%;-webki
 .touchRow{display:grid;grid-template-columns:175px 1fr;align-items:center;min-height:60px}
 #shell #panel .touchRow .controlOptions{display:flex;gap:6px;margin:3px 0}
 .touchRow button{flex:1}
+.arc86{display:flex;align-items:center;gap:10px;margin:3px 0}
+.arc86 canvas{width:220px;height:150px;background:#0f1716}
 #shell #panel .touchRow .chosen{background:#236157;color:#ffe7ac;border-color:#dbbf80}
 #shell #panel.scene32 .wide{margin:6px 0}
 #shell #panel.scene32 p{font-size:19px}
@@ -3412,7 +3414,7 @@ function martialInput(g,i,u,dt){
  }
  if(!p.recover){p.quickCast=p.connected=p.tail57=false}
  if(p.riposte&&p.mastery?.[p.arts[0]]>=3&&p.spellWait&&!p.live)p.recover=p.parry=0
- const sprint=p.arts&&len>.86&&!p.recover&&p.stamina>35
+ const sprint=u.run&&p.arts&&len>.86&&!p.recover&&p.stamina>35 // 疾跑要主動：推滿搖桿只是走，不耗體力；電腦對手由 masterInput 決定
  const speed=(p.recover?84:p.flying?(voidWalk26(p)?372:348):sprint?286:231)*(p.rev29>g.time?1.3:1) // 逆轉：移速 +30%
  if(sprint){if(r>260)p.pursue=.2;p.stamina-=dt*8;p.exhaust=.19}
  slide(p,x*scale*dt*speed,y*scale*dt*speed)
@@ -3591,7 +3593,7 @@ function masterInput(g,i,dt){
  if(p.link57&&idle&&r<forms6[p.style].reach+100&&p.stamina>20&&!(q.parry>0))k=1 // 銜接時限內把切入招打出去
  k|=mind57(g,i,q,r,dt)
  const a=p.advance||0,b=p.strafe||0
- control(g,i,{x:x*a-y*b,y:y*a+x*b,k:p.tumble&&p.stamina>35?8:k,order},dt)
+ control(g,i,{x:x*a-y*b,y:y*a+x*b,k:p.tumble&&p.stamina>35?8:k,run:true,order},dt) // 平常推 .8 走，脫離險地、搶近身才推滿疾跑
 }
 function cancelChant(p){if(p.chant){p.chant=null;p.cast=0;p.recover=.25}}
 
@@ -4848,7 +4850,7 @@ function begin(){
  lastFx=-1;shake=0
 
  document.querySelector("main").inert=true
- $('hint').textContent=matchMedia('(pointer:coarse)').matches?('搖桿移動　長按普攻　'+(s.touch.quick&&!fight.net?'劍訣按下即放':'拖曳劍氣瞄準')):'WASD 移動　J 御劍　K 重擊　E 卸勢　空白鍵遁步'
+ $('hint').textContent=matchMedia('(pointer:coarse)').matches?('搖桿移動　按住遁步疾跑　長按普攻　'+(s.touch.quick&&!fight.net?'劍訣按下即放':'拖曳劍氣瞄準')):'WASD 移動　J 御劍　K 重擊　E 卸勢　空白鍵遁步，按住疾跑'
 
  document.getElementById("escape").textContent=fight.net?'認輸':'暫停'
  panel.close();panel.classList.remove('wider');page=14;field.classList.add('live')
@@ -18798,12 +18800,15 @@ const treasures30=(()=>{
 })()
 
 // Coordinates are relative to the same 1280 by 720 safe area as the sticks.
+const ARC86={stam71:1,stamSide71:1,stamGap71:1,stamSize71:1,stamFade71:0,mana75:1,manaSide75:0,manaGap75:0,manaSize75:0,manaFade75:0} // 體力、靈力條的預設
 s.touch??={left:0,size:1,fade:0,place:0,aim:0,shake:1,buzz:0}
 s.touch.quick??=0
 s.touch.charge??=0;s.touch.wheel??=1;if(!s.touch.wheel53)s.touch.wheel=s.touch.wheel53=1; // 舊存檔可能停在「傳統」，四方向設了也不會動：統一打開一次
 s.touch.swU??=4;s.touch.swL??=2;s.touch.swD??=3;s.touch.swR??=1;s.touch.follow??=1;s.touch.grip73??=0;s.touch.view74??=1;s.touch.smart74??=1;s.touch.hud??=1
-// 使用者 2026-12-24：預設體力在左、靈力在右；舊存檔換一次，但玩家調過體力條（任何一項不是舊預設）就保留原位
-if(s.touch.mana75===undefined){s.touch.mana75=1;if(!Object.entries({stam71:1,stamSide71:1,stamGap71:1,stamSize71:1,stamFade71:0}).some(([k,v])=>(s.touch[k]??v)!==v))s.touch.stamSide71=0}
+// 製作人 2026-12-25：預設體力在右、靈力在左。中間幾版預設是反過來的，換一次：兩條的設定全是當時的預設（看不出調過）才換，調過任何一項就保留
+if(s.touch.mana75===undefined)s.touch.mana75=s.touch.arc86=1 // 更早的存檔本來就預設在右，在左的是玩家自己調的
+if(!s.touch.arc86){s.touch.arc86=1;if(Object.entries(ARC86).every(([k,v])=>(s.touch[k]??v)===(k==='stamSide71'?0:v)))s.touch.stamSide71=1}
+s.touch.run86??=0
 s.touch.mapR71??=1;s.touch.mapUp71??=0;s.touch.stam71??=1;s.touch.stamSide71??=1;s.touch.stamGap71??=1;s.touch.stamSize71??=1;s.touch.stamFade71??=0;s.touch.stamFoe71??=0
 for(const k of ['Side','Gap','Size','Fade'])s.touch['mana'+k+'75']??=0 // 靈力條各自微調：0＝跟體力條，舊存檔看起來不變
 if(![0,1,2].includes(s.touch.stopImpact))s.touch.stopImpact=mobileGPU?1:2
@@ -18817,6 +18822,7 @@ const touchOptions=[
  ['view74','戰鬥視野',['近','標準','廣域','自由縮放']],['smart74','智慧鏡頭',['關','開']],
  ['wheel','普攻鍵滑動',['直接拖曳選敵','快滑出招 · 長按選敵']],
  ...[['swU','輪盤上滑'],['swD','輪盤下滑'],['swL','輪盤左滑'],['swR','輪盤右滑']].map(([k,t])=>[k,t,SWIPE26.map(a=>a[0])]),
+ ['run86','疾跑',['按住遁步鍵','推滿搖桿就跑']],
  ['quick','劍訣施放',['拖曳瞄準','按下即放']],
  ['left','慣用手',['右手出招','左手出招']],['size','戰鬥按鍵',['小','標準','大']],
  ['place','按鍵位置',['靠外','內移','上移']],['fade','按鍵透明度',['不透明','半透','淡化']],
@@ -18827,11 +18833,12 @@ const touchOptions=[
 ]
 function touchPage(){
  page=32
- let h=btn('自由布陣 · 2 至 6 指 ／ 裝置測試','edit23()',wide)+btn('瞄準與滑招手感 · 練習區','sensPage63()',wide)+btn('御令輪盤 · 順序與位置','orderPage72()',wide)+'<p>重擊：「輕點重擊 · 長按蓄力」輕點立刻出手，按住蓄力、放開打出；「點按自動蓄滿」點一下就蓄到頂；「只出普通重擊」最快，不蓄力。蓄力中閃避可以放棄這一擊，多耗體力。長劍第三段打中後馬上按重擊，會接追擊式【斷雲】。智慧鏡頭：被圍攻或遇上妖王時自動拉遠一點；選「自由縮放」（或自己用雙指縮放）就完全照你的距離。角色靠搖桿移動。「拖曳瞄準」可指定方向，放開發招。「按下即放」省去等待抬指的時間，單人戰鬥依瞄準模式出招。自由模式依最後移動方向出招，鎖敵模式始終指向對手。</p>'
+ let h=btn('自由布陣 · 2 至 6 指 ／ 裝置測試','edit23()',wide)+btn('瞄準與滑招手感 · 練習區','sensPage63()',wide)+btn('御令輪盤 · 順序與位置','orderPage72()',wide)+'<p>重擊：「輕點重擊 · 長按蓄力」輕點立刻出手，按住蓄力、放開打出；「點按自動蓄滿」點一下就蓄到頂；「只出普通重擊」最快，不蓄力。蓄力中閃避可以放棄這一擊，多耗體力。長劍第三段打中後馬上按重擊，會接追擊式【斷雲】。智慧鏡頭：被圍攻或遇上妖王時自動拉遠一點；選「自由縮放」（或自己用雙指縮放）就完全照你的距離。角色靠搖桿移動，推滿也不耗體力；遁步後按住不放就疾跑，跑得快但耗體力、停止回氣，放開就恢復。「拖曳瞄準」可指定方向，放開發招。「按下即放」省去等待抬指的時間，單人戰鬥依瞄準模式出招。自由模式依最後移動方向出招，鎖敵模式始終指向對手。</p>'
  h+='<details><summary>空戰、飛劍與多指操作</summary><p>點御劍起落，上下拖調高度。遁步可在失衡下墜時受身。高度超過 80、距離小於 498 可俯衝。看到敵人升空，可開御令選禁空。走出紅圈、卸勢或閃避都可反制。</p><p>按御令或長按法寶開輪盤，按住往指令滑、放開就施展，滑回原處取消。飛行與三劍會同時耗靈，回靈前先落地召回。點劍訣或絕學後可拖曳選方向與落點，沿提示拖到螢幕邊緣取消。按鍵靠頂時改從底端取消。備招在傳功堂指定，共用同類冷卻。</p><p>六指方案建議左拇指移動，左食指卸勢，左中指升降，右拇指瞄準，右食指普攻，右中指控制法寶。多指同時輸入仍需遵守收招與冷卻。</p></details>'
- h+=touchOptions.map(([key,title,options])=>'<div class="touchRow"><b>'+title+'</b><div class="controlOptions">'+options.map((n,i)=>btn(n,"changeTouch('"+key+"',"+i+")",s.touch[key]===i?'chosen':'')).join('')+'</div></div>').join('')
+ h+=touchOptions.map(([key,title,options])=>(key==='stam71'?'<div class="touchRow"><b>體力、靈力條預覽</b><div class="arc86"><canvas id="arc86" width="440" height="300" role="img" aria-label="人物兩側的體力條與靈力條"></canvas>'+btn('兩條恢復預設','Object.assign(s.touch,ARC86);save();touchPage()')+'</div></div>':'')+'<div class="touchRow"><b>'+title+'</b><div class="controlOptions">'+options.map((n,i)=>btn(n,"changeTouch('"+key+"',"+i+")",s.touch[key]===i?'chosen':'')).join('')+'</div></div>').join('')
  h+='<small>自由布陣會優先使用各鍵的設定。選「原版」回到此頁的左右手與大小設定。點「收起面板」騰出全屏。拖動按鍵可貼近螢幕邊緣，點「展開面板」再保存。</small>'
  show('手勢與按鍵',h+btn(fight?'返回戰鬥':'返回設定',fight?'resume()':'openPage(12)',wide))
+ arcPreview86($('arc86'))
 }
 function changeTouch(k,i){
  s.touch[k]=i;save();positionKeys();heavyLabel()
@@ -19355,9 +19362,11 @@ function tickInput23(out){
  if(fight.net)return out
  const padV=Number(!!(padBits&16384))-Number(!!(padBits&32768))
  let v=Number(!!keys.KeyI)-Number(!!keys.KeyO)+padV
+ out.run=!!s.touch.run86||Object.values(finger).includes(3)||!!keys.Space||!!(padBits&8)||repeat23.has('k3') // 按住遁步＝疾跑
  for(const id of repeat23)out.k|=deckSpec[id][4]
  for(const t of pointers23.values()){
   if(t.mode===2&&!t.cancel)out.k|=t.mask
+  if(t.id==='k3')out.run=true
   if(t.id==='upKey')v++
   if(t.id==='downKey')v--
   if(t.id==='cycleKey')v+=t.axis||0
@@ -19939,7 +19948,7 @@ function examStep26(g,dt){
    }
   }
   if(!E.swing&&!q.charge&&g.time-E.lastSwing>1.6&&!q.recover){
-   if(r>forms6[1].reach*.8)control(g,1,{k:0,x:(p.x-q.x)/r,y:(p.y-q.y)/r},dt)
+   if(r>forms6[1].reach*.8)control(g,1,{k:0,run:true,x:(p.x-q.x)/r,y:(p.y-q.y)/r},dt)
    else control(g,1,{k:64,tap:64},dt)
   }else control(g,1,{k:0},dt)
  }else if(E.stage===1&&g.time-(E.backAt||0)>2.6&&r<220&&!q.charge){ // 第二關：考官不時退步，逼你追擊
@@ -24561,7 +24570,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1225 · 46cc666' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1225 · 748b1dc' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -26090,6 +26099,20 @@ function arcSpot75(mana,me,zoom){
  const gap=[.85,1.1,1.5][barSet75(mana,'Gap')],k=[.8,1,1.3][barSet75(mana,'Size')]*zoom
  return {side:(barSet75(mana,'Side')?1:-1)*(me?1:-1),k,r:STAM71.r*k*gap,half:STAM71.span/2/gap,fade:[.95,.65,.4][barSet75(mana,'Fade')]}
 }
+function arcPair86(me,zoom){
+ const A=arcSpot75(false,me,zoom),B=arcSpot75(true,me,zoom),near=3.5*(A.k+B.k)+1,beside=A.side===B.side&&!!(!me||s.touch.stam71)
+ if(beside&&Math.abs(A.r-B.r)<near)B.r=A.r+near // 兩條放同一側又一樣遠：靈力條往外讓，不疊在一起
+ return [A,B,beside]
+}
+// 設定頁的預覽：位置、大小、透明度與戰鬥中同一個算法
+function arcPreview86(cv){
+ const q=cv.getContext('2d'),T=s.touch,[A,B]=arcPair86(true,1);q.setTransform(2,0,0,2,220,150);q.lineCap='round'
+ q.fillStyle='#26302e';q.beginPath();q.arc(0,-30,9,0,7);q.fill();q.beginPath();q.ellipse(0,8,14,30,0,0,7);q.fill()
+ const arc=({side,r,half,k,fade},v,C)=>{for(const [n,w,col] of [[1,6,'#07100fb8'],[v,3.6,C.col]]){const a=side>0?half:pi-half,b=side>0?half-n*half*2:pi-half+n*half*2;q.globalAlpha=fade;q.lineWidth=w*k;q.strokeStyle=col;q.beginPath();q.arc(0,0,r,a,b,side>0);q.stroke()}
+  q.globalAlpha=1;q.fillStyle=C.tip;q.font='11px serif';q.textAlign='center';q.fillText(C===MANA75?'靈力':'體力',side*(r+4),Math.sin(half)*r+16)}
+ if(T.stam71)arc(A,.7,VIGOR75)
+ if(T.mana75===2){q.globalAlpha=B.fade;const h=[2,3,5][barSet75(true,'Size')];q.fillStyle='#07100f';q.fillRect(-46,-54,92,h+2);q.fillStyle=MANA75.col;q.fillRect(-45,-53,63,h);q.globalAlpha=1}else if(T.mana75)arc(B,.7,MANA75)
+}
 function stamArc71(p,i){
  const me=i===netIndex,T=s.touch,mode=T.mana75
  if(!me&&(!foeStam71()||i!==opponent(G,netIndex))||!p.h||p.stamina==null)return
@@ -26098,8 +26121,7 @@ function stamArc71(p,i){
  if(mode&&(!me||mode!==2))rows.push([p.mana75??={},limit(p.m/p.cap,0,1),manaGlow75(p,mini),MANA75,p.m,p.mana75.low])
  if(!rows.some(r=>r[2]>0))return
  const t=project(p.x,p.y,95+(p.lift||0));if(!t.z)return
- const zoom=limit(t.k||1,.7,1.25),A=arcSpot75(false,me,zoom),B=arcSpot75(true,me,zoom),near=3.5*(A.k+B.k)+1,beside=A.side===B.side&&(!me||T.stam71)
- if(beside&&Math.abs(A.r-B.r)<near)B.r=A.r+near // 兩條放同一側又一樣遠：靈力條往外讓，不疊在一起
+ const [A,B,beside]=arcPair86(me,limit(t.k||1,.7,1.25))
  c.save();c.lineCap='round'
  for(const [o,v,a,C,num,low] of rows){
   if(a<=0)continue
