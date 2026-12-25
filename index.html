@@ -1,29 +1,36 @@
 <!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>萬劫問道 · V2.4.1 凌霄問丹</title>
 <script>
 // 開機保險：獨立的小段程式，早於遊戲本體。記下開到哪一步，沒走完就被系統關掉的話，下次開啟會改用輕量開場並寫進異常紀錄；
-// 本體沒跑完（語法、資源、畫布不足）就在原地寫出第一個錯誤，並能匯出存檔。不清資料、不自動重新載入
+// 本體沒跑完（語法、資源、畫布不足），或按了「繼續」之後主城建不起來，就在原地寫出第一個錯誤，並能匯出存檔。不清資料、不自動重新載入。
+// ready84＝這一段走完了（標題出來、或主城真的畫出來，見 title26.js 的 settle84）；還沒走完時不清階段紀錄
 var last84=null,ready84=false
 function step84(name){try{name?localStorage.setItem('boot84',JSON.stringify({at:name,on:Date.now()})):localStorage.removeItem('boot84')}catch(e){}}
 try{last84=JSON.parse(localStorage.getItem('boot84'))}catch(e){}
 step84('標題之前')
 addEventListener('pagehide',function(){step84()})
-document.addEventListener('visibilitychange',function(){if(document.hidden)step84()})
+document.addEventListener('visibilitychange',function(){if(document.hidden&&ready84)step84()})
 function fail84(text){
- var e=document.getElementById('boot84');if(ready84||!e||e.dataset.bad)return
- e.dataset.bad=1;step84();var out={at:0,slots:{}},code=''
+ if(ready84)return
+ var e=document.getElementById('boot84');if(e&&e.dataset.bad)return
+ if(!e){if(!document.body)return;e=document.createElement('div');e.id='boot84';document.body.append(e)}
+ e.dataset.bad=1
+ try{storage=false}catch(x){} // 只建到一半的狀態不寫回存檔
+ try{document.querySelectorAll('dialog[open]').forEach(function(d){d.close()})}catch(x){} // 對話框在最上層，會蓋住這一頁
+ var at='';try{at=JSON.parse(localStorage.getItem('boot84')).at}catch(x){}
+ var out={at:0,slots:{}},code=''
  try{
   out.at=+localStorage.getItem('cloudDao1.slot')||0
   for(var i=0;i<3;i++){var v=localStorage.getItem('cloudDao1'+(i?'.s'+i:''));if(v)out.slots[i]=JSON.parse(v)}
   if(Object.keys(out.slots).length)code='XTWG2:'+btoa(unescape(encodeURIComponent(JSON.stringify(out))))
  }catch(x){}
  e.innerHTML='<b>萬劫問道</b><p>沒有順利開啟。存檔還在這台裝置裡，請不要清除網站資料。</p><p>請把下面的文字複製給開發者：</p><textarea readonly></textarea>'+(code?'<p>存檔字串（可在別處「設定 → 匯入存檔字串」貼上）：</p><textarea readonly></textarea>':'')+'<button onclick="location.reload()">再試一次</button>'
- var t=e.querySelectorAll('textarea');t[0].value=text+'\n'+navigator.userAgent+'\n'+innerWidth+'×'+innerHeight+' ×'+devicePixelRatio+(navigator.standalone?' 主畫面捷徑':'');if(code)t[1].value=code
+ var t=e.querySelectorAll('textarea');t[0].value=text+(at?'\n停在：'+at:'')+'\n'+navigator.userAgent+'\n'+innerWidth+'×'+innerHeight+' ×'+devicePixelRatio+(navigator.standalone?' 主畫面捷徑':'');if(code)t[1].value=code
 }
 addEventListener('error',function(e){if(e.message)fail84(e.message+' @'+(e.lineno||0)+':'+(e.colno||0))})
-document.addEventListener('DOMContentLoaded',function(){fail84('遊戲本體沒有跑完')})
+document.addEventListener('DOMContentLoaded',function(){if(document.getElementById('boot84'))fail84('遊戲本體沒有跑完')})
 </script>
 <style>
-#boot84{position:fixed;inset:0;z-index:9998;display:grid;place-content:center;justify-items:center;gap:8px;padding:24px;background:#06080a;color:#c9b98a;text-align:center}#boot84 b{font-size:26px;letter-spacing:.2em;color:#ffe3a0}#boot84 p{margin:0}#boot84 textarea{width:min(520px,84vw);height:84px;font-size:12px;color:#eee;background:#111b}#boot84 button{padding:10px 22px;border:1px solid #d4af37;border-radius:8px}
+#boot84{position:fixed;inset:0;z-index:10000;display:grid;place-content:center;justify-items:center;gap:8px;padding:24px;background:#06080a;color:#c9b98a;text-align:center}#boot84 b{font-size:26px;letter-spacing:.2em;color:#ffe3a0}#boot84 p{margin:0}#boot84 textarea{width:min(520px,84vw);height:84px;font-size:12px;color:#eee;background:#111b}#boot84 button{padding:10px 22px;border:1px solid #d4af37;border-radius:8px}
 *{box-sizing:border-box}body{margin:0;background:#09181e;color:#ffefcf;--gold:#ffdc94;--jade:#82efda;--edge:#cba66d99;font:16px/1.55 "Noto Serif TC","Noto Serif CJK TC","Songti TC",serif}button,input{font:inherit;color:inherit}button{background:none;border:none;cursor:pointer;padding:0;transition:filter .2s,scale .2s;letter-spacing:.08em;touch-action:manipulation}button:hover{filter:brightness(1.22);text-shadow:0 0 8px #ffcc77}button:active{scale:.96}button:disabled{opacity:.5;cursor:default}svg{height:1.4em;width:1.4em;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}main{position:relative;height:100vh;height:100dvh;min-height:610px;overflow:hidden;--nav:clamp(78px,10.3vh,106px);--gap:clamp(17px,2.5vw,55px)}
 #sky,main:before,main:after{content:'';position:absolute;inset:0;pointer-events:none}main:before{background:url(art/00faece78d50.webp) center center/100% 100%;bottom:calc(var(--nav) * .98);width:max(100%,130vh);left:50%;transform:translateX(-50%)}main:after{background:linear-gradient(#09142177,transparent 20%,transparent 54%,#07162099 69%,#06141cec calc(100% - var(--nav))),linear-gradient(90deg,#071e2933,transparent 23%,transparent 78%,#06203133)}
 #sky{overflow:hidden;z-index:1}#sky i{position:absolute;background:#ffb0ba;border-radius:90% 0;animation:drift linear infinite;box-shadow:0 0 4px #ffb9bc}@keyframes drift{from{transform:translate(30vw,-5vh) rotate(0)}to{transform:translate(-30vw,105vh) rotate(700deg)}}
@@ -1777,8 +1784,10 @@ function spellDelay(p,id){return BAL.spells[id].cd*(1-.03*(p.mastery?.[id]||0))}
 BAL.mastery26={tiers:[0,40,200,600],names:['生疏','入門','精通','化境'],bonus:[0,0,.06,.12],stamina:[1.15,1,.85,.7]} // stamina：出招耗體倍率，生疏費力、化境省力
 function weaponTier26(xp){return BAL.mastery26.tiers.filter(t=>xp>=t).length-1}
 const weaponArts26=[[0,3],[14,15],[9,12],[10,16],[1,13],[17,18],[19,20],[7,24],[6,25],[6,26],[2,27],[6,28],[11,29],[30,31],[32,33]],free26=[7,8,9,10,11,12],universal26=[2,4,5,6,7,8,11,21,22,23]
+// 新品階的器物：用的人境界未到只發揮一半（舊存檔沒有品質的器物不受影響）。玩家與修士同一條規則，st＝用的人自己的大境界
+const gradeNeed26=[0,0,2,4],gearAt87=(x,st)=>!x?0:x.q!=null&&st<gradeNeed26[x.r]?Math.floor(x.v/2):x.v
 function humanBody(x,lv,style,gear=null,mind=0){
- const val=t=>gear?.t===t?gear.v:0
+ const val=t=>gear?.t===t?gearAt87(gear,Math.floor(lv/9)):0
  const p=profile(fighter(x,baseLife(lv)+val(1),baseMana(lv)+val(2),baseAtk(lv)+val(0),armorAt(lv)+Math.floor(val(1)/10)),lv)
  trainFighter(p,style)
  Object.assign(p,{gear,mind,autonomous:true,think:.52,arts:[...weaponArts26[style]??[0,3],BAL.minds[mind][6]],step:0})
@@ -2136,7 +2145,7 @@ const FATE26={
   {name:'宗門外戚',pts:-2,gem:30,pot:2,home:'長安街',tip:'親族在宗門當差，沾得一點餘蔭'},
   {name:'修仙世家',pts:-4,gem:100,elixir:1,book:1,home:'世家宅院',tip:'自幼有族中供奉與基礎功法，少經磨礪'},
   {name:'凡人',pts:3,gem:-20,home:'凡人村落',tip:'生在凡塵，沒有義務也沒有門路，仙緣全靠自己尋'},
-  {name:'落魄宗門遺孤',pts:-2,book:12,gear:{t:2,r:1,name:'殘損護心玉',v:8},home:'宗門遺址',tip:'山門一夜傾覆，只帶出半卷功法與一件破損法寶'},
+  {name:'落魄宗門遺孤',pts:-2,book:12,gear:{t:2,r:1,name:'殘損護心玉',v:8},home:'宗門遺址',tip:'山門一夜傾覆，只帶出半卷功法與一件破損法器'},
   {name:'丹道世家',pts:-3,herb:20,pot:2,recipe:2,home:'丹道家族',tip:'識藥辨方是家學；成丹與否仍看火候、材料與修為'},
   {name:'商賈世家',pts:-3,gem:60,gold:1000,ear:.5,home:'長安街',tip:'消息靈通：酒樓打聽傳聞半價'},
   {name:'隱世傳人',pts:-3,book:13,greed:'隱世傳承',home:'隱世洞府',tip:'師門避世已久；秘境裡貪婪、陰狠的修士看破你的來歷，更想對你下手'}
@@ -2593,11 +2602,27 @@ function earn26(n){const c=s.gold%100+n,up=floor(c/100);s.gold+=n-up*100;s.gem+=
 function pet(){if(pay('gem',5+s.pet)){s.pet++;refresh('靈狐助戰，攻擊 +3')}}
 function buy(j){if(j===3&&s.bag.length>=30)return toast('儲物袋已滿');if(!pay('gem',[2,6,1,60][j]))return;let msg='購買成功';if(!j)s.herb+=5;if(j===1)s.pot+=3;if(j===2)s.gold+=100;if(j===3)msg='獲得'+loot(s.lv,1).name;refresh(msg)}
 // 品階：凡器（兵器稱凡鐵）／法器／法寶（金丹）／靈寶（化神），每階再分下中上極品
-const quality26=['下品','中品','上品','極品'],qualityMul26=[1,1.08,1.16,1.25],gradeNeed26=[0,0,2,4]
+const quality26=['下品','中品','上品','極品'],qualityMul26=[1,1.08,1.16,1.25]
 function gradeName(x){return (x.q!=null?quality26[x.q]:'')+(x.t===0&&x.r===0?'凡鐵':grades[x.r])}
-// 新品階的器物：境界未到只發揮一半（舊存檔的器物不受影響）
-function gearPower26(x){if(!x)return 0;return x.q!=null&&stage()<gradeNeed26[x.r]?floor(x.v/2):x.v}
-function makeRelic(l,min){let t=floor(Math.random()*3),v=Math.random(),r=Math.max(min,v<.04?3:v<.21?2:v<.56?1:0),u=Math.random(),q=u<.05?3:u<.2?2:u<.5?1:0,x={t,r,q,name:['青竹','流光','紫霄','九天'][r]+slots[t],v:Math.ceil((l+5)*(.65+r*.45)*[1,4,2][t]*qualityMul26[q])};return x}
+function gearPower26(x){return x?gearAt87(x,stage()):0} // 你現在實得多少（規則在 balance.js，修士同一條）
+function makeRelic(l,min){let t=floor(Math.random()*3),v=Math.random(),r=Math.max(min,v<.04?3:v<.21?2:v<.56?1:0),u=Math.random(),q=u<.05?3:u<.2?2:u<.5?1:0;return forge87(l,t,r,q)}
+// 煉製火候 l、部位 t、器階 r、品質 q → 一件器物。數值只有這一條算式；同火候同器階時，品質越高一定越強
+const forgeV87=(l,t,r,q)=>Math.ceil((l+5)*(.65+r*.45)*[1,4,2][t]*qualityMul26[q])
+function forge87(l,t,r,q){return {t,r,q,name:['青竹','流光','紫霄','九天'][r]+slots[t],v:forgeV87(l,t,r,q)}}
+// 從數值反推煉製時的火候（只給面板說明用）；舊制、有名有姓的器物推不出來就回 null
+function forgeLv87(x){if(x.q==null)return null;const l=Math.round(x.v/((.65+x.r*.45)*[1,4,2][x.t]*qualityMul26[x.q])-5);for(const k of [l,l-1])if(k>=0&&forgeV87(k,x.t,x.r,x.q)===x.v)return k;return null}
+// 修士自己的配裝：照他自己的大境界抽器階（凡器／法器／法寶／靈寶）。煉氣沒有法寶；築基只有資源厚的偶爾有，而且寫明來歷；金丹起法寶才是主流；靈寶要化神。
+// 寶箱、遺藏、首領獎勵、玄機寶匣仍用 makeRelic；修士撿到、換到的東西照舊帶著，不重抽
+const GEAR87={plain:[[.3,.7,0,0],[.05,.95,0,0],[0,.45,.55,0],[0,.3,.7,0],[0,.2,.7,.1]],rich:[[0,1,0,0],[0,.88,.12,0],[0,.25,.75,0],[0,.1,.9,0],[0,.1,.7,.2]],
+ from:['師門所授','家傳之物','機緣所得'],trades:[2,5,6],jobs:[3,5],wealth:300} // 資源厚：行腳商人、雲遊丹師、問劍弟子；山中的尋寶人、行商，或身家到 300
+function npcRelic87(l,rich,owner){
+ const roll=()=>{const u=Math.random();return u<.05?3:u<.2?2:u<.5?1:0},t=floor(Math.random()*3),row=GEAR87[rich?'rich':'plain'][Math.min(4,floor(l/9))]
+ let v=Math.random(),r=0;while(r<3&&(v-=row[r])>=0)r++
+ while(!row[r])r-- // 小數誤差
+ const x=forge87(l,t,r,rich?Math.max(roll(),roll()):roll())
+ if(r>=2&&l<18)x.history=[GEAR87.from[floor(Math.random()*3)],owner]
+ return x
+}
 function loot(l,min){let x=makeRelic(l,min);s.bag.unshift(x);return x}
 
 function toast(str){let t=$('toast');(panel.open?panel:$('shell')).append(t);t.textContent=str;clearTimeout(timer);timer=setTimeout(()=>t.textContent='',2300)}
@@ -2663,7 +2688,7 @@ case 4:h=alchemyPage();break
 case 5:
 h=sectPage();break
 case 6:
-h=charts32.list(true)+apothecary()+armShop63()+['靈草 ×5','回春丹 ×3','碎靈砂 ×100','玄機寶匣'].map((x,j)=>j===1?'':row(art([6,8,5,7][j]),x,['2 靈石','6 靈石','1 靈石','60 靈石 · 隨機靈品以上法寶'][j],btn('購買','buy('+j+')',prime))).join('');break
+h=charts32.list(true)+apothecary()+armShop63()+['靈草 ×5','回春丹 ×3','碎靈砂 ×100','玄機寶匣'].map((x,j)=>j===1?'':row(art([6,8,5,7][j]),x,['2 靈石','6 靈石','1 靈石','60 靈石 · 隨機法器以上裝備'][j],btn('購買','buy('+j+')',prime))).join('');break
 case 7:
 h=gem69('hunt')+'<small>獵殺妖獸後可收取屍身，取丹煉藥。擊敗妖王後，九層圓滿時可挑戰天劫。</small>'+zones.map((x,j)=>row(art(beasts[j],true),x+' · '+realms[j],foes[j]+(s.won[j]?'　✓ 已破關':''),j>st?'未開放':btn('狩獵',"enter69('hunt',()=>start("+j+",0))",prime)+btn('妖王',"enter69('hunt',()=>start("+j+",1))"))).join('');break
 case 9:
@@ -3078,7 +3103,7 @@ function care23(){
 function strain23(g,p){
  if(!p.wounds)return
  const x=activeGear(0)
- if(p.fractured&&x&&!x.cracked){x.cracked=p.damaged=true;note('佩劍失靈，可回府修復','法寶')}
+ if(p.fractured&&x&&!x.cracked){x.cracked=p.damaged=true;note('佩劍失靈，可回府修復','器物')}
  if(p.disrupt>1.9)wound23(p,'soul')
  if(p.wounds.soul)p.disrupt=Math.max(p.disrupt||0,0)
 }
@@ -5284,6 +5309,7 @@ const act72=t=>{t=String(t||'').replace(/\s+/g,' ').trim().slice(0,14);if(t){act
 document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,[data-tap]');if(b)act72(b.getAttribute('aria-label')||b.textContent||b.id)},true)
 document.addEventListener('keydown',e=>{if(!e.repeat&&!/INPUT|TEXTAREA/.test(e.target.tagName))act72(e.code)},true)
 const beat53=()=>{
+ if(!ready84)return // 主城還沒畫出來，或已經停在錯誤畫面：階段紀錄留著
  step84() // 開機那段走完了，之後由下面這筆接手
  if(document.hidden||title26?.isConnected)return calm53()
  art26.settle73()
@@ -6111,7 +6137,7 @@ function visitors(){
 }
 function visitor(j,i){
  let lv=limit(s.lv+[-2,0,2,5][i],0,capLevel)
- let gear=makeRelic(lv,i===3?2:1)
+ let gear=npcRelic87(lv,GEAR87.trades.includes(j),folk[j])
  let contents={gold:20+pick(80),gem:5+2*i+pick(3)+floor(lv*.3),herb:pick(5)+1,pot:pick(3),gear}
  if(j===2||j===8)contents.townChart=1
  const known=W.known[j];delete W.known[j]
@@ -6201,7 +6227,7 @@ function end(win){
    if(first){s.kings26.push(f.id);h+='<p><b>首次斬殺　獲得稱號「'+foes[f.id]+'剋星」</b></p>'}
   }
   if(f.type===3){L.ruin++;s.gem+=12;s.elixir++;L.event=pick(3)+1
-   let x=makeRelic(f.l,2);if(s.bag.length<30){s.bag.unshift(x);h+=row(icon(x.t),'秘境遺寶 · '+itemName(x),stat(x))}else{s.gem+=stones26(sell(x));h+='<p>法寶格已滿，秘境遺寶已換靈石。</p>'}
+   let x=makeRelic(f.l,2);if(s.bag.length<30){s.bag.unshift(x);h+=row(icon(x.t),'秘境遺寶 · '+itemName(x),stat(x))}else{s.gem+=stones26(sell(x));h+='<p>裝備格已滿，秘境遺寶已換靈石。</p>'}
    h+='<p>秘境靈石 +12　聚靈丹 +1</p>'
   }
   s.remains=body80({name,num:f.type===1?0:f.type?2:1,price:floor((40+f.l*5)*(L.path===2?1.3:1)),herb:2+pick(3)},f.type===1?3:f.type?1:0) // 妖王的內丹上面已經給了，屍身不再放一份
@@ -15806,7 +15832,7 @@ function meet(i,step=0){
   }
   if(!n.alert)h+=btn('切磋 · 點到為止','sparAt()',wide)
   h+='<div class="between"><em>我方神識 '+sense()+'</em>對方神識 '+n.spirit+'</div>'
-  if(n.seen)h+='<small>神識所見 · 佩戴法寶與隨身儲物袋</small>'+contents(n.contents)
+  if(n.seen)h+='<small>神識所見 · 佩戴裝備與隨身儲物袋</small>'+contents(n.contents)
   else if(!n.alert)h+=btn('神識探查　·　被察覺 '+danger(n)+'%','probe()','btn wide')
   h+='<div class="grid">'+btn(n.alert?'贈丹賠禮 ×2':n.favor?'已結交':'贈丹結交 ×1','befriend()','btn',n.favor&&!n.alert)+btn('生死鬥法','challenge()','btn blood')+'</div>'
  }
@@ -15845,7 +15871,7 @@ function inspectBag(j,keep=false){
   let badge=charts32.data[k]?charts32.icon(k):k==='gear'?icon(x.t):k==='pot'?icon(4):art({gem:4,gold:5,herb:6}[k])
   return btn(badge+'<b>'+title+'</b><small>'+(k==='gear'?stat(x):'× '+x)+'</small>','toggleGood('+j+','+goods.indexOf(k)+')',selected.has(k)?'active':'')
  }).join('')
- show(b.name+'的儲物袋','<div class="between"><span>'+(j<0?'地上遺物':'隨身儲物袋')+'　·　點選想取走的物品</span><em>法寶 '+s.bag.length+' / 30</em></div><div class="lootGrid">'+cells+'</div><div class="grid">'+btn('拿取所選（'+selected.size+'）','transfer('+j+',false)',prime,!selected.size)+btn('只取內容物','transfer('+j+',true)')+'</div>'+(j<0?btn('整袋帶走 · 保留袋內物品','carryBag()',wide):'')+btn(j<0?'留在原地':'返回儲物袋',j<0?'closePanel()':'stash(3)','btn wide'))
+ show(b.name+'的儲物袋','<div class="between"><span>'+(j<0?'地上遺物':'隨身儲物袋')+'　·　點選想取走的物品</span><em>裝備 '+s.bag.length+' / 30</em></div><div class="lootGrid">'+cells+'</div><div class="grid">'+btn('拿取所選（'+selected.size+'）','transfer('+j+',false)',prime,!selected.size)+btn('只取內容物','transfer('+j+',true)')+'</div>'+(j<0?btn('整袋帶走 · 保留袋內物品','carryBag()',wide):'')+btn(j<0?'留在原地':'返回儲物袋',j<0?'closePanel()':'stash(3)','btn wide'))
 }
 function toggleGood(j,k){
  const kind=goods[k]
@@ -15874,7 +15900,7 @@ function transfer(j,all){
  if(count)note('從'+b.name+'的儲物袋取出 '+count+' 件物品。','雲遊')
  hud();sound('pick')
  inspectBag(j)
- toast(fullBag?'法寶格已滿，法寶保留在原袋中':'已取出 '+count+' 件物品')
+ toast(fullBag?'裝備格已滿，裝備保留在原袋中':'已取出 '+count+' 件物品')
 }
 
 // The map and the 3D village share the same coordinates and contact points.
@@ -15951,7 +15977,7 @@ function settleSword(give){
   n.sword='home';n.favor+=3;L.karma+=5;s.gem+=12
   note('劍歸故主，得贈靈石十二枚。善惡 +5。','斷劍歸人')
  }else{
-  if(s.bag.length>=30)return toast('法寶格已滿，先騰出一格再決定')
+  if(s.bag.length>=30)return toast('裝備格已滿，先騰出一格再決定')
   s.bag.unshift({name:'青玉殘劍',r:2,t:0,v:Math.ceil((s.lv+5)*1.6)})
   n.sword='kept';n.favor=0;L.karma-=5
   note('留下青玉殘劍，與'+folk[n.j]+'斷交。善惡 −5。','斷劍歸人')
@@ -15975,7 +16001,7 @@ function loadSize(x){
  return 1}
 function carried(){return run.pack.reduce((a,x)=>a+loadSize(x),0)}
 function describe(x){
- if(x.unknown)return '蒙塵法寶 · 待鑑定'
+ if(x.unknown)return '蒙塵器物 · 待鑑定'
  if(x.k==='parcel')return x.data.name
  if(x.k==='bag')return x.data.name+'的儲物袋'
  if(x.k==='gear')return gradeName(x.data)+' · '+x.data.name+'　'+stat(x.data)
@@ -15991,7 +16017,7 @@ function riftGate(){
  page=28
  const cost=3+3*s.pouch
  if(riftSec26)return show('沉星谷 · 規則與行囊',row(art(7),'行囊 '+runLimit()+' 格','整袋掛在腰間，不佔行囊格。')+row(icon(3),'護心玉匣 · 一格','可護住一件或一疊散物，不能封存整袋。藏王級妖丹、築基丹或星髓會露財，撤離遭劫機率 +10%。')+
-  '<p>沉星谷封陣倒數 5 分鐘。鬥法落敗、逾時或棄行，只能帶回玉匣中物。已穿戴的法寶和原有家當都安全，服用的丹藥照常扣除。入谷時暫停修煉。</p>'+
+  '<p>沉星谷封陣倒數 5 分鐘。鬥法落敗、逾時或棄行，只能帶回玉匣中物。已穿戴的裝備和原有家當都安全，服用的丹藥照常扣除。入谷時暫停修煉。</p>'+
   '<div class="between"><span>歸來 '+s.escapes+' 次　星髓 ×'+s.jade+'</span>'+btn(s.pouch===4?'行囊已滿階':'擴一格 · 星髓 '+cost,'expandPack()','btn',s.pouch>=4||s.jade<cost)+'</div>'+btn('返回','riftSec26=false;riftGate()','btn wide'))
  const card=(k,t,sub,lines,b,img)=>'<div class="mode26">'+sceneArt41(img,'')+'<b>'+t+gem69(k)+'</b><small>'+sub+'</small><ul>'+lines.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+b+'</div>'
  show('沉星谷 · 封陣將啟','<div class="modes26">'+
@@ -16018,7 +16044,7 @@ function enterRift(hard=false){
  add('月華藥圃',-3,7,'herb',[bundle('herb',4+pick(6)),bundle('pot',2)])
  add('沉香木匣',6,6,'chest',[bundle('gold',20+pick(80)),bundle('gem',8+pick(8)),relic(1)])
  add('寒潭狼穴',-8,0,'den',[{k:'body',data:{name:'蒼牙狼',num:1,herb:3,price:65+s.lv*5}},jade()],'wolf')
- const bag={name:'烏行舟',contents:{gear:makeRelic(s.lv+3,2),gold:50+pick(50),herb:6,pot:2,gem:19+pick(10),valeChart:1}}
+ const bag={name:'烏行舟',contents:{gear:npcRelic87(s.lv+3,true,'烏行舟'),gold:50+pick(50),herb:6,pot:2,gem:19+pick(10),valeChart:1}}
  add('烏行舟',7,-3,'duel',Object.entries(bag.contents).map(([k,n])=>k==='gear'?{k,data:n}:bundle(k,n)),'rogue')
  add('星隕古匣',-1,-7,'chest',[jade(),bundle('elixir',1),bundle('gem',6+pick(6))])
  add('龍眠臺',5,-12,'den',[{k:'body',data:{name:'青鱗妖蛟',num:3,herb:6,price:170+s.lv*8}},bundle('jade',3),bundle('king33',1),...(Math.random()<ZHUJI33.drop*luck26()?[bundle('zhuji33',1)]:[]),relic(3)],'king')
@@ -16116,7 +16142,7 @@ function unseal(from){
 }
 function dropItem(j,from){
  const x=run.pack[j]
- if(x.worn)return toast('請先卸下法寶')
+ if(x.worn)return toast('請先卸下裝備')
  riftPanel('放下物品','<p>放棄'+describe(x)+'後，本次探索將無法取回。</p>'+btn('確定放棄','discardCargo('+j+','+from+')','btn wide blood')+btn('取消','packView('+from+')','btn wide'))
 }
 function discardCargo(j,from){run.pack.splice(j,1);save();packView(from)}
@@ -16866,13 +16892,13 @@ function mountainGate(reset=true){
  const back=btn('返回整備目錄','gateSec26=null;mountainGate(false)','btn wide')
  if(gateSec26==='arm')return show('行前整備 · 起手兵器','<div class="choices">'+forms6.map((w,i)=>own63(i)?btn(weaponIcon(i)+w.name,'setStance('+i+')',i===style?prime:'btn'):'').join('')+'</div><p>'+forms6[style].text+'　'+(mobileGPU?'按住普攻連招，卸勢後點普攻反擊。':'J 普攻　K 重擊　E 卸勢　空白鍵閃避')+'</p>'+back)
  if(gateSec26==='pack')return show('行前整備 · 藥品','<p>選要帶入山中的丹藥。帶入的藥品落敗時全掉落，沒帶的留在洞府。</p>'+dosage()+back)
- if(gateSec26==='gear')return show('行前整備 · 法寶','<p>點一下切換「帶入」或「留府」。帶入的法寶提供加成，但落敗時會掉落。</p><div class="choices">'+s.gear.map((x,i)=>btn((equipRisk[i]?'帶入 · ':'留府 · ')+(x?x.name:slots[i]+'空位'),'toggleRisk('+i+')',equipRisk[i]?'btn blood':'btn',!x)).join('')+'</div>'+back)
+ if(gateSec26==='gear')return show('行前整備 · 裝備','<p>點一下切換「帶入」或「留府」。帶入的裝備提供加成，但落敗時會掉落。</p><div class="choices">'+s.gear.map((x,i)=>btn((equipRisk[i]?'帶入 · ':'留府 · ')+(x?x.name:slots[i]+'空位'),'toggleRisk('+i+')',equipRisk[i]?'btn blood':'btn',!x)).join('')+'</div>'+back)
  if(gateSec26==='order')return show('行前整備 · 隨行委託',orders().replace(/pickOrder\(/g,'gateOrder26(')+back)
  const pills=bottled.map((k,i)=>itemTitles[k]+' '+(i?moreRisk[k]:potionRisk)).join('　')
  const gear=s.gear.map((x,i)=>x?(equipRisk[i]?'帶入 ':'留府 ')+x.name:slots[i]+'空位').join('　')
  const row26=(sec,ico,title,now)=>'<button type="button" class="menu26" onclick="gateSec26=\''+sec+'\';mountainGate(false)">'+ico+'<b>'+title+'</b><span>'+now+'</span><em>›</em></button>'
  show('黑風山脈 · 行前整備'+gem69('hill'),'<div class="mountIntro"><b>單人秘境　·　'+namesHill.length+' 名修士　·　'+min69(HILL69.time)+'</b><small>西南古陣可撤，東北星門需斬妖王。神識可尋山道。</small></div>'+
- '<div class="menuList26">'+row26('arm',weaponIcon(style),'起手兵器',forms6[style].name)+row26('pack',findIcon({k:'pot'},false),'藥品',pills)+row26('gear',icon(0),'法寶',gear)+row26('order',art(6),'隨行委託',commissions[commission]?.name||'不接')+'</div>'+
+ '<div class="menuList26">'+row26('arm',weaponIcon(style),'起手兵器',forms6[style].name)+row26('pack',findIcon({k:'pot'},false),'藥品',pills)+row26('gear',icon(0),'裝備',gear)+row26('order',art(6),'隨行委託',commissions[commission]?.name||'不接')+'</div>'+
  '<h3>招式</h3>'+loadoutLine(true)+
  '<p class="riskLine">落敗、棄行或逾時，帶入的'+(danger.length?danger.join('、')+'、':'')+'藥品和本局所得全掉落。留府裝備不提供加成。</p>'+
  '<div class="grid">'+btn('山中見聞與寄售','hillMarket()')+btn('確認風險 · 入山',"enter69('hill',()=>enterRift(true))",'btn blood')+'</div>')
@@ -16884,14 +16910,14 @@ function doseRisk(d){potionRisk=limit(potionRisk+d,0,s.pot);mountainGate(false)}
 function hillMarket(){
  page=30
  let h='<div class="between">山行 '+hills.round+' 次　歸來 '+hills.returns+' 次　委託 '+(hills.orders||0)+' 件　失手 '+hills.losses+' 次<em>靈石 '+s.gem+'</em></div><h3>修士寄售</h3>'
- h+=hills.shop.map((o,i)=>row(icon(o.gear.t),itemName(o.gear),comparison(o.gear)+'<br>'+o.seller+' 寄售　'+(o.gear.history||[]).join(' → '),btn('購回 '+stones26(o.price)+' 靈石','redeem('+i+')',prime))).join('')||'<p>尚無寄售。帶走法寶的修士有機會在此出售。</p>'
+ h+=hills.shop.map((o,i)=>row(icon(o.gear.t),itemName(o.gear),comparison(o.gear)+'<br>'+o.seller+' 寄售　'+(o.gear.history||[]).join(' → '),btn('購回 '+stones26(o.price)+' 靈石','redeem('+i+')',prime))).join('')||'<p>尚無寄售。帶走裝備的修士有機會在此出售。</p>'
  h+='<h3>修士行蹤</h3>'+hills.people.map(o=>'<p>'+o.name+'　'+levelText(o.lv)+'　'+(o.favor?'交情 +'+o.favor+'　':'')+(o.dead?'隕落':o.trips+' 次歸來 · 身家 '+stones26(o.wealth)+' 靈石')+'</p>').join('')
  show('黑風坊 · 山中見聞',btn('返回整備','mountainGate(false)','btn wide')+h+'<h3>山中紀事</h3>'+hills.records.map(t=>'<p>'+t+'</p>').join(''))
 }
 function redeem(i){
  const offer=hills.shop[i]
  if(!offer||run)return
- if(s.bag.length>=30)return toast('法寶格已滿')
+ if(s.bag.length>=30)return toast('裝備格已滿')
  if(!pay('gem',stones26(offer.price)))return
  hills.shop.splice(i,1);offer.gear.history.push(s.name);s.bag.push(offer.gear)
  const seller=hills.people.find(o=>o.name===offer.seller)
@@ -16931,10 +16957,10 @@ function prepareHills(r){
    a=hills.people[j]={name,generation,lv:limit(s.lv+pick(4)-1,0,capLevel),wealth:80,trips:0,dead:false}
   }
   const [x,z]=positions[(j+hills.round)%8]
-  const gear=a.gear||makeRelic(a.lv,1);delete a.gear
-  const health=baseLife(a.lv)+(gear.t===1?gear.v:0)
+  const gear=a.gear||npcRelic87(a.lv,GEAR87.jobs.includes(j)||a.wealth>=GEAR87.wealth,a.name),power=gearAt87(gear,floor(a.lv/9));delete a.gear
+  const health=baseLife(a.lv)+(gear.t===1?power:0)
   nodes.push({x,z,kind:'duel',enemy:'rogue',name:a.name,agent:j,style:styleIndex[j],job:motives[j],lv:a.lv,health,max:health,
-   attack:baseAtk(a.lv)+(gear.t===0?gear.v:0),goods:[hillGear(gear,a.name),bundle('pot',2),bundle('gem',2+pick(5))],
+   attack:baseAtk(a.lv)+(gear.t===0?power:0),goods:[hillGear(gear,a.name),bundle('pot',2),bundle('gem',2+pick(5))],
    state:'觀望',delay:1.5+j*.74,target:-1,heading:pi,speed:0})
   if(j===5||j===7)nodes[nodes.length-1].goods.push(bundle('hillChart',1))
  }
@@ -17211,7 +17237,13 @@ function comparison(x){
  const change=diff>0?'提升 '+diff:diff<0?'降低 '+(-diff):'持平'
  const secondary=['提升劍招傷害','另加防禦 '+floor(x.v/10),'另加神識 '+floor(x.v/3)][x.t]
  const weak=x.q!=null&&stage()<gradeNeed26[x.r]?'<br><b class="decrease">'+grades[x.r]+'需'+realms[gradeNeed26[x.r]]+'方能完全驅使，目前只發揮一半（+'+gearPower26(x)+'）</b>':''
- return gearTypes[x.t]+' +'+x.v+'　'+secondary+weak+'<br>與'+(old?old.name:'空位')+'相比，'+gearTypes[x.t]+'<b class="'+(diff<0?'decrease':'increase')+'">'+change+'</b>'
+ const lash=x.t===0&&x.r>yiLv26(s.stance??0)?'<br><b class="decrease">'+grades[x.r]+'兵器需意境「'+DAO26[s.stance??0][x.r-1]+'」才壓得住：眼下兵器意境不到，攻擊只剩六成</b>':''
+ return gearTypes[x.t]+' +'+x.v+'　'+secondary+weak+lash+made87(x)+'與'+(old?old.name:'空位')+'相比，'+gearTypes[x.t]+'<b class="'+(diff<0?'decrease':'increase')+'">'+change+'</b>'
+}
+// 數值怎麼來的：器階、品質、煉製火候各佔多少。火候差得多時，低品的也可能比高品的強
+function made87(x){
+ const l=forgeLv87(x),need=x.q==null?0:gradeNeed26[x.r]
+ return '<small>'+grades[x.r]+'（'+(x.q==null?'舊制器物，不受境界限制':realms[need]+'起可完全驅使')+'）'+(x.q==null?'':'　'+quality26[x.q]+' ×'+qualityMul26[x.q])+(l==null?'':'　煉製火候 '+levelText(Math.min(l,capLevel)))+'</small>'
 }
 const identifyTime=()=>Math.max(1,6-floor(sense()/9)-floor(study.appraisal/20))
 function itemLore(o){
@@ -17228,7 +17260,7 @@ function itemLore(o){
   pot:'急救 · 氣血回復 60%（'+Math.ceil(hp()*.6)+' 點）。戰中服藥 0.76 秒，重擊可中斷。共用冷卻 7 秒。',
   mana:'急救 · 靈力回復 55%。戰中服藥 0.76 秒，重擊可中斷。共用冷卻 7 秒。',rest:'調息 · 12 秒回復氣血和靈力各 50%。進入戰鬥會中斷。',
   gem:'用來布聚靈陣、培養靈獸。坊市 15 靈石可買玄機寶匣。',
-  gold:'研習功法、購買丹藥，或在黑風坊購回失落法寶。',
+  gold:'研習功法、購買丹藥，或在黑風坊購回失落裝備。',
   elixir:'修為 +'+Math.ceil(need()*.3)+'。達到本層上限後，多餘的修為不會保留。',
   jade:'沉星谷入口可擴充兩處秘境的行囊。'+(s.pouch<4?'下階需 '+(3+3*s.pouch)+' 枚。':'已滿階。'),
   cores:'丹道熟練 35 後，配合三味藥材和靈石煉聚靈丹。',
@@ -17249,13 +17281,13 @@ function storeRelic(i,vault){
  if(run||fight)return
  const from=vault?s.vault:s.bag,to=vault?s.bag:s.vault
  if(!from[i])return
- if(to.length>=(vault?30:90))return toast('空位不足，先整理法寶')
+ if(to.length>=(vault?30:90))return toast('空位不足，先整理裝備')
  const gear=from.splice(i,1)[0]
  to.unshift(gear);save();stash(vault?5:0);toast(gear.name+(vault?' 已取回':' 已存入洞府'))
 }
 function removeGear(i){
  if(run||fight||!s.gear[i])return
- if(s.bag.length>=30)return toast('儲物袋已滿，請先寄存一件法寶')
+ if(s.bag.length>=30)return toast('儲物袋已滿，請先寄存一件裝備')
  s.bag.unshift(s.gear[i]);s.gear[i]=null
  gearFilter=-1;refresh('已收回儲物袋')
 }
@@ -17268,7 +17300,7 @@ function gearPage(vault){
  if(gearOrder)filtered.sort(({x:a},{x:b})=>gearOrder===1?b.r-a.r:b.v-bonus(b.t)-a.v+bonus(a.t))
  h+=filtered.map(({x,i})=>row(findIcon({k:'gear',data:x}),itemName(x),comparison(x)+(x.history?.length?'<br>流轉 · '+x.history.slice(-3).join(' → '):''),
  vault?btn('取回','storeRelic('+i+',1)',prime):btn('佩戴','equip('+i+')',prime)+btn('存入','storeRelic('+i+',0)')+btn('變賣 '+stones26(sell(x))+' 靈石','askSale('+i+')'))).join('')||
- '<div class="emptyCase">'+(gearFilter>=0?'尚無此類法寶':vault?'在法寶頁點「存入」，可騰出隨身空間。':'尚無法寶。可從山中尋得，或在坊市開啟玄機寶匣。')+(vault?btn('整理法寶','stash(0)',prime):go('前往坊市',6,prime))+'</div>'
+ '<div class="emptyCase">'+(gearFilter>=0?'尚無此類裝備':vault?'在裝備頁點「存入」，可騰出隨身空間。':'尚無裝備。可從山中尋得，或在坊市開啟玄機寶匣。')+(vault?btn('整理裝備','stash(0)',prime):go('前往坊市',6,prime))+'</div>'
  return h+'</div>'
 }
 function askSale(j){
@@ -17324,7 +17356,7 @@ function stash(t=tab){
  if(t===3)t=2
  const turn=t!==tab||page!==2
  page=2;tab=t
- const names=[[6,'全部'],[0,'法寶 '+s.bag.length+'/30'],[1,'丹藥'],[4,'靈材'],[2,'戰利品'],[5,'洞府 '+(s.vault.length+Object.keys(s.store72.n).length+s.store72.bags.length)],[7,'寶錄 '+relicCount26()]]
+ const names=[[6,'全部'],[0,'裝備 '+s.bag.length+'/30'],[1,'丹藥'],[4,'靈材'],[2,'戰利品'],[5,'洞府 '+(s.vault.length+Object.keys(s.store72.n).length+s.store72.bags.length)],[7,'寶錄 '+relicCount26()]]
  let h='<div class="caseTabs">'+names.map(([i,n])=>btn(n,'stash('+i+')',i===tab?'chosen':'')).join('')+'</div>'
  if(W.left&&t!==2)h+=btn('尚未搜取 · '+W.left.name+'的儲物袋　›','inspectBag(-1)','btn wide')
  if(t===1)h+='<div class="vitals">氣血 '+s.hp+' / '+hp()+'　靈力 '+s.mp+' / '+mp()+'　行路可選一瓶，鬥法固定雙瓶，調息需脫戰</div>'
@@ -17332,7 +17364,7 @@ function stash(t=tab){
  const cell=o=>'<button type="button" class="bslot26'+(o===cur?' on':'')+'" style="--q:'+tier26[o.q||0]+'" onclick="bagPick26(\''+o.id+'\')">'+(o.art||findIcon(o.o,false))+
   (o.tl?'<i class="tl">'+o.tl+'</i>':'')+(o.tr?'<i class="tr">'+o.tr+'</i>':'')+(o.bl?'<i class="bl">'+o.bl+'</i>':'')+(o.n!=null?'<b>×'+o.n+'</b>':'')+'</button>'
  const card=cur?'<div class="plate26" style="--q:'+tier26[cur.q||0]+'">'+(cur.art||findIcon(cur.o))+'</div><h4>'+cur.name+'</h4><small>'+cur.grade+(cur.n!=null?'　·　共 '+cur.n+' 件':'')+'</small><p>'+cur.lore+'</p>'+(cur.value?'<p class="worth26">'+cur.value+'</p>':'')+'<div class="acts26">'+cur.act+'</div>'+(cur.art?'':'<small class="btap26">點圖可展開鑑賞</small>')
-  :'<p class="none26">'+(t===5?'法寶、丹藥、靈材、整只儲物袋都能存進洞府，不受秘境影響。':t===2?'尚無戰利品。擊敗修士後選「整袋帶走」，回城後在這裡開袋。':'這一格空空如也。')+'</p>'+(t===0?go('前往坊市',6,prime):'')
+  :'<p class="none26">'+(t===5?'裝備、丹藥、靈材、整只儲物袋都能存進洞府，不受秘境影響。':t===2?'尚無戰利品。擊敗修士後選「整袋帶走」，回城後在這裡開袋。':'這一格空空如也。')+'</p>'+(t===0?go('前往坊市',6,prime):'')
  h+='<div class="bag26"><div class="bgrid26">'+(L.map(cell).join('')||'')+'</div><div class="card26">'+card+'</div></div>'
  if(t===2&&remains29.loose(W.field29))h+='<p>'+W.field29.name+'的遺物 · 下次擊殺城中修士後消失</p>'+remains29.list(W.field29,-1)
  if(t===0||t===4||t===6)h+=btn('出售雜物 · 先看清單','junkPage72()','btn wide')
@@ -17344,7 +17376,7 @@ function stash(t=tab){
 const commissions=[
  {name:'百草堂 · 山中採藥',k:'herb',n:4,award:'靈石 6',reward:()=>s.gem+=6},
  {name:'百獸錄 · 攜回屍身',k:'body',n:1,award:'星髓 2',reward:()=>s.jade+=2},
- {name:'鑑寶閣 · 尋回法寶',k:'gear',n:2,award:'靈石 15',reward:()=>s.gem+=15}
+ {name:'鑑寶閣 · 尋回器物',k:'gear',n:2,award:'靈石 15',reward:()=>s.gem+=15}
 ]
 let commission=0
 function pickOrder(j){commission=j;mountainGate(false)}
@@ -17426,7 +17458,7 @@ function installFind(o){
  delete o.worn;s.gear[x.t]=x
  if(old){
   if(s.bag.length<30)s.bag.unshift(old)
-  else W.bags.unshift({name:'換下法寶',contents:{gear:old}})
+  else W.bags.unshift({name:'換下裝備',contents:{gear:old}})
  }
 }
 function kitTabs(from,active){
@@ -17444,9 +17476,9 @@ function kitView(from=-1){
  h+='<div class="wearLine">'+slots.map((slot,k)=>{
   const x=activeGear(k)
   return '<div>'+icon(k)+'<span>'+(x?itemName(x):slot+' · 空位')+'<small>'+(x?stat(x):gearTypes[k])+'</small></span></div>'
- }).join('')+'</div><small>佩戴後物品仍在原袋。撤離後保留新裝，換下的送回儲物袋。'+(run.hard?'失敗時帶入與搜得的法寶都會掉落。':'失敗時保留入谷前的法寶。')+'</small>'
+ }).join('')+'</div><small>佩戴後物品仍在原袋。撤離後保留新裝，換下的送回儲物袋。'+(run.hard?'失敗時帶入與搜得的裝備都會掉落。':'失敗時保留入谷前的裝備。')+'</small>'
  h+=pouchList(from)
- h+=run.pack.map((o,j)=>o.k==='gear'?row(icon(o.data.t),lotTitle(o),o.worn?'佩戴中　原裝備 · '+(s.gear[o.data.t]?.name||'空位'):itemLore(o),fieldAction(o,j,from)):'').join('')||'<p>尚未取得替換法寶。可在腰間掛袋中直接佩戴。</p>'
+ h+=run.pack.map((o,j)=>o.k==='gear'?row(icon(o.data.t),lotTitle(o),o.worn?'佩戴中　原裝備 · '+(s.gear[o.data.t]?.name||'空位'):itemLore(o),fieldAction(o,j,from)):'').join('')||'<p>尚未取得替換裝備。可在腰間掛袋中直接佩戴。</p>'
  riftPanel('隨身裝備',h+kitFooter(from))
 }
 function homeView(from){
@@ -17678,7 +17710,7 @@ function academy(j=7){
   h+='<div class="schoolLead">熟練度由實作累積，進階後保留技藝。</div>'
   h+=row(icon(4),'煉丹 · '+alchemyName(),meter(study.alchemy)+'拜師後開爐，熟練後解鎖新丹方。',go('百草堂',4,prime))
   h+=row(art(6),'採藥',meter(study.herbal)+'搜取野生靈草每處 +5。二十點後，每五十點再增一株。',btn('入谷採集','riftGate()',prime))
-  h+=row(icon(2),'鑑寶',meter(study.appraisal)+'每鑑定一件法寶 +5。每二十點縮短一秒，最短一秒。',btn('前往黑風山','mountainGate()',prime))
+  h+=row(icon(2),'鑑寶',meter(study.appraisal)+'每鑑定一件裝備 +5。每二十點縮短一秒，最短一秒。',btn('前往黑風山','mountainGate()',prime))
   h+=row(icon(4),'築基丹 · 終身限購一顆','升築基時服下再衝關：抵一次心魔、金區 +10°。秘境妖王亦有機會掉落。',btn(s.zhujiBuy33?'已購':ZHUJI33.price+' 靈石','buyZhuji33()',prime,!!s.zhujiBuy33))
   h+=row(svg(3),'論道 · 切磋 '+study.spar+' 場','與修士切磋可安全試招，沒有掉落。',go('尋找修士',8))
  }
@@ -18569,7 +18601,7 @@ function unwrap(i,from=-1){
  if(fight||!isPouch(o))return
  const action=(j,name,code,disabled=false)=>btn(name,code+'('+i+','+j+','+from+')',prime,disabled)
  let h='<div class="vitals">'+o.data.tag+'　袋內 '+o.items.length+' / '+o.data.capacity+' 件　行囊 '+carried()+' / '+runLimit()+' 格</div>'
- h+='<p>取空仍保留原袋。袋內丹藥可以直接服用，法寶可直接佩戴，不必先清出空位。</p>'
+ h+='<p>取空仍保留原袋。袋內丹藥可以直接服用，裝備可直接佩戴，不必先清出空位。</p>'
  h+=o.items.map((x,j)=>row(findIcon(x),lotTitle(x),itemLore(x),(x.k==='gear'?action(j,x.unknown?'鑑定':x.worn?'卸下':'佩戴','wearPouch'):['pot','rest','mana','elixir'].includes(x.k)?action(j,'服用','sipPouch'):'')+action(j,'取出','unpackOne',x.worn||carried()+loadSize(x)>runLimit()))).join('')||'<p>空袋 · 可以存入新物品</p>'
  h+='<div class="grid">'+btn('返回行囊','packView('+from+')')+btn('取出能放下的物品','unpackOne('+i+',-1,'+from+')',prime,!o.items.length)+'</div>'
  h+='<h3>從行囊存入</h3>'+run.pack.map((x,j)=>isPouch(x)||x.worn?'':row(findIcon(x),lotTitle(x),'移入後騰出 '+loadSize(x)+' 格',action(j,'存入','pouchStore',o.items.length>=o.data.capacity))).join('')
@@ -18604,10 +18636,10 @@ function lotsView(j){
  const list=pouchLots(b)
  b.tag??=pouchID();b.capacity??=Math.max(6,list.length)
  page=25
- let h='<div class="vitals">'+b.tag+'　袋內 '+list.length+' / '+b.capacity+' 件　法寶格 '+s.bag.length+' / 30</div>'
- h+=list.map((o,i)=>row(findIcon(o),lotTitle(o),itemLore(o),btn('取走','openLots('+j+','+i+')',prime,o.k==='gear'&&s.bag.length>=30)+(o.n>1?btn('拆一半','splitLot72('+j+','+i+')'):''))).join('')||'<p>空袋 · 可存放法寶</p>'
+ let h='<div class="vitals">'+b.tag+'　袋內 '+list.length+' / '+b.capacity+' 件　裝備格 '+s.bag.length+' / 30</div>'
+ h+=list.map((o,i)=>row(findIcon(o),lotTitle(o),itemLore(o),btn('取走','openLots('+j+','+i+')',prime,o.k==='gear'&&s.bag.length>=30)+(o.n>1?btn('拆一半','splitLot72('+j+','+i+')'):''))).join('')||'<p>空袋 · 可存放裝備</p>'
  h+='<div class="grid">'+btn('返回隨身袋','stash(3)')+btn('取出所有可放物品','openLots('+j+',-1)',prime,!list.length)+btn('一鍵整理','tidyBag72('+j+')','btn',!list.length)+btn('整袋存入洞府','moveBag72('+j+')')+'</div>'
- if(b.capacity>list.length)h+='<h3>存入法寶</h3>'+s.bag.map((x,i)=>row(icon(x.t),itemName(x),stat(x),btn('存入','storeInBag('+j+','+i+')'))).join('')+'<h3>存入物資</h3>'+stockKeys72().map(k=>row(findIcon(lot72(k,held72(k))),name72(k)+' ×'+held72(k),'整疊放進袋裡，要用時再取出。',btn('存入','stockIn72('+j+',\''+k+'\')'))).join('')
+ if(b.capacity>list.length)h+='<h3>存入裝備</h3>'+s.bag.map((x,i)=>row(icon(x.t),itemName(x),stat(x),btn('存入','storeInBag('+j+','+i+')'))).join('')+'<h3>存入物資</h3>'+stockKeys72().map(k=>row(findIcon(lot72(k,held72(k))),name72(k)+' ×'+held72(k),'整疊放進袋裡，要用時再取出。',btn('存入','stockIn72('+j+',\''+k+'\')'))).join('')
  show(b.name+'的儲物袋',h)
 }
 function openLots(j,i){
@@ -18621,7 +18653,7 @@ function openLots(j,i){
   homeLot(o);count++
  }
  if(b.claim72&&!b.lots.length){W.bags.splice(j,1);hud();stash(2);return toast('待領取的收穫已全部收好')}
- hud();lotsView(j);toast(count?'已取出 '+count+' 件 · 原袋保留':'法寶格已滿，物品留在原袋')
+ hud();lotsView(j);toast(count?'已取出 '+count+' 件 · 原袋保留':'裝備格已滿，物品留在原袋')
 }
 function wearPouch(i,j,from){
  const x=run?.pack[i]?.items?.[j]
@@ -18665,9 +18697,9 @@ const remains29=(()=>{
  }
  function apply(p,n){
   for(const lot of n.kit29||[]){
-   const x=lot.data
-   if(x.t===0)p.a+=x.v
-   else if(x.t===1){p.max+=x.v;p.h+=x.v}
+   const x=lot.data,v=gearAt87(x,floor((p.lv||0)/9))
+   if(x.t===0)p.a+=v
+   else if(x.t===1){p.max+=v;p.h+=v}
   }
   return p
  }
@@ -18760,7 +18792,7 @@ const treasures30=(()=>{
    if(o.k==='gear'&&!o.form){
     const x=o.data,old=activeGear(x.t)
     card.push(clean(x.name),gradeName(x)+'　·　'+slots[x.t],stat(x),
-     '與'+(old?clean(old.name):'空位')+'相比　'+gearTypes[x.t]+' '+(x.v>= (old?.v||0)?'+':'')+(x.v-(old?.v||0)),
+     '與'+(old?clean(old.name):'空位')+'相比　'+gearTypes[x.t]+' '+(gearPower26(x)>=gearPower26(old)?'+':'')+(gearPower26(x)-gearPower26(old)),
      '變賣可得 '+stones26(sell(x))+' 靈石',(x.history||[]).slice(-4).map(clean).join(' → '))
    }else if(o.form){
     const w=forms6[id]
@@ -18784,7 +18816,7 @@ const treasures30=(()=>{
   const [id,name,grade,power,compare,value,history]=JSON.parse(decodeURIComponent(source.dataset.card30))
   const overlay=document.createElement('div')
   overlay.id='gallery30';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true')
-  overlay.innerHTML='<section><div class="plate30">'+art(id)+'</div><article><small>鑑 物 錄　／　'+(grade||'尚未鑑定')+'</small><h2>'+(name||'蒙塵法寶')+'</h2><em>'+(caption[id]||'神識未明')+'</em><p>'+(power||'以神識鑑定後，方可辨識品階與效用。')+'</p>'+(compare?'<p>'+compare+'</p>':'')+(value?'<p>'+value+'</p>':'')+(history?'<p>流轉　'+history+'</p>':'')+'</article><button aria-label="收起鑑賞">×</button></section>'
+  overlay.innerHTML='<section><div class="plate30">'+art(id)+'</div><article><small>鑑 物 錄　／　'+(grade||'尚未鑑定')+'</small><h2>'+(name||'蒙塵器物')+'</h2><em>'+(caption[id]||'神識未明')+'</em><p>'+(power||'以神識鑑定後，方可辨識品階與效用。')+'</p>'+(compare?'<p>'+compare+'</p>':'')+(value?'<p>'+value+'</p>':'')+(history?'<p>流轉　'+history+'</p>':'')+'</article><button aria-label="收起鑑賞">×</button></section>'
   current={overlay,source};panel.inert=true;panel.parentElement.append(overlay)
   overlay.onclick=e=>{if(e.target===overlay||e.target.closest('button'))close()}
   overlay.querySelector('button').focus({preventScroll:true})
@@ -22671,7 +22703,7 @@ function stallOpen26(k){
   +row(findIcon({k:'tea26'}),'悟道茶 ×1','放進補給鍵，鬥法中飲下三分鐘內斬殺強敵，不必絕境也可能頓悟，沒悟出感悟 +25%；但心境外放，被修士鎖定的距離 +50%。稀罕，一壺難求。（持有 '+s.tea26+'）',btn(YI26.teaCost+' 靈石',"buyMedicine('tea26',1,"+YI26.teaCost+')',prime))
  if(k===1)h=charmShop()
  if(k===2)h=row(art(6),'靈草 ×5','煉丹的底料。',btn('2 靈石','buy(0)',prime))+row(art(6),'收靈草','五株收 1 靈石。',sell('herb',5,1))
- if(k===3)h=row(art(7),'玄機寶匣','隨機靈品以上法寶，開匣才知道。',btn('60 靈石','buy(3)',prime))+armShop63()
+ if(k===3)h=row(art(7),'玄機寶匣','隨機法器以上裝備，開匣才知道。',btn('60 靈石','buy(3)',prime))+armShop63()
  if(k===4)h=row(findIcon({k:'cores'}),'妖丹 ×1','煉丹、煉器用。',btn('5 靈石',"stallBuy26(4,1,5,'cores')",prime))+row(findIcon({k:'cores'}),'收妖丹','一顆收 2 靈石。',sell('cores',1,2))
  if(k===5)h=row(art(5),'靈石破成碎靈砂','1 靈石換 100 碎靈砂。',btn('1 靈石','buy(2)',prime))+row(findIcon({k:'gem'}),'碎靈砂湊成靈石','110 碎靈砂換 1 靈石（抽一成火耗）。',btn('110 碎靈砂',"stallBuy26(5,1,110,'gem')",prime))
  if(k===6)h=charts32.list(true)||'<p>今天沒有新貨。</p>'
@@ -24570,7 +24602,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1225 · 748b1dc' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1225 · f968eab' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -24606,11 +24638,21 @@ function world84(){
  if(run)mountValley()
  if(!renderer)setInterval(()=>{if(run){stepPad(.05);valleyTick(.05)}},50)
 }
+// 開機走完了沒：標題階段馬上算；建了主城的要真的畫出兩幀（最多等 30 幀，選單擋住畫面時不會一直等）。沒走完前出錯，都由 fail84 寫在畫面上
+function settle84(){
+ if(!worldUp84||!renderer)return ready84=true
+ ready84=false;const from=renderer.info.render.frame;let n=0
+ requestAnimationFrame(function look(){
+  if($('boot84'))return
+  if(renderer.getContext().isContextLost())return fail84('顯示晶片重置，主城沒有畫出來')
+  if(renderer.info.render.frame>from+1||++n>30)ready84=true;else requestAnimationFrame(look)
+ })
+}
 function titleGo26(){
  if(!worldUp84){
   if(title26.querySelector('.enter84'))return // 連點
-  title26.querySelector('.body26').innerHTML='<p class="load52 enter84">踏入仙途……</p>';sceneDrop26();step84('建立主城')
-  requestAnimationFrame(()=>setTimeout(()=>{world84();titleGo26()},30)) // 先讓這行字畫出來
+  title26.querySelector('.body26').innerHTML='<p class="load52 enter84">踏入仙途……</p>';sceneDrop26();ready84=false;step84('建立主城')
+  requestAnimationFrame(()=>setTimeout(()=>{world84();titleGo26();settle84()},30)) // 先讓這行字畫出來
   return
  }
  title26?.remove();sceneDrop26();if(!fate26())setTimeout(()=>fateOpen26(),300);else resume73()
@@ -25371,7 +25413,7 @@ const VALE47={
  habits:['謹慎','謹慎','惜命','仁厚','好戰','好戰','記仇','偽君子','貪婪'], // 練氣初期的試煉場：謹慎、切磋的多，劫修少
  rich:['king33','zhuji33','jade']
 }
-const gear47=(l,t)=>{const data=makeRelic(l,t);return {k:'gear',n:1,name:data.name,data}}
+const gear47=(l,t,data=makeRelic(l,t))=>{return {k:'gear',n:1,name:data.name,data}}
 // 谷中的東西。star＝星潮會催開；calm＝不必破禁、不發波動；pack＝守著它的妖獸（WILD26.packs 序號）
 const nodes47=()=>[
  {name:'月華藥圃',...V47(-3,7),pack:5,star:true,calm:true,verb:'採收 ',time:4,look:'herb',items:[{k:'herb',n:4+pick(5)},{k:'pot',n:1}]},
@@ -25431,7 +25473,7 @@ function valePlan47(){
 // 烏行舟入場：邊走邊搜，不因袋滿離谷；妖獸認得他，不為難
 function rover47(f){
  const c=f.c;c.peace=VALE47.rover.peace;c.leaveAt=Infinity;c.gate=VALE47.gates[0];c.avoid=new Set(WILD26.packs.map((_,i)=>i))
- c.bag=[gear47(s.lv+3,2),{k:'gold',n:50+pick(50)},{k:'herb',n:6},{k:'pot',n:2},{k:'gem',n:19+pick(10)},{k:'valeChart',n:1}]
+ c.bag=[gear47(0,0,npcRelic87(s.lv+3,true,'烏行舟')),{k:'gold',n:50+pick(50)},{k:'herb',n:6},{k:'pot',n:2},{k:'gem',n:19+pick(10)},{k:'valeChart',n:1}]
 }
 // ── 每個物理步 ──
 function valeStep47(dt){
@@ -26269,7 +26311,7 @@ function bringHome72(items){
 // ── 撤離結算清單：東西都還在，估值只是參考 ──
 function haulView72(items){
  const flat=items.flatMap(o=>o.items||[o]),bags=items.filter(o=>o.items),loose=items.filter(o=>!o.items&&o.k!=='gem'),gem=gemSum71(flat),inBag=gemSum71(bags.flatMap(o=>o.items))
- const kinds=[['兵器、法寶、功法',o=>o.k==='gear'||o.uniq||o.forbid!=null],['丹藥',o=>['pot','mana','rest','elixir','king33','zhuji33'].includes(o.k)],['靈草、材料、妖丹',()=>true]]
+ const kinds=[['裝備、功法',o=>o.k==='gear'||o.uniq||o.forbid!=null],['丹藥',o=>['pot','mana','rest','elixir','king33','zhuji33'].includes(o.k)],['靈草、材料、妖丹',()=>true]]
  const rare=flat.filter(o=>grade26(o)>=2&&o.k!=='gem'),rest=loose.slice()
  let h='<div class="between haul72"><b>靈石 ×'+gem+'</b>'+(inBag?'<span>其中 '+inBag+' 在儲物袋裡</span>':'')+'<em>預估總值 約 '+stones26(worth(flat))+' 靈石（未出售）</em></div>'
  if(rare.length)h+='<p class="rare72">稀有 · '+rare.map(lotTitle).join('、')+'</p>'
@@ -26401,11 +26443,11 @@ function stockIn72(j,k){
 }
 const stockKeys72=()=>[...STOCK72,...matKeys80(),...Object.keys(R26().bag).map(k=>'r:'+k)].filter(k=>held72(k)>0)
 // ── 一鍵出售雜物：玩家自己選類型、看過清單再確認；鎖定的與玄階以上不列入 ──
-const JUNK72=[['凡品法寶',()=>s.bag.filter(x=>x.r===0&&!x.lock72)],['黃階法寶',()=>s.bag.filter(x=>x.r===1&&!x.lock72)],['只能變賣的天材地寶',()=>Object.keys(R26().bag).filter(k=>R26().bag[k]>0&&RELIC26.items[k][3]==='sell'&&!s.lock72['r:'+k])],['普通、精良的妖獸材料',()=>matKeys80().filter(k=>MAT80[k].q<2&&!s.lock72[k])]]
+const JUNK72=[['凡器裝備',()=>s.bag.filter(x=>x.r===0&&!x.lock72)],['法器裝備',()=>s.bag.filter(x=>x.r===1&&!x.lock72)],['只能變賣的天材地寶',()=>Object.keys(R26().bag).filter(k=>R26().bag[k]>0&&RELIC26.items[k][3]==='sell'&&!s.lock72['r:'+k])],['普通、精良的妖獸材料',()=>matKeys80().filter(k=>MAT80[k].q<2&&!s.lock72[k])]]
 const junkOf72=t=>{const L=JUNK72[t][1]();return {L,sum:L.reduce((v,x)=>v+(t===3?matSum80(x):100*(t<2?stones26(sell(x)):RELIC26.items[x][5]*R26().bag[x])),0)}} // sum：碎靈砂
 function junkPage72(t=-1){
  if(run||fight)return
- if(t<0)return show('出售雜物','<p>選一類，看過清單再決定。鎖定的物品、玄階以上的法寶不會列入。</p>'+JUNK72.map(([n],i)=>{const J=junkOf72(i),{L}=J;return row(art(7),n+'　'+L.length+(i===3?' 種':' 件'),'可得 '+cash26(J.sum),btn('看清單','junkPage72('+i+')',prime,!L.length))}).join('')+btn('返回儲物袋','stash()','btn wide'))
+ if(t<0)return show('出售雜物','<p>選一類，看過清單再決定。鎖定的物品、法寶以上的裝備不會列入。</p>'+JUNK72.map(([n],i)=>{const J=junkOf72(i),{L}=J;return row(art(7),n+'　'+L.length+(i===3?' 種':' 件'),'可得 '+cash26(J.sum),btn('看清單','junkPage72('+i+')',prime,!L.length))}).join('')+btn('返回儲物袋','stash()','btn wide'))
  const {L,sum}=junkOf72(t)
  show('確認出售 · '+JUNK72[t][0],'<div class="cargo">'+L.map(x=>'<div>'+(t===3?matArt80(x)+itemTitles[x]+' ×'+s.mats80[x]:t<2?icon(x.t)+itemName(x):findIcon({k:RELIC26.items[x][6]},false)+RELIC26.items[x][0]+' ×'+R26().bag[x])+'</div>').join('')+'</div><p>售出後無法購回。</p><div class="choices">'+btn('取消','junkPage72()')+btn('全部出售 '+cash26(sum),'junkSell72('+t+','+L.length+','+sum+')','btn blood',!L.length)+'</div>')
 }
@@ -26431,7 +26473,7 @@ const GUIDE69={
    ['規則',['行囊 '+(LOOT26.slots+LOOT26.perPouch*(s.pouch||0))+' 格，靈石不佔格。擴充行囊可再加。','妖獸成群守地，驚動一隻，整群都會撲上來；追出太遠會退回巢穴並復原。',CULT26.names.length+' 名修士各懷心思，可交談、結盟、買賣，也可能搶你或背叛你。','寶庫要站著破禁，靈力波動會引來貪婪的修士。','草叢可藏身，神識可探查附近的寶物、妖獸與修士。']],
    ['階段',['探索期（開場到'+at69(t.tides[0])+'）：普通靈草、散落的丹藥與靈礦。',at69(t.tides[0])+'、'+at69(t.tides[1])+'靈潮：珍稀靈草成熟，寶庫禁制鬆動。','撤離期（'+at69(t.open)+'起）：'+'單人傳送陣開啟，毒瘴逐漸擴大到 '+t.grow+' 倍，瘴中每秒損 '+pct69(t.poison)+' 氣血。',at69(t.close)+'秘境崩塌。途中另有空間裂縫、遊商、散修破境等變數。']],
    ['撤離',['古傳送陣（入口西南）：'+at69(t.gate.open)+'起，獻 '+t.gate.cost+' 靈石，聚能 '+t.gate.time+' 秒。光柱會引來四方修士。','單人傳送陣：'+at69(t.open)+'起隨機開兩座，免費，聚能 '+t.solo1.time+' 秒，每座只能用一次，修士也會搶。','聚能時不能移動、出招；受創就從頭再來，獻出的靈石不退。',flee69()]],
-   ['死亡風險',['倒下、中途離開或崩塌時還沒走：行囊全失，氣血剩三成。','已穿戴的法寶與留在洞府的家當不受影響，角色不會永久失去。']],
+   ['死亡風險',['倒下、中途離開或崩塌時還沒走：行囊全失，氣血剩三成。','已穿戴的裝備與留在洞府的家當不受影響，角色不會永久失去。']],
    ['獎勵',['靈石、靈草、丹藥、妖丹、星髓與天材地寶。',MATS69,'妖王必有王級妖丹，另約有 '+pct69(ZHUJI33.drop)+' 機會帶著築基丹（受氣運影響）。','擊殺修士可搜他身上的兵器與儲物袋。']]
   ]}},
  vale:{name:'沉星谷',back:()=>riftGate(),
@@ -26442,19 +26484,19 @@ const GUIDE69={
    ['規則',['行囊 '+runLimit()+' 格，另有護心玉匣一格，只能放散物，不能放整袋。','妖獸各守其地；修士與妖獸就地交手，不換場景。',v.rover.names[0]+'在東側石徑擺攤，前 '+min69(v.rover.peace)+'內肯做買賣，輿圖 '+v.rover.price+' 靈石。沒有輿圖時，羅盤只有方位。']],
    ['階段',['開場到'+at69(v.tide)+'：採藥、開匣、避開或清掉守護的妖獸。',at69(v.tide)+'星潮：剩 '+(v.close-v.tide)+' 秒。未開的古匣、藥圃採集時間減半，'+pct69(v.bonus)+' 機會多出一件稀有物；妖獸離巢巡邏，修士也來搶。',at69(v.close)+'封陣。']],
    ['撤離',v.gates.map(g=>g.name+(g.star?'（北側）：斬殺'+w.kinds.王.name.split(' · ')[1]+'後開啟，另得星髓 ×2。':'（西南）：隨時可用，免費。')).concat(['靜守 '+conf69(TIDE26,true).gate.time+' 秒即可離開，受創就從頭再來。','撤離時可能遇上攔路劫殺，基礎機率 '+pct69(a.base)+'；斬過妖王、有收穫或玉匣露財都會提高，氣運可降低。可應戰、丟 '+a.fee+' 靈石或自爆護身符脫身。',flee69()])],
-   ['死亡風險',['倒下、中途離開或逾時：只帶得回玉匣裡的東西，氣血剩三成。','已穿戴的法寶與原有家當不受影響。']],
-   ['獎勵',['靈石、靈草、丹藥、法寶與星髓（可擴充行囊）。',MATS69,'活著出谷另得修為，斬妖越多越高。','妖王必有王級妖丹，另約有 '+pct69(ZHUJI33.drop)+' 機會帶著築基丹（受氣運影響）。']]
+   ['死亡風險',['倒下、中途離開或逾時：只帶得回玉匣裡的東西，氣血剩三成。','已穿戴的裝備與原有家當不受影響。']],
+   ['獎勵',['靈石、靈草、丹藥、裝備與星髓（可擴充行囊）。',MATS69,'活著出谷另得修為，斬妖越多越高。','妖王必有王級妖丹，另約有 '+pct69(ZHUJI33.drop)+' 機會帶著築基丹（受氣運影響）。']]
   ]}},
  hill:{name:'黑風山脈',back:()=>run?closePanel():mountainGate(false),
   brief(){return ['生死歷練：帶進山的東西，落敗全部掉落，先想清楚帶什麼。',namesHill.length+' 名修士同在山中，'+min69(HILL69.time)+'內撤離。','西南歸山古陣可直接走；東北北辰星門要先斬妖王。']},
   body(){return [
    ['目的',['單人入山搜寶，可順路完成委託，帶著收穫撤離。']],
-   ['進場條件',['不限境界，不收費用。入山前在整備頁選兵器、藥品、法寶與委託。','標「帶入」的法寶才有加成，也才會掉落；標「留府」的安全，但山中沒有加成。']],
-   ['規則',['行囊 '+(12+2*(s.pouch||0))+' 格。法衣與屍身佔 3 格，其他法寶 2 格，散物 1 格。',namesHill.length+' 名修士會自行搜寶、互鬥、撤離，也會盯上你。','接近敵人才進入戰鬥，每趟可從戰鬥中遁走一次，回到谷口。','法寶入手時多半蒙塵，鑑定要花山中時間。','委託：'+commissions.filter(o=>o.k).map(o=>o.name.split(' · ')[1]+' ×'+o.n+'（'+o.award+'）').join('、')+'，撤離時驗收，物品自行保留。']],
+   ['進場條件',['不限境界，不收費用。入山前在整備頁選兵器、藥品、裝備與委託。','標「帶入」的裝備才有加成，也才會掉落；標「留府」的安全，但山中沒有加成。']],
+   ['規則',['行囊 '+(12+2*(s.pouch||0))+' 格。法衣與屍身佔 3 格，其他裝備 2 格，散物 1 格。',namesHill.length+' 名修士會自行搜寶、互鬥、撤離，也會盯上你。','接近敵人才進入戰鬥，每趟可從戰鬥中遁走一次，回到谷口。','裝備入手時多半蒙塵，鑑定要花山中時間。','委託：'+commissions.filter(o=>o.k).map(o=>o.name.split(' · ')[1]+' ×'+o.n+'（'+o.award+'）').join('、')+'，撤離時驗收，物品自行保留。']],
    ['階段',['全程 '+min69(HILL69.time)+'，沒有分期。開場會有一處異象，物資較多，也引來修士。']],
    ['撤離',['歸山古陣（西南）：隨時可用。','北辰星門（東北）：斬殺龍眠臺的妖王後開啟，另得星髓 ×2。','霧隱山道（西側）：靠近後用神識才會現形。','啟陣後靜守三息，移動會中斷；途中可能遇上攔路劫殺。']],
-   ['死亡風險',['落敗、棄行或逾時：帶入的法寶、藥品與本趟所得全部掉落，落敗時氣血剩三成。','附近的修士會撿走你的遺物，之後可到黑風坊查看寄售。','留在洞府的東西會歸還。']],
-   ['獎勵',['法寶、靈石、星髓、屍身與修士的儲物袋。','活著下山另得修為，勝場越多越高。']]
+   ['死亡風險',['落敗、棄行或逾時：帶入的裝備、藥品與本趟所得全部掉落，落敗時氣血剩三成。','附近的修士會撿走你的遺物，之後可到黑風坊查看寄售。','留在洞府的東西會歸還。']],
+   ['獎勵',['裝備、靈石、星髓、屍身與修士的儲物袋。','活著下山另得修為，勝場越多越高。']]
   ]}},
  hunt:{name:'斬妖歷練',back:()=>openPage(7),
   brief(){return ['一對一獵妖：勝了得修為與妖獸屍身，敗了不掉東西。','狩獵打尋常妖獸，妖王更強，但有內丹與稱號。','紅圈落下前要閃開。']},
@@ -26496,13 +26538,13 @@ const GUIDE69={
    ['階段',['養神技藝共 '+m.art+' 重。到了根基上限，續養仍會精進技藝，上限跟著升高。','神識心法靠正式鬥法取勝領悟，見功法構築。']],
    ['撤離',['隨時可以收功，沒有損失。']],
    ['死亡風險',['養神不會死。主修與輔修五行相剋時，入定偶爾會走火入魔，損一成氣血。']],
-   ['獎勵',['神識越高，窺探越不易被察覺，鑑定法寶越快；根基還能撐起更重的丹方。','以前買的凝神訣每重算 '+m.per+' 點根基，永久保留，超過上限也不扣。轉世後根基還在。']]
+   ['獎勵',['神識越高，窺探越不易被察覺，鑑定裝備越快；根基還能撐起更重的丹方。','以前買的凝神訣每重算 '+m.per+' 點根基，永久保留，超過上限也不扣。轉世後根基還在。']]
   ]}},
  ferry:{name:'雲津渡',back:()=>openPage(8),
   body(){const d=DUEL83;return [
    ['目的',['結識往來修士：攀談、切磋、換藥，或是奪寶。']],
    ['進場條件',['不限境界。渡口同時有四位過客，修為在你上下。點「等下一班渡船」會換人。']],
-   ['規則',['攀談、贈丹結交會漲交情。初次切磋也漲一點。','神識探查可看見對方的法寶與儲物袋，按鈕上寫著被察覺的機率；交情與神識越高越安全。','被察覺後對方會戒備，不肯切磋，善惡也會降。贈兩枚回春丹可賠禮。','切磋點到為止，生死鬥法不死不休，兩者不同。']],
+   ['規則',['攀談、贈丹結交會漲交情。初次切磋也漲一點。','神識探查可看見對方的裝備與儲物袋，按鈕上寫著被察覺的機率；交情與神識越高越安全。','被察覺後對方會戒備，不肯切磋，善惡也會降。贈兩枚回春丹可賠禮。','切磋點到為止，生死鬥法不死不休，兩者不同。']],
    ['階段',['沒有時限，也沒有分期。']],
    ['撤離',['切磋暫停後可收手。生死鬥法也能暫停離開，不掉東西，對方仍在渡口。']],
    ['死亡風險',['切磋：雙方氣血、靈力、物品照舊。','生死鬥法落敗：散失 '+pct69(1/d.cut)+' 靈石（最多 '+d.max+' 塊），氣血剩三成。','殺人會降善惡：一般 −'+d.karma+'，對陰狠的'+folk[3]+'只 −'+d.evil+'。隕落的修士此世不再出現。']],
@@ -27848,5 +27890,5 @@ hud()
 if(saveWarning)toast(saveWarning)
 if(new URLSearchParams(location.search).get('scene')==='ink'&&!run&&!home.inside&&!panel.open&&!s.restore)moonTrial31()
 if(new URLSearchParams(location.search).get('scene')==='bamboo'&&!run&&!home.inside&&!panel.open&&!s.restore)bambooTrial27()
-ready84=true;$('boot84').remove()
+$('boot84').remove();settle84()
 </script></html>
