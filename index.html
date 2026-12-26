@@ -21540,16 +21540,17 @@ function cultThink26(f,dt,near){
   if(sees&&!saw26(f)&&W26.foes.some(g=>g.kind==='boss'&&g.engaged&&!g.dead))c.witness=G.time
   if(saw26(f)){
    if(sees&&(p.h<p.max*.45||W26.bossAt&&G.time-W26.bossAt<30&&W26.lastTake?.t>=W26.bossAt))return backstab26(f)
-   if(hunt65(f,d,dt,near,'潛伏',CULT26.lurk))return
+   if(c.witness>=(c.off94||0)&&trail94(f,dt)&&hunt65(f,d,dt,near,'潛伏',CULT26.lurk))return
   }
  }
  if(c.state==='tail'){
-  if(G.time>c.tailUntil||!hunt65(f,d,dt,near,'尾隨',200))c.state='roam'
+  if(G.time>c.tailUntil||!trail94(f,dt)||!hunt65(f,d,dt,near,'尾隨',200))c.state='roam'
   else return
  }
  if(c.chase65&&(c.chase65=hunt65(f,d,dt,near,'追丟')))return
  if(c.state==='brawl')return cultBrawl26(f,dt,near)
  if(c.prey&&preyStep26(f,dt,near))return
+ if(c.state!=='leave'&&c.state!=='gather')scout94(f)
  if(c.state!=='leave'&&c.state!=='gather'&&lookStep65(f,dt,near))return
  if(G.time<c.restUntil)return // 採完打坐調息一會兒
  if(c.state!=='leave'&&(G.time>c.leaveAt||!f.rover47&&c.bag.length>=CULT26.cap[f.habit]))c.state='leave'
@@ -21770,6 +21771,30 @@ function hunt65(f,d,dt,near,why,keep=0){
  if(G.time>c.seek65){c.last65=c.witness=null;c.seek65=0;c.state==='tail'&&(c.state='roam');why65(f,'找不到人，放棄');return false}
  roam65(f,L,dt,near);return true
 }
+// 仇敵先打探再來（on 改 false 就回到一入境直奔入口）：入境後照常行動 wait 秒，才去人人都知道的入口一帶查看一回；那是要去查看的地方，不是看見你的地方
+const SCOUT94={on:true,wait:[60,90],until:60}
+function hunter94(f){
+ const c=f.c,[a,b]=SCOUT94.wait;c.grudge=c.hunt94=true
+ if(SCOUT94.on)c.scout94=G.time+a+Math.random()*(b-a);else c.last65={...WILD26.start,t:G.time}
+}
+function scout94(f){
+ const c=f.c;if(!c.scout94||G.time<c.scout94||c.look65)return
+ c.scout94=0;if(!c.last65)c.look65={x:WILD26.start.x,y:WILD26.start.y,why:'到入口打探',until:G.time+SCOUT94.until}
+}
+// 陰狠跟著你的期限（on 改 false 就沒有期限）：累計跟 max 秒沒等到機會就放棄，rest 秒內不再跟，之後要重新看見你得寶才算。中斷不到 rest 秒的算同一次。回 false＝現在不可以跟
+const TRAIL94={on:true,max:60,rest:120}
+function trail94(f,dt){
+ const c=f.c,T=TRAIL94;if(!T.on||f.habit!=='陰狠'||c.grudge)return true
+ if(G.time<(c.off94||0))return false
+ let q=c.trail94;if(!q||G.time-q.at>=T.rest)q=c.trail94={t:0,told:false}
+ q.at=G.time
+ if((q.t+=dt)>T.max){
+  c.off94=G.time+T.rest;c.trail94=c.witness=c.last65=c.look65=null;c.seek65=0;c.chase65=false
+  why65(f,'跟太久沒機會，放棄');return false
+ }
+ if(!q.told&&senseOf26(f.body)&&!(G.notice26?.until>G.time)){q.told=true;battleNotice('身後似有人尾隨……')} // 感覺得到才提示，一次，不蓋掉正在顯示的話；不說是誰、在哪
+ return true
+}
 function roam65(f,at,dt,near){ // 在一個點附近來回找
  const c=f.c,b=f.body,w=c.poke65,R=SENSE65.wander
  if(!w||w.at!==at||Math.hypot(w.x-b.x,w.y-b.y)<50||G.time>w.t)c.poke65={at,x:at.x+(Math.random()-.5)*2*R,y:at.y+(Math.random()-.5)*2*R,t:G.time+4}
@@ -21778,7 +21803,7 @@ function roam65(f,at,dt,near){ // 在一個點附近來回找
 // 聽見動靜：照性情決定去看、先觀望、還是避開
 function hear65(f,x,y,loud,why){
  const c=f.c,b=f.body,C=SENSE65
- if(f.dead||f.engaged||f.ally||f.meet35&&!f.meet35.done||c.stabAt||c.ambush||['leave','trib','meet','beg','brawl'].includes(c.state)||G.time<(c.deaf65||0)||G.time<c.peace)return
+ if(f.dead||f.engaged||f.ally||f.meet35&&!f.meet35.done||c.stabAt||c.ambush||['leave','trib','meet','beg','brawl'].includes(c.state)||G.time<(c.deaf65||0)||G.time<(c.off94||0)||G.time<c.peace)return
  const d=Math.hypot(b.x-x,b.y-y);if(d>loud||d>loud*C.wall2&&!clear65(b,{x,y}))return
  c.deaf65=G.time+C.deaf
  const bold=f.habit==='貪婪'||f.habit==='陰狠',flee=C.shy.includes(f.habit)||loud>=C.awe&&f.lv<0&&!bold&&!c.grudge
@@ -23489,13 +23514,13 @@ function repay43(f){
 }
 // 入境：仇敵主動尋仇；睚眥必報的還記著舊仇
 function folkArrive43(f){
- const o=s.folk43[f.name];f.owe43=!!o?.owe
+ const o=s.folk43[f.name],full=wildRun26().foes.filter(g=>g.c?.hunt94&&!g.dead).length>=FOE43.hunt;f.owe43=!!o?.owe // 兩種舊仇合計最多 hunt 名會來找你，多的撞見才動手
  if(foeRec43(o)){
   f.foe43=true;f.owe43=false
-  if(!f.rover47&&wildRun26().foes.filter(g=>g.foe43&&g.c.grudge&&!g.dead).length<FOE43.hunt){f.c.grudge=true;f.c.last65={...WILD26.start,t:G.time};battleNotice('仇敵 '+f.name+' 也進了秘境，正循跡而來……')}
+  if(!f.rover47&&!full){hunter94(f);battleNotice('仇敵 '+f.name+' 也進了秘境，'+(SCOUT94.on?'正四處打探你的下落……':'正循跡而來……'))}
   return
  }
- if(f.habit==='記仇'&&s.folk43[f.name]?.debt&&!f.c.grudge){f.c.grudge=true;f.c.last65={...WILD26.start,t:G.time};battleNotice(f.name+' 記著舊恨，也進了秘境……')}
+ if(f.habit==='記仇'&&o?.debt&&!f.c.grudge){if(full)f.foe43=true;else hunter94(f);battleNotice(f.name+' 記著舊恨，也進了秘境……')}
 }
 // ── 識人錄 ──
 // s.folk43[姓名]＝{lv 境界, art/state 上回所見, sense 感應, habit/trait/quirk 上回性情（未揭露的不顯示）, tags 已看出的, rel −100～100, debt 你欠他一筆, log 往事, ally, foe, dead}
@@ -24652,7 +24677,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1226 · 7ade9f0' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1226 · 3f9bcec' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
