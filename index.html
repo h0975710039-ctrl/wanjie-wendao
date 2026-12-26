@@ -943,9 +943,9 @@ html,body{overflow:hidden;overscroll-behavior:none;height:100%;width:100%;-webki
 #shell #panel.scene31 .caseTabs{display:flex;gap:5px;flex-wrap:wrap}
 #shell #panel.scene31 .caseTabs button{flex:auto;min-width:0;font-size:20px;white-space:nowrap;padding:6px 10px}
 #shell #panel.scene32{width:840px;padding:17px 38px}
-.touchRow{display:grid;grid-template-columns:175px 1fr;align-items:center;min-height:60px}
-#shell #panel .touchRow .controlOptions{display:flex;gap:6px;margin:3px 0}
-.touchRow button{flex:1}
+.touchRow{display:grid;grid-template-columns:175px minmax(0,1fr);align-items:center;min-height:60px}
+#shell #panel .touchRow .controlOptions{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0}
+.touchRow button{flex:1 0 auto}
 .arc86{display:flex;align-items:center;gap:10px;margin:3px 0}
 .arc86 canvas{width:220px;height:150px;background:#0f1716}
 #shell #panel .touchRow .chosen{background:#236157;color:#ffe7ac;border-color:#dbbf80}
@@ -1145,7 +1145,8 @@ html #shell #field button#lockBtn66.hot{background:#8c2a22f0;border-color:#ffd9b
 
 #shell #field,#shell #field *,#shell #walkPad,#shell #walkPad *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 #shell #strong{-webkit-appearance:none;appearance:none;cursor:pointer}
-#shell.inCourt :is(#routes,#labels,#hardOpen,#riftOpen,#school,#task,#errand,#offlineGfx,#guide,#profile,#fund){display:none!important}
+#shell.inCourt :is(#routes,#labels,#hardOpen,#riftOpen,#school,#task,#errand,#offlineGfx,#guide,#fund){display:none!important}
+#shell.inCourt #profile .grow{pointer-events:none}
 #shell #courtMenu:not([hidden]){position:absolute;right:28px;bottom:30px;display:grid;grid-template-columns:repeat(2,1fr);gap:9px;z-index:4}
 #shell #courtMenu button{color:#ffeabc;font-size:22px;height:67px;min-width:132px;background:linear-gradient(130deg,#224646f7,#0e2423f7);border:3px double #bf9c61}
 #shell #courtMenu button:last-child{background:#803e28ed}
@@ -1299,7 +1300,7 @@ img.hud26.ch0{filter:hue-rotate(250deg) saturate(1.3)}img.hud26.ch2{filter:hue-r
 #qk26 #pack26{border-right:1px solid #b8974f33;padding-right:16px}#qk26.solo26 #pack26{border:0;padding:0}
 #qk26 .hd26{display:flex;align-items:center;gap:8px;writing-mode:horizontal-tb;white-space:nowrap;border-bottom:1px solid #b8974f44;padding-bottom:8px;margin-bottom:6px}
 #qk26 .title26{font:400 24px/1 Brush26,serif;color:#ffe3a0;letter-spacing:3px}
-#qk26 .who26{font-size:15px;color:#f3e2b8;overflow:hidden;text-overflow:ellipsis}#qk26 .who26 small{margin-left:6px;font-size:12px;color:#a89070}
+#qk26 .who26{flex:1;font-size:15px;color:#f3e2b8;overflow:hidden;text-overflow:ellipsis}#qk26 .who26 small{margin-left:6px;font-size:12px;color:#a89070}
 #qk26 .hd26 .btn26.gold26{margin-left:auto;padding:11px 18px;font-size:18px;letter-spacing:1px}
 #qk26 .next80{float:right;border:1px solid #b8974f;border-radius:4px;color:#ffe3a0;margin:0 0 4px 8px;padding:9px 14px;font-size:17px}#qk26 .spd26{margin:0 0 4px;font-size:13px;color:#9fe8ff}#qk26 .spd26 small{margin-left:8px;color:#8f8670}#qk26 .red26{color:#ff8a6a}
 /* 人形搜身圖：剪影黑底用 screen 去掉；有東西的部位亮節點，金線拉到「搜身」 */
@@ -1327,7 +1328,7 @@ img.hud26.ch0{filter:hue-rotate(250deg) saturate(1.3)}img.hud26.ch2{filter:hue-r
 @keyframes scan26{from{background-position:100% 100%}to{background-position:0 0;opacity:0}}
 #qk26 .cap26{font-size:15px;color:#cdbd96}#qk26 .cap26.full26{color:#ff8a6a;font-weight:700}
 #qk26 .purse26{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:14px;color:#e8d4a0}#qk26 .purse26 img{width:28px;height:28px}
-#qk26 .close26{flex:none;width:max(46px,calc(30px*var(--u,1)));height:max(46px,calc(30px*var(--u,1)));font-size:22px;touch-action:none;display:grid;place-items:center;border:1px solid #b8974f88;border-radius:50%;cursor:pointer;color:#e8d4a0}
+#qk26 .close26{flex:none;align-self:flex-start;width:max(46px,calc(30px*var(--u,1)));height:max(46px,calc(30px*var(--u,1)));font-size:22px;touch-action:none;display:grid;place-items:center;border:1px solid #b8974f88;border-radius:50%;cursor:pointer;color:#e8d4a0}
 #qk26 .grid26,#qk26 .mine26{grid-template-columns:repeat(4,1fr)!important;gap:6px}
 #qk26 .cell26{height:84px;border-radius:8px;background:rgba(20,24,28,.85);border:1px solid #b9b4a855;font-size:12px;color:#e6d6ae}
 #qk26 .cell26>:first-child{max-width:42px;max-height:42px}
@@ -6237,9 +6238,9 @@ function end(win){
    W.cores=(W.cores||0)+cores;s.king33=(s.king33||0)+1;h+='<p>妖王內丹 · 妖丹 +'+cores+'　王級妖丹 +1</p>'
    if(first){s.kings26.push(f.id);h+='<p><b>首次斬殺　獲得稱號「'+foes[f.id]+'剋星」</b></p>'}
   }
-  if(f.type===3){L.ruin++;s.gem+=12;s.elixir++;L.event=pick(3)+1
+  if(f.type===3){L.ruin++;h+='<h3>秘境石龕 · '+name+'守護之物</h3>';s.gem+=12;s.elixir++;L.event=pick(3)+1
    let x=makeRelic(f.l,2);if(s.bag.length<30){s.bag.unshift(x);h+=row(icon(x.t),'秘境遺寶 · '+itemName(x),stat(x))}else{s.gem+=stones26(sell(x));h+='<p>裝備格已滿，秘境遺寶已換靈石。</p>'}
-   h+='<p>秘境靈石 +12　聚靈丹 +1</p>'
+   h+='<p>秘境靈石 +12　聚靈丹 +1</p><small>這些原本就藏在石龕裡，不是從妖獸身上取得。屍身只有妖丹、靈草與妖獸材料。</small><h3>妖獸屍身</h3>'
   }
   s.remains=body80({name,num:f.type===1?0:f.type?2:1,price:floor((40+f.l*5)*(L.path===2?1.3:1)),herb:2+pick(3)},f.type===1?3:f.type?1:0) // 妖王的內丹上面已經給了，屍身不再放一份
   h+=row(icon(6),name+'屍身','可取'+(s.remains.num?'妖丹、':'')+'靈草與妖獸材料，或換取靈石。')+btn('搜刮 · 收取屍身','collectCorpse()',wide)+btn('留下屍身，再戰一次','start('+f.id+','+f.type+')','btn wide')
@@ -6270,7 +6271,7 @@ function special(i){
  h+=L.kids.map((v,j)=>row(svg(3),pupil[j]+' · '+v+' 階','傳功需 '+v*2+' 靈石，獲得靈石 '+v+'、靈草 2。',btn('傳功','teach('+j+')',prime))).join('')
  if(L.kids.length<3)h+=btn('收徒 · 5 靈石','pupilAdd()',wide)
  }else if(i===19){
- h=btn('沉星谷 · 搜打撤','riftGate()',wide)+row(art(1),'上古秘境 · 已破 '+L.ruin+' 次','越階挑戰隨機守護獸，勝利得法寶以上的器物、靈石和聚靈丹。',btn('踏入','start(pick(9),3)',prime))
+ h=btn('沉星谷 · 搜打撤','riftGate()',wide)+row(art(1),'上古秘境 · 已破 '+L.ruin+' 次','越階挑戰隨機守護獸，勝利可取牠守護的石龕：法寶以上的器物、靈石和聚靈丹。',btn('踏入','start(pick(9),3)',prime))
  if(L.event)h+='<h3>奇遇 · '+['','迷途藥童','古井殘魂','受傷的靈鹿'][L.event]+'</h3><p>'+['','山中藥童迷了路，懷中緊抱著一只藥簍。','井底傳來歎息聲，一柄鏽劍鎮住了劍靈。','一頭雪白的靈鹿倒在泉水旁，身上沾滿荊棘。'][L.event]+'</p>'+btn(['','護送下山 · 聚靈丹 +1','化解怨氣 · 靈石 +8','療傷放生 · 靈草 +8'][L.event]+'　善惡 +5','eventChoice(1)',wide)+btn('奪其機緣 · 靈石 +9　善惡 −5','eventChoice(0)','btn wide')
  else h+='<p>每場勝利有機會遇見奇遇，秘境勝利必定觸發。</p>'
  h+=go('前往拍賣場',21,'btn wide')
@@ -24637,7 +24638,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1225 · 8d0e38f' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1226 · 126fa78' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
