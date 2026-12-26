@@ -16305,7 +16305,8 @@ const CUT80={time:{牙:1,爪:1,角:1,刺:1,晶:1,皮:2,鱗:2,羽:2,筋:2,毒:2,�
 const CARRY84={on:true,beasts:['蒼牙狼','赤尾靈蜂'],time:2.5,slots:3,max:2}
 const craft83=()=>{const c=s.craft83;return {xp:Math.max(0,+c?.xp||0),seen:c?.seen||{}}} // 舊存檔沒有這一欄：當作 0
 const craftLv83=(xp=craft83().xp)=>Math.min(CUT80.top,floor(Math.sqrt(xp/10)))
-const cutTime83=v=>(v.k==='body'?CARRY84.time:CUT80.time[MAT80[v.k]?.ch]??CUT80.other)*Math.max(CUT80.floor,1-CUT80.gain*craftLv83())
+const cutBase83=v=>v.k==='body'?CARRY84.time:CUT80.time[MAT80[v.k]?.ch]??CUT80.other // 沒有技藝的秒數；修士照這個
+const cutTime83=v=>cutBase83(v)*Math.max(CUT80.floor,1-CUT80.gain*craftLv83())
 const knowQ83=()=>canScan26()||craftLv83()>=CUT80.see // 認得出品質：築基神識，或採集技藝二重
 // 從屍身上真的取下一疊才算熟練：同一種妖獸越取越少，沒取過的多給。取下的東西不再是屍身的，丟下再撿、分批都不會重算
 function learnCut83(o,v){
@@ -21555,7 +21556,7 @@ function cultThink26(f,dt,near){
  if(c.state!=='leave'&&c.state!=='gather')scout94(f)
  if(c.state!=='leave'&&c.state!=='gather'&&lookStep65(f,dt,near))return
  if(G.time<c.restUntil)return // 採完打坐調息一會兒
- if(c.state!=='leave'&&(G.time>c.leaveAt||!f.rover47&&c.bag.length>=CULT26.cap[f.habit]))c.state='leave'
+ if(c.state!=='leave'&&(G.time>c.leaveAt||!f.rover47&&c.state!=='gather'&&c.bag.length>=CULT26.cap[f.habit]))c.state='leave'
  if(c.state==='leave'){
   const out=cultExit26(f)
   if(Math.hypot(out.x-b.x,out.y-b.y)<60){f.dead=f.gone=true;cultLeft26(f,out);return}
@@ -21564,9 +21565,12 @@ function cultThink26(f,dt,near){
  if(c.state==='gather'){
   const o=c.goal
   if(o.got){c.state='roam';c.goal=null;return}
-  if((c.t+=dt)<(o.time||CULT26.gather))return
-  if(o.items)npcLoot80(f,o);else{o.got=true;herbTake71(f,o)}c.state='roam';c.goal=null;c.restUntil=G.time+CULT26.rest[0]+Math.random()*(CULT26.rest[1]-CULT26.rest[0])
-  if(senseOf26(o)===2)battleNotice(f.name+' 取走了 '+(o.name||itemTitles[o.k]))
+  c.t+=dt
+  if(o.beast26){if(npcCut83(f,o))return}
+  else if(c.t<(o.time||CULT26.gather))return
+  else if(o.items)npcLoot80(f,o);else{o.got=true;herbTake71(f,o)}
+  c.state='roam';c.goal=null;c.restUntil=G.time+CULT26.rest[0]+Math.random()*(CULT26.rest[1]-CULT26.rest[0])
+  if((!o.beast26||o.by80===f.name)&&senseOf26(o)===2)battleNotice(f.name+' 取走了 '+(o.name||itemTitles[o.k]))
   return
  }
  if(!c.goal||c.goal.got||c.goal.claim!==f)c.goal=cultGoal26(f,near)
@@ -21576,7 +21580,7 @@ function cultThink26(f,dt,near){
   if(!c.wander||Math.hypot(c.wander.x-b.x,c.wander.y-b.y)<60)c.wander={x:limit(b.x+(Math.random()-.5)*1800,640-w+150,640+w-150),y:limit(b.y+(Math.random()-.5)*1800,567-h+150,567+h-150)}
   why65(f,'閒逛');return cultWalk26(f,c.wander.x,c.wander.y,dt,near)
  }
- if(Math.hypot(o.x-b.x,o.y-b.y)<40){c.state='gather';c.t=0;return}
+ if(Math.hypot(o.x-b.x,o.y-b.y)<40){c.state='gather';c.t=0;c.cut83=null;return}
  why65(f,o.corpse?'發現屍體':isHerb71(o)?'採藥':'尋寶路線');cultWalk26(f,o.x,o.y,dt,near)
 }
 const saw26=f=>f.c.witness!=null&&G.time-f.c.witness<CULT26.memory
@@ -22332,7 +22336,22 @@ function lootLeft80(o){
 const lotOf26=o=>o.item26||{k:o.k,n:o.n,name:o.name,jade:o.jade,elixir:o.elixir,relic:o.relic,uniq:o.uniq} // 地上單件：玩家丟下的帶著原物
 // 這一處還摸不摸得出東西；禁制格還在不在原處
 const digOk82=(d,o)=>!o.got&&(d.cut?d.cut.k==='body'?o.body.length===d.len:o.body.includes(d.cut):d.v?bags26(o).some(b=>b.items.includes(d.v)):d.part===2&&!o.beast26&&!o.waist26||o.body.some(x=>!x.seen&&part26(x)===d.part))
-// 修士搜走一具屍身或地上的袋子：粗料看不上，留在原處
+// 修士取妖獸材料：和玩家同一張秒數表，一次一疊、值錢的先，取下一疊才歸他；走開、暈眩就停手。粗料看不上，留在原處。還在忙回傳 true
+function npcCut83(f,o){
+ const c=f.c,b=f.body
+ if(b.stun>0){c.t=0;return true}
+ if(Math.hypot(o.x-b.x,o.y-b.y)>40+CUT80.step){c.state='roam';return true} // 走過來時站在 40 以內；被引開就得走回來重取手上這疊
+ for(;;){
+  const v=cutList83(o,true).find(v=>!coarse80(v))
+  if(c.cut83&&c.cut83!==v)c.t=0 // 手上這疊被別人先取走
+  c.cut83=v;if(!v)return false
+  if(c.t<cutBase83(v))return true
+  c.t-=cutBase83(v);c.cut83=null
+  lootOut80(o.body,x=>x!==v);MAT80[v.k]?npcMats80(c,[v]):c.bag.push(v)
+  o.by80=f.name;lootLeft80(o)
+ }
+}
+// 修士搜走一具人的屍身或地上的袋子
 function npcLoot80(f,o){
  const c=f.c,body=lootOut80(o.body||[],coarse80)
  npcMats80(c,body.filter(v=>MAT80[v.k]));c.bag.push(...body.filter(v=>!MAT80[v.k]),...bags26(o).flatMap(b=>lootOut80(b.items)))
@@ -24679,7 +24698,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1226 · 469cef3' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1226 · 0f32d15' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
