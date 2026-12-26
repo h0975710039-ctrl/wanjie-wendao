@@ -4462,8 +4462,9 @@ function asOwner66(g,i,by,fn){
  const now=g.p[i];if(!by||by===now)return fn()
  g.p[i]=by;try{return fn()}finally{g.p[i]=now}
 }
+let stepped66=null // 這一步 update 已經替誰走過計時：之後才換主目標時，換下的人不重走、換上的人補走
 function update(g,dt){
- g.time+=dt
+ g.time+=dt;stepped66=g.p[1]
  g.fx=g.fx.filter(f=>(f.left-=dt)>0)
  if(g.flying)zoneTick(g)
  g.p.forEach((p,i)=>bodyTick66(g,p,i,dt))
@@ -14627,6 +14628,7 @@ const battleScale=.014,atX=x=>(x-640)*battleScale,atZ=y=>(y-560)*battleScale
 let foePool=new Map(),battleLast=[],battleKey
 function beast(kind,tone){ // tone＝[毛色, 眼色]：換色變體，眼睛放大
  if(kind===99)return post64()
+ if(kind===11)return jiaoForm96()
  if(kind>4||kind===0&&!tone)return beastForm51(kind)
  const root=group(ring3),body=group(root,0,.84,0),head=group(body,0,.31,.74),feet=[],tail=[],wings=[]
  let fur=['#26314a','#28966f','#c73322','#eee8d6','#3b85ad'][kind],glint=['#60fff2','#d9ff76','#ffc12e','#76dcff','#59ffff'][kind]
@@ -14733,7 +14735,7 @@ function battleSetup(){
  if(lens.view?.enabled)lens.clearViewOffset()
  for(const model of foePool.values()){model.root.visible=false;if(model.mount)model.mount.trail.m.visible=false}
  if(G.circle&&!foePool.has(5)){const second=human(ring3,5,'sect_disciple');shadow(second.root);foePool.set(5,second)}
- let type=fight.npc?fight.npc.j:fight.net?3:fight.type===4?5:10+(G.p[1].look51??beasts[fight.id])
+ let type=fight.npc?fight.npc.j:fight.net?3:fight.type===4?5:10+jiaoLook96(G.p[1].look51??beasts[fight.id],fight.name)
  if(!foePool.has(type)){
   let model=type>=10?beast(type-10):human(ring3,type,'sect_disciple',fight.npc?folkBody73(type):0)
   if(type<10)shadow(model.root)
@@ -14863,7 +14865,7 @@ function combatDecoration(p,i){
 
  if(p.arts&&!fight.net){plate28(p,i);stamArc71(p,i);if(i===netIndex){chargeArc74(p);seals75(p)}}
  else if(enemy&&!p.hidden&&!p.concealed){
-  let top=project(p.x,p.y,171+(p.lift||0))
+  let top=project(p.x,p.y,(rival.tall||171)+(p.lift||0))
   if(!inkHead26(c,top.x-65,top.y,130,8,p,red,G.time)){box(top.x-65,top.y,130,7,ink);box(top.x-65,top.y,130*p.h/p.max,6,red)}
  }
 }
@@ -16509,7 +16511,7 @@ function valleyModel(n,i){
  let avatar,seal
  const art=group(root) // 積木造型放這裡，模型到了整組換下
  if(enemy==='rogue'){avatar=human(root,n.agent??3,'enemy_cultivator',folkBody73(n.agent));equipShape(avatar,n.style||0);avatar.blade.visible=true;shadow(avatar.root)}
- else if(enemy){avatar=beast(enemy==='king'?4:enemy==='bird'?2:enemy==='tiger'?10:0);root.add(avatar.root);if(enemy==='king')avatar.root.scale.setScalar(1.52)}
+ else if(enemy){avatar=beast(enemy==='king'?11:enemy==='bird'?2:enemy==='tiger'?10:0);root.add(avatar.root);if(enemy==='king')avatar.root.scale.setScalar(1.52)}
  if(kind==='gate'){
   band.scale.setScalar(2)
   seal=group(art,0,.09,0)
@@ -20314,11 +20316,11 @@ function wildStep26(dt){
  }
  // 每隻交手中的妖獸輪流站上 G.p[1] 跑一次 AI
  const main=G.p[1],keep=[fight.name,fight.l],pace=crowdTurns66(W26.foes)
- owned66(main) // 主目標這一步在 update 裡放出的飛劍
+ owned66(stepped66||main) // update 裡放出的飛劍算當時站在 1 號位的人
  for(const f of W26.foes){
   const b=f.body;if(!b||f.dead)continue
   G.p[1]=b
-  if(b===main)wardTick66(b,dt,G.time);else aloneTick66(G,dt) // 沒被鎖定、走遠、結盟的人，計時也照世界時間走
+  if(b===stepped66)wardTick66(b,dt,G.time);else aloneTick66(G,dt) // 沒被鎖定、走遠、結盟的人，計時也照世界時間走
   if(!f.engaged||!b.h){owned66(b);continue}
   if(f.kind!=='cult'&&!f.ai.zone)f.ai.timer+=dt*(1-pace)
   fight.name=f.name;fight.l=s.lv+(f.lv||0) // 妖王登場字幕等讀的是出手這隻
@@ -20474,7 +20476,7 @@ function showWild26(){
 // 秘境修士 12 人各用一個色相分明的衣色（黑紅、紫、紅、藏青、薄荷、白、黃、粉、天藍、綠、橙、褐）
 const cultCoat26=[3,4,6,8,1,5,10,11,12,13,14,2]
 function modelFor26(i){
- if(!wildModels26[i]){const f=wildRun26().foes[i],m=f.kind==='cult'?human(ring3,cultCoat26[f.look%12],'enemy_cultivator',wildBody73(f)):beast(f.look);if(f.kind==='cult')shadow(m.root);if(f.kind==='boss')m.root.scale.setScalar(1.45);else if(f.kind==='elite')m.root.scale.setScalar(f.look===8?1.4:1.15);wildModels26[i]={model:m,last:null}}
+ if(!wildModels26[i]){const f=wildRun26().foes[i],m=f.kind==='cult'?human(ring3,cultCoat26[f.look%12],'enemy_cultivator',wildBody73(f)):beast(jiaoLook96(f.look,f.name));if(f.kind==='cult')shadow(m.root);if(f.kind==='boss')m.root.scale.setScalar(1.45);else if(f.kind==='elite')m.root.scale.setScalar(f.look===8?1.4:1.15);wildModels26[i]={model:m,last:null}}
  return wildModels26[i].model
 }
 function hideWild26(){
@@ -20579,10 +20581,10 @@ function edgeMark74(b,hot){
 // 圍攻者的血條：和主目標、和彼此疊到時一條條往上排。名單順序固定，走動時不會互換
 function bars79(W){
  const out=new Map,me=project(G.p[0].x,G.p[0].y,198+(G.p[0].lift||0)),used=[[me.x,me.y-26,47,44]],m=W.foes[W.active] // 自己頭上的血條與狀態字也讓開
- if(m&&!m.dead&&m.engaged){const b=bodyOf26(m),v=project(b.x,b.y,b.arts?198:171);if(v.z>=48)used.push(b.arts?[v.x,v.y-46,85,61]:[v.x,v.y,65,5])}
+ if(m&&!m.dead&&m.engaged){const b=bodyOf26(m),v=project(b.x,b.y,b.arts?198:wildModels26[W.active]?.model.tall||171);if(v.z>=48)used.push(b.arts?[v.x,v.y-46,85,61]:[v.x,v.y,65,5])}
  W.foes.forEach((f,i)=>{
   if(f.dead||!f.engaged||i===W.active)return
-  const v=project(f.body.x,f.body.y,150);if(v.z<48)return
+  const v=project(f.body.x,f.body.y,wildModels26[i]?.model.tall||150);if(v.z<48)return
   for(let n=0,o;n<20&&(o=used.find(o=>Math.abs(o[0]-v.x)<o[2]+36&&v.y<o[1]+o[3]+6&&v.y>o[1]-11));n++)v.y=o[1]-12
   used.push([v.x,v.y,34,5]);out.set(f,v)
  })
@@ -24698,7 +24700,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1226 · 0f32d15' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1226 · cdcea2a' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -25352,7 +25354,7 @@ function beastHit51(g,q,a,dmg,strong,proof){
 // ── 弱點戰法（第四十五節 八，甲案）：讀招走位只多削架勢，傷害不加倍。先試兩種，on 改 false 就整個關掉 ──
 // side 離牠正面多遠算側背（弧度）；open 撲空後露側幾秒（沒寫＝平時就在）、turn 這段時間每秒轉回多少；flow 多削的架勢（滿是 60）。同一隻隔 gap 秒才有下一次；妖王不列
 const WEAK89={on:true,gap:4,see:300,beasts:{
- 狼:{side:.8,open:.9,turn:1,flow:30,tip:'撲空會露側，從旁反擊可破勢'},
+ 狼:{side:.8,open:.9,turn:.5,flow:30,tip:'撲空會露側，側背命中才破勢'},
  甲:{side:1.2,flow:30}}}
 const weakOf89=q=>WEAK89.on&&q.kind!=='boss'&&WEAK89.beasts[q.sort51||q.breed89]||null
 // 現在打得到破綻嗎：撲空型要在露側那段時間裡
@@ -25458,6 +25460,65 @@ function beastForm51(look){
   body.rotation.z=fall*1.5
   spin.rotation.x=p.roll51>on?t*26:0
   pose.value.set(t*10,fall?0:Math.min(1,pace*2.5)*(F.leg||0)*.55,hover&&!fall?.55*sn(t*52):0,p.guard51>on?.45:ready-leap*.8)
+ }}
+}
+// ── 青鱗妖蛟：24 節脊椎（tools/rig_dragon.py 綁好的 azure_dragon_rig.glb），沿曲線擺姿勢；只改外觀，招式與判定沿用妖王那一套 ──
+// 只有叫這個名字的才換上；青冥龍、九霄雷蛟是別的龍，仍用原造型。外觀編號 11 不寫進存檔，舊版讀得回來
+const jiaoLook96=(look,name)=>look===4&&/青鱗妖蛟/.test(name||'')?11:look
+// high 全長站直多高（公尺，妖王另外放大 1.45）；swim 游動時身體彎多大；lag 尾巴跟轉向的快慢（頭、尾，每秒）
+const JIAO96={key:'azure_dragon_rig',high:2.8,yaw:.633,swim:.85,lag:[14,2.4],lit:[2.7,2.9,2.7]}
+function jiaoForm96(){
+ const F=JIAO96,root=group(ring3),body=group(root,0,0,0),q1=new T.Quaternion(),q2=new T.Quaternion(),e1=new T.Euler(0,0,0,'YXZ'),v1=new V(),v2=new V(),v3=new V(),vy=new V(),vz=new V(),m1=new T.Matrix4(),up=new V(0,1,0)
+ let old=null,spine=null,last=0,face=null,swim=0,sag=0,coil=0
+ shadow(root,.95)
+ art26.building(body,F.key,F.high*.571,model=>{
+  const turn=new T.Quaternion().setFromAxisAngle(up,F.yaw),bones=[]
+  model.traverse(o=>{
+   if(o.isBone)bones.push(o)
+   if(!o.isSkinnedMesh)return
+   const m=o.material=o.material.clone();m.color.setRGB(...F.lit);o.castShadow=true;o.frustumCulled=false // 身體會伸直，靜止姿勢的範圍不能拿來判斷出不出鏡
+  })
+  spine=bones.sort((a,b)=>a.name<b.name?-1:1).map(o=>({o,at:o.position.clone().applyQuaternion(turn),q:o.quaternion.clone().premultiply(turn),lag:0}))
+  spine.forEach((b,i)=>{const n=spine[i+1];if(n){b.step=n.at.clone().sub(b.at);b.len=b.step.length();b.step.applyQuaternion(b.q.clone().invert())}}) // 到下一節的位移，記在自己的座標裡
+  pose96(0,0,0,0,0,0)
+ }).then(()=>{if(spine)return;old=beast(4);root.add(old.root)}) // 模型讀不到（離線單檔）才用程式造型
+ // 混兩個姿勢：分別混「朝頭的方向」和「背脊的方向」。直接混旋轉的話，盤踞與游動差將近半圈，尾巴會先掃到前面再甩回後面
+ const toward=(q,k)=>{
+  const z=vz.set(0,0,1).applyQuaternion(q1).lerp(v3.set(0,0,1).applyQuaternion(q),k).normalize(),y=vy.set(0,1,0).applyQuaternion(q1).lerp(v3.set(0,1,0).applyQuaternion(q),k)
+  y.addScaledVector(z,-y.dot(z)).normalize();q1.setFromRotationMatrix(m1.makeBasis(v3.crossVectors(y,z),y,z))
+ }
+ // k 盤踞 0～游動 1；ready 蓄勢、leap 撲出、fall 倒地、low 失衡下沉
+ function pose96(t,k,ready,leap,fall,low){
+  const N=spine.length,head=spine[0]
+  spine.forEach((b,i)=>{
+   const s=i/(N-1),w=Math.min(1,s*3) // 頭頸穩、越往尾巴擺越大
+   q1.copy(b.q)
+   if(k>0){e1.set(-(i?.95*Math.exp(-s*7)-.12*sn(s*9-t*2.2)*w:0),F.swim*w*(.55+.45*s)*sn(s*8.2-t*4.2),.12*w*cs(s*8.2-t*4.2));toward(q2.setFromEuler(e1),k)}
+   if(fall>0){e1.set(0,.75*sn(s*7.4+.4),1.25);toward(q2.setFromEuler(e1),fall)}
+   const live=(1-fall)*(1-k*.6);e1.set(.09*w*sn(t*1.7-s*6)*live,.13*w*sn(t*1.25-s*5)*live,0);q1.multiply(q2.setFromEuler(e1)) // 呼吸般的起伏往尾巴傳
+   if(i<5&&(ready||low)){e1.set((low*.35-ready*.2)*(1-i/5),0,0);q1.multiply(q2.setFromEuler(e1))} // 蓄勢仰頸，失衡垂頭
+   if(b.lag)q1.premultiply(q2.setFromAxisAngle(up,b.lag*(.35+.65*k)*(1-fall)))
+   b.o.quaternion.copy(q1)
+  })
+  // 由頭往尾一節一節接下去，身長不變
+  v1.copy(head.at).lerp(v2.set(0,.6,.6),k);v1.z+=leap*.3-ready*.1;v1.y+=ready*.06-leap*.16-low*.16+.012*sn(t*1.7)
+  v1.lerp(v2.set(.05,.14,.75),fall)
+  for(let i=0;i<N;i++){
+   const b=spine[i];b.o.position.copy(v1);if(i===N-1)break
+   v2.copy(b.step).multiplyScalar(1-Math.max(k,fall));v2.z-=b.len*Math.max(k,fall);v1.add(v2.setLength(b.len).applyQuaternion(b.o.quaternion))
+  }
+  const under=.09-Math.min(...spine.map(b=>b.o.position.y));if(under>0)for(const b of spine)b.o.position.y+=under // 貼地：最低那一節碰到地面就整條抬起
+ }
+ return {root,get body63(){return old?old.root:body},get tall(){return spine?300-70*swim:0},update(t,pace,p){ // tall＝血條畫多高（場地單位），沒寫的照一般妖獸
+  if(old)return old.update(t,pace,p)
+  if(!spine)return
+  const dt=limit(t-last,0,.05);last=t
+  const fall=p.down||0,leap=sn(pi*clamp01((p.slash||0)/.32)),ease=r=>1-Math.exp(-dt*r)
+  coil+=((p.windup||0)-coil)*ease(16)
+  swim+=((p.windup?0:Math.min(1,pace*2.2))-swim)*ease(p.windup?5:3);sag+=((p.stun>0&&!fall?1:0)-sag)*ease(5)
+  const y=root.rotation.y,d=face==null?0:Math.atan2(sn(y-face),cs(y-face));face=y
+  spine.forEach((b,i)=>{const s=i/(spine.length-1);b.lag=limit((b.lag-d)*Math.exp(-dt*(F.lag[0]+(F.lag[1]-F.lag[0])*Math.sqrt(s))),-1.1,1.1)})
+  pose96(t,Math.max(swim*(1-sag*.6),leap,sag*.4),coil+(p.hit||0)*2,leap,fall,sag) // 失衡時半伸著垂下，尾巴才不會插進地裡
  }}
 }
 
