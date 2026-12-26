@@ -2543,10 +2543,11 @@ const paths29=(()=>{
   gain(n);demon34('devour');a.h=Math.min(a.max,a.h+Math.ceil(a.max*.1));effect(g,'remedy',a.x,a.y,0,1,{text:'噬靈 · 修為 +'+n})
  }
  // 秘境帶出的禁術殘卷：學會（已會則無事）
- function unlock(id){if(data.progress[id]!=null)return book[id][0]+'殘卷（早已修得）';data.progress[id]=0;note('參透'+book[id][0]+'殘卷，可在功法構築中修習。','禁術');return book[id][0]+'殘卷（已參透，可修習）'}
+ function unlock(id){if(data.progress[id]!=null)return book[id][0]+'殘卷早已修得，這一卷沒有新的領悟';data.progress[id]=0;note('參透'+book[id][0]+'殘卷，可在功法構築中修習。','禁術');return book[id][0]+'殘卷已參透，可在「功法 → 功法構築」修習'}
  // 逆轉心法的代價：主修退回上一重
  function regress(){const m=data.slots[0];if(m==null)return '';const j=stage(m);if(!j)return '';data.progress[m]=threshold[j-1];return book[m][0]+'退回「'+stages[j-1]+'」'}
- return {heart,open,choose,devour,unlock,regress,buff,effects,train,book,threshold,stage,val,stages,groups,group,el,fee,tips,bond,rateMul,hpMul,clash,label,elTag,
+ const learned=id=>data.progress[id]!=null
+ return {learned,heart,open,choose,devour,unlock,regress,buff,effects,train,book,threshold,stage,val,stages,groups,group,el,fee,tips,bond,rateMul,hpMul,clash,label,elTag,
   poisonCut:()=>buff(10)/100,hide:()=>buff(12)/100,wit:()=>(buff(13)+buff(17))/100,cold:()=>data.slots[0]===17}
 })()
 // 逆轉心法（絕境底牌）：M 鍵或逆轉鍵，每場一次
@@ -6191,7 +6192,8 @@ const DUEL83={cut:10,max:5,karma:6,evil:1} // 生死鬥法：敗了散失幾分�
 const sin83=n=>n.j===3?DUEL83.evil:DUEL83.karma
 function challenge(){
  const n=W.visitors[current];page=24
- show('生死鬥法','<p>與'+folk[n.j]+'不死不休？</p><p>若勝，可取走對方的儲物袋，善惡 −'+sin83(n)+'。若敗，損失一成靈石，至多 '+DUEL83.max+' 塊。</p>'+btn('拔劍','start(6,2)','btn wide blood')+btn('收手','meet(current)','btn wide'))
+ const lie=remains29.loose(W.field29),left=[lie?W.field29.name+'的遺物 '+lie+' 件':'',W.left?W.left.name+'的儲物袋':''].filter(Boolean).join('、')
+ show('生死鬥法','<p>與'+folk[n.j]+'不死不休？</p>'+(left?'<p><b class="decrease">'+left+'還留在原地沒取，這一戰若勝就會消失。</b></p>':'')+'<p>若勝，可取走對方的儲物袋，善惡 −'+sin83(n)+'。若敗，損失一成靈石，至多 '+DUEL83.max+' 塊。</p>'+btn('拔劍','start(6,2)','btn wide blood')+btn('收手','meet(current)','btn wide'))
 }
 const bodySand84=x=>x.whole84?sand26(x.price):100*stones26(x.price),bodyCash84=x=>cash26(bodySand84(x)) // 秘境整具帶回的照拆開賣的碎靈砂算，其他屍身照舊取整
 function settleCorpse(j,core,button){
@@ -17202,7 +17204,7 @@ function homeLot(o){
   else claim72(o)
  }else if(o.items)W.bags.unshift(pouch72(o))
  else if(o.relic||o.uniq)return relicGet26(o)
- else if(o.forbid!=null)return '<p>'+paths29.unlock(o.forbid)+'</p>'
+ else if(o.forbid!=null)return '<p>'+paths29.unlock(o.forbid)+'</p>'+btn('查看功法構築','paths29.open()','btn wide')
  else if(o.k==='treasure'){s.jade+=o.jade??3;s.elixir+=o.elixir??1} // 沒有品名的舊款天材地寶
  else if(o.k==='cores')W.cores=(W.cores||0)+o.n
  else if(MAT80[o.k])hold72(o.k,o.n)
@@ -17273,7 +17275,7 @@ const identifyTime=()=>Math.max(1,6-floor(sense()/9)-floor(study.appraisal/20))
 function itemLore(o){
  if(charts32.data[o.k])return charts32.data[o.k].hint+' 隨身即可展卷。'
  if(o.relic)return RELIC26.items[o.relic][7]
- if(o.forbid!=null)return '禁術殘卷，取出即可參悟。'
+ if(o.forbid!=null)return '禁術殘卷。'+(paths29.learned(o.forbid)?'早已修得，再得無用。':(run||fight?'單獨帶出秘境就會參透；裝在袋裡帶走的，回城開袋取出才參透':'取出就會參透')+'，之後在「功法 → 功法構築」修習。')
  if(o.unknown)return '以神識鑑定需 '+identifyTime()+' 秒，鑑定後才能單獨取走。'
  if(o.k==='gear')return o.worn?'佩戴中 · '+stat(o.data)+'　卸下後換回原裝備。':comparison(o.data)
  if(MAT80[o.k])return MAT80[o.k].lore+(MAT80[o.k].coarse?'粗料，便宜又佔格。':'')+'目前可以變賣或留著。'
@@ -17366,6 +17368,8 @@ function bagItems26(t){
   for(const k of charts32.keys)if(charts32.owned(k)){const d=charts32.data[k];add({id:'c'+k,o:{k},q:1,name:d.name,grade:'輿圖',lore:d.hint,act:k==='townChart'&&!home.inside?btn('展卷','streetMap()',prime):''})}
  }
  if(loot){
+  const F=W.field29 // 城中修士身上散落的兵器衣物：排最前面，取走一件後剩下的仍在眼前
+  if(F)['ground29','body29'].forEach((k,b)=>F[k]?.forEach(({k:g,data:x})=>add({id:'f'+x.uid,o:{k:g,data:x},q:x.r,tl:['劍','衣','佩'][x.t],tr:'!',bl:['凡','法','寶','靈'][x.r],name:itemName(x),grade:F.name+'的遺物 · '+remains29.labels[b],lore:'仍在原地，下次擊殺城中修士後消失。<br>'+stat(x),act:btn('取走','remains29.begin(-1,'+b+','+x.uid+')',prime)})))
   if(s.remains)add({id:'r',o:{k:'body'},art:icon(6),q:0,tr:'!',name:s.remains.name+'屍身',grade:'戰利品 · 尚在獵場',lore:'尚留在獵場，下次狩獵後消失。',act:btn('收取屍身','collectCorpse()',prime)})
   W.bodies.forEach((x,j)=>add({id:'d'+j,o:{k:'body',data:x},art:icon(6),q:1,name:x.name+'屍身',grade:'戰利品 · 取材與變賣只能擇一',lore:itemLore({k:'body',data:x}),value:'變賣估值 '+bodyCash84(x),
    act:btn('取材','settleCorpse('+j+',1,this)',prime)+btn('變賣 '+bodyCash84(x),'settleCorpse('+j+',0,this)')}))
@@ -17382,6 +17386,8 @@ function stash(t=tab){
  page=2;tab=t
  const names=[[6,'全部'],[0,'裝備 '+s.bag.length+'/30'],[1,'丹藥'],[4,'靈材'],[2,'戰利品'],[5,'洞府 '+(s.vault.length+Object.keys(s.store72.n).length+s.store72.bags.length)],[7,'寶錄 '+relicCount26()]]
  let h='<div class="caseTabs">'+names.map(([i,n])=>btn(n,'stash('+i+')',i===tab?'chosen':'')).join('')+'</div>'
+ const lie=remains29.loose(W.field29)
+ if(lie&&t!==2)h+=btn('尚未拾取 · '+W.field29.name+'的遺物 '+lie+' 件　›','pick26=null;stash(3)','btn wide')
  if(W.left&&t!==2)h+=btn('尚未搜取 · '+W.left.name+'的儲物袋　›','inspectBag(-1)','btn wide')
  if(t===1)h+='<div class="vitals">氣血 '+s.hp+' / '+hp()+'　靈力 '+s.mp+' / '+mp()+'　行路可選一瓶，鬥法固定雙瓶，調息需脫戰</div>'
  const L=t===7?relicBook26():bagItems26(t),cur=L.find(o=>o.id===pick26)||L.find(o=>o.tr!=='佩')||L[0]
@@ -17390,7 +17396,6 @@ function stash(t=tab){
  const card=cur?'<div class="plate26" style="--q:'+tier26[cur.q||0]+'">'+(cur.art||findIcon(cur.o))+'</div><h4>'+cur.name+'</h4><small>'+cur.grade+(cur.n!=null?'　·　共 '+cur.n+' 件':'')+'</small><p>'+cur.lore+'</p>'+(cur.value?'<p class="worth26">'+cur.value+'</p>':'')+'<div class="acts26">'+cur.act+'</div>'+(cur.art?'':'<small class="btap26">點圖可展開鑑賞</small>')
   :'<p class="none26">'+(t===5?'裝備、丹藥、靈材、整只儲物袋都能存進洞府，不受秘境影響。':t===2?'尚無戰利品。擊敗修士後選「整袋帶走」，回城後在這裡開袋。':'這一格空空如也。')+'</p>'+(t===0?go('前往坊市',6,prime):'')
  h+='<div class="bag26"><div class="bgrid26">'+(L.map(cell).join('')||'')+'</div><div class="card26">'+card+'</div></div>'
- if(t===2&&remains29.loose(W.field29))h+='<p>'+W.field29.name+'的遺物 · 下次擊殺城中修士後消失</p>'+remains29.list(W.field29,-1)
  if(t===0||t===4||t===6)h+=btn('出售雜物 · 先看清單','junkPage72()','btn wide')
  h+='<div class="purse26">'+[['gold',s.gold,go('功法',3)],['gem',s.gem,btn('整理','gemPage71()')],['jade',s.jade,btn('擴充行囊','riftSec26=true;riftGate()')]].map(([k,n,a])=>'<span>'+findIcon({k,n},false)+'<b>'+itemTitles[k]+'</b>'+n+a+'</span>').join('')+'</div>'
  show('儲物袋',h);if(turn)panel.scrollTop=0
@@ -18669,15 +18674,16 @@ function lotsView(j){
 function openLots(j,i){
  const b=W.bags[j]
  if(!b?.lots)return
- let count=0
+ let count=0,learn=''
  for(const o of (i<0?b.lots.slice():[b.lots[i]])){
   if(!o||o.k==='gear'&&s.bag.length>=30)continue
   b.lots.splice(b.lots.indexOf(o),1)
   if(o.k==='gold'&&L.path===2&&b.street)o.n=Math.ceil(o.n*1.3)
-  homeLot(o);count++
+  const said=homeLot(o);count++
+  if(o.forbid!=null)learn+='　'+said.match(/<p>(.*?)<\/p>/)[1]
  }
- if(b.claim72&&!b.lots.length){W.bags.splice(j,1);hud();stash(2);return toast('待領取的收穫已全部收好')}
- hud();lotsView(j);toast(count?'已取出 '+count+' 件 · 原袋保留':'裝備格已滿，物品留在原袋')
+ if(b.claim72&&!b.lots.length){W.bags.splice(j,1);hud();stash(2);return toast('待領取的收穫已全部收好'+learn)}
+ hud();lotsView(j);toast(count?'已取出 '+count+' 件 · 原袋保留'+learn:'裝備格已滿，物品留在原袋')
 }
 function wearPouch(i,j,from){
  const x=run?.pack[i]?.items?.[j]
@@ -18766,7 +18772,7 @@ const remains29=(()=>{
   if(fight||!slots[b]||!!run!==(i>=0))return
   const n=i<0?W.field29:run.nodes[i],a=n?.[slots[b]],o=a?.find(x=>x.data.uid===uid)
   if(!o)return
-  if(i<0){if(move(a,o,true))stash(3);return}
+  if(i<0){if(move(a,o,true)){pick26=null;stash(3)}return}
   if(!n.dead||rangeTo(n)>2.35)return
   if(carried()+loadSize(o)>runLimit())return toast('行囊已滿，可先整袋帶走')
   closePanel();channel=0;walkingTo=-1
@@ -18786,7 +18792,7 @@ const remains29=(()=>{
   }
   return ''
  }
- return {dress,apply,split,count,loose,list,begin,tick,searching:r=>task?.r===r,cancel(){task=null}}
+ return {labels,dress,apply,split,count,loose,list,begin,tick,searching:r=>task?.r===r,cancel(){task=null}}
 })()
 
 // The sealed lot uses neither the real sprite coordinates nor identifying DOM data.
@@ -24609,9 +24615,14 @@ function relicBook26(){
   const d=RELIC26.items[id],seen=R.seen[id]
   L.push({id:'k'+id,art:seen?findIcon({k:d[6]},false):relicArt26('？',0),q:seen?d[2]:0,bl:['凡','黃','玄'][d[2]],name:seen?d[0]:'？？？',grade:RELIC26.regions[d[1]]+' · '+RELIC26.grades[d[2]],lore:seen?d[7]+'<br>用途：'+RELIC26.use[d[3]]:'產於'+RELIC26.regions[d[1]]+'，尚未見過。',act:''})
  }
+ for(const id of scrolls29){ // 禁術殘卷：參透後不佔庫存，在這裡查得到
+  const seen=paths29.learned(id),b=paths29.book[id]
+  L.push({id:'kf'+id,art:relicArt26(seen?'卷':'？',seen),q:seen?3:0,tl:'禁',name:seen?b[0]+'殘卷':'？？？',grade:'禁術殘卷'+(seen?' · 已參透':''),lore:seen?paths29.tips[id]:'傳聞落在秘境陰狠修士手中。',act:seen?btn('查看功法構築','paths29.open()',prime):''})
+ }
  return L
 }
-const relicCount26=()=>Object.keys(R26().seen).length+' / '+(Object.keys(RELIC26.items).length+Object.keys(RELIC26.unique).length)
+const scrolls29=paths29.book.map((_,i)=>i).filter(i=>paths29.fee[i]<0)
+const relicCount26=()=>Object.keys(R26().seen).length+scrolls29.filter(paths29.learned).length+' / '+(scrolls29.length+Object.keys(RELIC26.items).length+Object.keys(RELIC26.unique).length)
 
 // 開頭畫面：打開遊戲先看到書名與「繼續遊戲／開始新遊戲」，再選存檔欄或建新角色，新角色才上輪迴轉世台
 // 三個存檔欄：第一欄就是原本的存檔；換欄或建新角色都是記下欄位後重新載入，讀檔流程與原本完全一樣
@@ -24626,7 +24637,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1225 · a1f21fa' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1225 · 8d0e38f' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -26373,7 +26384,7 @@ function haulView72(items){
  let h='<div class="between haul72"><b>靈石 ×'+gem+'</b>'+(inBag?'<span>其中 '+inBag+' 在儲物袋裡</span>':'')+'<em>預估總值 約 '+stones26(worth(flat))+' 靈石（未出售）</em></div>'
  if(rare.length)h+='<p class="rare72">稀有 · '+rare.map(lotTitle).join('、')+'</p>'
  for(const [t,ok] of kinds){const L=rest.filter(ok);if(!L.length)continue;for(const o of L)rest.splice(rest.indexOf(o),1);h+='<h3>'+t+'</h3>'+cargoList(L)}
- for(const o of bags)h+='<h3>儲物袋 · '+pouch72Name(o)+'　'+o.items.length+' 件</h3>'+(o.items.length?cargoList(o.items):'<p>空袋</p>')
+ for(const o of bags)h+='<h3>儲物袋 · '+pouch72Name(o)+'　'+o.items.length+' 件</h3>'+(o.items.length?cargoList(o.items)+(o.items.some(v=>v.forbid!=null)?'<p>袋中有禁術殘卷，到「儲物袋 → 戰利品」開袋取出才會參透。</p>':''):'<p>空袋</p>')
  return h
 }
 const pouch72Name=o=>(o.data?.name||o.name||'無名').replace(/的?(儲物袋|屍身)$/,'')
@@ -26444,7 +26455,7 @@ function giveUp73(){
  const loose=t.items.filter(o=>!o.items&&!o.uniq&&o.forbid==null&&o.k!=='body')
  bringHome72(t.items.filter(o=>!loose.includes(o)));loose.forEach(claim72)
  if(!old){s.hp=Math.max(1,Math.ceil(hp()*Math.min(.3,t.hp??.3)));s.scar33=Math.min(CYCLE33.scarCap,s.scar33+1);s.scarAt33=0}
- back72=(old?'':'「'+t.name+'」無法接續，負傷撤回。')+'尋回行囊 '+t.items.length+' 件，放在儲物袋 → 戰利品'
+ back72=(old?'':'「'+t.name+'」無法接續，負傷撤回。')+'尋回行囊 '+t.items.length+' 件，放在儲物袋 → 戰利品'+t.items.filter(o=>o.forbid!=null).map(o=>'；'+lotTitle(o)+'已參透').join('')
  note(back72+'。','沉浮');save();hud();if(panel.open)closePanel();toast(back72)
 }
 // 每兩秒與切走時存一次；山中鬥法另有存檔格式，只補上雙方剩下的氣血，關掉重開不能回血
