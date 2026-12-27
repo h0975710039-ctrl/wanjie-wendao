@@ -1121,6 +1121,7 @@ html #shell #field button#lockBtn66.over{background:#8c2a22f0;border-color:#ffd9
 .brief69{text-align:left;font-size:20px;line-height:1.9}
 #weave .editDot.info69,#weave .editDot.info69:after{border-radius:5px;--reach:0px}
 #weave .editDot.info69{background:#1b2a3cb0;border:1px dashed #9fc4e6;font-size:15px;white-space:nowrap;overflow:hidden}
+#panel .art105 .scene41{aspect-ratio:auto;height:min(170px,24vh);object-fit:cover;object-position:50% 22%}
 
 #shell #panel.scene35:has(.ink23){width:1128px;max-height:692px;padding:14px 24px 22px}
 #shell #panel.scene35 .ink23{font-size:21px}
@@ -1184,6 +1185,44 @@ html #shell #field button#lockBtn66.over{background:#8c2a22f0;border-color:#ffd9
 @keyframes spark108{from{opacity:1}to{opacity:0}}
 #shell #panel .bed109 .grid{grid-template-columns:minmax(0,1fr)}#shell #panel .bed109 .grid button{font-size:20px;padding:9px 4px;min-width:0}#panel .bed109 b{display:block}#panel .bed109 small{display:block;font-size:18px;margin-top:3px}
 #panel .bed109.on{border-color:#ffd581;box-shadow:inset 0 0 0 1px #ffd581}
+/* 靜坐觀想 */
+.pick111{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px}
+#shell #panel .pick111 .btn{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:10px 6px;margin:0}
+.deep111{display:inline-flex;gap:7px}.deep111 i{font-style:normal;font-size:17px;width:27px;height:27px;line-height:26px;text-align:center;border:1px solid #87745088;border-radius:50%;color:#8d998f}.deep111 i.on{color:#0d2123;background:#e8c98a;border-color:#ffe5a8}
+.deep111.center{display:flex;justify-content:center;margin:8px}
+.shards111{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#shell #panel .shard111{position:relative;min-height:92px;padding:14px 16px;border:1px solid #87745099;border-radius:10px 26px 12px 22px;background:radial-gradient(ellipse at 30% 20%,#2a4446,#0d2123 75%);color:#f3ead2;font:inherit;font-size:20px;line-height:1.55;text-align:center;touch-action:manipulation}
+.shard111 .ink111,.still111 .ink111{display:block;height:124px;margin:-4px 0 8px;border-radius:9px 22px 10px 18px;background:var(--ink,none) center/auto 92% no-repeat,radial-gradient(ellipse at 50% 55%,#dcd8c6 0,#c6c6b6 48%,#7d8c86 76%,#2a4446 100%)}
+.shards111.n5 .ink111,.shards111.n6 .ink111{height:64px;margin-bottom:5px}.shards111.n5,.shards111.n6{gap:9px;margin:8px 0}#shell #panel :is(.n5,.n6) .shard111{padding:9px 12px;line-height:1.45}#shell #panel .shard111 .stroke111{display:block;width:100%;height:70px;margin:0 auto 6px}.stroke111 path{fill:none;stroke:#dfe9dc;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.eyes111{display:block;position:relative;height:44px;margin-bottom:6px}.eyes111::before,.eyes111::after{content:'';position:absolute;top:14px;width:30px;height:13px;border-radius:80% 12% 80% 12%;background:radial-gradient(circle at 50% 50%,#10201d 0 17%,#ffd98a 24%,#c98a3a 70%);box-shadow:0 0 13px #ffd98a88}
+.eyes111::before{right:calc(50% + 12px);transform:rotate(8deg)}.eyes111::after{left:calc(50% + 12px);transform:scaleX(-1) rotate(8deg)}
+.still111{position:relative;margin:10px auto;max-width:420px}.still111 .ink111{height:190px;margin:0}
+.still111.folk111{width:104px;height:104px;border-radius:50%;overflow:hidden;border:1px solid #87745099;filter:grayscale(.85) contrast(1.05)}.still111.folk111 i{position:absolute;left:0;top:0;width:60px;height:60px;transform:scale(1.734);transform-origin:0 0}
+.still111.burn .eyes111{position:static;height:60px;transform:scale(1.5)}.still111.burn .eyes111::before,.still111.burn .eyes111::after{background:radial-gradient(circle at 50% 50%,#1a0808 0 17%,#ff8a6a 24%,#a8301c 70%);box-shadow:0 0 22px #ff5a3a}
+@media(min-width:1000px){.shards111{grid-template-columns:repeat(3,minmax(0,1fr))}.shards111.n4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:640px) and (max-height:500px){.shards111,.shards111.n4{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}.shards111.n4{grid-template-columns:repeat(4,minmax(0,1fr))}.shard111 .ink111{height:80px}.shards111.n5 .ink111,.shards111.n6 .ink111{height:58px;margin-bottom:4px}#shell #panel .shard111 .stroke111{height:46px}#shell #panel .shard111{padding:9px 8px;font-size:17px;line-height:1.4}.still111 .ink111{height:104px}}
+@media(prefers-reduced-motion:no-preference){
+.shards111:not(.hit) .shard111:not(.gone){animation:mist111 .5s ease-out calc(var(--i)*70ms) backwards}
+.ink111.drawn{animation:ink111 .7s ease-out}
+.stroke111 path{stroke-dasharray:1;animation:stroke111 .8s ease-out calc(.15s + var(--i,0)*90ms) backwards}
+.shard111 .eyes111::before,.shard111 .eyes111::after{animation:blink111 5.2s calc(var(--i)*-1.3s) infinite}
+.still111.d1 .ink111{animation:ink111 1s ease-out}.still111.d2 .ink111{animation:sway111 3.4s ease-in-out infinite alternate}.still111.d3 .ink111{animation:near111 1.5s ease-out both}
+.still111.burn{animation:burn111 .7s ease-out}
+.shards111.hit{animation:miss111 .32s ease-out}}
+@keyframes mist111{from{opacity:.15}}
+@keyframes ink111{from{opacity:.1;transform:scale(.9)}}
+@keyframes stroke111{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes blink111{0%,93%,100%{clip-path:inset(0)}96%{clip-path:inset(46% 0)}}
+@keyframes sway111{from{transform:translateX(-5px) scale(1)}to{transform:translateX(5px) scale(1.03)}}
+@keyframes near111{from{transform:scale(.8)}to{transform:scale(1.04)}}
+@keyframes burn111{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.3)}}
+@keyframes miss111{25%{transform:translateX(-7px)}60%{transform:translateX(6px)}}
+#shell #panel .shard111 em{display:block;margin-top:6px;font-size:17px;font-style:normal;color:#ffd98a}#shell #panel .shard111 em.mad{color:#ff9a8a}
+#shell #panel .shard111.gone{opacity:.32;border-style:dashed}
+#shell #panel .shard111:focus-visible{outline:3px solid #ffd581}
+@media(hover:hover){#shell #panel .shard111:enabled:hover{border-color:#ffe5a8}}
+@media(prefers-reduced-motion:no-preference){.shards111.stir .shard111:not(.gone)>:not(em){animation:stir111 4.6s ease-in-out calc(var(--i)*-.9s) infinite alternate}}
+@keyframes stir111{0%,45%{opacity:1;filter:none}100%{opacity:.28;filter:blur(1.6px)}}
 
 /* Do not shrink the touch regions or change the editable layout. */
 #shell #field.trial28 :is(#k0,#k1,#k2,#k3,#k4,#manaKey,#charmKey,#k5,#strong,#support,#relic,#mana,.extra23){
@@ -2554,7 +2593,7 @@ const paths29=(()=>{
  function elTag(id){const e=YI26.els[el[id]];return '<span style="color:'+e[3]+'">'+e[0]+'</span>'}
  // 噬靈魔功：玩家斬殺時（rules.js 呼叫）吸取修為、回一成氣血
  function devour(g,a,q){
-  if(data.slots[0]!==16||typeof fight==='undefined'||!fight||fight.spar||fight.net||g.lesson)return
+  if(data.slots[0]!==16||typeof fight==='undefined'||!fight||fight.spar||fight.net||fight.heart105||g.lesson)return
   const n=Math.max(1,Math.ceil(need()*val(16)/100*(q.kind==='boss'?3:q.kind==='elite'?2:1)))
   gain(n);demon34('devour');a.h=Math.min(a.max,a.h+Math.ceil(a.max*.1));effect(g,'remedy',a.x,a.y,0,1,{text:'噬靈 · 修為 +'+n})
  }
@@ -2713,7 +2752,7 @@ h=sectPage();break
 case 6:
 h=charts32.list(true)+apothecary()+armShop63()+['靈草 ×5','回春丹 ×3','碎靈砂 ×100','玄機寶匣'].map((x,j)=>j===1?'':row(art([6,8,5,7][j]),x,['2 靈石','6 靈石','1 靈石','60 靈石 · 隨機法器以上裝備'][j],btn('購買','buy('+j+')',prime))).join('');break
 case 7:
-h=gem69('hunt')+'<small>獵殺妖獸後可收取屍身，取丹煉藥。擊敗妖王後，九層圓滿時可挑戰天劫。</small>'+row(art(beasts[0],true),'鎮妖試煉 · 十關','陣法投影，倒下不掉東西；最深第 '+mark100().best+' 關。眼下天時：'+skyNow100().map(k=>SKY100.list[k].name).join('、'),btn('入陣',"enter69('tower',towerPage100)",prime))+zones.map((x,j)=>row(art(beasts[j],true),x+' · '+realms[j],foes[j]+(varies99(foes[j]).length?' · 偶見變異':'')+(j<=st&&huntOmen99(j)?'<br>獵人傳聞：'+VARY99.beasts[huntOmen99(j)].omen:'')+(s.won[j]?'　✓ 已破關':''),j>st?'未開放':btn('狩獵',"enter69('hunt',()=>hunt99("+j+"))",prime)+btn('妖王',"enter69('hunt',()=>start("+j+",1))"))).join('');break
+h=gem69('hunt')+'<small>獵殺妖獸後可收取屍身，取丹煉藥。擊敗妖王後，九層圓滿時可挑戰天劫。</small>'+row(art(beasts[0],true),'鎮妖試煉 · 十關','陣法投影，倒下不掉東西；最深第 '+mark100().best+' 關。眼下天時：'+skyNow100().map(k=>SKY100.list[k].name).join('、'),btn('入陣',"enter69('tower',towerPage100)",prime))+row(art(3),'煉心塔','衝關之前，先見一見放不下的人。你做過什麼，便遇見誰。'+(s.heart105?.vow?.length?'<br>塔中立下的誓還有 '+s.heart105.vow.length+' 樁未了。':''),btn('入塔',"enter69('heart',heartPage105)",prime))+zones.map((x,j)=>row(art(beasts[j],true),x+' · '+realms[j],foes[j]+(varies99(foes[j]).length?' · 偶見變異':'')+(j<=st&&huntOmen99(j)?'<br>獵人傳聞：'+VARY99.beasts[huntOmen99(j)].omen:'')+(s.won[j]?'　✓ 已破關':''),j>st?'未開放':btn('狩獵',"enter69('hunt',()=>lairGo111("+j+"))",prime)+btn('妖王',"enter69('hunt',()=>lairBoss111("+j+"))"))).join('');break
 case 9:
 h='<div class="center" style="--size:145px">'+art(3)+'<h3>月白靈狐 · '+(s.pet?s.pet+' 階':'未結契')+'</h3>隨行助戰，攻擊 +'+3*s.pet+'</div>'+btn(s.pet>=30?'圓滿':(s.pet?'餵養':'結契')+' · '+(5+s.pet)+' 靈石','pet()',wide,s.pet>=30);break
 case 10:
@@ -2922,8 +2961,8 @@ const SKY={
  rocks:[['瀑崖',948,172,58,112],['窟左岩',566,898,44,96],['窟右岩',736,900,44,84]] // 寒潭與石窟旁立得住人的岩石，只算碰撞
 }
 SKY.ridges=[...SKY.sites,...SKY.rocks]
-// 秘境與竹林有自己的地形：可以御劍，但不搬來凌雲試劍的山壁、寒潭，也不縮小場地
-const ridges24=g=>g.wild26||g.bamboo?[]:SKY.ridges
+// 秘境、竹林與有主之地（lair111）有自己的地形：可以御劍，但不搬來凌雲試劍的山壁、寒潭，也不縮小場地
+const ridges24=g=>g.wild26||g.bamboo||g.lair111?[]:SKY.ridges
 // 山壁越高越窄，和岩山模型的錐形一致：飛高了不會撞到看不見的牆
 const ridgeR=(r,h,lift)=>r*(1-.5*Math.min(1,Math.max(0,lift||0)/h))
 function openSkies(g,trial=false){
@@ -4887,9 +4926,11 @@ function start(id,type,spar=null){
   if(spar){fight.spar=spar;fight.name=spar.name;p.h=p.max;p.m=p.cap}
  }else {q=wildBody(918,l,kind||'common');if(kind==='common'&&WEAK89.names[foes[id]])q.breed89=WEAK89.names[foes[id]]}
  if(foe64)q=foeStart64()
+ if(heartFoe105)q=heartStart105(heartFoe105)
  G=match(p,q);if(spar?.circle){enterCircle(G);if(spar.circle==='feud'){G.ffa=true;G.p[2].mind=6;G.p[1].enemy=2;G.p[2].enemy=1;G.p[2].x=807;G.p[2].y=593}}if(spar?.sky){G.sky=true;setGround(G,5);for(const fighter of G.p)fighter.lift=0;fight.name='照影劍侍'}
  // 寺前場地與竹林：對打範圍擴到整片看得到的地面（欄杆、花樹、山崖之內），不隨境界縮小；御劍空戰另有場地
  if(!spar?.sky&&!G.sky)setGround(G,4)
+ if(lairPend111)lairStart111(G)
  netIndex=0;ai={timer:1.3,count:0};wait=0;auto=false
  begin()
 }
@@ -4945,6 +4986,7 @@ function leaveArena(){
  if(fight.trial64)return trialEnd64(null)
  if(fight.spar)return finishSpar(null)
  if(fight.tower100)return towerEnd100(null)
+ if(fight.heart105)return heartEnd105(null)
  if(fight.wild26){syncLife();stopField();return wildEnd26(false)} // 秘境中途撤離＝棄袋
  if(fight.net)disconnect()
  else syncLife()
@@ -5140,9 +5182,10 @@ function frame(t){
     if(typeof reverseHud29==='function')reverseHud29(G)
     if(acting54(p)&~act54)impactPause=0 // 停頓中照收操作；自己一出新招（出劍、遁步、卸勢、術法）就結束停頓，不被慢放拖住
     if(G.exam26){examStep26(G,step);if(!fight)return}
-    else if(G.circle)circleInput(G,step);else if(G.wild26)wildStep26(step);else if(fight.trial64&&calm64(q,ai,step));else if(q.style!==undefined){if(!patrol31(G,step))masterInput(G,1,step)}else monster(step,G,ai,fight)
+    else if(G.circle)circleInput(G,step);else if(G.wild26)wildStep26(step);else if(fight.trial64&&calm64(q,ai,step));else if(q.style!==undefined){if(!patrol31(G,step))masterInput(G,1,step)}else if(G.lair111)lairMonster111(step,G,ai,fight);else monster(step,G,ai,fight)
    }
    if(fight.trial64)step64(step)
+   if(fight.heart105)heartStep105(step)
    if(G.impact){
     stop54(BAL.hitStop[G.impact-1]*(G.impact===4?2.6:1.6*G.heft))
    }
@@ -5151,7 +5194,7 @@ function frame(t){
    if(!p.h||!hasOpponent(G)||G.wildDone)break
   }
   if(left>0)battleDebt+=left-drag(left)
-  tomeSee99()
+  tomeSee99();stareAt111()
   if(!p.h||!hasOpponent(G)||G.wildDone){
    if(!G.finish){
     // 斬殺妖王：最後一擊放慢、畫面大字，倒地演久一點
@@ -5164,13 +5207,14 @@ function frame(t){
     G.p.forEach(a=>{a.down=a.h?0:clamp01((G.finishLen-G.finish)/.42);a.slash=Math.max(0,a.slash-dt)})
    }
    G.finish-=dt
-   if(G.finish<=0){if(fight.trial64)return trialEnd64(!!p.h);if(fight.tower100)return towerEnd100(!!p.h);if(fight.spar)return finishSpar(!!p.h);paths29.train(G,fight);syncLife();stopField();if(fight.rift)riftEnd(!!p.h);else if(fight.wild26)wildEnd26(p.h?G.wildDone:false);else end(!!p.h);return}
+   if(G.finish<=0){if(fight.trial64)return trialEnd64(!!p.h);if(fight.tower100)return towerEnd100(!!p.h);if(fight.heart105)return heartEnd105(!!p.h);if(fight.spar)return finishSpar(!!p.h);paths29.train(G,fight);syncLife();stopField();if(fight.rift)riftEnd(!!p.h);else if(fight.wild26)wildEnd26(p.h?G.wildDone:false);else end(!!p.h);return}
   }
  }
  if(!fight.net&&!bench70)stuckStep70(dt)
  // 固定 120Hz 步長與畫面更新不同步：畫的時候把位置內插到兩步之間，免得忽快忽停
  const all98=fight.net?[]:glide98(),held26=all98.map(a=>a.ix26==null?null:[a.x,a.y]),k26=Math.min(1,battleDebt*BAL.hz)
  all98.forEach((a,i)=>{if(held26[i]){a.x=a.ix26+(a.x-a.ix26)*k26;a.y=a.iy26+(a.y-a.iy26)*k26}})
+ if(fight?.heart105)ghost105()
  draw(dt)
  all98.forEach((a,i)=>{if(held26[i])[a.x,a.y]=held26[i]})
  anim=requestAnimationFrame(frame)
@@ -5824,7 +5868,8 @@ function draw(dt){
    const c26=G.p[netIndex].combo26||0
    if(f.source===netIndex&&c26>=4){combo26tone=c26-4;sound('combo')}
    sound(f.team===netIndex&&p.guard?'block':(['damage','heavy','chime','thump','damage','pierce','cut',,,,,,,'cut','heavy'][f.weapon]||(heavy?'heavy':'damage')),f.x)
-  }else if(f.type!=='slash')sound(f.type==='swing'?['slash','cleave','whistle','punch','stab','stab','stab','whistle','slash','whistle','stab','whistle','cleave','whistle','cleave'][f.style]||'slash':f.type,f.x)
+  }else if(f.type in BITS111)hear111(f.type,f.x,f.y) // 有主之地的聲音照鏡頭方向與遠近
+  else if(f.type!=='slash')sound(f.type==='swing'?['slash','cleave','whistle','punch','stab','stab','stab','whistle','slash','whistle','stab','whistle','cleave','whistle','cleave'][f.style]||'slash':f.type,f.x)
  }
  shake=Math.min(shake,[0,3,7][s.touch.shake])*Math.exp(-dt*11)
  c.save();c.translate(sn(G.time*148)*shake,sn(G.time*105)*shake)
@@ -5834,6 +5879,7 @@ function draw(dt){
  markOrders();drawArts(p,q);if(G.flying)showSkies(p)
  flash26();comboHud26(p)
  drawWeaks89()
+ lairDraw111()
  if(z)foeZone26(z,ai.timer)
  if(fight.trial64)draw64()
  if(G.wild26)drawWild26()
@@ -5962,7 +6008,7 @@ function draw(dt){
  // 所有兵器對戰統一用竹林版介面（細血條、透明按鍵）
  const light=court27.ready||p.style!==undefined&&!fight.net
  field.classList.toggle('trial28',light)
- if(light)hud28(p,q,court27.ready?null:G.exam26?examTitle26():G.lesson?G.lesson.name:G.ffa?'三方爭鋒':fight.spar?.bamboo?'竹林試劍':fight.spar?.sky?'凌雲試劍':G.circle?'雙修士合圍':fight.spar?'同道切磋':fight.trial64?'自由試招':fight.net?(fight.mode==='war'?'宗門戰':'跨服鬥法'):['斬妖歷練','妖王試煉','生死鬥法',fight.tower100?towerName100():fight.wild26?WILD26.realm:'上古秘境','九霄天劫'][fight.type],court27.ready?null:G.exam26?examSub26():G.lesson?(G.lesson.manual?'跟練 · ':'演示 · ')+G.lesson.sub:G.ffa?(G.treaty>G.time?'兩人聯手 · 暫避鋒芒':'各自為戰 · 換敵切鎖'):G.sky?(p.tumble?'遁步受身':p.grounded?'禁空中':p.flying?'拖御劍升降 · 靈力持續消耗':'御劍升空 · 禁空克敵'):G.circle?(hasOpponent(G)&&G.p[1].h&&G.p[2].h?'換敵 · '+(mobileGPU?'點按左側按鍵':'Tab'):'最後一人'):fight.spar?'點到為止 · 不掉裝':fight.wild26?wildSub26():fight.rift?(run.hard?'黑風山脈 · ':'沉星谷 · ')+raidTime():fight.net?'剩餘 '+Math.ceil(120-G.time)+' 秒':(fight.type<2?zones[fight.id]:fight.type===2?'雲津渡':'凌霄臺'))
+ if(light)hud28(p,q,court27.ready?null:G.exam26?examTitle26():G.lesson?G.lesson.name:G.ffa?'三方爭鋒':fight.spar?.bamboo?'竹林試劍':fight.spar?.sky?'凌雲試劍':G.circle?'雙修士合圍':fight.spar?'同道切磋':fight.trial64?'自由試招':fight.heart105?heartName105():fight.net?(fight.mode==='war'?'宗門戰':'跨服鬥法'):['斬妖歷練','妖王試煉','生死鬥法',fight.tower100?towerName100():fight.wild26?WILD26.realm:'上古秘境','九霄天劫'][fight.type],court27.ready?null:G.exam26?examSub26():G.lesson?(G.lesson.manual?'跟練 · ':'演示 · ')+G.lesson.sub:fight.heart105?heartHud105():G.ffa?(G.treaty>G.time?'兩人聯手 · 暫避鋒芒':'各自為戰 · 換敵切鎖'):G.sky?(p.tumble?'遁步受身':p.grounded?'禁空中':p.flying?'拖御劍升降 · 靈力持續消耗':'御劍升空 · 禁空克敵'):G.circle?(hasOpponent(G)&&G.p[1].h&&G.p[2].h?'換敵 · '+(mobileGPU?'點按左側按鍵':'Tab'):'最後一人'):fight.spar?'點到為止 · 不掉裝':fight.wild26?wildSub26():fight.rift?(run.hard?'黑風山脈 · ':'沉星谷 · ')+raidTime():fight.net?'剩餘 '+Math.ceil(120-G.time)+' 秒':(G.lair111?lairSub111():fight.type<2?zones[fight.id]:fight.type===2?'雲津渡':'凌霄臺'))
  else{
  ;[p,q].forEach((a,i)=>{
   let x=i?827:23
@@ -5971,8 +6017,8 @@ function draw(dt){
   box(x+17,58,290,11,'#05101a');box(x+17,58,290*a.h/a.max,11,i?'#e6564a':'#46d3a2')
   if(a.cap)box(x+17,77,290*a.m/a.cap,7,'#62c7ff')
  })
- label(G.lesson?G.lesson.name:G.ffa?'三方爭鋒':fight.spar?.bamboo?'竹林試劍':fight.spar?.sky?'凌雲試劍':G.circle?'雙修士合圍':fight.spar?'同道切磋':fight.trial64?'自由試招':fight.net?(fight.mode==='war'?'宗門戰':'跨服鬥法'):['斬妖歷練','妖王試煉','生死鬥法',fight.tower100?towerName100():fight.wild26?WILD26.realm:'上古秘境','九霄天劫'][fight.type],593,51,26,gold)
- label(G.lesson?(G.lesson.manual?'跟練 · ':'演示 · ')+G.lesson.sub:G.ffa?(G.treaty>G.time?'兩人聯手 · 暫避鋒芒':'各自為戰 · 換敵切鎖'):G.sky?(p.tumble?'遁步受身':p.grounded?'禁空中':p.flying?'拖御劍升降 · 靈力持續消耗':'御劍升空 · 禁空克敵'):G.circle?(hasOpponent(G)&&G.p[1].h&&G.p[2].h?'換敵 · '+(mobileGPU?'點按左側按鍵':'Tab'):'最後一人'):fight.spar?'點到為止 · 不掉裝':fight.wild26?wildSub26():fight.rift?(run.hard?'黑風山脈 · ':'沉星谷 · ')+raidTime():fight.net?'剩餘 '+Math.ceil(120-G.time)+' 秒':(fight.type<2?zones[fight.id]:fight.type===2?'雲津渡':'凌霄臺'),593,81,19)
+ label(G.lesson?G.lesson.name:G.ffa?'三方爭鋒':fight.spar?.bamboo?'竹林試劍':fight.spar?.sky?'凌雲試劍':G.circle?'雙修士合圍':fight.spar?'同道切磋':fight.trial64?'自由試招':fight.heart105?heartName105():fight.net?(fight.mode==='war'?'宗門戰':'跨服鬥法'):['斬妖歷練','妖王試煉','生死鬥法',fight.tower100?towerName100():fight.wild26?WILD26.realm:'上古秘境','九霄天劫'][fight.type],593,51,26,gold)
+ label(G.lesson?(G.lesson.manual?'跟練 · ':'演示 · ')+G.lesson.sub:fight.heart105?heartHud105():G.ffa?(G.treaty>G.time?'兩人聯手 · 暫避鋒芒':'各自為戰 · 換敵切鎖'):G.sky?(p.tumble?'遁步受身':p.grounded?'禁空中':p.flying?'拖御劍升降 · 靈力持續消耗':'御劍升空 · 禁空克敵'):G.circle?(hasOpponent(G)&&G.p[1].h&&G.p[2].h?'換敵 · '+(mobileGPU?'點按左側按鍵':'Tab'):'最後一人'):fight.spar?'點到為止 · 不掉裝':fight.wild26?wildSub26():fight.rift?(run.hard?'黑風山脈 · ':'沉星谷 · ')+raidTime():fight.net?'剩餘 '+Math.ceil(120-G.time)+' 秒':(G.lair111?lairSub111():fight.type<2?zones[fight.id]:fight.type===2?'雲津渡':'凌霄臺'),593,81,19)
  }
  if(wait)label(Math.ceil(wait/1000),640,350,66,gold)
  if(p.storm)label('萬　劍　歸　宗',620,165,38,gold)
@@ -6150,7 +6196,7 @@ function spirit(){
   '<h3>神識根基　'+n(r)+' / '+cap+'</h3>'+bar(n(Math.min(r,cap)),cap,'blue')+'<small>'+(bought?'凝神訣 '+bought+' 重（'+bought*MIND83.per+' 點，永久保留）　':'')+'養神所得 '+n(grown83())+(r>cap?'<br>已超過此境上限，完整保留，上限高過根基後可再練。':'')+'</small>'+
   '<h3>養神技藝　'+art+' / '+MIND83.art+' 重</h3><small>'+(art<MIND83.art?'再養 '+Math.ceil((art+1)**2*MIND83.artXp-a)+' 息升一重，上限 +'+MIND83.artCap+'。':'已臻圓滿。')+'</small>'+
   '<p>在洞府蒲團上養神，約 '+Math.round(1/pace83())+' 息練一點根基'+(left>0&&raw83()<MIND83.step*stage()?'（落後於境界，快 '+MIND83.chase+' 倍）':'')+'，這段時間不長修為。</p>'+
-  btn(mindDone83()?'此境已圓滿':'入靜養神','mindSit83()',wide,mindDone83())+btn('功法構築 · 神識心法','paths29.open()','btn wide')+go('雲遊渡口',8,'btn wide'))
+  btn(mindDone83()?'此境已圓滿':'入靜養神','mindSit83()',wide,mindDone83())+btn('靜坐觀想 · 重現見過的妖獸與故人','look111()','btn wide')+btn('功法構築 · 神識心法','paths29.open()','btn wide')+go('雲遊渡口',8,'btn wide'))
 }
 
 const originals=['裴照川','蘇靈芷','金不換','沈渡','柳如晦','鶴松子','燕驚鴻','明澄','謝玄章']
@@ -6284,7 +6330,7 @@ function end(win){
    h+='<p>秘境靈石 +12　聚靈丹 +1</p><small>這些原本就藏在石龕裡，不是從妖獸身上取得。屍身只有妖丹、靈草與妖獸材料。</small><h3>妖獸屍身</h3>'
   }
   s.remains=body80({name,num:f.type===1?0:f.type?2:1,price:floor((40+f.l*5)*(L.path===2?1.3:1)),herb:2+pick(3)},f.type===1?3:f.type?1:0) // 妖王的內丹上面已經給了，屍身不再放一份
-  h+=row(icon(6),name+'屍身','可取'+(s.remains.num?'妖丹、':'')+'靈草與妖獸材料，或換取靈石。')+(VARY99.beasts[name]?'<p>'+VARY99.beasts[name].cause+'。</p>':'')+btn('搜刮 · 收取屍身','collectCorpse()',wide)+btn('留下屍身，再戰一次',f.type?'start('+f.id+','+f.type+')':'hunt99('+f.id+')','btn wide')
+  h+=row(icon(6),name+'屍身','可取'+(s.remains.num?'妖丹、':'')+'靈草與妖獸材料，或換取靈石。')+(VARY99.beasts[name]?'<p>'+VARY99.beasts[name].cause+'。</p>':'')+btn('搜刮 · 收取屍身','collectCorpse()',wide)+btn('留下屍身，再戰一次',f.type===1?'lairBoss111('+f.id+')':f.type?'start('+f.id+','+f.type+')':'hunt99('+f.id+')','btn wide')+(f.type?'':lairEnd111())
  }
  if(!L.event&&pick(4)===0)L.event=pick(3)+1
  if(L.event)h+=go('查看奇遇',19,'btn wide')
@@ -6442,6 +6488,13 @@ const CUE107={cap:6,same:2,live:[],list:{
  anvil:[.7,(note,r)=>{note(2100*r,2060,.2,.6,0,'triangle');note(3340*r,3300,.09,.45);note(190*r,90,.3,.09);note(3000*r,1500,.16,.05,0,'noise')}],
  anvilOff:[.5,(note,r)=>{note(1050*r,900,.16,.2,0,'triangle');note(150*r,70,.34,.13);note(1400*r,500,.14,.07,0,'noise')}],
  quench:[1.4,(note,r)=>{note(5200*r,1500,.42,1.3,0,'noise',.03);note(900*r,240,.2,.5,.02,'noise');note(120*r,70,.16,.2)}],
+ // 觀想：入靜的磬音、認清一層的清鳴、走神的錯音、反噬的悶響、心魔的低語、牠回望時的低鳴
+ calm111:[2.2,(note,r)=>{note(392*r,390,.12,1.9,0,'sine',.02);note(588*r,586,.05,1.6,.05,'sine',.05)}],
+ clear111:[1.6,(note,r)=>{for(const [f,t] of [[523,0],[659,.12],[988,.26]])note(f*r,f*r*.998,.11,1.1,t)}],
+ miss111:[.8,(note,r)=>{note(311*r,262,.15,.6,0,'triangle',.02);note(330*r,247,.1,.6,.03)}],
+ burn111:[1.4,(note,r)=>{note(120*r,40,.6,.8);note(700*r,90,.3,.7,0,'noise',.02);note(233*r,185,.1,1.2,.05,'sawtooth',.1)}],
+ hiss111:[1.3,(note,r)=>{for(let i=0;i<5;i++)note((1500+500*(i%3))*r,(900+300*(i%2))*r,.075,.16,i*.17,'noise',.05);note(140*r,118,.05,1.1,0,'sawtooth',.3)}],
+ stare111:[1.6,(note,r)=>{note(98*r,82,.3,1.3,0,'triangle',.25);note(196*r,185,.1,1.2,.1,'sine',.3)}],
  gulp:[.5,(note,r)=>{note(260*r,120,.22,.12);note(1300*r,500,.08,.08,.02,'noise');note(230*r,105,.2,.14,.2)}]
 }}
 function cueRoom107(name){
@@ -6449,13 +6502,13 @@ function cueRoom107(name){
  if(L.length>=CUE107.cap||L.filter(v=>v[0]===name).length>=CUE107.same)return false
  L.push([name,ac.currentTime+CUE107.list[name][0]]);return true
 }
-function sound(name,x){
+function sound(name,x,pan){ // pan：面板裡指定左右（−.8～.8），戰鬥照位置算
  if(muted||!master)return
  const cue=CUE107.list[name];if(cue&&!cueRoom107(name))return
  let st=ac.currentTime,out=master
- if(Number.isFinite(x)&&ac.createStereoPanner&&fight){
+ if(Number.isFinite(x)&&ac.createStereoPanner&&(fight||pan!==undefined)){
   out=ac.createStereoPanner()
-  out.pan.value=limit((x-G.p[netIndex].x)/530,-.8,.8)
+  out.pan.value=pan??limit((x-G.p[netIndex].x)/530,-.8,.8)
   out.connect(master)
  }
  if(name.startsWith('act')){const g=ac.createGain();g.connect(out);out=act71Out=g} // 採集類動作聲：中斷時 hush71 收掉
@@ -15228,14 +15281,15 @@ function battleRender(dt){
  forge40Tick(dt,G.time)
  vfx26()
  wildVeil63()
- warmOff57()
+ lairTick111();warmOff57()
  const warmed=warmFx53()
  renderer.render(ring3,lens)
  warmed?.()
 }
 function combatDecoration(p,i){
- if(p.hidden||p.concealed||G.patrol31&&i||!known95(p))return
+ if(p.hidden||p.concealed||G.patrol31&&i||!known95(p)||G.lair111&&p.hide51>G.time)return
  let enemy=i!==netIndex,u=project(p.x,p.y),col=enemy?red:aqua
+ if(enemy&&fight.heart105)circle105(p) // 煉心塔：聽得清的範圍
  if(!court27.ready&&!(renderer&&!enemy&&(p.shield>0||p.sigil||p.iron>0)))circle3(p,56,enemy?red+'59':col,1.6) // 敵人腳下只留淡線，別和紅圈預警混在一起；自己有護罩時不再套一圈腳下線
 
  if(p.arts&&!fight.net){plate28(p,i);stamArc71(p,i);if(i===netIndex){chargeArc74(p);seals75(p)}}
@@ -15249,7 +15303,8 @@ function skyRocks(){
  const ravine=!!G.flying&&ridges24(G).length>0
  arenaSet.visible=!ravine
  if(ravine&&!skyGroup)skyGroup=buildRavine24()
- if(!G.wild26)env59(ring3,ravine?'sky':G.bamboo?'':'ring') // 秘境與竹林各有自己的光與霧
+ if(!G.wild26)env59(ring3,ravine?'sky':G.lair111?'lair'+G.lair111.key+(G.lair111.way==='night'?'night':''):G.bamboo?'':'ring') // 秘境與竹林各有自己的光與霧
+ lairShow111()
  if(skyGroup)skyGroup.visible=ravine
 }
 function showSkies(p){
@@ -16336,7 +16391,7 @@ function meet(i,step=0){
    else if(n.sword==='found')h+=btn('物歸原主　靈石 +12 · 善惡 +5','settleSword(true)',wide)+btn('留下青玉殘劍　斷交 · 善惡 −5','settleSword(false)','btn wide blood')
    else if(!n.traded&&n.sword!=='kept')h+=btn('以三株靈草換兩枚回春丹','exchange()', 'btn wide')
   }
-  h+=lines110(n)
+  h+=lines110(n)+lines111(n)
   if(!n.alert)h+=hurt110(n)?'<small>他身上帶傷，今日不宜切磋。</small>':btn('切磋 · 點到為止','sparAt()',wide)
   h+='<div class="between"><em>我方神識 '+senseSeen()+'</em>對方神識 '+n.spirit+'</div>'
   if(n.seen)h+='<small>神識所見 · 佩戴裝備與隨身儲物袋</small>'+contents(n.contents)
@@ -17308,6 +17363,266 @@ const GUIDE110=()=>['修士也會缺東西，兩日換一輪。相識的肯求�
  '他付得出的只有自己袋裡的靈石和換下的舊物，最多照坊市賣價。也可以不收錢，讓他欠一份人情：隔日能討還，或在你被攔路時替你擋一次；有些人事後不認帳。',
  '東西給了他就是他的：裝備他會穿上，材料他會用掉或轉手，生死鬥法也會一起掉出來。帶傷的人氣血不滿。',
  '當面成交值 '+cash26(PLEA110.rich)+'以上的東西時，若'+folk[3]+'在街上，他會盯上你，下次從沉星谷或黑風山撤離更容易被攔。']
+
+// 神識觀想第一版（DESIGN_REFERENCE 第四十五節 四；設計卡在 LINE_B.md 第 36 節）。靜坐時把親眼見過的妖獸、已故之人在心裡重現：形 → 勢 → 神，每層從幾片影子裡認出屬於牠的那片
+// 只給情報，不動戰鬥、神識成長、掉落與心魔；神識照舊只靠 mind83.js 的養神。加妖獸：TOME99 有一筆就列得出來，在 spirit 補一句、mien 沒有的外觀補一句、招式在 move 補一筆（漏了就不出那一層的題）
+const VISION111={
+ rest:60,hurt:.2,far:1.25, // 收功後再入定幾息才能觀想；反噬傷幾成氣血上限；認得的妖氣在神識外多遠還感得到（1＝不多）
+ shards:[3,4,4],           // 三層各幾片影子；帶傷多一片、心魔過半再多一片
+ dead:8,                   // 已故之人列最近幾位
+ lay:['形','勢','神'],
+ ask:{b:['霧裡幾道影子，哪一道是牠？','牠動起來是什麼樣子？','哪一道目光是牠的？'],f:['最後一次見他，是什麼模樣？','他生前是怎樣的人？','你與他之間，有過什麼？']},
+ // 外觀照戰場上的模型寫：同一個模型的妖獸不會互相當假影
+ mien:['深青毛色，頸背長毛倒豎，身上隱有青紋','碧綠長身，不見四足，尾巴拖得老長','一身赤紅，雙翅貼在背上，離地而行','通體雪白，四足沉穩，雙耳直立','湛藍身形，背生雙翅，四爪懸空','細腰赤身，薄翅透光，尾端一根倒鉤','甲片層層相疊，連尾巴也裹在甲裡','滿背突起，闊口，身子貼著地','暗紅皮毛，頸背長毛倒豎，齒間帶血','石身人立，一面大盾遮去半邊身子','灰褐厚毛，肩背寬得像一面牆','長身盤曲，頭生雙角，鱗色青白','黑毛之間爬滿紅紋，像鐵裡燒紅的裂縫','銀藍毛色，紫白紋路在身上一閃一閃','土黃皮毛，裂紋裡透著金光'],
+ // 招式名：[同類記號, 看起來的樣子]。假影不取和牠同一類的，免得兩片都說得通
+ move:{撲擊:['spot','看準你站的地方，合身撲下'],蓄力重擊:['heavy','伏低蓄勢良久，才重重砸落'],天狼撲殺:['charge','拖著一道長影，直直撲到底'],妖王撲殺:['charge','拖著一道長影，直直撲到底'],嘯月震魂:['howl','仰頭長嘯，氣浪往四面推開'],妖王震嘯:['howl','仰頭長嘯，氣浪往四面推開'],
+  三連毒針:['bolt','停在半空，尾針一連射出三回'],俯衝尾刺:['charge','從半空斜斜俯衝，尾鉤在前'],振翅風刃:['bolt','雙翅一振，風刃成扇散開'],
+  鐵甲滾撞:['charge','縮成一團，一路滾著撞來'],利爪連擊:['claw','貼著身，前爪一下接一下地抓'],鑽地突襲:['under','沒入土裡，從你腳下破土而出'],震地岩刺環:['ring','雙爪拍地，四周岩刺圍成一圈'],
+  毒沼:['pool','吐出一片黑水，落地還在冒煙'],長舌捲襲:['tongue','身子不動，長舌一捲把人拖過去'],蓄力跳躍:['leap','高高躍起，整個身子壓下來'],
+  爪擊二連:['claw','左右開弓，連抓兩下'],月華風刃:['bolt','爪尖帶出幾道月白風刃'],嗜血撲殺:['charge','撲上來就咬，見了血精神更盛'],幻影衝鋒:['charge','身後拖著幾道虛影，連衝三回'],狂暴月嘯:['howl','傷重之後仰天一嘯，震得人站不穩'],
+  舉盾:['guard','把大盾往身前一豎，不動了'],雙拳砸地:['crack','雙拳砸下，地面往前裂成一排'],獨眼金光:['beam','腳下不動，眼中射出一道金光'],
+  蠻牛衝撞:['charge','低頭猛衝，收不住腳'],重掌震地:['heavy','人立起來，一掌拍得地面發顫'],黑風咆哮:['howl','張口一吼，狂風把人推得倒退'],連環重爪:['claw','一爪重過一爪，連揮三下'],
+  撲咬:['spot','甩頭撲咬，水箭跟著濺開'],蛟龍探淵:['charge','從高處一頭扎下，直貫地面'],翻江擺尾:['tail','你一繞到身後，長尾便橫掃過來'],玄水吐息:['beam','壓低了頭，吐出一道水柱'],青雷纏身:['howl','盤身不動，電光一圈圈往外漲'],
+  煞爪連撕:['claw','紅著眼，連撕三爪'],血煞撲殺:['charge','撲得太猛，落空便收不住身'],煞氣外放:['howl','周身黑氣猛地一漲，把人推開'],
+  踏雷側爪:['side','先往旁邊一閃，爪子從側面到'],雷閃突襲:['charge','電光一亮已到跟前，緊接著又是一回'],雷弧:['bolt','甩出幾道彎彎的電弧'],
+  裂地岩刺:['crack','前掌拍地，岩刺一路裂到你腳下'],撼山三掌:['claw','掌掌都像搬山，連拍三回'],地脈岩環:['ring','岩石從四周破土，圍成一圈'],崩岩衝撞:['charge','一頭撞來，撞空了連山岩也碎']},
+ spirit:{蒼牙狼:'牠不急著看你，先看同伴站在哪裡。',蒼牙狼王:'群狼都在等牠一個眼神。',嗜血狼王:'牠守在穴口，頭一直朝著血腥的方向。',血煞蒼狼:'越是見血越快，連自己的命也一併燒著。',雷紋蒼狼:'目光總落在你身側，像在挑從哪邊過去。',
+  赤尾靈蜂:'嗡鳴忽遠忽近，始終不肯落地。',鐵甲穿山甲:'認定你傷不了牠，背後卻不許人靠近。',腐毒巨蟾:'一動也不動，只等你自己走近。',青苔獨眼石像:'眼裡沒有喜怒，只認得該守的那道門。',黑風巨熊:'獨來獨往慣了，誰進牠的地盤都一樣。',
+  裂岩巨熊:'呼吸又沉又長，像整座山在起伏。',赤羽火鴉:'停在枝頭看你，羽尖的火一明一暗。',青鱗妖蛟:'水面底下有影子繞著你，牠不必轉頭也知道你在哪裡。',碧鱗蟒:'伏在澤中，等的是你低頭的那一刻。',焚天凰:'牠眼裡只有火，沒有你。',
+  玄冰虎:'踏雪無聲，整座山嶺都是牠的。',青冥龍:'深淵裡兩點寒光，望你像望一點塵。',噬虛螭:'頭上無角，卻總抬著頭，像少了什麼。',吞天犼:'張口之間，四周的聲音都少了一截。',金羽鯤鵬:'翅影一過，半邊天都暗了，牠看的是更遠的地方。',九霄雷蛟:'雷聲越近牠越安靜，像在聽故人說話。'},
+ alike:[['嗜血狼王','血煞蒼狼']], // 神韻太近，不互相當假影
+ seen:['倚著石壁，一手按著腰側','在雨裡站著，沒有撐傘','背對著你，正在收劍','蹲在溪邊，慢慢洗去手上的血','提著一盞快熄的燈'] // 見過的人不夠多時，雜念自己編的模樣
+}
+const obj111=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
+// s.vision111＝{hold:{b妖獸名|f修士名:看到第幾層 1～3}, at 上次收功時的生息, now 定中還沒收的這一次, tip 同道給的線索}；都可缺省，第一次觀想或印證才寫
+const mind111=()=>obj111(s.vision111)?s.vision111:{},keep111=()=>obj111(s.vision111)?s.vision111:s.vision111={}
+const hold111=k=>{const h=mind111().hold;return obj111(h)&&[1,2,3].includes(h[k])?h[k]:0}
+const deep111=()=>canScan26()?3:2 // 練氣只有靈覺，看得到形與勢；神識能外放了，才看得到神
+const look111of=n=>{const i=foes.indexOf(n),k=TOME99.beasts[n][0];return VARY99.beasts[n]?.look??({蜂:5,甲:6,蟾:7,嗜:8,像:9,熊:10,鴉:2,蛟:11}[k]??(i<0?0:beasts[i]))}
+const wounded111=()=>s.hp<hp()/2||Object.values(s.scars||{}).some(v=>v>0),haunted111=()=>s.demon34>=MX41.demon
+const beasts111=()=>Object.keys(TOME99.beasts).filter(known99),departed111=()=>Object.entries(s.folk43).filter(([,o])=>o.dead&&o.art&&o.state&&o.tags?.length&&o.log?.filter(t=>!/^初逢/.test(t)).length).slice(-VISION111.dead).reverse().map(([n])=>n)
+const all111=()=>[...beasts111().map(n=>'b'+n),...departed111().map(n=>'f'+n)]
+const say111=(name,t)=>pron41({name},t)
+// 還要再入定幾息；修為與神識都圓滿、坐不下去的時候不必等
+const wait111=()=>{const at=mind111().at;return typeof at!=='number'||at>home.pulses||(full()||s.lv>=capLevel)&&mindDone83()?0:Math.max(0,at+VISION111.rest-home.pulses)}
+const any111=L=>L[floor(Math.random()*L.length)],mix111=L=>{L=[...L];for(let i=L.length;i>1;){const j=floor(Math.random()*i--);[L[i],L[j]]=[L[j],L[i]]}return L}
+const event111=t=>{t=t.replace(/她/g,'他');return Object.keys(SAY43).find(k=>SAY43[k].some(T=>T.split('{x}').every(p=>t.includes(p))))||t}
+// 一層的題：a 真的那片，D 見過的別種東西，H 聽來的（見過的不夠才用）。片子以妖獸名、招式名或原句為代號，直接記在存檔裡，重讀不會換題
+function deal111(k,d){
+ const n=k.slice(1),V=VISION111,uniq=(L,f)=>L.filter((x,i)=>L.findIndex(y=>f(y)===f(x))===i)
+ if(k[0]==='b'){
+  const names=Object.keys(TOME99.beasts).filter(m=>m!==n),split=(L,own)=>({D:L.filter(own),H:L.filter(x=>!own(x))})
+  if(d===1){
+   const mine=moves99(n).filter(m=>V.move[m]),o=s.tome99[n],seen=mine.filter(m=>o?.m?.includes(m)),tags=mine.map(m=>V.move[m][0]),L=names.flatMap(m=>known99(m)?moves99(m):[]),R=names.flatMap(moves99),ok=L=>uniq([...new Set(L)].filter(m=>V.move[m]&&!tags.includes(V.move[m][0])),m=>V.move[m][1])
+   return {a:any111(seen.length?seen:mine),D:ok(L),H:ok(R).filter(m=>!ok(L).some(x=>V.move[x][1]===V.move[m][1]))}
+  }
+  const L=d?names.filter(m=>V.spirit[m]&&!V.alike.some(p=>p.includes(n)&&p.includes(m))):names.filter(m=>look111of(m)!==look111of(n)),{D,H}=split(mix111(L),known99),f=d?m=>m:look111of
+  const near=uniq(D,f);return {a:n,D:near,H:uniq(H,f).filter(m=>d||!near.some(x=>f(x)===f(m)))}
+ }
+ const o=s.folk43[n],rest=Object.entries(s.folk43).filter(([m,x])=>m!==n&&x.art)
+ if(!d)return {a:o.state,D:[...new Set(rest.map(v=>v[1].state))].filter(t=>t&&t!==o.state),H:V.seen.filter(t=>t!==o.state)}
+ if(d===1){
+  const mine=['habit','trait','quirk'].map(t=>NATURE[t][o[t]]).filter(Boolean),all=['habit','trait','quirk'].flatMap(t=>Object.values(NATURE[t])),fake=all.filter(v=>!mine.includes(v)),met=fake.filter(([t])=>rest.some(v=>v[1].tags?.includes(t)))
+  const known=mine.filter(([t])=>o.tags.includes(t));return {a:any111(known.length?known:mine.length?mine:all)[1],D:met.map(v=>v[1]),H:fake.filter(v=>!met.includes(v)).map(v=>v[1])}
+ }
+ const log=o.log.filter(t=>!/^初逢/.test(t)),own=log.map(event111)
+ return {a:any111(log),D:uniq(rest.flatMap(v=>v[1].log||[]).filter(t=>!/^初逢/.test(t)&&!own.includes(event111(t))),t=>t),H:Object.keys(SAY43).filter(q=>!own.includes(q)).map(q=>SAY43[q][0]).filter(t=>!t.includes('{x}'))}
+}
+const words111=(k,d,id)=>k[0]==='f'?say111(k.slice(1),id):d===1?VISION111.move[id]?.[1]:d?VISION111.spirit[id]:VISION111.mien[TOME99.beasts[id]?look111of(id):-1]
+// 定中的這一次；壞掉的、對象已經不在的當沒有
+function now111(){
+ const w=mind111().now;if(!obj111(w)||typeof w.k!=='string'||!all111().includes(w.k)||![0,1,2,3].includes(w.d)||!(w.from>=0&&w.from<=w.d))return null
+ return w.stay?w.d>w.from?w:null:w.d<3&&Array.isArray(w.L)&&w.L.length>1&&w.L.every(id=>words111(w.k,w.d,id))&&w.L.includes(w.a)&&Array.isArray(w.gone)?w:null
+}
+const tip111=(k,d)=>{const t=mind111().tip;return obj111(t)&&t.k===k&&t.d===d&&t.id&&words111(k,d,t.id)?t:null}
+function layer111(w){
+ const {a,D,H}=deal111(w.k,w.d),n=VISION111.shards[w.d]+wounded111()+haunted111()-1,t=tip111(w.k,w.d),same=id=>t&&words111(w.k,w.d,id)===words111(w.k,w.d,t.id)
+ const truth=t?.ok?t.id:a,L=[...(t&&!t.ok?[t.id]:[]),...[...mix111(D),...mix111(H)].filter((id,i,all)=>!same(id)&&all.findIndex(x=>words111(w.k,w.d,x)===words111(w.k,w.d,id))===i)].slice(0,n) // 同道說的那一片一定在場
+ w.a=truth;w.L=mix111([...L,truth]);w.gone=[];w.stir=wounded111()||haunted111();w.mad=haunted111()?any111(w.L):'' // 低語指的那片可能真、可能假
+}
+const target111=k=>k[0]==='b'?k.slice(1):k.slice(1)+'（已故）'
+const depth111=h=>VISION111.lay.map((t,i)=>'<i class="'+(i<h?'on':'')+'">'+t+'</i>').join('')
+function page111(title,h){page=23;panel.scrollTop=0;show(title,h);panel.classList.add('look111p','wider');fill111()}
+// 靜坐：選一樣來觀想
+function look111(){
+ if(fight||run)return
+ if(!home.inside){enterHome();toast('')}
+ if(now111())return gaze111page()
+ const w=wait111(),L=all111(),t=mind111().tip,cap=deep111(),card=k=>{const h=hold111(k);return btn('<b>'+k.slice(1)+'</b><span class="deep111">'+depth111(h)+'</span>','sit111('+L.indexOf(k)+')','btn',w>0)}
+ const part=(name,q,none)=>'<h3>'+name+'</h3>'+(L.some(k=>k[0]===q)?'<div class="pick111">'+L.filter(k=>k[0]===q).map(card).join('')+'</div>':'<small>'+none+'</small>')
+ page111('靜坐觀想','<p>閉目凝神，把親眼見過的在心裡重現。先認牠的形，再認勢，最後是神。記不真的地方，雜念會替你補上。</p>'+(w?'<p><b class="decrease">心神未復，再入定 '+w+' 息才能觀想。</b></p>':'')+
+  (wounded111()?'<small>身上帶傷，心裡的影子會多一片，也不安穩。</small>':'')+(haunted111()?'<small>心魔已重，耳邊有聲音替你作主。</small>':'')+
+  (obj111(t)&&L.includes(t.k)&&words111(t.k,t.d,t.id)?'<small>'+t.by+'說過，'+target111(t.k)+'的'+VISION111.lay[t.d]+'是「'+words111(t.k,t.d,t.id)+'」</small>':'')+
+  part('妖獸','b','還沒有親眼見過妖獸。到青竹林或秘境走一趟再來。')+part('故人','f','識人錄裡還沒有可以懷想的已故之人。')+
+  '<small>每認清一層都能收功留住，也能再往下看。走神兩次便會反噬：這一次看到的全散，傷氣血。'+(cap<3?'練氣只有靈覺，看得到形與勢；築基後才看得到神。':'')+'</small>'+btn('入靜養神','mindSit83()','btn wide',mindDone83())+btn('起身','closePanel()','btn wide'))
+}
+function sit111(i){
+ const k=all111()[i];if(!k||fight||run||now111()||wait111())return
+ const h=hold111(k),d=h<deep111()?h:0,w={k,d,from:d,miss:0} // 看到底的可以從頭再觀想一次
+ layer111(w);keep111().now=w;save();sound('calm111');gaze111page();hiss111()
+}
+function gaze111page(say=''){
+ const w=now111();if(!w)return look111()
+ const n=w.k.slice(1),b=w.k[0]==='b',V=VISION111,t=w.stay?null:tip111(w.k,w.d)
+ const top='<div class="between"><b>'+target111(w.k)+'</b><span class="deep111">'+depth111(w.d)+'</span><em>'+(w.miss?'走神一次':'心神安定')+'</em></div>'
+ if(w.stay)return page111('觀想 · '+n,top+still111(w.k,w.d)+'<p>'+say+'</p><p>'+['','影子站定了。你看得見輪廓，還看不見牠怎麼動。','牠在你心裡動了起來。再往下，牠也會看見你。'][w.d].replace(/牠/g,b?'牠':say111(n,'他'))+'</p>'+btn('收功 · 留住這一眼','rise111()',wide)+btn('再往下看 · '+V.lay[w.d]+(w.miss?'（已走神一次，再錯便反噬）':''),'down111()','btn wide'))
+ page111('觀想 · '+n,top+'<p>'+(say?say+'<br>':'')+(b?V.ask.b[w.d]:say111(n,V.ask.f[w.d]))+'</p><div class="shards111 n'+w.L.length+(w.stir?' stir':'')+(say?' hit':'')+'">'+w.L.map((id,i)=>{
+  const gone=w.gone.includes(id);return '<button type="button" class="shard111'+(gone?' gone':'')+'" style="--i:'+i+'" onclick="pick111('+i+')"'+(gone?' disabled':'')+'>'+art111(w,id)+'<span>'+words111(w.k,w.d,id)+'</span>'+(!gone&&t?.id===id?'<em>'+t.by+'說的是這一片</em>':'')+(!gone&&w.mad===id?'<em class="mad">（低語）就是這一片，還猶豫什麼？</em>':'')+'</button>'}).join('')+'</div><small>關掉也不會散，回來接著看。</small>')
+}
+// 這片其實是誰的
+function whose111(w,id){
+ if(w.k[0]==='f')return Object.entries(s.folk43).find(([n,o])=>n!==w.k.slice(1)&&[o.state,...o.log||[]].includes(id))?.[0]
+ return Object.keys(TOME99.beasts).find(n=>known99(n)&&(w.d===1?moves99(n).includes(id):n===id))
+}
+// 心魔低語：從它指的那片的方向傳來
+const hiss111=()=>{const w=now111();if(w?.mad)setTimeout(()=>{if(panel.open&&now111()?.mad)sound('hiss111',0,side111(w.L.indexOf(w.mad)))},700)}
+function pick111(i){
+ const w=now111(),id=w?.L?.[i];if(!w||w.stay||id===undefined||w.gone.includes(id)||fight||run)return
+ const t=tip111(w.k,w.d),at=side111(i);let lie=''
+ if(id!==w.a){
+  const who=whose111(w,id);w.miss++;w.gone.push(id)
+  if(t?.id===id)lie=doubt111(t)
+  if(w.miss>1)return burn111(who,lie,at)
+  save();sound('miss111',0,at);return gaze111page('<b class="decrease">走神了。</b>'+(who?'那是'+who+'留在你心裡的影子，雜念把它補了上來。':'那是聽來的、想出來的，你沒有真的見過。')+lie)
+ }
+ if(t){if(t.id!==id)lie=doubt111(t);delete keep111().tip}
+ w.d++;w.stay=1;for(const x of ['L','a','gone','mad','stir'])delete w[x]
+ sound('clear111',0,at);if(w.d>=deep111())return rise111(lie)
+ save();gaze111page('<b>'+VISION111.lay[w.d-1]+'已認清。</b>'+lie)
+}
+function down111(){const w=now111();if(!w?.stay||w.d>=deep111()||fight||run)return;delete w.stay;layer111(w);save();sound('calm111');gaze111page();hiss111()}
+// 同道說的對不上：記在那個人身上，下回見面還認得
+function doubt111(t){
+ const n=[...W.visitors,...Object.values(W.known)].find(n=>n.j===t.j&&folk[n.j]===t.by);if(n)n.false111=1
+ return '<br>'+t.by+'說的是另一回事。是記錯了，還是有意？'
+}
+function burn111(who,lie,at){
+ const w=now111(),n=w.k.slice(1),cut=Math.min(s.hp-1,Math.ceil(hp()*VISION111.hurt)),m=keep111();delete m.now;m.at=home.pulses;s.hp-=Math.max(0,cut)
+ note('觀想'+n+'時認假成真，心神反噬。','神識');sound('burn111',0,at);hud()
+ page111('心神反噬','<div class="still111 burn">'+eyes111+'</div><p><b class="decrease">'+(who?'那是'+who+'。':'那一片誰也不是。')+'</b>兩道假影疊在一起，睜著眼朝你撲來。你猛地睜眼，胸口一陣悶痛。'+lie+'</p><p>這一次看到的全散了，氣血 −'+Math.max(0,cut)+'。'+(hold111(w.k)?'從前留住的還在。':'')+'</p><small>再入定 '+VISION111.rest+' 息，心神平復後可以再試。帶傷時影子更亂，最好先養好。</small>'+btn('起身調息','closePanel()',wide))
+}
+// 收功：這一次認清的全部留住，才真的有用
+function rise111(lie=''){
+ const w=now111();if(!w?.stay||fight||run)return
+ const n=w.k.slice(1),b=w.k[0]==='b',m=keep111(),was=hold111(w.k),got=[];if(!obj111(m.hold))m.hold={}
+ for(let d=w.from;d<w.d;d++)got.push(b?gain111(n,d):recall111(n,d))
+ m.hold[w.k]=Math.max(was,w.d);m.at=home.pulses;delete m.now;note('觀想'+n+'，看清了'+VISION111.lay.slice(w.from,w.d).join('、')+'。','神識');hud()
+ page111('收功 · '+n,still111(w.k,w.d)+'<div class="center deep111">'+depth111(m.hold[w.k])+'</div>'+got.map(t=>'<p>'+t+'</p>').join('')+(lie?'<p>'+lie.replace('<br>','')+'</p>':'')+btn('起身','closePanel()',wide)+btn('回到靜坐','look111()','btn wide'))
+}
+// 妖獸：認得牠的氣息；補一式沒見過的；看穿破綻，牠也記得你
+function gain111(n,d){
+ if(!d)return '<b>形</b>　你記住了牠的氣息。進了秘境，'+(canScan26()?'神識照不到的邊緣':'靈覺所及')+'若有妖氣，你分得出是不是牠。'
+ const o=page99(n)
+ if(d===1){const m=moves99(n).filter(m=>!o.m.includes(m)&&VISION111.move[m])[0];if(!m)return '<b>勢</b>　牠的路數你都見過，心裡走了一遍，沒有遺漏。'
+  o.m.push(m);return '<b>勢</b>　影子自己動了一式，你從沒見過：'+VISION111.move[m][1]+'。圖鑑補上「'+m+'」。'}
+ const fresh=!o.w;o.w=1;return '<b>神</b>　你看穿了：'+weak99(n)+'。'+(fresh?'圖鑑補上了破綻。':'')+'<br>就在這時，牠轉過頭來，也看見了你。下回相遇，牠會先望向你。'
+}
+function recall111(n,d){
+ const o=s.folk43[n]
+ if(!d)return '<b>形</b>　'+say111(n,'他還是那個樣子：')+o.state+'。'
+ if(d===1){o.tags=[...new Set([...o.tags,...natureTags43(o)])];return '<b>勢</b>　'+say111(n,'他的為人，你這才看全：')+natureTags43(o).join('、')+'。識人錄補上了。'}
+ const aim=AIM58.list[o.aim];if(aim)o.aimKnown=true
+ return '<b>神</b>　'+say111(n,(aim?'他一生所求，是'+o.aim+'。':'')+(o.debt?'影子望著你，始終沒有開口。這筆帳，他帶走了。':o.rel>=20?'影子朝你拱了拱手，像從前那樣。':o.rel<=-20?'影子的手還按在兵器上，許久才慢慢放下。':'影子側過身去，像是還在等人。'))
+}
+// ── 秘境裡：認得的妖氣 ──
+const mark111=n=>hold111('b'+name99(n))>0
+const aura111=n=>mark111(n)?name99(n)+'的妖氣':'妖氣'
+const feel111=(f,b)=>f.kind!=='cult'&&mark111(f.name)&&Math.hypot(b.x-G.p[0].x,b.y-G.p[0].y)<=senseRange26()*VISION111.far?1:0 // 只告訴你「那邊有牠」，位置一樣模糊
+// 看過「神」的妖獸，每一場每一種先望向你一次；只有演出，不改察覺距離與出手
+let stare111={fight:null,L:[]}
+function stareAt111(){
+ if(!sees99()||paused||G.finish||G.notice26?.until>G.time)return
+ if(stare111.fight!==fight)stare111={fight,L:[]}
+ const back=(name,q)=>{const n=name99(name);if(stare111.L.includes(n)||hold111('b'+n)<3)return false
+  stare111.L.push(n);battleNotice(fight.wild26?n+'先抬起頭，望向了你':n+'盯著你，像是早就認得');effect(G,'remedy',q.x,q.y,1,1.3,{text:'回望'});sound('stare111',q.x);return true}
+ const L=G.lair111;if(L&&(!L.sees||L.mode==='lurk'||G.p[1].hide51>G.time))return // 有主之地：牠還沒發覺你、或正藏著，不能先喊出來
+ if(!fight.wild26)return back(fight.name,G.p[1])
+ for(const f of fight.wild26.foes)if(f.kind!=='cult'&&!f.dead&&!f.engaged&&f.body&&Math.hypot(f.body.x-G.p[0].x,f.body.y-G.p[0].y)<eyeRange26()&&back(f.name,f.body))return
+}
+// ── 雲津渡：同道也在觀想，互相印證 ──
+// 他說的是哪一樣、哪一層、真或假，由人與第幾個兩日算出來：重開不會變；見利忘義、笑裡藏刀的三次有兩次說假話
+function idea111(n){
+ if(n.alert||!(n.favor>0)||n.told111===round110())return null
+ const L=beasts111().filter(b=>hold111('b'+b)<deep111());if(!L.length||!Object.values(mind111().hold||{}).some(v=>v>0))return null
+ const name=L[roll110(n,5)%L.length],k='b'+name;return {k,d:hold111(k)}
+}
+function lines111(n){
+ let h='';if(n.false111)h+='<small>上回他說的觀想所得，和你心裡看到的對不上。</small>'
+ const o=idea111(n);return h+(o?btn('他方才閉目良久 · 與他印證觀想','trade111()','btn wide'):'')
+}
+function trade111(){
+ const n=W.visitors[current],o=n&&idea111(n);if(!o||fight||run)return
+ const sly=NATURE43[FACE_NATURE72[n.j][0]]==='sly'&&roll110(n,6)%3>0,q=deal111(o.k,o.d),id=sly?(q.D[0]??q.H[0]):q.a;if(!id)return
+ n.told111=round110();keep111().tip={k:o.k,d:o.d,id,ok:!sly,by:folk[n.j],j:n.j};save();sound('calm111')
+ talk110(n,'互相印證','<p>你說了自己看到的，他聽完沉默片刻。</p><p>「'+o.k.slice(1)+'？我也在觀想牠。牠的'+VISION111.lay[o.d]+'，我看到的是：'+words111(o.k,o.d,id).replace(/。$/,'')+'。」</p><small>觀想'+o.k.slice(1)+'時，他說的那一片會標出來。信不信，看你怎麼看這個人。</small>'+btn('謝過','meet(current)',wide)+btn('拱手道別','closePanel()','btn wide'))
+}
+const GUIDE111=()=>['靜坐觀想：在神識頁進入，選一種見過的妖獸或一位已故之人，依形、勢、神三層，從幾片影子裡認出屬於牠的那片。認清一層就能收功留住，也能再往下看；走神兩次便反噬，這一次看到的全散，損 '+pct69(VISION111.hurt)+' 氣血上限。',
+ '收功後再入定 '+VISION111.rest+' 息才能再觀想。帶傷、心魔過半時影子更多更亂，心魔的低語有真有假。練氣看得到形與勢，築基後才看得到神。',
+ '認得形，秘境裡分得出是不是牠的妖氣；認得勢，圖鑑補上一式沒見過的招式；認得神，看穿破綻，那種妖獸下回見面也會先望向你。雲津渡相識的同道能與你印證，但不是人人都說實話。']
+
+// ── 水墨影像：拿戰場上真的那個模型畫一張，轉成宣紙上的墨跡；一種外觀只畫一次，留在記憶體。沒有三維或還沒載好時，片子上只有文字，照樣能玩 ──
+const INK111={size:320,wait:9000,shot:{}} // shot：外觀編號（正面多一個 f） → 圖（字串）、還在畫（Promise）、畫不出來（''）
+const paper111=(x,y)=>{const n=Math.sin(x*12.9898+y*78.233)*43758.5453;return n-floor(n)}
+// 原圖的明暗 → 四階墨色，邊緣暈開；鮮紅與金色留一點朱砂、赭石，同形的狼才分得出
+function wash111(px,n){
+ const a=new Float32Array(n*n),b=new Float32Array(n*n),out=new ImageData(n,n)
+ for(let i=0;i<n*n;i++)a[i]=px[i*4+3]/255
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0;for(let j=-4;j<=4;j+=2)for(let i=-4;i<=4;i+=2)v+=a[limit(y+j,0,n-1)*n+limit(x+i,0,n-1)];b[y*n+x]=v/25}
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const i=y*n+x,o=((n-1-y)*n+x)*4,r=px[i*4]/255,g=px[i*4+1]/255,l=px[i*4+2]/255,lum=Math.sqrt(.3*r+.59*g+.11*l),grain=paper111(x,y)*.12
+  const ink=lum<.2?.95:lum<.38?.78:lum<.58?.54:.36,hot=a[i]>.5&&r>.22&&r>l*2.1
+  out.data[o]=hot?(g>r*.45?176:168):22;out.data[o+1]=hot?(g>r*.45?116:42):28;out.data[o+2]=hot?(g>r*.45?38:30):32
+  out.data[o+3]=255*limit(a[i]>.5?ink-grain:b[i]*.5-grain*.6,0,1)
+ }
+ return out
+}
+function paint111(key){ // '3'＝側身，'3f'＝轉過頭正對著你
+ const had=INK111.shot[key],look=parseInt(key),front=key.endsWith('f');if(had!==undefined)return Promise.resolve(had)
+ if(!renderer||!(look>=0))return Promise.resolve('')
+ return INK111.shot[key]=(async()=>{
+  const was=skins51[look],m=beast(look),scene=new T.Scene(),n=INK111.size;scene.add(m.root,new T.HemisphereLight(0xffffff,0x666666,3.2));m.root.traverse(o=>{if(o.isMesh&&o.material.blending!==T.NormalBlending)o.visible=false})
+  const body=()=>{const L=[];m.root.updateMatrixWorld(true);m.root.traverseVisible(o=>{if(o.isMesh&&!o.material.transparent)L.push(o)});return L}
+  let rt=null
+  try{
+   for(const end=performance.now()+INK111.wait;!body().length&&performance.now()<end;)await new Promise(ok=>setTimeout(ok,120))
+   if(!body().length){delete INK111.shot[key];return ''} // 網路太慢：這次只看文字，下次再畫
+   m.update(1,0,{slash:0,windup:0,down:0,hit:0,x:0,y:0,h:1})
+   const box=new T.Box3();for(const o of body())box.expandByObject(o)
+   const c=box.getCenter(new V()),r=box.getSize(new V()).length()/2,cam=new T.PerspectiveCamera(28,1,.05,60);cam.position.set(c.x+r*(front?.5:3.1),c.y+r*(front?.6:.75),c.z+r*(front?3.7:2.1));cam.lookAt(c)
+   m.root.traverse(o=>{if(o.isMesh&&o.material.transparent)o.visible=false}) // 地上的影子不畫
+   rt=new T.WebGLRenderTarget(n,n);const px=new Uint8Array(n*n*4),back=renderer.getRenderTarget(),color=renderer.getClearColor(new T.Color()),alpha=renderer.getClearAlpha(),shade=renderer.shadowMap.autoUpdate
+   renderer.shadowMap.autoUpdate=false;renderer.setClearColor(0,0);renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,cam);renderer.readRenderTargetPixels(rt,0,0,n,n,px)
+   renderer.setRenderTarget(back);renderer.setClearColor(color,alpha);renderer.shadowMap.autoUpdate=shade
+   // 裁掉四周空白，才佔得滿那張紙；整張空的就當作畫不出來
+   let x0=n,x1=-1,y0=n,y1=-1;for(let i=0;i<n*n;i++)if(px[i*4+3]>9){const x=i%n,y=n-1-floor(i/n);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+   if(x1<0)return INK111.shot[key]=''
+   x0=Math.max(0,x0-9);y0=Math.max(0,y0-9);x1=Math.min(n-1,x1+9);y1=Math.min(n-1,y1+9)
+   const cv=document.createElement('canvas');cv.width=x1-x0+1;cv.height=y1-y0+1;cv.getContext('2d').putImageData(wash111(px,n),-x0,-y0)
+   return INK111.shot[key]=cv.toDataURL()
+  }catch(e){console.warn('觀想的影子畫不出來，改用文字',e);return INK111.shot[key]=''}
+  finally{rt?.dispose();m.root.removeFromParent();if(was)skins51[look]=was}
+ })()
+}
+// 面板上標了 data-ink 的地方，畫好一張補一張；一次只畫一種，不佔住畫面
+async function fill111(){
+ for(const el of [...panel.querySelectorAll('[data-ink]')]){
+  const had=INK111.shot[el.dataset.ink],src=await paint111(el.dataset.ink);if(src&&el.isConnected){el.style.setProperty('--ink','url('+src+')');if(typeof had!=='string')el.classList.add('drawn')} // 第一次畫好才淡入
+ }
+}
+// 「勢」的一筆：同類招式同一種走筆
+const STROKE111={spot:'M30 14Q62 20 78 52M60 50L79 54L84 36M52 62Q80 74 108 62',heavy:'M76 8V44M58 30L76 48L94 30M34 60Q76 44 118 60M48 70H104',charge:'M10 46Q60 26 128 40M106 26L130 40L104 54M14 58Q44 50 74 52',howl:'M76 40m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0M50 24Q34 40 50 58M102 24Q118 40 102 58M32 12Q8 40 32 70M120 12Q144 40 120 70',
+ bolt:'M16 40H52M66 26L112 14M66 40H122M66 54L112 66',claw:'M44 10Q58 40 40 70M72 8Q88 40 70 72M100 10Q116 40 98 70',under:'M16 58H54M98 58H136M76 66V14M60 30L76 12L92 30M54 58L62 70M98 58L90 70',ring:'M76 14L82 30H70ZM76 66L82 50H70ZM34 40L50 34V46ZM118 40L102 34V46ZM48 20L60 28M104 20L92 28M48 60L60 52M104 60L92 52',
+ pool:'M24 56Q50 40 76 54T130 54M36 66Q76 58 118 66M70 12Q62 28 70 34Q80 28 70 12',tongue:'M14 44Q52 20 86 42T124 30Q132 40 122 44',leap:'M22 62Q70 -22 122 54M106 46L124 58L130 38',guard:'M50 12H102V44Q100 62 76 70Q52 62 50 44Z',crack:'M14 60L40 40L56 56L80 30L94 48L132 16M40 40L36 24M80 30L74 14',beam:'M14 40m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M26 36L136 28M26 44L136 52M30 40H132',tail:'M26 18Q20 70 76 66T130 26M112 26L132 22L134 44',side:'M20 62Q26 22 66 20M50 10L68 20L54 34M84 34Q104 40 96 68M106 30Q126 40 116 66'}
+const stroke111=id=>'<svg class="stroke111" viewBox="0 0 152 78" aria-hidden="true"><path pathLength="1" d="'+(STROKE111[VISION111.move[id]?.[0]]||STROKE111.spot)+'"/></svg>'
+const eyes111='<i class="eyes111" aria-hidden="true"></i>'
+// 每片影子上的畫：形＝墨影，勢＝走筆，神＝霧裡的眼；故人只有文字
+const art111=(w,id)=>w.k[0]==='f'?'':w.d===1?stroke111(id):w.d?eyes111:!renderer?'':'<i class="ink111" data-ink="'+look111of(id)+'"></i>'
+function still111(k,d){
+ if(k[0]==='b')return !renderer?'':'<div class="still111 d'+d+'"><i class="ink111" data-ink="'+look111of(k.slice(1))+(d>2?'f':'')+'"></i></div>'
+ const v=folkFace43(s.folk43[k.slice(1)]);return '<div class="still111 d'+d+' folk111" style="--'+v.a+':url('+SCENE41[v.a]+')"><i style="'+v.css+'"></i></div>'
+}
+// 聲音從哪一邊來：左欄偏左、右欄偏右
+const side111=i=>{const el=panel.querySelectorAll('.shard111')[i],r=el?.getBoundingClientRect(),P=panel.getBoundingClientRect();return r&&P.width?limit((r.left+r.width/2-P.left-P.width/2)/P.width*1.6,-.8,.8):0}
 
 // One baked ground texture carries the broken path edges, moss and leaf litter.
 let bakedGround
@@ -21622,9 +21937,9 @@ function drawWild26(){
  // 沒交手的妖獸：神識看得見（霧後也標名字）；靈覺只感到一團妖氣
  for(const f of W26.foes){
   const b=bodyOf26(f);if(f.dead||f.engaged||f.kind==='cult')continue
-  const lv=senseOf26(b);if(!lv||Math.hypot(b.x-p.x,b.y-p.y)<eyeRange26())continue
+  const lv=senseOf26(b)||feel111(f,b);if(!lv||Math.hypot(b.x-p.x,b.y-p.y)<eyeRange26())continue
   const v=lv===2?project(b.x,b.y,160):project(blur26(b.x),blur26(b.y),60);if(v.z<48)continue
-  label(lv===2?f.name:'妖氣',v.x,v.y,lv===2?15:14,lv===2?'#ffb3a8':'#ff9a8a88')
+  label(lv===2?f.name:aura111(f.name),v.x,v.y,lv===2?15:14,lv===2?'#ffb3a8':'#ff9a8a88')
  }
  // 沒交手的修士：看得見就標名號與修為；靈覺只感到有人
  for(const f of W26.foes){
@@ -25906,7 +26221,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1227 · 3e89f1f' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1227 · 48c759b' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -26507,12 +26822,14 @@ function huntOmen99(id){
  if(omenRoll99?.k!==s.kills)omenRoll99={k:s.kills,n:Math.random()<VARY99.rate?L[floor(Math.random()*L.length)]:''}
  return omenRoll99.n
 }
-function hunt99(id){
- start(id,0)
+function hunt99(id,way){ // way＝走哪條路（lair111）；沒給就照上回的
+ lairNext111(id,way);start(id,0);const own=lairPend111
+ try{
  if(!VARY99.on||!varies99(foes[id]).length||!fight||fight.type)return
  const n=huntOmen99(id);huntRoll99=s.kills;if(!n)return
  fight.name=n;G.p[1]=wildBody(918,fight.l,'elite')
- setGround(G,4);openSkies(G);setupKeys(true);battleSetup();varyTell99(fight.name)
+ setGround(G,4);if(own)lairStart111(G);openSkies(G);setupKeys(true);battleSetup();varyTell99(fight.name)
+ }finally{lairPend111=null}
 }
 // 黑風山脈：每次入山同樣的機會，狼穴或熊窟其中一處換成變異的。只改那具屍身的名字（本來就在存檔裡），舊版讀得回來
 function vary99Hill(nodes){
@@ -28165,6 +28482,7 @@ const flee69=()=>'燃血破界（隨處可用）：耗當前氣血 '+pct69(TIDE2
 const MATS69='妖獸屍身除了妖丹，還有皮、牙、鱗、精血等材料，佔行囊格，可以變賣；妖丹、精血、獸肉、獸骨另可在丹房妖材灶入丹、做靈食，牙爪、皮鱗、筋羽等可在丹房鍛器臺鍛成器物。秘境裡取材要花時間：牙爪約一秒，皮鱗兩秒，精血三秒。「快速」先取值錢的，「完整」連獸肉、獸骨一起取；走動、受擊會停手，已取下的留著。常取材會提升採集技藝，最多省四成時間。尋常的蒼牙狼、赤尾靈蜂可以整具帶走，佔 3 格，每局最多 2 具，回洞府再取材或變賣。不是自己殺的屍身，打開就看得到傷口與死了多久；築基神識還看得出殘留靈力，金丹認得出像哪門術法。'
 const WEAK69=()=>'破綻：蒼牙狼、碧鱗蟒、焚天凰、玄冰虎、青冥龍撲空後會側身露出一瞬，鐵甲穿山甲的背側隨時都是。站到地上青色弧那一側（弧外的箭尖指著是哪一隻）打中牠，會多削架勢、更快打到失衡；傷害不變，同一隻要隔 '+WEAK89.gap+' 秒。'
 const VARY69=()=>'變異妖獸：每次入秘境約有 '+pct69(VARY99.rate)+' 機會，狼群裡混進一隻血煞蒼狼或雷紋蒼狼。血煞半血後發狂，煞氣也會反噬牠自己，撐過去就好打；雷紋會繞到側面、連衝兩次，兩次都落空才露破綻。走近狼群前會先看到異狀，斬殺後查看屍身可知成因。材料帶異種血脈，更值錢。'
+const LAIRS69=()=>['有主之地：青竹林與寒玉嶺進山前先看當天的風、足跡、誰來過，再挑時辰。同一條路連走兩回，或別的修士剛獵過，牠就有防備，伏不到。沒被發覺時的第一擊只多削架勢，傷害不變。','青竹林：站在竹叢裡不出聲，牠會丟了你，最多找 '+LAIR111.seek[0]+' 秒；跑、遁步、出手都會響。牠撲進竹叢會被纏住並露側，重擊能劈倒竹叢，飛劍與風刃穿不過。獵人的繩套誰踩到都會被絆住。','寒玉嶺：重擊會敲裂冰面，正午一記就破，清晨兩記，入夜三記；雪堆上敲不裂。落水的人掉 '+LAIR111.ice.cost+' 體力並變慢，落水的虎會露側。牠會從冰窟潛下去，循聲從你腳下破冰，慢慢走開牠就撲空。','御劍離地時，竹與冰都管不到你，也藏不住你。妖王同樣踩在這塊地上，但不躲藏、不落水。']
 const VARYHUNT69=()=>'變異妖獸：狩獵蒼牙狼時約有 '+pct69(VARY99.rate)+' 機會，現身的是血煞蒼狼（黑毛紅紋，半血後發狂）或雷紋蒼狼（銀毛雷紋，會繞到側面）。牠們比尋常的難纏，修為與妖丹相同，材料帶異種血脈，更值錢。有變異時歷練頁先有獵人傳聞。每斬過一隻妖獸才有一次機會，離開重進不會再出現。',
  VARYHILL69=()=>'變異妖獸：每次入山約有 '+pct69(VARY99.rate)+' 機會，寒潭狼穴或黑風熊窟裡守著的是變異的：血煞蒼狼、雷紋蒼狼，或土黃皮毛、岩紋發亮的裂岩巨熊。入山時會先聽到傳聞，走近就看得出毛色不同。裂岩巨熊會往前裂出一排岩刺，橫移躲開；岩環炸開時貼著牠反而安全。材料帶異種血脈，更值錢。'
 const GUIDE69={
@@ -28206,7 +28524,7 @@ const GUIDE69={
   body(){return [
    ['目的',['到各地獵妖，累積修為與材料，斬妖王取得突破資格。']],
    ['進場條件',['共 '+zones.length+' 處地點，每升一個大境界開放一處，目前到'+zones[Math.min(stage(),zones.length-1)]+'。','不收費用，以目前的氣血、靈力入場。']],
-   ['規則',['一對一，不限時間。紅圈是落點預警，重擊的圈較大。',WEAK69(),VARYHUNT69(),'狩獵：斬妖越多，下一隻會略強，之後又從頭輪起。','妖王：等級較高，招式更多，傷勢越重越凶。']],
+   ['規則',['一對一，不限時間。紅圈是落點預警，重擊的圈較大。',WEAK69(),VARYHUNT69(),'狩獵：斬妖越多，下一隻會略強，之後又從頭輪起。',...LAIRS69(),'妖王：等級較高，招式更多，傷勢越重越凶。']],
    ['階段',['「'+realms[2]+'」起，突破大境界前要先斬殺當地妖王。']],
    ['撤離',['暫停後可離開戰場，沒有獎勵，也不掉東西；氣血、靈力維持離開時的狀態。']],
    ['死亡風險',['落敗會遁回洞府，氣血剩三成，不掉落物品與靈石。']],
@@ -28237,7 +28555,7 @@ const GUIDE69={
   body(){const m=MIND83;return [
    ['目的',['溫養神識根基，讓神識更強。']],
    ['進場條件',['不限境界。在神識頁按「入靜養神」，會回洞府蒲團。']],
-   ['規則',['每 '+m.pulses+' 息練一點根基，根基落後於大境界時快 '+m.chase+' 倍；聚靈陣再快 '+pct69(m.incense-1)+'。','養神時不長修為，兩者要自己拿捏。走動或開選單就收功，已練的留著。','上限：每個大境界 '+m.step+' 點，養神技藝每重 +'+m.artCap+'，運行中的神識心法每階 +'+m.book+'。','靈石買不到神識，只能用來布聚靈陣、研習心法。']],
+   ['規則',['每 '+m.pulses+' 息練一點根基，根基落後於大境界時快 '+m.chase+' 倍；聚靈陣再快 '+pct69(m.incense-1)+'。','養神時不長修為，兩者要自己拿捏。走動或開選單就收功，已練的留著。','上限：每個大境界 '+m.step+' 點，養神技藝每重 +'+m.artCap+'，運行中的神識心法每階 +'+m.book+'。','靈石買不到神識，只能用來布聚靈陣、研習心法。',...GUIDE111()]],
    ['階段',['養神技藝共 '+m.art+' 重。到了根基上限，續養仍會精進技藝，上限跟著升高。','神識心法靠正式鬥法取勝領悟，見功法構築。']],
    ['撤離',['隨時可以收功，沒有損失。']],
    ['死亡風險',['養神不會死。主修與輔修五行相剋時，入定偶爾會走火入魔，損一成氣血。']],
@@ -28267,7 +28585,7 @@ const GUIDE69={
 s.guide69??={}
 const gem69=k=>'<button type="button" class="gem69" aria-label="'+GUIDE69[k].name+'玩法說明" title="玩法說明" onclick="guideOpen69(\''+k+'\')"><i>說</i></button>'
 // 現在這場屬於哪個玩法；切磋、試招、線上鬥法不放菱形鍵
-const guideKey69=()=>fight?fight.spar||fight.net||fight.trial64?null:fight.tower100?'tower':fight.wild26?realm47:fight.rift?run.hard?'hill':null:['hunt','hunt','ferry',null,'rise'][fight.type]:run?.hard?'hill':null
+const guideKey69=()=>fight?fight.spar||fight.net||fight.trial64?null:fight.tower100?'tower':fight.heart105?'heart':fight.wild26?realm47:fight.rift?run.hard?'hill':null:['hunt','hunt','ferry',null,'rise'][fight.type]:run?.hard?'hill':null
 let guideBack69=null
 function guideShow69(k,html,back){
  if(fight&&!paused){paused=true;field.inert=true;resetKeys()}
@@ -28524,6 +28842,786 @@ function refine101(dt){
 }
 const guide101=()=>'少數築基以上的修士交手時會在你識海留下追蹤印記，甩開後 '+MARK101.len+' 秒內仍能感應你的大略方位。察覺後可打坐煉化、神識外放抹除，或用隱身符、拉開 '+MARK101.range/100+' 丈避開。煉化後認得出是誰，記在識人錄。'
 for(const k of ['wild','vale']){const g=GUIDE69[k],body=g.body;g.body=()=>{const L=body.call(g);L.find(v=>v[0]==='規則')[1].push(guide101());return L}}
+
+// 煉心塔（規格第三十一節 二：心魔問道、古修留影）：塔裡走出來的是你自己放不下的人。流程與「倒下不丟東西、氣血靈力用自己的」沿用鎮妖試煉，玩法獨立。
+// 來人只讀識人錄的往事（folk43）、雲津渡生死鬥法的死者（W.dead）與心魔；沒有修為、靈石、物品，只動心魔、傷勢、關係。
+// 存檔只多一欄 s.heart105（舊版不認得就原樣留著）：next 下次可入塔的息數、let 已放下的人、deep 斬過幾回、loan 壓下去還沒翻上來的、vow 立下的誓、turn 與 log 別的修士入塔
+const HEART105={on:true,gap:120, // 出塔後要入定幾息，神魂才坐得住
+ hear:15,near:260,calm:[.6,.1], // 聽他說完要在他身邊待幾秒、多近才聽得清；話說得越多，他的劍越輕（從幾成到幾成）
+ hp:.6,atk:.65,deep:.15,sink:.15, // 投影的氣血、攻擊是同境修士的幾成；每斬過他一回多幾分；最後一層：這趟每斬一人加、每放下一人減
+ loan:{cut:10,back:1.3,after:240}, // 斬念：當場壓下幾點心魔、幾倍翻回來、幾息之後
+ vow:{span:360,most:2},
+ lake:[[50,'識海翻湧，巨浪拍岸。此時衝關，九死一生。'],[25,'心湖昏暗，底下有東西在動。'],[8,'心湖微動，偶有舊影掠過。'],[0,'心湖澄明，照得見底。']]
+}
+// 往事 → [分量, 哪一種心結, 他開口第一句]。鍵同 SAY43；渡＝雲津渡生死鬥法
+const DEED105={
+ oathBreak:[10,'guilt','血契上的血還沒乾，你的劍就到了。'],palBreak:[9,'guilt','我走在你前面，是因為信你。'],
+ slain:[8,'guilt','我倒下的時候，還沒看清你的臉。'],渡:[7,'guilt','渡口那天風很大。你掂了掂我的儲物袋，頭也沒回。'],
+ grave:[7,'guilt','你翻我衣襟時，手抖了一下。我看見了。'],rob:[6,'guilt','我當時連站都站不穩。你拿走的，是我救命的東西。'],snatch:[6,'guilt','我當時連站都站不穩。你拿走的，是我救命的東西。'],waylay:[6,'guilt','我不過是路過。'],
+ stabbed:[6,'hate','我不過比你先出手。換作是你，你不會嗎？'],feint:[6,'hate','你心軟過一回，就一直恨到現在。恨的是我，還是你自己？'],ambush:[6,'hate','你心軟過一回，就一直恨到現在。恨的是我，還是你自己？'],
+ duped:[5,'hate','你肯救我，我才騙得到你。這件事你記了多久？'],turned:[5,'hate','同行那段路，我說過的話有幾句是真的，你至今還在數。'],
+ begged:[5,'shame','你跪下時說了什麼，要不要我再說一遍？'],mercy:[4,'grace','我收劍時沒想過你會記這麼久。'],aided:[3,'grace','我不記得救過你。倒是你，一直記著。']
+}
+// 心結：聽他說完的後三句、斬念時他剩六成半與三成氣血各說一句、斬了之後、放下之後。活人與死人說的不同，用 [活, 死]
+const KNOT105={
+ guilt:{name:'愧',hear:[['我還活著。你怕的不是我，是再見到我。','我不是來討命的。死人討不了命。'],'你說過是不得已。說一遍就夠了，你說了多少遍？','記得就好。別再拿別人的命來抵。'],hit:['還是這一招。你連招式都沒換。','上回你也沒有停手。'],
+  cut:'他又倒了一次，和那天一樣。你收劍時，手很穩。',let:'他看了你很久，轉身走進霧裡。你才發覺自己一直沒有出聲。'},
+ hate:{name:'恨',hear:['你想殺我，想了多少個夜？那些夜是你的，不是我的。','你每次握劍，有幾分是為了自己？','我早忘了你。你也可以放下我了。'],hit:['再重些。你想的不就是這個？','殺了我，你夜裡還能想誰？'],
+  cut:'劍鋒過處，那張臉還在笑。',let:'他說完便散了。你想起他的臉，已經沒有那麼清楚。'},
+ shame:{name:'屈',hear:['活下來的人都低過頭，只是不說。','你怕的是有人看見。這裡只有你看見。','膝蓋沾了土，拍掉就是。'],hit:['現在站得直了，當時呢？','打我沒有用，跪下的人不是我。'],
+  cut:'他倒下前，把你當日求饒的話又學了一遍。',let:'他伸手替你撣了撣膝上的土，不見了。'},
+ grace:{name:'欠',hear:['你急著還，是不想欠，還是真的謝？','我拔劍時，沒想過要你還。','他日有人倒在你眼前，你停一步就夠了。'],hit:['原來你是這樣還的。','也好，這樣就兩清了？'],
+  cut:'他沒有擋最後那一劍，只是有些意外。',let:'他擺了擺手，像那天一樣走了。'}
+}
+// 沒有臉的人：心魔重，卻說不出是哪一樁
+const BLANK105={id:'無面',n:'無面人',kind:'guilt',w:2,say:'你不記得我了。你做過的那些事裡，總有一件是我。'}
+// 古修留影：坐化在塔裡的人，各有一件放不下的事。wish 是他要的：有人想聽人說說話，有人只想輸一次。看懂了，他才散得去
+const OLD105=[
+ {n:'何問津',wish:'hear',see:'石階上坐著一名老者，膝前一盞燈，油早就乾了，他還在撥那點殘火。',say:'師弟說去去就回，叫我替他看著燈。你從外面來，可曾見過他？',hear:['守塔的人換了三任，都勸我出去。','我知道他不會回來。我只是還沒跟人說過。','燈滅了也好。天亮了，本來就不用燈。'],yes:'他把燈放在你手邊，起身拍去一身塵，下樓去了。',no:'他護著那盞燈，散成一地鏡屑。火苗還在晃。'},
+ {n:'素塵子',wish:'cut',see:'一名白衣修士立在鏡壁前，壁上刻滿了名字，每一個都被劃掉。',say:'我三百年沒有輸過。所以三百年沒有人告訴我，下一步往哪裡走。你來。',hear:['你站著不動，是看不起我？','話我聽夠了，都是好話。','罷了，你也和他們一樣。'],yes:'他低頭看了看胸前的劍，大笑三聲：「原來在這裡！」笑聲落下，壁上多了你的名字。',no:'他等了很久，等不到你拔劍，背過身去繼續看牆。'},
+ {n:'石無咎',wish:'hear',see:'一名丹師伏在冷爐邊，把同一味藥稱了又稱。',say:'只差三分。三分而已，我徒兒就死了。你替我看看，這份量準不準？',hear:['他叫我師父，叫到最後一聲。','我稱了八百年，一次也沒有稱錯。','不準的是我。說出來，倒也不難。'],yes:'他把藥放下，爐裡忽然有了一點火光。',no:'藥盒落地，藥散了一階。他還在數。'},
+ {n:'觀雪客',wish:'cut',see:'一名披雪的刀客盤坐在霜裡，刀橫在膝上，鞘已凍住。',say:'我練了一輩子拔刀，敵人卻老死了。這一刀沒有去處，我便走不了。',hear:['你聽，刀在鞘裡響。','我不缺人說話。','請。'],yes:'刀光一閃而沒。他望著空鞘，長長吐出一口白氣，霜便化了。',no:'他把刀按回鞘裡，霜又厚了一層。'}
+]
+Object.assign(SAY43,{heartOut:['入煉心塔一回，出來時說，與你的舊帳就此放下'],heartSunk:['入煉心塔一回，沒能放下，出來時還念著你的名字'],heartVow:['依著塔中立下的誓，了結了這樁心事'],heartBroke:['塔中立下的誓落了空，這樁心事反而更重']})
+const heart105=()=>{
+ const h=s.heart105??={};h.let??={};h.deep??={};h.loan??=[];h.vow??=[];h.log??=[];h.next??=0
+ if(h.turn===undefined){h.turn=heartTurn105();visit105(h)} // 頭一回來，冊子上已經有人
+ return h
+}
+const heartTurn105=()=>floor(s.seconds/HEART105.gap)
+const lake105=()=>HEART105.lake.find(([v])=>s.demon34>=v)[1]
+let climb105=null // 這一趟：{n 第幾層, who 三個人, cuts 斬了誰, lets 放下幾人, at 入塔時的息數, foe 正在面對的, mode}
+
+// ── 心裡有誰 ──
+// 識人錄的往事是寫好的句子，拿 SAY43 的樣板（{x} 換過物品）對回去
+const said105=(line,key)=>SAY43[key]?.some(t=>{let at=0;return t.split('{x}').every(p=>{const i=line.indexOf(p,at);at=i+p.length;return i>=0})})
+function deed105(o){
+ let best=null
+ for(const [i,line] of o.log.entries()){
+  if(said105(line,'clear')||said105(line,'rite'))best=null // 已經了結過的不算；之後又做的才算
+  for(const k in DEED105)if(said105(line,k)&&!(best&&DEED105[k][0]<best.w))best={key:k,w:DEED105[k][0]+i*.01,kind:DEED105[k][1],say:DEED105[k][2],line}
+ }
+ return best
+}
+const oldFolk105=j=>{const g=W.dead.slice(0,j).filter(k=>k===W.dead[j]).length,k=W.dead[j],family='蕭紀莫楚顧呂徐唐衛葉齊魏凌',titles=['歸雲','清蘅','千山','問夜','紫月','松鶴','驚霜','無塵','長卿'];return g?family[(g+k)%family.length]+titles[k]:originals[k]}
+function knots105(){
+ const h=heart105(),busy=id=>h.vow.some(v=>v.id===id)||h.loan.some(v=>v.id===id),L=[]
+ for(const [n,o] of Object.entries(s.folk43)){
+  if(!o.log||!o.habit||busy(n)||o.rel>=(h.let[n]??101))continue
+  const d=deed105(o);if(d)L.push({...d,id:n,n,o,dead:!!o.dead,lv:o.lv,she:she41({name:n})})
+ }
+ W.dead.forEach((k,j)=>{const id='渡'+L_re105()+':'+j;if(k!==3&&!busy(id)&&h.let[id]===undefined)L.push({id,key:'渡',w:7,kind:'guilt',say:DEED105.渡[2],n:oldFolk105(j),dead:true,j:k,style:folkStyle26[k],she:!!folkBody73(k)})}) // 劫道邪修不算
+ for(const v of L)v.w+=(h.deep[v.id]||0)*3
+ return L.sort((a,b)=>b.w-a.w)
+}
+const L_re105=()=>s.life.re||0
+function pick105(){
+ const h=heart105(),L=knots105().slice(0,2)
+ if(L.length<2&&s.demon34>=15&&!h.vow.some(v=>v.id===BLANK105.id)&&!h.loan.some(v=>v.id===BLANK105.id))L.push({...BLANK105,dead:true})
+ const left=OLD105.filter(o=>h.let['古'+o.n]===undefined);for(let i=heartTurn105();L.length<2&&left.length;i++)L.push({...left.splice(i%left.length,1)[0],old:true})
+ for(const v of L)if(v.old)v.id='古'+v.n
+ return [...L,{self:true,id:'己',n:s.dao26||s.name,she:fateSex105()}]
+}
+const fateSex105=()=>(s.look61?.g||0)>0
+// ── 塔門 ──
+function heartPage105(){
+ if(fight||run)return
+ const h=heart105(),wait=h.next-s.seconds;page=7
+ if(climb105&&climb105.at===s.seconds)return floor105()
+ climb105=null
+ const loan=h.loan.length?Math.max(1,Math.min(...h.loan.map(v=>v.at))-s.seconds):0
+ show('煉心塔','<small>塔以鏡石築成，照的是心</small><p>'+lake105()+'</p><p>塔裡走出來的，是你自己放不下的人。你做過什麼，便遇見誰。共三層，最後一層是你自己。出塔隨時可以，用的是你自己的氣血與靈力。</p>'+
+  btn(wait>0?'神魂未定 · 再入定 '+wait+' 息':'入塔','heartGo105()',prime,wait>0)+btn('返回歷練','openPage(7)','btn')+
+  (h.vow.length?'<h3>未了之誓</h3>'+h.vow.map(v=>row('',v.n+'　<em>還剩 '+Math.max(0,v.end-s.seconds)+' 息</em>',pron41({name:v.n},vowSay105(v)))).join(''):'')+
+  (loan?'<h3>壓在心底</h3><p>'+h.loan.map(v=>v.n).join('、')+'：你斬過他們的影子。再入定約 '+loan+' 息，便要翻上來。</p>':'')+
+  '<h3>守塔人的冊子</h3>'+(h.log.length?h.log.slice().reverse().map(v=>row('',v.n+(v.you?'　<em>他在塔裡見到的是你</em>':''),pron41({name:v.n},v.t))).join(''):'<p>近來無人入塔。</p>'))
+}
+function heartGo105(){
+ if(fight||run)return
+ const h=heart105();if(h.next>s.seconds)return heartPage105()
+ if(wait73)return resume73()
+ if(home.inside)depart()
+ climb105={n:0,who:pick105(),cuts:[],lets:0,at:s.seconds};h.next=s.seconds+HEART105.gap;save();floor105()
+}
+const floorName105=v=>v?.self?'第三層 · 鏡中人':['第一層','第二層'][climb105.n]
+// 這一層是誰、當年是什麼事、三條路各是什麼代價
+function floor105(){
+ const R=climb105,v=R.who[R.n],f={name:v.n};R.foe=null;page=7
+ const deep=heart105().deep[v.id]||0,hurt=s.hp<hp()*.5?'<p class="blood">你的氣血只剩 '+Math.ceil(s.hp)+'／'+hp()+'。</p>':''
+ let see,say,acts
+ if(v.self){
+  see='鏡壁無聲轉開，走出來的人和你一模一樣，連握'+forms6[s.stance||0].name+'的手勢都一樣。'+(R.cuts.length?'他身後多了一件兵器：你方才斬下的'+R.cuts.at(-1).n+'，成了他的一部分。':R.lets?'他的步子比你想的輕。':'')
+  say=self105()[0]
+  acts=row('','斬心魔','把他打散，心魔當場壓下，過些日子會翻回來。你斬過的人越多，他越強。',btn('拔劍',"heartFight105('cut')",prime))+row('','認下他','不還手，在他身邊撐滿 '+HEART105.hear+' 秒。心魔真正消減，這一趟在塔裡受的神魂之傷也隨之平復。',btn('收劍',"heartFight105('hear')",prime))
+ }else if(v.old){
+  see=v.see;say=v.say
+  acts=row('','與他過招','打散他的留影。',btn('拔劍',"heartFight105('cut')",prime))+row('','聽他說完','不還手，在他身邊撐滿 '+HEART105.hear+' 秒。',btn('收劍',"heartFight105('hear')",prime))+'<p><small>他困在這裡，總有一樣放不下的。給對了，他便散去，留給你一點兵器心得；給錯了，他還會坐在這裡。</small></p>'
+ }else{
+  see=(v.id===BLANK105.id?'霧裡走出一個人，臉的地方是空的。':deep?'又是他。你斬過他 '+deep+' 回，他一回比一回清楚。':v.dead?'霧裡走出來的是'+v.n+'。他早就死了。':'霧裡走出來的是'+v.n+'。他人還活著，站在這裡的，是你記得的他。')+(v.line?'識人錄上寫著：「'+v.line+'」。':'')
+  say=v.say
+  const full105=heart105().vow.length>=HEART105.vow.most
+  acts=row('','斬念','再殺他一次。心魔當場壓下；約 '+HEART105.loan.after+' 息後連本帶利翻回來，下回他更難纏。眼下就要衝關，這條路最快。',btn('拔劍',"heartFight105('cut')",prime))+
+   row('','聽他說完','不還手，在他身邊撐滿 '+HEART105.hear+' 秒，可以走、擋、閃；話說得越多，他的劍越輕。這個人從此放下；代價是神魂與經脈受創，要入定 '+DAO_RULE.wound+' 息才養得好。',btn('收劍',"heartFight105('hear')",prime))+
+   row('','立誓了結',pron41(f,vowSay105(vowFor105(v)))+' '+HEART105.vow.span+' 息之內做到，心魔消得最多；做不到，反噬更重。',btn(full105?'心裡裝不下更多誓':'立誓','heartVow105()',prime,full105))
+ }
+ show('煉心塔 · '+floorName105(v),'<div class="art105">'+sceneArt41(v.old?'sage':v.she?'demonf':'demonm',v.n)+'</div><h3>'+(v.old?'古修留影 · ':'')+v.n+'</h3><p>'+pron41(f,see)+'</p><p>「'+say+'」</p>'+hurt+acts+btn('離塔','heartOut105()','btn wide'))
+}
+// 鏡中人說的話：從你這一世的實際往事裡挑，最重的先說
+function self105(){
+ const L=[],o=Object.values(s.folk43),slain=o.filter(v=>v.log?.some(t=>said105(t,'slain'))).length+W.dead.filter(j=>j!==3).length,broke=o.some(v=>v.log?.some(t=>said105(t,'oathBreak')||said105(t,'palBreak')))
+ if(heart105().vow.length)L.push('你欠著的誓還沒還，倒先來見我。')
+ if(broke)L.push('有人把後背交給你。你記得他的後背，不記得他的臉。')
+ if(slain)L.push('你手上有 '+slain+' 條人命。你數過嗎？還是我替你數。')
+ if(Object.values(s.scars||{}).some(v=>v>0))L.push('傷都沒養好就來見我。你怕慢，慢了會怎樣？')
+ if(o.some(v=>v.log?.some(t=>said105(t,'begged'))))L.push('你跪過。站起來的那個人，是你還是我？')
+ if(s.kind35)L.push('你救過 '+s.kind35+' 個人。你是想救他們，還是想讓我閉嘴？')
+ if(s.life.karma<0)L.push('旁人說你心狠。你聽見了，只是裝作沒聽見。')
+ return [...L,'你什麼都沒做錯。也許是因為，你什麼都沒做。','你修長生。長生以後要做什麼，你想過嗎？','我不是來害你的。我是你不肯看的那一半。','下回衝關，我還會在。你認得我就好。'].slice(0,4)
+}
+// ── 立誓 ──
+// 活人：與他說和（仇人也可以當面了結）；死者與說不清的：救一個素不相識的人
+function vowFor105(v){const live=v.o&&!v.dead;return {id:v.id,n:v.n,kind:v.kind,live,rel:live?v.o.rel:0,aid:aid105(),end:s.seconds+HEART105.vow.span}}
+const aid105=()=>(s.kind35||0)+heart105().vow.filter(v=>!v.live).length // 一條命只抵一樁
+const vowSay105=v=>v.live?(v.kind==='hate'?'與'+v.n+'了結：說和，或當面分出生死。':v.kind==='grace'?'還'+v.n+'這份情，叫他真的承你一回。':'與'+v.n+'說和，還他一個公道。')+'（識人錄可託人買和；秘境裡幫他也算）':(v.id===BLANK105.id?'那些事':'他')+'已無從償還，便去救一個素不相識的人。（秘境裡扶起負傷的、替人解圍都算）'
+function kept105(v){
+ if(!v.live)return (s.kind35||0)>v.aid
+ const o=s.folk43[v.id];return !!o&&(v.kind==='hate'&&o.dead||!o.dead&&!foeRec43(o)&&o.rel>=(v.rel<0?0:v.rel+10))
+}
+function heartVow105(){
+ const R=climb105,v=R?.who[R.n],h=heart105();if(!v||v.self||v.old||fight||h.vow.length>=HEART105.vow.most)return
+ h.vow.push(vowFor105(v));note('於煉心塔立誓：'+vowSay105(h.vow.at(-1)),'心境')
+ rise105('誓言出口，'+v.n+'深深看了你一眼，讓開了路。','出塔之後，記得去做。塔門口看得到還剩多少時日。')
+}
+// ── 交手 ──
+let heartFoe105=null
+function heartFight105(mode){
+ const R=climb105;if(!R||fight||run)return
+ R.mode=mode;R.t=R.said=R.hit=0;R.broke=false;delete R.h;R.foe=R.who[R.n];heartFoe105=R.foe
+ try{start(0,0)}finally{heartFoe105=null}
+ if(!fight)return
+ $('bot').style.display='none';look105(true)
+ battleNotice(his105(mode==='hear'?'收劍：不可傷他，留在圈內聽他說完':'斬念：把他打散'))
+}
+// start() 裡接手，換掉預設的對手：他記在你心裡是什麼樣，就是什麼樣
+function heartStart105(v){
+ const R=climb105,lv=v.self?s.lv:Math.max(0,limit(v.lv??s.lv,s.lv-4,s.lv+2)),deep=heart105().deep[v.id]||0,style=v.self||v.old?s.stance||0:v.style??hash100(v.n)%forms6.length
+ fight.heart105=R;fight.name=v.self?'鏡中的你':v.n;fight.l=lv;fight.npc={j:v.j??(v.she?1:v.old?5:0),lv,contents:{}} // 只用來挑人形模型
+ const q=humanBody(918,lv,style,null,v.j??hash100(v.n)%7)
+ q.skill26=skill26(v.self?.5:.4,lv)
+ if(v.self){if(R.cuts.length&&R.cuts.at(-1).style!==style)arm57(q,R.cuts.at(-1).style);else npcArm57(q)}
+ q.h=q.max=Math.round(q.max*HEART105.hp*Math.max(.55,1+(v.self?(R.cuts.length-R.lets)*HEART105.sink:deep*HEART105.deep)))
+ q.a*=HEART105.atk;if(R.mode==='cut')empower(q);else R.a=q.a;v.style=style
+ return q
+}
+const hits105=v=>v.self?self105().slice(0,2):v.old?v.wish==='cut'?['好。再來。','就是這樣，別停。']:['你也急著走嗎？','我還有話沒說完。']:KNOT105[v.kind].hit
+const his105=t=>pron41({name:fight.heart105.foe.n},t) // 對方是女修就稱她
+const lines105=v=>v.self?self105().slice(1):v.old?v.hear:KNOT105[v.kind].hear.map(t=>Array.isArray(t)?t[+!!v.dead]:t)
+// 每個物理步（client.js 呼叫）。聽的時候：在身邊才算數；傷了他就是還手，影子當場變成要斬的念
+function heartStep105(dt){
+ const R=fight.heart105,[p,q]=G.p;if(!p.h||G.wildDone)return
+ if(R.mode!=='hear'){
+  const n=q.h<=0?0:q.h<q.max*.3?2:q.h<q.max*.65?1:0
+  if(n>(R.hit||0)&&!R.broke){R.hit=n;sound('chime');battleNotice('「'+hits105(R.foe)[n-1]+'」')}
+  return
+ }
+ if(q.h<(R.h??q.h)){
+  R.mode='cut';R.broke=true;q.h=q.max;q.a=R.a;empower(q);const h=heart105();if(!R.foe.self&&!R.foe.old)h.deep[R.foe.id]=(h.deep[R.foe.id]||0)+1
+  sound('broken');return battleNotice(his105('你還了手。他的臉冷下來：「果然。」'))
+ }
+ R.h=q.h;q.a=R.a*(HEART105.calm[0]+(HEART105.calm[1]-HEART105.calm[0])*Math.min(1,R.t/HEART105.hear))
+ if(dist(p,q)<=HEART105.near)R.t+=dt
+ const L=lines105(R.foe),n=Math.min(L.length,floor(R.t/HEART105.hear*(L.length+1)))
+ if(n>R.said){R.said=n;sound('chime');battleNotice('「'+L[n-1]+'」')}
+ if(R.t>=HEART105.hear)G.wildDone=true
+}
+const heartName105=()=>'煉心塔 · '+floorName105(fight.heart105.foe).slice(0,3)
+const heartHud105=()=>{const R=fight.heart105,far=dist(G.p[0],G.p[1])>HEART105.near;return R.mode==='hear'?(far?'太遠，聽不清 · 回圈內':his105('聽他說完'))+' · '+Math.ceil(HEART105.hear-R.t)+' 秒 · 不可還手':'斬念'}
+// 天色與來人的樣子：暗霧，影子半透明。離場照原樣放回
+let old105=null
+function look105(on){
+ if(!renderer)return
+ if(on){if(!$('horizon').naturalWidth)return
+  skyRocks() // 場景第一次開場才記下原本的天色（crag59.js env59）；先讓它記完再蓋暗，不然會把塔裡的暗記成原樣
+  old105={fog:ring3.fog,bg:ring3.background,mats:[],lights:ring3.children.filter(o=>o.isLight).map(l=>[l,l.intensity,l.color.getHex()])};for(const [l,n] of old105.lights){l.intensity=n*.5;l.color.lerp(new T.Color(0x8fa6d8),.6)}ring3.fog=new T.Fog(0x232a3a,9,44);ring3.background=new T.Color(0x232a3a)}
+ else if(old105){ring3.fog=old105.fog;ring3.background=old105.bg;for(const [l,n,c] of old105.lights){l.intensity=n;l.color.setHex(c)}for(const [m,v] of old105.mats){Object.assign(m,v);m.needsUpdate=true}old105=null}
+}
+// 每次畫面前：模型是後到的，看到了才接手；聽得越久，影子越淡、霧越亮；還了手，霧轉紅
+const MIST105=[0x232a3a,0x66707c,0x3a1d24].map(c=>new THREE.Color(c))
+function ghost105(){
+ if(!old105)return
+ const R=fight.heart105,m=rival?.external?.model,k=R.mode==='hear'?Math.min(1,R.t/HEART105.hear):0,c=ring3.fog.color
+ if(R.broke)c.copy(MIST105[2]);else c.copy(MIST105[0]).lerp(MIST105[1],k)
+ ring3.background.copy(c)
+ if(m&&old105.of!==m){old105.of=m;m.traverse(o=>{if(o.isMesh)for(const t of [].concat(o.material)){old105.mats.push([t,{transparent:t.transparent,opacity:t.opacity}]);t.transparent=true;t.needsUpdate=true}})}
+ for(const [t] of old105.mats)t.opacity=R.broke?.85:.62-.34*k
+}
+// 聽得清的範圍（duel.js 的 combatDecoration 呼叫）：外圈是界線，內圈隨他說的話往外長，碰到外圈就說完了
+function circle105(q){
+ const R=fight.heart105;if(R.mode!=='hear')return
+ const near=dist(G.p[0],q)<=HEART105.near
+ circle3(q,HEART105.near,near?'#f7d692cc':'#9aa6b4aa',near?2.4:1.6)
+ if(R.t>.1)circle3(q,HEART105.near*Math.min(1,R.t/HEART105.hear),'#f7d69288',1.6,'#f7d69212')
+}
+// ── 了結這一層 ──
+function heartEnd105(win){
+ const R=fight.heart105,v=R.foe,h=heart105();syncLife();look105(false);stopField();fight=null;auto=false;page=7
+ if(win===null){h.deep[v.id]=(h.deep[v.id]||0)+(v.old?0:1);climb105=null;save();hud();return show('轉身離塔','<p>你退出塔門時沒有回頭。你知道他還站在那裡。</p>'+(v.old?'':'<p>下回再見，他會更難纏。</p>')+back105())}
+ if(!win){
+  sound('rumble')
+  s.hp=Math.ceil(hp()*.3);demon34('sunk');wound105();if(!v.old)h.deep[v.id]=(h.deep[v.id]||0)+1
+  climb105=null;save();hud()
+  return show('心神失守','<p>'+(R.broke?'你終究還了手，又沒能斬下他。':R.mode==='hear'?'他的話還沒說完，你先撐不住了。':'你倒在自己的念頭手上。')+'守塔人把你抬了出來。</p><p>心魔更重了些；神魂與經脈受創，靈力回得慢，入定 '+DAO_RULE.wound+' 息或洗髓可癒。氣血恢復三成，沒有掉東西。</p><p><small>聽不下去時，擋與閃都不算還手；也可以先立誓，或養好了再來。</small></p>'+back105())
+ }
+ const cut=R.mode==='cut';sound(cut?'broken':'chime')
+ if(v.old){
+  const yes=(v.wish==='cut')===cut
+  if(yes){h.let[v.id]=1;{const w=s.stance||0;study.weapon26[w]=(study.weapon26[w]||0)+10}R.lets++}
+  return rise105(yes?v.yes:v.no,yes?'他散去前的那一式，你看懂了幾分：'+forms6[s.stance||0].name+'熟練 +10。':'他要的不是這個。下回再來，他還在這裡。')
+ }
+ if(cut){
+  const n=+Math.min(s.demon34,HEART105.loan.cut).toFixed(2);s.demon34=+(s.demon34-n).toFixed(2)
+  h.loan.push({id:v.id,n:v.self?'鏡中的自己':v.n,cut:n,at:s.seconds+HEART105.loan.after});if(!v.self)R.cuts.push({n:v.n,style:v.style})
+  return rise105(v.self?'鏡面碎了一地，每一片裡都還是你。':KNOT105[v.kind].cut,'心魔壓下去了。約 '+HEART105.loan.after+' 息之後，它會翻回來。'+(v.self?'':'下回見他，他會更難纏。'))
+ }
+ if(v.self){demon34('self');if(R.mine)for(const k of ['soul','meridian'])if(R.mine[k])s.scars[k]=Math.max(0,s.scars[k]-R.mine[k]);return rise105('他朝你伸出手。你握住了，掌心是溫的。','心魔真正消減，這一趟的神魂之傷也平復了。')}
+ demon34('hear');h.let[v.id]=v.o?v.o.rel:1;delete h.deep[v.id];R.lets++;wound105(R)
+ rise105(KNOT105[v.kind].let,'心魔真正消減，'+v.n+'不會再來。神魂與經脈受創，靈力回得慢：入定 '+DAO_RULE.wound+' 息可癒。')
+}
+function wound105(R){
+ const c=s.scars??={};for(const k of ['soul','meridian']){const was=c[k]||0;c[k]=Math.max(was,DAO_RULE.wound);if(R)(R.mine??={})[k]=(R.mine[k]||0)+c[k]-was}
+}
+const back105=()=>'<div class="grid">'+btn('塔門','heartPage105()',prime)+go('回洞府',0,'btn')+'</div>'
+// 往上一層；頂層之後出塔
+function rise105(text,then){
+ const R=climb105,f={name:R.who[R.n].n},at=floorName105(R.who[R.n]);R.n++;const top=R.n>=R.who.length
+ if(top){climb105=null;note('登煉心塔三層。'+(R.cuts.length?'斬念 '+R.cuts.length+' 回。':'')+(R.lets?'放下 '+R.lets+' 人。':''),'心境')}
+ save();hud()
+ show('煉心塔 · '+at,'<p>'+pron41(f,text)+'</p><p><b>'+pron41(f,then)+'</b></p>'+(top?'<p>'+lake105()+'</p>'+back105():btn('往上走 · '+floorName105(R.who[R.n]),'floor105()',prime)+btn('離塔','heartOut105()','btn')))
+}
+function heartOut105(){if(fight)return;climb105=null;save();heartPage105()}
+// ── 入定的每一息（cycle33.js 的 cycleRest33 呼叫）：壓下去的翻上來、誓言到期、別的修士入塔 ──
+function heartPulse105(){
+ const h=s.heart105;if(!h)return
+ heart105();const now=s.seconds
+ for(const v of h.loan.filter(v=>v.at<=now)){
+  h.loan.splice(h.loan.indexOf(v),1);s.demon34=Math.min(DEMON34.cap,+(s.demon34+v.cut*HEART105.loan.back).toFixed(2));h.deep[v.id]=(h.deep[v.id]||0)+1
+  note(v.n+'的影子又翻了上來，比先前更重。','心境');toast('識海一震：'+v.n+'的影子又翻了上來')
+ }
+ for(const v of h.vow.slice()){
+  const o=v.live&&s.folk43[v.id],ok=kept105(v)
+  if(!ok&&o?.dead){Object.assign(v,{live:false,aid:aid105(),end:Math.max(v.end,now+HEART105.gap)});continue} // 人不在了，誓還在：改成救人抵
+  if(!ok&&now<v.end)continue
+  h.vow.splice(h.vow.indexOf(v),1);demon34(ok?'vow':'broke')
+  if(ok){h.let[v.id]=o?o.rel:1;delete h.deep[v.id]}else h.deep[v.id]=(h.deep[v.id]||0)+1
+  if(s.folk43[v.id])sayLog43(s.folk43[v.id],v.id,ok?'heartVow':'heartBroke')
+  note(ok?'塔中為'+v.n+'立的誓已了，心頭一輕。':'塔中為'+v.n+'立的誓落了空，心魔反噬。','心境');toast(ok?'誓言已了 · 心頭一輕':'誓言落空 · 心魔反噬')
+ }
+ if(heartTurn105()>h.turn){h.turn=heartTurn105();visit105(h)}
+}
+// 每 gap 息有一名修士入塔。與你有舊帳的，他在塔裡見到的是你
+const VISIT105={soft:['仁厚','謹慎'],hard:['記仇','陰狠','貪婪'],
+ out:['出來時眼角還是紅的，腳步卻輕了。','在第二層坐了一夜，出來向守塔人討了口水喝，道了聲謝。','出塔後在階前站了許久，把佩劍上的舊穗子解了下來。'],
+ sunk:['出來時一言不發，守塔人問話也沒應。','只上了一層便衝出塔門，掌心全是血。','塔裡劍聲響了半夜，出來時眼底發紅。']}
+function visit105(h){
+ const L=CULT26.names.map((n,i)=>alive43([n,CULT26.heirs[i]])).filter(n=>!s.folk43[n]?.dead),mad=L.filter(n=>{const o=s.folk43[n];return o&&!o.ally&&(foeRec43(o)||o.debt)}),r=hash100('塔'+h.turn),n=(mad.length&&r%2?mad:L)[floor(r/7)%(mad.length&&r%2?mad:L).length];if(!n)return
+ const o=s.folk43[n],you=mad.includes(n),hb=o?.habit,ok=VISIT105.soft.includes(hb)||!VISIT105.hard.includes(hb)&&floor(r/3)%2===0,T=VISIT105[ok?'out':'sunk']
+ if(you){
+  if(ok){o.rel=Math.max(o.rel,Math.min(-1,o.rel+15));o.debt=false;if(o.rel>-20)o.foe=false}else o.rel=Math.max(-100,o.rel-8)
+  sayLog43(o,n,ok?'heartOut':'heartSunk')
+ }
+ h.log=[...h.log,{n,t:T[floor(r/11)%T.length],...(you&&{you:1})}].slice(-4)
+}
+GUIDE69.heart={name:'煉心塔',back:()=>heartPage105(),
+ brief:()=>['塔裡走出來的，是你自己放不下的人：你做過什麼，便遇見誰。','斬念最快，過些日子會翻回來；聽他說完要一路不還手，會帶傷；立誓要出塔後真的去做。','倒下不掉東西，只是心魔更重，要養傷。'],
+ body(){const H=HEART105;return [
+  ['目的',['平日壓在心底的事，衝關時會一起翻上來（周天運氣的心魔區變大）。煉心塔讓你先見他們一面。','塔門口的一句話，是唯一看得到自己心魔深淺的地方。']],
+  ['進場條件',['戰鬥與秘境之外可進。出塔後要入定 '+H.gap+' 息，神魂才坐得住第二回。']],
+  ['規則',['前兩層是識人錄裡的人：毀過的約、奪過的命與物、挨過的暗算、求過的饒、欠著的恩；雲津渡生死鬥法的死者也在。沒有這些事，遇到的是坐化在塔裡的古修。','斬念：打散他，心魔當場壓下，約 '+H.loan.after+' 息後連本帶利翻回來，他也更難纏。','聽他說完：在他身邊撐滿 '+H.hear+' 秒，走、擋、閃都可以，碰傷他就算還手。之後這個人不再來，但神魂與經脈受創。','立誓：這一層不必動手。'+H.vow.span+' 息內做到，心魔消得最多；做不到便反噬。同時最多 '+H.vow.most+' 個。','用你自己的氣血、靈力與丹藥，層與層之間不回滿。']],
+  ['階段',['第一、二層：放不下的人，或古修留影。古修各有一樣放不下的，要看懂他要什麼。','第三層：鏡中的自己，與你同一把兵器。這一趟斬的人越多他越強，放下的越多他越弱。']],
+  ['撤離',['每層之間隨時可以離塔，已了結的都算數。動手途中離開，那個人下回更難纏。']],
+  ['死亡風險',['不會死，不掉東西。氣血剩三成，心魔加重，神魂與經脈受創，入定 '+DAO_RULE.wound+' 息或洗髓可癒。']],
+  ['獎勵',['沒有修為、靈石與物品。心魔消減，衝關更穩；仇敵的心結在你這頭放下。看懂古修，得一點兵器心得。','別的修士也會入塔。與你有舊帳的人，在塔裡見到的是你：有人就此放下，有人越陷越深。']]
+ ]}}
+
+// 斬妖歷練 · 有主之地（規格第三十節 二、七、十二，第二十一節）：竹林歸一家狼，一湖冰歸一頭虎。先看今天的地方，再挑時辰與路；進場後地形對雙方都有效。
+// 只掛在「狩獵」與「妖王」的入口（lairSet111）；start(id,type) 本身不變，沒有 G.lair111 的場子完全照舊。獎勵、妖獸與玩家的傷害、氣血、出招時序都不改。
+// 共同的理：跑、遁步、出手有聲，慢慢走無聲。牠丟了你，就往最後聽到你的地方找；找的時間有上限，不會僵住。離地御劍時，竹與冰都管不到你，也藏不住你。
+// 上半部不碰畫面，node 模擬（tests/lair111.cjs）也讀這一份。存檔只多一欄 s.lair111（舊版不認得就原樣留著）：last 各處上回走的路、shy 接下來幾回獸已起疑、den 巢空到第幾輪、pups 還沒決定的幼狼
+const LAIR111={on:true,gap:120, // 每幾息換一輪：風向、竹叢與雪堆的位置、誰來過
+ walk:258, // 腳步快過這個就有聲（走路 231、疾跑 286）
+ hide:150,lose:.35,seek:[3.2,1.9],again:5, // 竹叢裡多遠才藏得住、藏多久牠才丟了你、牠找多久（順風、逆風）、被找到後幾秒內藏不了
+ ambush:{flow:30,gap:4,stall:.7}, // 伏擊：削多少架勢（同側擊）、間隔、牠愣多久才出下一招
+ shy:.25,wait:[8,5], // 別的修士來過的機會；守著等牠來，牠多久後起疑（順風、逆風）
+ slip:{cd:9,near:430,run:470,most:1.3,still:.75}, // 狼鑽竹叢再撲：冷卻、多近的竹叢、跑多快、最多跑幾秒、在裡頭停多久
+ snag:1,fell:14, // 撲進竹叢被纏住幾秒
+ snare:{r:34,hold:1.2,me:.8},
+ ice:{need:{noon:1,dawn:2,night:3},r:92,near:95,life:14,most:3,hold:.9,me:.8,cost:25,cold:3,safe:5}, // 冰：同一處挨幾記重擊會破、窟窿多大、多近算同一處、多久凍回去、最多幾個、落水虎與人各困多久、人掉多少體力、寒氣幾秒、幾秒內不再落水
+ dive:{cd:13,most:1,near:460,run:430,go:1.2,swim:320,under:1.4,warn:1.05,r:130}, // 虎從冰窟潛下去：冷卻、一場幾次、多近的冰窟、跑多快多久、冰下多快多久、破冰預警與範圍
+ places:{
+  0:{key:'bamboo',name:'青竹林',owner:'一家蒼牙狼',use:'獵人在竹下設繩套，山民入夜不敢進',ways:{
+   dawn:{name:'清晨 · 伏在溪口',sun:'清晨',good:'牠每日來溪邊飲水。你伏在竹叢裡先等著，牠不知道你在',cost:'熬了一夜，靈力只剩七成',mana:.7},
+   night:{name:'入夜 · 循血跡',sun:'入夜',good:'牠出來巡獵場，撲空後露出的破綻較久',cost:'牠也藏在竹叢裡，而且先出手。看哪一叢在晃'},
+   noon:{name:'正午 · 守在巢口',sun:'正午',good:'牠回巢歇息，護著幼狼不肯鑽竹叢',cost:'日頭正高，竹叢也藏不住你；殺了牠，巢裡的幼狼要你決定'}}},
+  3:{key:'ice',name:'寒玉嶺',owner:'一頭玄冰虎',use:'採冰人在湖上開窟取冰，天黑前一定下山',ways:{
+   dawn:{name:'清晨 · 守著冰窟',sun:'清晨',good:'牠來冰窟邊抓魚。你伏在雪堆後先等著，牠不知道你在',cost:'在雪裡伏到天亮，體力剩一半、靈力剩八成',mana:.8,stamina:50},
+   noon:{name:'正午 · 循著雪跡',sun:'正午',good:'日頭照薄了冰，一記重擊就破，牠撲下來也會壓破',cost:'冰不認人，你站的地方一樣會破'},
+   night:{name:'入夜 · 敲冰誘牠',sun:'入夜',good:'冰最厚，不容易落水；敲冰聲引牠從底下過來，走開牠就撲空',cost:'吹了半夜寒風，體力剩七成；牠在冰下，看不見也打不到',stamina:70}}}}
+}
+const lairHash111=n=>{let h=7;for(const c of n)h=(h*31+c.codePointAt(0))%99991;return h}
+// 今天的場地：同一輪、同樣斬過幾隻就一樣。竹叢與雪堆避開兩人起點、彼此隔開，跑得過去
+function lairField111(id,seed){
+ let a=lairHash111('地'+id+':'+seed)+1;const R=()=>((a=(Math.imul(a,1664525)+1013904223)>>>0)/4294967296);R()
+ const ice=id===3,soft=[],keep=[[374,567,170],[918,567,170]],water=ice?{x:690,y:640,r:92}:{x:640,y:190,r:150}
+ keep.push([water.x,water.y,water.r+125]);if(ice)keep.push([water.x+20,water.y+160,190]) // 後一個是入夜敲冰的人站的地方：不能壓在雪堆上
+ for(let n=0;n<240&&soft.length<(ice?5:8);n++){
+  const o={x:640+(R()*2-1)*820,y:567+(R()*2-1)*560,r:(ice?92:98)+R()*22,cut:0,sway:0,turn:R()*6.28}
+  if(keep.every(([x,y,r])=>Math.hypot(o.x-x,o.y-y)>r)&&soft.every(b=>Math.hypot(b.x-o.x,b.y-o.y)>330))soft.push(o)
+ }
+ // 埋伏點：水邊一定有一叢；巢在最遠的角落
+ soft.push({x:water.x-(ice?215:40),y:water.y+(ice?-60:235),r:104,cut:0,sway:0,turn:0,wait:1})
+ for(let i=soft.length-2;i>=0;i--)if(Math.hypot(soft[i].x-soft.at(-1).x,soft[i].y-soft.at(-1).y)<250)soft.splice(i,1)
+ return {soft,water,den:ice?null:{x:1250,y:900},snare:ice?null:{x:720+R()*160,y:640+R()*150,used:false}}
+}
+// 擺好一場。way 沒給或妖王＝只有地形；stage 可給 {wary,wind,seed}
+function lairSet111(g,id,way,{wary=false,wind=0,seed=0,boss=false}={}){
+ const D=LAIR111.places[id];if(!LAIR111.on||!D)return null
+ const [p,q]=g.p,F=lairField111(id,seed),W=D.ways[way]||{}
+ const L=g.lair111={id,key:D.key,way:way||'',wary,wind,boss,...F,holes:[],cracks:[],heard:{x:p.x,y:p.y},sees:true,lost:0,near:0,noHide:0,slipAt:3,diveAt:4,dives:0,mode:'',t:0,amb:0,ambAt:-9,qh:q.h,px:p.x,py:p.y,qx:q.x,qy:q.y,coldAt:[0,0],seen:null,from:null}
+ if(D.key==='ice')L.holes.push({x:F.water.x,y:F.water.y,r:F.water.r,at:-9,life:1e9,old:1})
+ if(W.mana)p.m=Math.min(p.m,Math.floor(p.cap*W.mana))
+ if(W.stamina)p.stamina=Math.min(p.stamina,W.stamina)
+ if(boss||!way)return L
+ const put=(b,x,y)=>{b.x=x;b.y=y;slide(b,0,0)},wait=L.soft.find(o=>o.wait)
+ if(way==='dawn'){ // 伏在必經之處；牠從遠處走來喝水。起了疑心就不來了，直接找上你
+  put(p,wait.x,wait.y);put(q,L.water.x+(D.key==='ice'?560:430),L.water.y+(D.key==='ice'?-120:60))
+  if(!wary){L.sees=false;L.mode='calm';L.goal={x:L.water.x+(D.key==='ice'?-20:20),y:L.water.y+(D.key==='ice'?-125:150)};L.until=LAIR111.wait[wind]}
+ }else if(way==='night'&&D.key==='bamboo'){
+  const o=lairNear111(L,p,LAIR111.hide,700)||L.soft[0];put(q,o.x,o.y);L.from=o;L.mode='lurk';lairFx111(g,'growl111',q,1);L.t=1.5;L.slipAt=LAIR111.slip.cd+2
+ }else if(way==='noon'&&D.key==='bamboo'){
+  put(p,L.den.x-560,L.den.y-190);put(q,L.den.x-70,L.den.y-70);L.slipAt=1e9;L.noHide=1e9
+  if(!wary){L.sees=false;L.mode='sleep';L.until=LAIR111.wait[wind]+2}
+ }else if(way==='night'){
+  put(p,L.water.x+20,L.water.y+160);put(q,L.water.x+330,L.water.y-60);q.hide51=q.safe48=1e9;L.mode='under';L.t=1.9;L.dives=1;L.heard={x:p.x,y:p.y}
+ }
+ L.px=p.x;L.py=p.y;L.qx=q.x;L.qy=q.y;p.face=1
+ return L
+}
+const lairNear111=(L,b,from,to,not)=>L.soft.filter(o=>!o.cut&&o!==not&&lairGap111(o,b)>=from&&lairGap111(o,b)<=to).sort((m,n)=>lairGap111(m,b)-lairGap111(n,b))[0]
+const lairGap111=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+const lairIn111=(L,b,k=1)=>L.soft.find(o=>!o.cut&&lairGap111(o,b)<o.r*k)
+const lairSay111=(g,b,text,life=.9)=>effect(g,'remedy',b.x,b.y,1,life,{text})
+// 每一物理步，先走地形再走牠的心思；都沒接手才照原本的妖獸出招（monster）
+function lairMonster111(dt,g,ai,fight){
+ const L=g.lair111,[p,q]=g.p
+ lairGround111(dt,g,ai,L,p,q)
+ if(!L.boss&&L.way&&q.h&&p.h&&lairMind111(dt,g,ai,L,p,q)){q.face=p.x>q.x?1:-1;q.resist=Math.max(0,(q.resist||0)-dt);return lairAfter111(g,L,p,q)}
+ monster(dt,g,ai,fight)
+ lairRush111(g,ai,L,q)
+ lairAfter111(g,L,p,q)
+}
+function lairAfter111(g,L,p,q){L.px=p.x;L.py=p.y;L.qx=q.x;L.qy=q.y;L.qh=q.h}
+// ── 地形：對雙方都算 ──
+function lairGround111(dt,g,ai,L,p,q){
+ const ice=L.key==='ice',C=LAIR111.ice,moved=Math.hypot(p.x-L.px,p.y-L.py)/dt,air=p.lift>0
+ L.loud=!air&&(moved>LAIR111.walk||p.charge>0||p.live>0||p.dash>0||p.cast>0||p.storm>0||!!p.chant)
+ L.cover=air?null:lairIn111(L,p)
+ // 重擊：劈倒竹叢、敲裂冰面。畫面上那一刀、牠落下的重爪，都從同一批特效讀，不另外判定
+ for(const f of g.fx)if(!f.lair111&&f.heavy&&(f.type==='slash'||f.type==='burst')){
+  f.lair111=1;const mine=f.type==='slash',reach=mine?(forms6[f.style]?.reach||150):f.r
+  if(mine&&air)continue
+  const at=mine?{x:f.x+Math.cos(f.angle)*Math.min(110,reach*.6),y:f.y+Math.sin(f.angle)*Math.min(110,reach*.6)}:f
+  if(ice)lairCrack111(g,L,at,mine?70:80)
+  else for(const o of L.soft)if(!o.cut&&lairGap111(o,at)<(mine?o.r*.55+70:f.r*.8))lairFell111(g,ai,L,o,mine?f.angle:Math.atan2(o.y-f.y,o.x-f.x))
+ }
+ if(!ice){
+  // 飛劍、風刃穿不過竹叢；從裡頭射出來的不受自己那一叢攔
+  g.bolts=g.bolts.filter(b=>{
+   if((b.lift||0)>120)return true
+   const o=lairIn111(L,b,.8);if(b.from111===undefined)b.from111=o||0
+   if(!o||b.from111===o)return true
+   o.sway=1;effect(g,'clash',b.x,b.y,b.team,.2);lairFx111(g,'knock111',b,b.team);return false
+  })
+  if(L.cover){
+   if(moved>500){p.mud12=Math.max(p.mud12||0,.5)} // 遁步鑽竹：竹枝絆腳
+   if(L.loud){if(!(L.rustle>g.time)){L.rustle=g.time+.45;lairFx111(g,'rustle111',p,0)}L.cover.sway=1}
+  }
+  const S=L.snare;if(S&&!S.used)for(const b of [p,q])if(b.h&&!(b.lift>0)&&!(b.dash>0)&&lairGap111(S,b)<LAIR111.snare.r&&!(b===q&&L.mode==='calm')){
+   S.used=true;b.root=Math.max(b.root||0,b===p?LAIR111.snare.me:LAIR111.snare.hold);lairSay111(g,b,b===p?'踩中獵人的繩套':'牠踩中繩套');lairFx111(g,'snap111',S,1)
+   if(b===q)lairOpen111(g,L,q,Math.atan2(p.y-q.y,p.x-q.x)+1.6);break
+  }
+ }else{
+  for(const h of L.holes)if(!h.old&&g.time-h.at>h.life)h.gone=1
+  L.holes=L.holes.filter(h=>!h.gone);L.cracks=L.cracks.filter(k=>g.time-k.at<k.life)
+  for(const [i,b] of [p,q].entries()){
+   if(!b.h||b.lift>0||b.dash>0||b.safe48>g.time)continue
+   const h=L.holes.find(h=>lairGap111(h,b)<h.r*.82);if(!h)continue
+   const rush=Math.hypot(b.x-(i?L.qx:L.px),b.y-(i?L.qy:L.py))/dt>420||h.at===g.time||i&&L.leapt>g.time-.05||!i&&L.dashed>g.time-.05
+   if(rush&&!(L.coldAt[i]>g.time)&&!(i&&L.boss)){
+    L.coldAt[i]=g.time+C.safe;b.root=Math.max(b.root||0,i?C.hold:C.me);lairFx111(g,'splash111',h,i);L.wet=[i,g.time]
+    if(i){if(ai.zone){ai.zone=null;q.windup=0;ai.timer=C.hold+.3}lairSay111(g,q,'牠落水了');lairOpen111(g,L,q,Math.atan2(q.y-p.y,q.x-p.x))}
+    else{p.stamina=Math.max(0,p.stamina-C.cost);p.slow36=Math.max(p.slow36||0,C.cold);lairSay111(g,p,'落水 · 寒氣入體')}
+   }else if(!b.root){ // 走到窟窿邊會繞開，不會自己走進水裡
+    const d=lairGap111(h,b)||1,ux=(b.x-h.x)/d,uy=(b.y-h.y)/d,side=((i?p:q).x-b.x)*-uy+((i?p:q).y-b.y)*ux>0?1:-1
+    slide(b,(ux*260-uy*side*150)*dt,(uy*260+ux*side*150)*dt)
+   }
+  }
+  if(p.dash>0)L.dashed=g.time
+ }
+ for(const o of L.soft)if(o.sway>0)o.sway=Math.max(0,o.sway-dt*1.4)
+}
+const lairFx111=(g,type,at,team)=>effect(g,type,at.x,at.y,team,.6,{r:at.r})
+function lairOpen111(g,L,q,a){if(typeof weakOpen89!=='function')return;const was=q.open89;weakOpen89(g,q,a);if(q.open89!==was&&L.way==='night')q.open89+=.6}
+function lairFell111(g,ai,L,o,angle){
+ const q=g.p[1];o.cut=g.time||.001;o.turn=angle;lairFx111(g,'fell111',o,0)
+ if(L.mode==='lurk'&&L.from===o){L.mode='';q.hide51=0;ai.timer=Math.max(ai.timer,.8);q.root=Math.max(q.root||0,.5);lairSay111(g,q,'斬開竹叢，牠藏不住了');lairOpen111(g,L,q,Math.atan2(q.y-g.p[0].y,q.x-g.p[0].x))}
+}
+function lairCrack111(g,L,at,r){
+ const C=LAIR111.ice;if(L.soft.some(o=>lairGap111(o,at)<o.r*.9))return // 雪堆墊著，敲不裂
+ const old=L.holes.find(h=>lairGap111(h,at)<h.r+20);if(old&&!old.old){old.at=Math.max(old.at,g.time-.01);return}
+ let k=L.cracks.find(k=>lairGap111(k,at)<C.near);const need=Math.max(1,(C.need[L.way]||2)-(old?1:0))
+ if(!k){k={x:at.x,y:at.y,r,n:0,life:20,turn:L.cracks.length*1.7};L.cracks.push(k);if(L.cracks.length>8)L.cracks.shift()}
+ k.n++;k.at=g.time;lairFx111(g,k.n<need?'crack111':'break111',k,0)
+ if(k.n>=need)lairHole111(g,L,k)
+}
+function lairHole111(g,L,at){
+ const C=LAIR111.ice,own=L.holes.filter(h=>!h.old);if(own.length>=C.most)own[0].gone=1
+ L.holes=L.holes.filter(h=>!h.gone);L.holes.push({x:at.x,y:at.y,r:C.r,at:g.time,life:C.life});L.cracks=L.cracks.filter(k=>lairGap111(k,at)>C.near)
+}
+// 牠撲進不是自己鑽出來的那一叢：被竹子纏住
+function lairRush111(g,ai,L,q){
+ const rush=Math.hypot(q.x-L.qx,q.y-L.qy)*BAL.hz>500;if(rush)L.leapt=g.time
+ if(L.key!=='bamboo'||!rush)return
+ const o=lairIn111(L,q,.8);if(!o||o===L.from)return
+ lairFell111(g,ai,L,o,Math.atan2(q.y-L.qy,q.x-L.qx));if(L.boss)return // 妖王一路撞過去，竹子纏不住牠
+ const z=ai.zone;ai.zone=null;q.windup=0;ai.timer=LAIR111.snag+.5;q.root=Math.max(q.root||0,LAIR111.snag)
+ lairSay111(g,q,'竹叢纏住了牠',1);lairOpen111(g,L,q,z?Math.atan2(z.y-q.y,z.x-q.x):Math.atan2(q.y-L.qy,q.x-L.qx))
+}
+// ── 牠的心思：回 true＝這一步由這裡接手 ──
+function lairMind111(dt,g,ai,L,p,q){
+ const r=dist(p,q),A=LAIR111.ambush,walk=(to,v)=>{const d=lairGap111(to,q)||1,k=Math.min(d,v*dt);if(!q.root){slide(q,(to.x-q.x)/d*k,(to.y-q.y)/d*k);q.walk+=dt*(v>300?18:12)}return d}
+ const struck=q.h<L.qh,alert=text=>{L.sees=true;L.mode='';L.lost=0;L.noHide=Math.max(L.noHide,g.time+LAIR111.again);ai.timer=Math.max(ai.timer,.5);if(text)lairSay111(g,q,text)}
+ if(q.stun>0){if(L.mode==='slip'||L.mode==='lurk')L.mode='';if(L.mode!=='under')return false}
+ // 伏擊：牠還沒發覺，或剛聽見就挨了這一下
+ if(!L.sees)L.amb=g.time+.7
+ if(struck&&L.mode!=='under'){
+  if(g.time<=L.amb&&g.time-L.ambAt>A.gap){
+   L.ambAt=g.time;L.amb=0;alert();ai.zone=null;q.windup=0;ai.timer=Math.max(ai.timer,A.stall);effect(g,'remedy',q.x,q.y,1,1,{text:'伏擊 · 破勢'});drainFlow(g,1,A.flow);return true
+  }
+  if(!L.sees)alert()
+ }
+ if(L.loud||p.lift>0||!L.soft.length)L.heard=L.key==='ice'&&L.soft.some(o=>lairGap111(o,p)<o.r)?L.heard:{x:p.x,y:p.y}
+ if(L.mode==='calm'||L.mode==='sleep'){
+  L.until-=dt;const near=r<(L.mode==='sleep'?105:135)
+  if(L.loud&&r<(L.wind?620:460)||p.lift>0){alert(L.mode==='sleep'?'牠驚醒了':'牠聽見了');return true}
+  if(near&&!L.cover&&L.mode==='calm'||L.until<=0){alert(L.mode==='sleep'?'牠醒了':'牠聞到你了');return true}
+  if(L.mode==='calm')q.walk=walk(L.goal,235)<12?0:q.walk;else q.walk=0
+  q.windup=0;return true
+ }
+ if(L.mode==='under')return lairUnder111(dt,g,ai,L,p,q)
+ // 竹叢裡不動聲色，牠就丟了你
+ if(L.key==='bamboo'&&!ai.zone){
+  if(L.sees){
+   L.near=L.cover&&!L.loud&&r>LAIR111.hide&&g.time>L.noHide?L.near+dt:0
+   if(L.near>LAIR111.lose){L.sees=false;L.lost=0;L.heard={x:p.x,y:p.y};L.mode='seek';lairSay111(g,q,'牠丟了你的蹤影')}
+  }else if(L.mode==='seek'){
+   L.lost+=dt
+   if(L.loud){alert('牠聽見竹響');L.amb=g.time+.7;return true}
+   if(!L.cover&&r<420||L.lost>LAIR111.seek[L.wind]){alert(L.cover?'牠循著氣味找來':'');return true}
+   if(walk({x:L.heard.x+Math.cos(L.lost*2.4)*150,y:L.heard.y+Math.sin(L.lost*2.4)*150},170)<30)q.walk=0
+   return true
+  }
+ }
+ if(L.mode==='slip'){ // 往竹叢跑
+  L.t-=dt;if(L.from.cut||L.t<=0){L.mode='';return false}
+  if(walk(L.from,LAIR111.slip.run)<20){L.mode='lurk';L.t=LAIR111.slip.still;q.walk=0;L.from.sway=1;lairFx111(g,'rustle111',q,1);lairFx111(g,'growl111',q,1)}
+  return true
+ }
+ if(L.mode==='lurk'){ // 伏在裡頭：看不見，仍打得到；竹子會晃
+  L.t-=dt;q.hide51=g.time+.05;q.walk=0;L.from.sway=Math.max(L.from.sway,.35);if(!(L.rustleQ>g.time)){L.rustleQ=g.time+.5;L.from.sway=1;lairFx111(g,'rustle111',q,1)}
+  if(L.t>0)return true
+  L.mode='pounce';if(ai.count%2)ai.count++;ai.timer=0;return false // 下一招一定是撲
+ }
+ if(L.mode==='pounce'){if(ai.zone&&ai.timer>.24)q.hide51=g.time+.05;else if(!ai.zone){L.mode='';L.slipAt=g.time+LAIR111.slip.cd}return false}
+ if(ai.zone||q.root>0||q.kind!=='common')return false
+ const S=LAIR111.slip,D=LAIR111.dive
+ if(L.key==='bamboo'&&L.sees&&g.time>L.slipAt&&ai.timer>.35){
+  const o=lairNear111(L,q,60,S.near,L.cover);L.slipAt=g.time+(o?S.cd:2);if(!o)return false
+  L.from=o;L.mode='slip';L.t=S.most;return true
+ }
+ if(L.key==='ice'&&g.time>L.diveAt&&L.dives<D.most&&ai.timer>.35){
+  const o=L.holes.filter(h=>lairGap111(h,q)<D.near).sort((m,n)=>lairGap111(m,q)-lairGap111(n,q))[0];L.diveAt=g.time+(o?D.cd:2);if(!o)return false
+  L.from=o;L.mode='under';L.t=D.under;L.go=D.go;L.dives++;return true
+ }
+ return false
+}
+// 虎在冰下：先跑到冰窟，潛下去，循最後聽到的聲音走，再破冰上來。你慢慢走開，牠就撲空
+function lairUnder111(dt,g,ai,L,p,q){
+ const D=LAIR111.dive,z=ai.zone,go=(to,v)=>{const d=lairGap111(to,q)||1,k=Math.min(d,v*dt);slide(q,(to.x-q.x)/d*k,(to.y-q.y)/d*k);return d-k}
+ q.windup=0
+ if(L.go>0){ // 還沒下水
+  L.go-=dt;q.walk+=dt*18;const d=lairGap111(L.from,q);if(L.from.gone||L.go<=0&&d>L.from.r+30){L.mode='';L.go=0;return false}
+  if(d>L.from.r*.84+6){go(L.from,D.run);return true}
+  L.go=0;lairFx111(g,'splash111',L.from,1);lairSay111(g,q,'牠潛進冰下')
+ }
+ q.walk=0;q.hide51=q.safe48=g.time+.05
+ if(!z?.under111){
+  L.t-=dt;go(L.heard,D.swim)
+  if(!(L.knock>g.time)){L.knock=g.time+.62;lairFx111(g,'under111',q,1)}
+  if(L.t>0)return true
+  ai.zone={x:L.heard.x,y:L.heard.y,r:D.r,heavy:false,delay:D.warn,name:'冰下撲擊',under111:1};ai.timer=D.warn;return true
+ }
+ ai.timer-=dt;go(z,D.swim*2);if(ai.timer>0)return true
+ const spec=BAL.creature[q.kind]||BAL.creature.common,hit=dist(p,z)<=z.r
+ q.x=z.x;q.y=z.y;q.hide51=q.safe48=0;L.mode='';ai.zone=null;ai.timer=spec.period;L.sees=true;q.slash=.19;L.rose=g.time
+ if(hit)hurt(g,0,spec.power,false)
+ effect(g,'burst',z.x,z.y,1,.5,{r:z.r});lairFx111(g,'break111',z,1);lairHole111(g,L,z);L.coldAt[1]=g.time+1.2
+ if(!hit||p.dash)lairOpen111(g,L,q,Math.atan2(q.y-p.y,q.x-p.x))
+ return true
+}
+// ══ 以下只在遊戲裡用：入口、存檔、結果、畫面（node 模擬讀到上一行為止）══
+let lairPend111=null
+const lairTurn111=()=>floor(s.seconds/LAIR111.gap)
+// 今天的地方：同一輪重翻不變。who＝比你早到的修士（照識人錄的名冊，隕落的不會來）
+function lairNow111(id){
+ const turn=lairTurn111(),h=lairHash111('今'+id+':'+turn+':'+(s.life.re||0)),M=s.lair111||{},L=CULT26.names.map((n,i)=>alive43([n,CULT26.heirs[i]])).filter(n=>!s.folk43[n]?.dead)
+ return {turn,wind:h%2,seed:turn*7+s.kills,who:floor(h/2)%100<LAIR111.shy*100&&L.length?L[floor(h/7)%L.length]:'',last:M.last?.[id]||'',shy:id?0:M.shy||0,empty:!id&&(M.den||0)>turn}
+}
+const lairWary111=(N,way)=>N.shy?'放走的幼狼認得你的氣味，狼群有了防備':N.who?N.who+'剛來獵過，牠已受驚':N.last===way?'你上回走的就是這條路，牠記得':''
+function lairGo111(id){LAIR111.on&&LAIR111.places[id]?lairPage111(id):hunt99(id)}
+function lairPage111(id){
+ if(fight||run)return
+ const D=LAIR111.places[id],N=lairNow111(id),ice=D.key==='ice',omen=huntOmen99(id);page=7
+ const see=[ice?(N.wind?'湖上風雪交加，十步外聽不清腳步。':'湖面無風，踩一步，老遠都聽得見。'):(N.wind?'風從你背後往林子裡吹，牠聞得到你。':'風迎面吹來，牠聞不到你。'),
+  N.who?pron41({name:N.who},(ice?'雪地上，':'泥徑上，')+N.who+'的腳印朝裡去，又出來。他獵走一頭，剩下的都受了驚。'):ice?'冰窟邊的魚骨還帶著血，爪印只有一種。':'溪口的爪印很新，竹身齊肩高處有蹭落的狼毛。',
+  N.shy?'竹林邊多了些小爪印，跟著你的足跡走。':'']
+ show(D.name,'<small>'+D.owner+'的地盤。'+D.use+'。</small><p>'+see.filter(Boolean).join('')+(omen?'獵人傳聞：'+VARY99.beasts[omen].omen+'。':'')+'</p>'+
+  Object.entries(D.ways).map(([k,W])=>{const w=lairWary111(N,k);return row('',W.name,W.good+'。<br>'+(k==='noon'&&N.empty?'日頭正高，竹叢也藏不住你。巢已經空了，牠只在舊處歇著':W.cost)+'。'+(w?'<br><span class="blood">'+w+(k==='noon'&&ice||k==='night'?'':'，伏不到牠')+'。</span>':''),btn('進山',"hunt99("+id+",'"+k+"')",prime))}).join('')+
+  '<p><small>'+(ice?'跑、遁步、出手，牠在冰下都聽得見；慢慢走沒有聲音。重擊會敲裂冰面，再一下就破，人和虎都會掉下去。':'竹叢裡站定不出聲，牠便找不到你；跑、遁步、出手，竹子會響。牠撲進竹叢會被纏住，重擊能把竹叢劈倒。')+'</small></p>'+btn('返回歷練','openPage(7)','btn wide'))
+}
+// start() 之前先說好要去哪裡、走哪條路；start() 擺好人之後來取（變異妖獸換上場後再擺一次）
+function lairNext111(id,way,boss=false){
+ lairPend111=null;const D=LAIR111.places[id];if(!LAIR111.on||!D)return
+ const N=lairNow111(id);if(!boss&&!D.ways[way])way=D.ways[N.last]?N.last:'dawn'
+ lairPend111={id,way:boss?'':way,boss,seed:N.seed,wind:N.wind,wary:!boss&&!!lairWary111(N,way),pups:way==='noon'&&!N.empty&&!id}
+}
+function lairStart111(g){
+ const P=lairPend111;if(!P)return
+ const L=lairSet111(g,P.id,P.way,P);if(!L||P.boss)return
+ L.pups=P.pups
+ if(P.kept)return
+ P.kept=1;const M=s.lair111??={};(M.last??={})[P.id]=P.way;if(!P.id&&M.shy>0)M.shy--
+ lairTell111(L)
+}
+const TELL111={bamboo:{dawn:['你伏在竹叢裡。別跑別出手，等牠來喝水','牠繞開溪口，直接找上你'],night:['竹子在晃。看清是哪一叢再動'],noon:['牠在巢邊歇著。慢慢走過去，別跑','巢邊的狼早就醒了']},
+ ice:{dawn:['你伏在雪堆後。別跑別出手，等牠來抓魚','冰窟邊沒有動靜，牠從另一頭來了'],night:['冰底下有東西在敲。慢慢走開，讓牠撲空'],noon:['冰薄，一記重擊就破。別站在裂紋上']}}
+const lairTell111=L=>{const T=TELL111[L.key][L.way];setTimeout(()=>{if(G?.lair111?.way===L.way)battleNotice(L.wary&&T[1]||T[0])},300)}
+function lairBoss111(id){lairNext111(id,'',true);start(id,1);lairPend111=null}
+// 斬了護崽的狼：先記成「放著不管」（狼群會有防備），當場選了別的才改；選到一半關掉也算數
+function lairEnd111(){
+ const L=G?.lair111;if(!L||L.boss)return ''
+ let h=btn('換條路再去','lairPage111('+L.id+')','btn wide')
+ if(L.pups){L.pups=false;const M=s.lair111??={};M.shy=2;M.den=lairTurn111()+3
+  h='<div id="pups111"><h3>巢裡還有動靜</h3><p>兩隻沒睜眼的幼狼擠在一起，還在等牠回來。</p>'+btn('放著不管',"lairPups111('leave')",'btn wide')+btn('託給獵人養 · 2 靈石',"lairPups111('give')",'btn wide',s.gem<2)+btn('斬草除根',"lairPups111('kill')",'btn wide')+'</div>'+h}
+ return h
+}
+function lairPups111(k){
+ const el=$('pups111'),M=s.lair111;if(!el||!M||el.dataset.done||k==='give'&&s.gem<2)return
+ el.dataset.done=1;if(k!=='leave')M.shy=0
+ if(k==='give'){s.gem-=2;L.karma++}else if(k==='kill')L.karma-=2
+ const t=k==='give'?'獵人解下皮衣把牠們裹走了，說養大了看山，不吃人。':k==='kill'?'巢裡靜了。山民說起這件事時，沒有人叫你的名字。':'你轉身走了。身後細細的叫聲跟了你半座山，狼群會記得這個氣味。'
+ el.innerHTML='<p>'+t+'</p>';note('青竹林的幼狼：'+(k==='give'?'託給獵人養大。':k==='kill'?'斬草除根。':'放著沒管。'),'歷練');hud();save()
+}
+const lairSub111=()=>{const W=LAIR111.places[G.lair111.id].ways[G.lair111.way];return zones[fight.id]+(W?' · '+W.sun:'')}
+// ── 平面標示：牠的狀態、你藏好了沒有；沒有 3D 時地形也用圈畫 ──
+function lairDraw111(){
+ const L=G.lair111,[p,q]=G.p;if(!L)return
+ if(!renderer){for(const o of L.soft)if(!o.cut)circle3(o,o.r,L.key==='ice'?'#eef6ff':'#7fc27a',2,L.key==='ice'?'#ffffff55':'#4d8a4a66');for(const h of L.holes)circle3(h,h.r,'#0a2a44',3,'#06304fbb');for(const k of L.cracks)circle3(k,k.r,'#d8f2ff',1);if(L.snare&&!L.snare.used)circle3(L.snare,LAIR111.snare.r,'#c9a36a',2)}
+ const tag=(b,t,col,h=232)=>{const u=project(b.x,b.y,h);if(u.z>=48)label(t,u.x,u.y,17,col)}
+ if(p.h&&!(p.lift>0)&&(L.cover&&L.noHide<1e8||L.key==='ice'&&L.soft.some(o=>lairGap111(o,p)<o.r)))tag(p,L.loud?'出聲了':L.key==='ice'?'雪上無聲':L.sees?'屏息':'藏身',L.loud?'#ffb27a':'#bfeecb',252)
+ if(!q.h||L.boss)return
+ const t=L.mode==='calm'?(L.key==='ice'?'牠在找魚':'牠來喝水'):L.mode==='sleep'?'歇著':L.mode==='seek'?'牠在找你':'';if(t)tag(q,t,'#f3e3a8')
+}
+// ── 3D 場地：第一次進場才建，兩處各一套；竹叢、裂紋、冰窟都用實例化，數量固定 ──
+Object.assign(ENV59,{
+ lairbamboo:{sky:[.5,'#d6ead0',.05],fog:['#a9c3a4',.03],light:['#f0f6df','#5f7d57',1.3,'#ffeec2',2.1,'#d3eedd',1.1],rock:'#9fae97',pine:'#c4e2b0'}, // 青竹林：晨霧竹海
+ lairbamboonight:{sky:[.8,'#3d5878',0],fog:['#20303c',.04],light:['#9fb8d8','#1f2c2a',1.05,'#b9cdf2',1.35,'#5f86b4',.9],rock:'#5d6f6c',pine:'#6f9a86'}, // 入夜：月光從竹梢漏下
+ lairicenight:{sky:[.8,'#4a6488',0],fog:['#33475f',.03],light:['#aac4e6','#3a4d66',1.1,'#cfe0ff',1.45,'#7ba4d6',1.1],rock:'#8fa6bf',pine:'#8fb0c0'},
+ lairice:{sky:[.8,'#dcebf6',.12],fog:['#cbdce8',.024],light:['#f2f8ff','#8ea6bb',1.4,'#fff6ea',1.9,'#bfe0ff',1.35],rock:'#dfe8f0',pine:'#dcebf2'}}) // 寒玉嶺：銀白冰湖
+const lairSets111={},lairM111=new T.Matrix4(),lairO111=new T.Object3D()
+function lairShow111(){
+ const key=G.lair111?.key||'';for(const k in lairSets111)lairSets111[k].root.visible=k===key
+ if(!key)return
+ (lairSets111[key]??=key==='ice'?iceSet111():bambooSet111()).root.visible=true;lairSets111[key].of=null
+ arenaSet.visible=false
+}
+const lairX111=o=>[atX(o.x),atZ(o.y)]
+// 地面：場內平，場外往上隆起成坡；同一塊網格加頂點色，不多一張貼圖
+function lairLand111(root,mat,rise,paintAt){
+ const geo=new T.PlaneGeometry(92,76,64,54),v=geo.attributes.position,col=[],k=new T.Color
+ for(let i=0;i<v.count;i++){const x=v.getX(i),z=-v.getY(i),d=Math.max(Math.abs(x)-17.6,Math.abs(z+.1)-11.4);v.setZ(i,d>0?Math.min(1,d/12)*(rise+1.1*sn(x*.4+z*.6)+.7*cs(x*.9-z*.3)):0);k.set(paintAt(x,z,d));col.push(k.r,k.g,k.b)}
+ geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.computeVertexNormals()
+ const m=new T.Mesh(geo,mat);m.rotation.x=-pi/2;m.receiveShadow=true;root.add(m);return m
+}
+const lairDisc111=(root,mat,y)=>{const m=new T.Mesh(new T.CircleGeometry(1,40),mat);m.rotation.x=-pi/2;m.position.y=y;root.add(m);return m}
+function bambooSet111(){
+ const root=new T.Group(),S={root,clumps:[],key:'bamboo'},R=wildRand26(1117);root.name='青竹林';ring3.add(root)
+ const soil=new T.MeshStandardMaterial({map:soilMap111(),vertexColors:true,roughness:1})
+ lairLand111(root,soil,3.2,(x,z,d)=>{const n=.5+.5*sn(x*1.7+cs(z*1.3)*2)*cs(z*2.1+x*.6),g=d>0?.62:.86+.1*n;return new T.Color(.76*g+.16*n,.82*g+.04*n,.7*g)})
+ const flow=S.flow=flowMap111(),water=new T.MeshStandardMaterial({color:'#8fb0a8',map:flow,roughness:.5,metalness:0,transparent:true,opacity:.74});S.pool=lairDisc111(root,water,.03)
+ // 溪：從左坡穿過溪口往右坡
+ {const P=new T.PlaneGeometry(92,2.1,60,1),v=P.attributes.position;for(let i=0;i<v.count;i++){const x=v.getX(i);v.setY(i,v.getY(i)*(1+.25*sn(x*.7))+1.1*sn(x*.16)*Math.min(1,Math.abs(x)/6))}const m=new T.Mesh(P,water);m.rotation.x=-pi/2;m.position.set(0,.025,atZ(190));root.add(m)}
+ // 巢：背坡的幾塊石頭、一片踩禿的地
+ {const at=lairX111({x:1250,y:900}),den=group(root,at[0]+1.7,0,at[1]+1.1);for(const [x,z,w,h] of [[0,0,1.5,1.3],[1.6,-1.1,1.1,1],[-1.5,1,1.2,.9],[1.4,1.2,1.7,1.7]])solid(den,stoneForm,'#565d50',x,h*.12,z,w*.55,h*.6,w*.5);solid(den,round,'#17150f',-.75,.12,-.75,.62,.42,.62);hillArt(den,'moss_rock',[[.2,.3,.4,2.5],[1.7,-1,2.1,2],[-1.3,1.2,3.6,1.9]])
+  const bare=lairDisc111(root,new T.MeshStandardMaterial({map:bareMap111(),transparent:true,depthWrite:false,roughness:1}),.012);bare.scale.set(2.9,2.4,1);bare.position.set(at[0],.012,at[1])}
+ S.snare=new T.Group();{const ring=new T.Mesh(new T.TorusGeometry(.42,.028,5,22),paint('#a98352'));ring.rotation.x=pi/2;S.snare.add(ring);const peg=new T.Mesh(new T.CylinderGeometry(.04,.05,.42,6),paint('#6f5333'));peg.position.set(.44,.16,0);peg.rotation.z=.3;S.snare.add(peg)}root.add(S.snare)
+ const plant=(near,far,mat)=>{
+  // 場邊竹海：只在場外，數量固定；鏡頭與主角之間的自動淡開
+  const spots=[],skin=treeSkin59(mat);skin.side=T.DoubleSide
+  for(let i=0;i<(phone53?84:128);i++){const u=i%4,side=u<2?1:-1,deep=.9+R()*R()*13,x=u%2?(R()-.5)*50:side*(17.4+deep),z=u%2?side*(11.4+deep):(R()-.5)*38;spots.push([x,z,R()*6.28,.85+R()*.5,deep])}
+  const sea=new T.InstancedMesh(far,skin,spots.length);spots.forEach(([x,z,a,k,d],i)=>{lairO111.position.set(x,Math.min(1,d/12)*2.4-.1,z);lairO111.rotation.set(0,a,0);lairO111.scale.setScalar(k);lairO111.updateMatrix();sea.setMatrixAt(i,lairO111.matrix)});sea.frustumCulled=false;sea.receiveShadow=true;root.add(sea)
+  // 場內的竹叢：一叢三簇，晃與倒都是改矩陣
+  S.grove=new T.InstancedMesh(near,treeFade51(mat),27);S.grove.frustumCulled=false;S.grove.castShadow=true;S.grove.receiveShadow=true;S.grove.count=0;root.add(S.grove);S.of=null;renderer.shadowMap.needsUpdate=true
+ }
+ artAssets27.acquire(['courtyard.glb'],true).ready.then(([hall])=>{const A=hall.getObjectByName('Bamboo0'),B=hall.getObjectByName('Bamboo1');if(!A?.geometry||!B?.geometry)throw Error('缺少竹子');plant(A.geometry,B.geometry,A.material)}).catch(e=>{
+  console.warn('竹子模型讀不到，改用程式造型',e);const g=new T.CylinderGeometry(.05,.07,6.4,6);g.translate(0,3.2,0);g.setAttribute('color',new T.Float32BufferAttribute(Array(g.attributes.position.count).fill([.32,.5,.22]).flat(),3));plant(g,g,new T.MeshStandardMaterial({vertexColors:true}))})
+ return S
+}
+// 竹林的地：落葉、苔、踩禿的泥。畫一次，重複鋪
+function soilMap111(){
+ const cv=document.createElement('canvas'),x=cv.getContext('2d'),R=wildRand26(411);cv.width=cv.height=512;x.fillStyle='#55603a';x.fillRect(0,0,512,512)
+ const wrap=(a,b,r,f)=>{for(const dx of [0,512,-512])for(const dy of [0,512,-512])if(a+dx>-r&&a+dx<512+r&&b+dy>-r&&b+dy<512+r){x.save();x.translate(a+dx,b+dy);f();x.restore()}}
+ for(let i=0;i<60;i++){const r=26+R()*70,moss=R()<.55,k=.12+R()*.2;wrap(R()*512,R()*512,r,()=>{const g=x.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,(moss?'rgba(70,102,48,':'rgba(104,82,50,')+k+')');g.addColorStop(1,'rgba(85,96,58,0)');x.fillStyle=g;x.fillRect(-r,-r,2*r,2*r)})}
+ const leaf=['#8b8450','#77793f','#a3935a','#5f7038','#6b5a35','#93a05a'];for(let i=0;i<1500;i++){const a=R()*tau,l=4+R()*8,c0=leaf[Math.floor(R()*6)],al=.25+R()*.5;wrap(R()*512,R()*512,12,()=>{x.rotate(a);x.globalAlpha=al;x.fillStyle=c0;x.beginPath();x.ellipse(0,0,l,1.1+l*.09,0,0,tau);x.fill()})}
+ const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(17,14);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t
+}
+function bareMap111(){const cv=document.createElement('canvas'),x=cv.getContext('2d'),R=wildRand26(9);cv.width=cv.height=128;const g=x.createRadialGradient(64,64,8,64,64,62);g.addColorStop(0,'rgba(104,84,56,.95)');g.addColorStop(.55,'rgba(98,80,52,.8)');g.addColorStop(1,'rgba(90,84,56,0)');x.fillStyle=g;x.fillRect(0,0,128,128);x.globalCompositeOperation='source-atop';for(let i=0;i<90;i++){x.fillStyle=R()<.5?'rgba(60,46,30,.35)':'rgba(140,118,84,.3)';x.fillRect(R()*128,R()*128,1+R()*5,1+R()*2)}const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;return t}
+function flowMap111(){
+ const cv=document.createElement('canvas'),x=cv.getContext('2d'),R=wildRand26(52);cv.width=256;cv.height=64;x.fillStyle='#6d9391';x.fillRect(0,0,256,64)
+ for(let i=0;i<70;i++){const a=R()*256,b=R()*64,l=12+R()*46;x.strokeStyle=R()<.6?'rgba(196,232,222,'+(.1+R()*.3).toFixed(2)+')':'rgba(24,58,62,.3)';x.lineWidth=.6+R()*1.4;for(const d of [0,-256]){x.beginPath();x.moveTo(a+d,b);x.quadraticCurveTo(a+d+l/2,b+(R()-.5)*7,a+d+l,b);x.stroke()}}
+ const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(6,1);return t
+}
+let crackTex111=null
+function crackMap111(){
+ if(crackTex111)return crackTex111
+ const cv=document.createElement('canvas'),R=wildRand26(33),x=cv.getContext('2d');cv.width=cv.height=256;x.translate(128,128);x.lineCap='round'
+ for(let i=0;i<13;i++){let a=i/13*tau+R()*.3,r=4,px=0,py=0;x.lineWidth=3.4;while(r<118){a+=(R()-.5)*.5;r+=12+R()*12;const X=cs(a)*r,Y=sn(a)*r;for(const [o,w,c0] of [[1.6,1.9,'rgba(28,78,112,'],[0,1,'rgba(255,255,255,']]){const lw=x.lineWidth;x.lineWidth=lw*w;x.strokeStyle=c0+(1.05-r/135).toFixed(2)+')';x.beginPath();x.moveTo(px+o,py+o);x.lineTo(X+o,Y+o);x.stroke();x.lineWidth=lw}px=X;py=Y;x.lineWidth=Math.max(.8,x.lineWidth*.8)}}
+ crackTex111=new T.CanvasTexture(cv);return crackTex111
+}
+function iceMap111(){
+ const cv=document.createElement('canvas'),x=cv.getContext('2d'),R=wildRand26(77);cv.width=cv.height=512;x.fillStyle='#b9d6e6';x.fillRect(0,0,512,512)
+ for(let i=0;i<70;i++){const a=R()*512,b=R()*512,r=30+R()*90,g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,R()<.5?'rgba(96,150,182,.20)':'rgba(240,250,255,.26)');g.addColorStop(1,'rgba(200,225,240,0)');x.fillStyle=g;for(const [dx,dy] of [[0,0],[512,0],[-512,0],[0,512],[0,-512]]){x.setTransform(1,0,0,1,dx,dy);x.fillRect(a-r,b-r,2*r,2*r)}}
+ x.setTransform(1,0,0,1,0,0);for(let i=0;i<34;i++){let a=R()*512,b=R()*512,t=R()*tau;x.strokeStyle='rgba(248,253,255,'+(.2+R()*.4).toFixed(2)+')';x.lineWidth=.7+R()*1.4;x.beginPath();x.moveTo(a,b);for(let j=0;j<7;j++){t+=(R()-.5)*.8;a+=cs(t)*24;b+=sn(t)*24;x.lineTo(a,b)}x.stroke()}
+ const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(11,9);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t
+}
+function snowLump111(){const g=new T.SphereGeometry(1,18,9,0,tau,0,pi/2),v=g.attributes.position;for(let i=0;i<v.count;i++){const x=v.getX(i),y=v.getY(i),z=v.getZ(i),k=1+.09*sn(x*5+z*3)+.07*cs(z*7-x*2);v.setXYZ(i,x*k,y*(.86+.2*cs(x*4)*sn(z*3+1)),z*k)}g.computeVertexNormals();return g}
+function iceSet111(){
+ const root=new T.Group(),S={root,key:'ice'},R=wildRand26(2221);root.name='寒玉嶺';ring3.add(root)
+ lairLand111(root,new T.MeshStandardMaterial({map:iceMap111(),vertexColors:true,roughness:.34,metalness:.12}),3.6,(x,z,d)=>{const n=sn(x*.9)*cs(z*1.1);return d>-.8+n*.7?new T.Color(1.18,1.13,1.08):new T.Color(.82+.05*n,.9+.04*n,.95)})
+ const snow=S.snow=new T.InstancedMesh(snowLump111(),new T.MeshStandardMaterial({color:'#f6fafd',roughness:.95}),32);snow.castShadow=snow.receiveShadow=true;snow.frustumCulled=false;root.add(snow)
+ // 冰窟：黑水、一圈碎冰；裂紋：貼在冰面的白線
+ const deep=new T.MeshStandardMaterial({color:'#0b2c40',roughness:.12,metalness:.3}),chunks=new T.MeshStandardMaterial({color:'#dff1fa',roughness:.3,flatShading:true})
+ S.holes=new T.InstancedMesh(new T.CircleGeometry(1,28).rotateX(-pi/2),deep,5);S.rim=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),chunks,60)
+ S.cracks=new T.InstancedMesh(new T.PlaneGeometry(2.4,2.4).rotateX(-pi/2),new T.MeshBasicMaterial({map:crackMap111(),transparent:true,opacity:.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),8)
+ for(const m of [S.holes,S.rim,S.cracks]){m.frustumCulled=false;m.count=0;root.add(m)}
+ S.shade=lairDisc111(root,new T.MeshBasicMaterial({color:'#0d2f47',transparent:true,opacity:.5,depthWrite:false}),.03);S.shade.renderOrder=1
+ // 採冰人留下的木架與一把鎬
+ {const at=lairX111({x:690,y:640}),rack=group(root,at[0]+1.9,0,at[1]-1.2);for(const e of [-1,1]){beam(rack,'#6b5238',[e*.55,0,-.3],[e*.5,1.25,0],.05,.05);beam(rack,'#6b5238',[e*.55,0,.3],[e*.5,1.25,0],.05,.05)}beam(rack,'#7b6043',[-.75,1.22,0],[.75,1.22,0],.05,.05);cube(rack,'#cfe6f2',.1,.16,.75,.55,.32,.4);cube(rack,'#cfe6f2',-.5,.13,.95,.4,.26,.34)}
+ const hills=range59(1112,17,rim59(21,15),{w:[9,17],h:[6,15],gap:1.5,y:-1.2}),P=[]
+ for(let i=0;i<(phone53?18:30);i++){const u=i%4,side=u<2?1:-1,d=1.8+R()*7;P.push(pineAt59(u%2?(R()-.5)*44:side*(17.6+d),u%2?side*(11.6+d):(R()-.5)*28,R()-.5,R()-.5,4+R()*3.4))}
+ landArt59(group(root),'cliff_rock',hills,ENV59.lairice.rock);landArt59(group(root),'mountain_pine',P,ENV59.lairice.pine)
+ return S
+}
+const lairPut111=(m,i,x,y,z,ry,sx,sy=sx,sz=sx,rx=0,rz=0)=>{lairO111.position.set(x,y,z);lairO111.rotation.set(rx,ry,rz);lairO111.scale.set(sx,sy,sz);lairO111.updateMatrix();m.setMatrixAt(i,lairO111.matrix)}
+function lairTick111(){
+ const L=G.lair111,S=L&&lairSets111[L.key];if(!S)return
+ const p=G.p[0],q=G.p[1];if(q.hide51>G.time&&rival)rival.root.visible=false
+ hero51.value.set(arenaHero.root.position.x,arenaHero.root.position.y+1,arenaHero.root.position.z).applyMatrix4(lens.matrixWorldInverse);time59.value=G.time
+ const fresh=S.of!==L;lairBits111(L,S,fresh)
+ if(L.key==='bamboo'){
+  if(fresh){const [x,z]=lairX111(L.water);S.pool.position.set(x,.03,z);S.pool.scale.set(L.water.r*battleScale*1.5,L.water.r*battleScale,1);S.of=L}
+  S.snare.visible=!!L.snare;if(L.snare){const [x,z]=lairX111(L.snare);S.snare.position.set(x,.05,z);S.snare.scale.setScalar(L.snare.used?.45:1)}
+  S.flow.offset.x=-G.time*.05%1;const g=S.grove;if(!g)return
+  let live=fresh;L.soft.forEach((o,i)=>{const f=o.cut?Math.min(1,(G.time-o.cut)/.55):0;if(!fresh&&!(o.sway>0)&&o.shown===f&&!o.moving)return
+   o.shown=f;o.moving=o.sway>0;live=true;const [x,z]=lairX111(o),lean=o.sway*.13*sn(G.time*21+i),drop=f*f*1.42
+   for(let j=0;j<3;j++){const a=o.turn*0+i*2.1+j*2.09,r=o.r*battleScale*.5;lairPut111(g,i*3+j,x+cs(a)*r,0,z+sn(a)*r,0,.62+.07*((i+j)%3));
+    // 倒向：繞著根部往 turn 的方向傾
+    const d=o.cut?o.turn+(j-1)*.5:a;lairM111.makeRotationAxis(new V(sn(d),0,-cs(d)),-(drop+lean));lairO111.quaternion.setFromRotationMatrix(lairM111).multiply(new T.Quaternion().setFromAxisAngle(up99,a*1.7));lairO111.scale.setScalar((.62+.07*((i+j)%3))*(1-.12*f));lairO111.updateMatrix();g.setMatrixAt(i*3+j,lairO111.matrix)}})
+  if(live){g.count=L.soft.length*3;g.instanceMatrix.needsUpdate=true;if(L.soft.some(o=>o.cut&&o.shown<1)||fresh)renderer.shadowMap.needsUpdate=true}
+  S.of=L;return
+ }
+ if(fresh){let n=0;L.soft.forEach((o,i)=>{const [x,z]=lairX111(o),r=o.r*battleScale;for(let j=0;j<4;j++){const a=i*1.9+j*1.6,k=j?.5:1;lairPut111(S.snow,n++,x+(j?cs(a)*r*.6:0),-.05,z+(j?sn(a)*r*.6:0),a,r*k*.95,(j?.32:.52)*(1+.12*(i%3)),r*k*.8)}});S.snow.count=n;S.snow.instanceMatrix.needsUpdate=true;S.sig='';S.of=L;renderer.shadowMap.needsUpdate=true}
+ const sig=L.holes.map(h=>h.x+','+h.y).join()+'|'+L.cracks.map(k=>k.x+','+k.n).join()
+ const grow=L.holes.some(h=>!h.old&&(G.time-h.at<.3||G.time-h.at>h.life-2))
+ if(sig!==S.sig||grow){S.sig=sig;let n=0
+  L.holes.forEach((h,i)=>{const [x,z]=lairX111(h),age=G.time-h.at,k=h.old?1:Math.min(1,age/.18)*Math.min(1,Math.max(.02,(h.life-age)/2)),r=h.r*battleScale*k;lairPut111(S.holes,i,x,.02+i*.001,z,0,r,1,r*.94)
+   for(let j=0;j<12;j++){const a=j/12*tau+i,w=.1+.07*((j*7+i)%4)/3;lairPut111(S.rim,n++,x+cs(a)*r*1.03,.03,z+sn(a)*r*.98,a*3,w*1.5*k,w*.7*k,w*k,j)}})
+  S.holes.count=L.holes.length;S.rim.count=n;L.cracks.forEach((k,i)=>{const [x,z]=lairX111(k);lairPut111(S.cracks,i,x,.024,z,k.turn,.8+.25*k.n)});S.cracks.count=L.cracks.length
+  for(const m of [S.holes,S.rim,S.cracks])m.instanceMatrix.needsUpdate=true}
+ S.shade.visible=L.mode==='under'&&!(L.go>0)
+ if(S.shade.visible){const [x,z]=lairX111(q),a=Math.atan2(L.heard.y-q.y,L.heard.x-q.x);S.shade.position.set(x,.03,z);S.shade.rotation.z=-a;S.shade.scale.set(1.15+.06*sn(G.time*7),.5,1)}
+}
+// ── 聲音與碎屑 ──
+// 音色都是程式合成，走 CUE107 的名額（同名兩個、全部六個），每次音高略有不同；左右、遠近、背後由 hear111 算
+Object.assign(CUE107.list,{
+ rustle111:[.45,(note,r)=>{note(2600*r,1150,.2,.2,0,'noise',.03);note(3900*r,2100,.12,.16,.11,'noise',.02);note(760*r,640,.05,.05,.04,'triangle')}],
+ knock111:[.25,(note,r)=>{note(910*r,620,.26,.09,0,'triangle',.001);note(1500*r,700,.12,.05,0,'noise',.001)}],
+ fell111:[1.1,(note,r)=>{note(1900*r,420,.4,.09,0,'noise',.001);note(640*r,310,.24,.08,.01,'triangle',.001);note(2900*r,900,.3,.6,.1,'noise',.16);note(120*r,48,.42,.24,.46)}],
+ snap111:[.4,(note,r)=>{note(1400*r,260,.3,.07,0,'noise',.001);note(330*r,980,.16,.16,.02,'triangle')}],
+ growl111:[1.2,(note,r)=>{note(92*r,61,.3,.95,0,'sawtooth',.2);note(260*r,150,.16,.8,.05,'noise',.2)}],
+ crack111:[.9,(note,r)=>{note(4200*r,1300,.32,.06,0,'noise',.001);note(2300*r,190,.17,.42,.01,'sine',.002);note(3100*r,800,.16,.09,.07,'noise',.001)}],
+ break111:[1.2,(note,r)=>{note(3600*r,500,.5,.16,0,'noise',.001);note(1800*r,120,.2,.5,0,'sine',.002);note(130*r,40,.5,.34,.02);note(5200*r,2600,.18,.4,.1,'noise',.02)}],
+ splash111:[1.1,(note,r)=>{note(700*r,2300,.42,.36,0,'noise',.03);note(210*r,70,.36,.26,.02);note(1700*r,620,.2,.6,.18,'noise',.08)}],
+ under111:[.5,(note,r)=>{note(104*r,46,.5,.2,0,'sine',.004);note(420*r,150,.1,.07,0,'noise',.002);note(96*r,44,.34,.2,.17,'sine',.004)}],
+ creak111:[1.4,(note,r)=>{note(430*r,560,.05,.7,0,'triangle',.25);note(1700*r,2300,.05,1.2,.1,'noise',.5)}],
+ groan111:[2.2,(note,r)=>{note(320*r,72,.12,1.7,0,'sine',.05);note(1200*r,130,.06,.5,.05,'sine',.01)}]
+})
+// 空間音：照鏡頭方向分左右，越遠越小、越悶，背後的再悶一點。sound() 不必改：播的當下把總輸出換成這一聲自己的濾波與左右，播完換回
+const FAR111={full:170,half:520,dull:360}
+function place111(x,y){
+ const p=G.p[netIndex],r=Math.hypot(x-p.x,y-p.y),a=Math.atan2(y-p.y,x-p.x)-viewYaw99(),f=Math.max(0,r-FAR111.full)/FAR111.half
+ return {pan:Math.sin(a)*Math.min(1,r/240)*.85,gain:1/(1+f*f),cut:15000/(1+Math.max(0,r-FAR111.full)/FAR111.dull)*(r>60&&Math.cos(a)<-.35?.55:1)}
+}
+function hear111(name,x,y){
+ if(muted||!master||!ac.createStereoPanner)return sound(name,x)
+ const at=place111(x,y),low=ac.createBiquadFilter(),g=ac.createGain(),pan=ac.createStereoPanner(),out=master,far=echo
+ low.type='lowpass';low.frequency.value=at.cut;g.gain.value=at.gain;pan.pan.value=at.pan;low.connect(g);g.connect(pan);pan.connect(out);pan.connect(far)
+ try{master=low;echo=ac.createGain();sound(name)}finally{master=out;echo=far}
+}
+// 每一種地形動靜：碎屑幾片、往上噴多快、震多大、冰下的光圈
+const BITS111={rustle111:[5,1.1],knock111:[3,1.4],fell111:[26,2.6,5],snap111:[4,1.6],crack111:[7,1.9,2],break111:[24,3.9,6,1],splash111:[20,3.2,4,1],under111:[0,0,0,1]}
+const bitR111=wildRand26(86)
+function bitSet111(S){
+ const leaf=S.key==='bamboo',geo=leaf?new T.PlaneGeometry(.2,.055):new T.TetrahedronGeometry(.085,0)
+ const m=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color:'#ffffff',side:T.DoubleSide}),72);m.frustumCulled=false;m.count=0
+ const col=(leaf?['#8fae4e','#b9b464','#5f8a3c']:['#f4fbff','#c4e4f2','#8fc4dc']).map(v=>new T.Color(v));for(let i=0;i<72;i++)m.setColorAt(i,col[i%3])
+ const ring=new T.InstancedMesh(new T.RingGeometry(.9,1,36).rotateX(-pi/2),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}),4);ring.frustumCulled=false;ring.count=0;for(let i=0;i<4;i++)ring.setColorAt(i,new T.Color(0))
+ S.root.add(m,ring);S.bits={m,ring,live:[],rings:[],next:0}
+}
+function lairBits111(L,S,fresh){
+ if(!S.bits)bitSet111(S)
+ const B=S.bits,dt=fresh?0:limit(G.time-B.at,0,.1);B.at=G.time
+ if(fresh){B.live.length=B.rings.length=0;B.id=-1;B.air=G.time+3}
+ for(const f of G.fx)if(f.id>B.id){B.id=f.id;const K=BITS111[f.type];if(!K)continue
+  const [x,z]=lairX111(f),n=gfxLevel<2?K[0]>>1:K[0],spread=f.type==='fell111'||f.type==='break111'||f.type==='splash111'?.95:.4
+  for(let i=0;i<n&&B.live.length<72;i++){const a=bitR111()*tau,d=bitR111()*spread;B.live.push({x:x+cs(a)*d,z:z+sn(a)*d,y:S.key==='bamboo'?.5+bitR111()*2.4:.1,vx:cs(a)*(.5+bitR111()*1.5),vz:sn(a)*(.5+bitR111()*1.5),vy:K[1]*(.4+bitR111()*.8),t:0,life:.8+bitR111()*.7,s:.7+bitR111()*.9,r:bitR111()*6})}
+  if(K[3]){B.rings.push({x,z,t:0});if(B.rings.length>4)B.rings.shift()}
+  if(K[2]){shake=Math.max(shake,K[2]);if(K[2]>3)buzz(18)}
+ }
+ // 沒有人出聲時，林子與湖自己也有聲音，方向每次不同
+ if(G.time>B.air&&!paused){B.air=G.time+5+bitR111()*6;const a=bitR111()*tau,p=G.p[0];hear111(S.key==='bamboo'?'creak111':'groan111',p.x+cs(a)*520,p.y+sn(a)*520)}
+ if(B.live.length||B.m.count){
+  const g=S.key==='bamboo'?2.2:9.5;B.live=B.live.filter(b=>(b.t+=dt)<b.life)
+  B.live.forEach((b,i)=>{b.vy-=g*dt;if(S.key==='bamboo')b.vy=Math.max(b.vy,-1.1);b.x+=b.vx*dt;b.z+=b.vz*dt;b.y=Math.max(.03,b.y+b.vy*dt);const air=b.y>.04;if(!air)b.vx=b.vz=0;lairPut111(B.m,i,b.x,b.y,b.z,b.r+(air?b.t*3:0),b.s*Math.min(1,(b.life-b.t)*4),undefined,undefined,air?b.t*7+b.r:pi/2,air?b.t*4:0)})
+  B.m.count=B.live.length;B.m.instanceMatrix.needsUpdate=true}
+ if(B.rings.length||B.ring.count){
+  B.rings=B.rings.filter(o=>(o.t+=dt)<.75);B.rings.forEach((o,i)=>{const k=o.t/.75;lairPut111(B.ring,i,o.x,.05,o.z,0,.3+k*2.1);B.ring.setColorAt(i,ringTone111.setRGB(.34,.62,.74).multiplyScalar((1-k)**1.5))})
+  B.ring.count=B.rings.length;B.ring.instanceMatrix.needsUpdate=true;B.ring.instanceColor.needsUpdate=true}
+ // 落水：身子沉一截再爬上來；虎破冰而出：從水裡竄起
+ const sink=(root,t,hold)=>{if(t>=0&&t<hold+.2)root.position.y-=.8*Math.min(1,t/.12)*Math.min(1,(hold+.2-t)/.28)}
+ if(L.wet)sink((L.wet[0]?rival:arenaHero).root,G.time-L.wet[1],L.wet[0]?LAIR111.ice.hold:LAIR111.ice.me)
+ const up=G.time-(L.rose??-9);if(up<.42)rival.root.position.y+=up<.12?-1.1*(1-up/.12):.75*sn((up-.12)/.3*pi)
+}
+const ringTone111=new T.Color()
 
 // 術法書（使用者 2026-12-23）：一門術法一頁，跟兵器譜同一種古書。數字都從戰鬥用的同一份資料來，不另抄。
 // 進度本來就按類型算（techniques.js trainArt 的收據）：攻擊要命中、護體要真的擋下、控制要真的定住、御物要真的攝到
@@ -29283,8 +30381,8 @@ const CYCLE33={need:5,needBig:7,gold:40,goldPer:6,demon:50,speed:170,speedUp:18,
 const ZHUJI33={drop:.2,price:450} // 築基丹：狼王、龍眠臺掉落 20%×氣運；傳功堂終身限購一顆
 s.scar33??=0;s.scarAt33??=0;s.king33??=0;s.zhuji33??=0;s.zhujiBuy33??=0;s.demon34??=0;s.demonAt34??=0
 // 隱藏心魔值（介面不顯示）：殺求饒者、背刺斬殺修士、服高丹毒丹藥、雲遊濫殺路人、噬靈吞人修為暗中累積（先天道胎減半）；
-// 放過真投降的修士、閉關每 300 息（神識心法每重多消 2）消減。周天運氣心魔區每點 +0.4°（太上忘情錄為主修時免疫），之後給識海心魔幻象戰
-const DEMON34={beg:10,stab:5,tox:3,toxAt:15,slay:5,devour:2,spare:-5,aid:-5,rite:-8,grave:5,tea:-15,rob:8,betray:15,oath:20,rest:300,restCut:5,restPer:2,cap:100,arc:.4}
+// 放過真投降的修士、煉心塔（hear、self、vow；敗了、毀誓則加重）、閉關每 300 息（神識心法每重多消 2）消減。周天運氣心魔區每點 +0.4°（太上忘情錄為主修時免疫），之後給識海心魔幻象戰
+const DEMON34={beg:10,stab:5,tox:3,toxAt:15,slay:5,devour:2,spare:-5,aid:-5,rite:-8,grave:5,tea:-15,hear:-8,self:-6,vow:-15,broke:12,sunk:5,rob:8,betray:15,oath:20,rest:300,restCut:5,restPer:2,cap:100,arc:.4}
 const demon34=k=>{const v=DEMON34[k]*(DEMON34[k]>0?(fateBody26('dao')?.5:fateBody26('soul')?1.3:1)*(1-fatePt48('mind')*.03):1);s.demon34=Math.max(0,Math.min(DEMON34.cap,fatePt48('mind')?Math.round((s.demon34+v)*100)/100:Math.round(s.demon34+v)))}
 let cyc33=null
 const cycleUse33=()=>!boss()||stage()<2
@@ -29337,6 +30435,7 @@ function cycleFail33(){
 function cycleRest33(){
  if(s.scar33&&++s.scarAt33>=CYCLE33.scarHeal){s.scar33--;s.scarAt33=0}
  if(s.demon34&&++s.demonAt34>=DEMON34.rest){s.demon34=Math.max(0,s.demon34-DEMON34.restCut-DEMON34.restPer*mindStage33(2));s.demonAt34=0}
+ heartPulse105() // 煉心塔：壓下去的翻回來、誓言到期、別的修士入塔
 }
 // 王級妖丹（斬妖王所得）：生吞扣當前氣血 30%（最少留 1），消一層衝關暗傷，修為 +15%
 function kingPill33(){if(!s.king33)return;s.king33--;s.hp=Math.max(1,s.hp-Math.ceil(s.hp*(fateMax48('body')?.15:.3)));toast('妖丹靈力狂暴未經煉化，強行吞服震傷氣血！');const healed=s.scar33>0;if(healed)s.scar33--;gain(Math.ceil(need()*.15));refresh('王級妖丹化開'+(healed?'，衝關暗傷退一層':''))}
