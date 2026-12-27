@@ -2632,7 +2632,7 @@ function gain(v){if(s.lv>=capLevel)return;s.xp=Math.min(need(),s.xp+v);if(full()
 function train(){
  if(fight||run)return
  if(!home.inside)return enterHome()
- if(s.practice){s.practice=false;note('收功起身，暫停修煉。');tone();const o=[ripe109(),mailToast112()].filter(Boolean).join(' · ');if(o)toast('收功 · '+o,4500)}
+ if(s.practice){s.practice=false;note('收功起身，暫停修煉。');tone();const o=[ripe109(),toast115()||mailToast112()||toast117()].filter(Boolean).join(' · ');if(o)toast('收功 · '+o,4500)}
  else if(s.lv>=capLevel){s.hp=hp();s.mp=mp();home.pulses+=13;toast('仙人調息，氣血與靈力已回滿，靈圃長成')}
  else if(full())return openPage(13)
  else{
@@ -6252,7 +6252,7 @@ function rotateVisitor(keep){
 function town(){
  page=8
  if(!W.visitors.length)visitors()
- show('雲津渡','<div class="between"><span>渡口過客　·　第 '+(W.days+1)+' 日'+gem69('ferry')+'</span>'+go('神識 '+senseSeen()+'　修習 ›',23,'btn')+'</div><div class="people">'+W.visitors.map((n,i)=>btn(face(n.j)+'<strong>'+folk[n.j]+'</strong><small>'+levelText(n.lv)+' · '+trades[n.j]+'</small><em>'+(n.alert?'心生戒備':open110(n)?'欲言又止':n.seen?'已探明':n.favor?'相識':'上前攀談')+'</em>','meet('+i+')','person')).join('')+'</div><div class="between"><small>可結交、探查或鬥法。已隕落的修士此世不再出現。</small>'+btn('等下一班渡船','nextDay()',prime)+'</div>')
+ show('雲津渡','<div class="between"><span>渡口過客　·　第 '+(W.days+1)+' 日'+gem69('ferry')+'</span>'+go('神識 '+senseSeen()+'　修習 ›',23,'btn')+'</div>'+door115()+'<div class="people">'+W.visitors.map((n,i)=>btn(face(n.j)+'<strong>'+folk[n.j]+'</strong><small>'+levelText(n.lv)+' · '+trades[n.j]+'</small><em>'+(n.alert?'心生戒備':open110(n)?'欲言又止':n.seen?'已探明':n.favor?'相識':'上前攀談')+'</em>','meet('+i+')','person')).join('')+'</div><div class="between"><small>可結交、探查或鬥法。已隕落的修士此世不再出現。</small>'+btn('等下一班渡船','nextDay()',prime)+'</div>')
 }
 function nextDay(){
  W.days++;tick112();marketDay23()
@@ -16400,7 +16400,8 @@ function meet(i,step=0){
    else if(!n.traded&&n.sword!=='kept')h+=btn('以三株靈草換兩枚回春丹','exchange()', 'btn wide')
   }
   h+=lines110(n)+lines111(n)
-  if(!n.alert)h+=hurt110(n)?'<small>他身上帶傷，今日不宜切磋。</small>':btn('切磋 · 點到為止','sparAt()',wide)
+  if(hurt110(n))h+='<small>他身上帶傷，'+(n.alert?'卻仍防著你。':'今日不宜切磋。')+'</small>'
+  else if(!n.alert)h+=btn('切磋 · 點到為止','sparAt()',wide)
   h+='<div class="between"><em>我方神識 '+senseSeen()+'</em>對方神識 '+n.spirit+'</div>'
   if(n.seen)h+='<small>神識所見 · 佩戴裝備與隨身儲物袋</small>'+contents(n.contents)
   else if(!n.alert)h+=btn('神識探查　·　被察覺 '+Math.round(danger(n))+'%','probe()','btn wide')
@@ -16746,8 +16747,8 @@ function ambushPay26(k){
 }
 function ambushFight26(){
  if(run?.ambush26!==1)return
- run.ambush26=2;closePanel()
- run.nodes.push({name:'攔路劫修',...run.thief110,x:run.x+.6,z:run.z,kind:'duel',goods:[bundle('gem',4+pick(8)),bundle('pot',1)],enemy:'rogue',dead:false,ambush26:true})
+ run.ambush26=2;closePanel();const him=run.thief110&&him110(run.thief110.name)
+ run.nodes.push({name:'攔路劫修',...run.thief110,x:run.x+.6,z:run.z,kind:'duel',...(him?node110(him):{goods:[bundle('gem',4+pick(8)),bundle('pot',1)]}),enemy:'rogue',dead:false,ambush26:true})
  run.engaged=run.nodes.length-1;save();mountValley() // 重建地圖標記與模型，再由它開戰
 }
 function riftFight(i){
@@ -16763,7 +16764,7 @@ function riftFight(i){
  if(rogue){fight.npc={j:n.agent??3};fight.type=2}
  const kind=king?'boss':n.enemy==='wolf'&&!varied99(n)?'common':'elite'
  fight.l=n.lv??s.lv
- G.p[1]=rogue?(isAgent(n)?npcBody(n,918):humanBody(918,fight.l,0,n.goods.find(o=>o.k==='gear')?.data,2)):wildBody(918,fight.l,kind)
+ G.p[1]=rogue?(isAgent(n)?npcBody(n,918):humanBody(918,fight.l,n.style??0,n.goods.find(o=>o.k==='gear')?.data,n.ambush26&&n.style!=null?3:2)):wildBody(918,fight.l,kind)
  if(n.enemy==='tiger'&&!varied99(n))Object.assign(G.p[1],{sort51:'熊',look51:10}) // 代號 tiger 沿用舊存檔
  if(rogue){G.p[1].think=n.angry?.22:.75;fight.name=n.name;if(!isAgent(n)){bindNPC(G.p[1],n);empower(remains29.apply(G.p[1],n))}}
  if(left>0&&!isAgent(n))G.p[1].h=Math.min(G.p[1].h,left)
@@ -17244,16 +17245,18 @@ const PLEA110={
 }
 const roll110=(n,k)=>{let h=Math.imul(n.j*73+n.spirit*1009+floor(W.days/PLEA110.days)*9176+k*131+17,2654435761);h=Math.imul(h^h>>>15,2246822519);return ((h^h>>>13)>>>0)%100}
 const round110=()=>floor(W.days/PLEA110.days)
-// 他這兩日缺什麼；沒有就 null。劫道的不求人，戒備你、和你斷交的不會有這回事
-function want110(n){
- if(!n||n.alert||n.sword==='kept'||n.j===0&&!n.story||!n.contents?.gear)return null
+// 他這兩日真的缺什麼、身上有沒有傷；沒有就 null。這是他自己的事，和他怎麼看你無關
+function need110(n){
+ if(!n?.contents?.gear||!PLEA110.who[n.j])return null // 劫道的不求人
  if(n.deal110&&floor(n.deal110.d/PLEA110.days)>=round110()||roll110(n,1)>=PLEA110.odds)return null
- return PLEA110.who[n.j]&&n.j!==7&&roll110(n,2)<PLEA110.hurt?PLEA110.wound:PLEA110.who[n.j]||null
+ return ![0,7].includes(n.j)&&roll110(n,2)<PLEA110.hurt?PLEA110.wound:PLEA110.who[n.j] // 裴照川是開場第一位、新玩家頭一場切磋的對手：不帶傷，託付前後都一樣
 }
+// 肯不肯讓你知道：戒備你、和你斷交、還沒託付過事情的，缺了也不會說
+const want110=n=>!n||n.alert||n.sword==='kept'||n.j===0&&!n.story?null:need110(n)
 const trust110=w=>w.t===undefined?1:2 // 藥材小事，相識就肯開口；兵器衣甲要到知己
 const open110=n=>{const w=want110(n);return w&&n.favor>=trust110(w)?w:null}
-const hurt110=n=>!!want110(n)?.hurt
-const need110=w=>w.t!==undefined?'一件勝過舊物的'+slots[w.t]:w.k?itemTitles[w.k]+' ×'+w.n:w.n>1?'同一種獸皮或獸鱗 ×'+w.n:'妖獸精血或蛟龍精血 ×'+w.n
+const hurt110=n=>!!need110(n)?.hurt // 帶傷就是帶傷：他戒備你、你賠過禮都一樣，拿到丹藥才好
+const ask110=w=>w.t!==undefined?'一件勝過舊物的'+slots[w.t]:w.k?itemTitles[w.k]+' ×'+w.n:w.n>1?'同一種獸皮或獸鱗 ×'+w.n:'妖獸精血或蛟龍精血 ×'+w.n
 // 他自己正用著的那一件：主要裝備在 contents.gear，其餘在 kit29
 const worn110=(n,t)=>n.contents.gear?.t===t?n.contents.gear:n.kit29?.find(o=>o.data.t===t)?.data
 const purse110=n=>(n.contents.gem||0)*100+(n.contents.gold||0) // 他真有的錢，換成碎靈砂
@@ -17275,10 +17278,10 @@ function talk110(n,title,h){
 }
 function askPlea110(i){
  const n=W.visitors[current],w=open110(n);if(run||fight||!w)return
- if(n.told110!==round110()){n.told110=round110();note(folk[n.j]+'私下相求：'+need110(w)+'。','雲遊');save()}
+ if(n.told110!==round110()){n.told110=round110();note(folk[n.j]+'私下相求：'+ask110(w)+'。','雲遊');save()}
  const L=fits110(n,w),o=L[i],thief=robber110()
  plea110=o?{n,o}:null
- let h='<p>「'+w.say+'」</p><small>他要的是'+need110(w)+'。'+(w.t===undefined?'':'他現在用的：'+(worn110(n,w.t)?itemName(worn110(n,w.t)):'空著')+'。')+'</small>'
+ let h=(mood118(n)?'<p>'+mood118(n)+'</p>':'')+'<p>「'+w.say+'」</p><small>他要的是'+ask110(w)+'。'+(w.t===undefined?'':'他現在用的：'+(worn110(n,w.t)?itemName(worn110(n,w.t)):'空著')+'。')+'</small>'
  if(!L.length)h+='<p>你身上沒有他用得上的東西。'+(w.t===undefined?'':'坊市的寶匣、鍛器臺和秘境都能得到裝備。')+'鎖定或存在洞府的不算。</p>'
  else if(!o)h+=L.map((o,j)=>row(findIcon(o.x?{k:'gear',data:o.x}:{k:o.k,n:w.n}),name110(o)+(o.x?'':' ×'+w.n),(o.x?stat(o.x)+'　':'')+worth110(o),btn('拿給他看','askPlea110('+j+')',prime))).join('')
  else{
@@ -17362,6 +17365,17 @@ function covetOut110(hit){
  const f=[...W.visitors,...Object.values(W.known)].find(n=>n.owe110&&!n.alert&&!fickle110(n))
  if(f){delete f.owe110;note(folk[f.j]+'替你引開了'+folk[3]+'，人情兩清。','雲遊');return {saved:folk[f.j]+'攔在前頭，引開了'+folk[3]+'：「欠道友的，今日還上。」'}}
  return {name:folk[3],lv:[...W.visitors,...Object.values(W.known)].find(n=>n.j===3)?.lv??s.lv}
+}
+// 攔路的就是渡口那個人：穿的、帶的都是他自己的那一份，不另外生成；他活著走掉，東西還在他身上
+const him110=name=>{const n=name===folk[3]&&[...W.visitors,...Object.values(W.known)].find(n=>n.j===3&&n.contents);return n?remains29.dress(n):null}
+const lots110=n=>Object.entries(n.contents).filter(([k,v])=>v&&k!=='gear').map(([k,v])=>bundle(k,v))
+// 舊探索（rift.js）：節點帶著他的裝備與袋子；勝了城裡的他就不在了，敗了節點作廢，同一份東西只算一次
+const node110=n=>({style:folkStyle26[3],goods:[...(n.contents.gear?[hillGear(n.contents.gear,folk[3])]:[]),...lots110(n)],kit29:[...n.kit29||[]],pouch29:n.pouch29})
+// 即時秘境（cult26.js）：倒下後身上是穿戴的，袋裡是他帶的和這一趟撿的。整袋被拿走的當下就從他手上扣掉
+function loot110(n,f){
+ const items=[...lots110(n),...f.c.bag,...(f.c.mats80||[])],c=n.contents
+ for(const k in c)if(k!=='gear')c[k]=0
+ return {body:[...(c.gear?[hillGear(c.gear,folk[3])]:[]),...(n.kit29||[])].map(o=>({k:'gear',n:1,name:o.data.name,data:o.data,part26:o.data.t===0?0:1})),items,more:[],bagName:CULT26.bagNames[0],origin:f.origin}
 }
 // 他死在秘境裡，城裡也就沒有這個人了
 function fallen110(name){
@@ -21746,7 +21760,7 @@ function wildEnd26(out){
   s.hp=Math.ceil(hp()*.3);const kept=W26.safe47&&wildHaul26([W26.safe47]);save();hud();cloudPush52() // 護心玉匣：失手也帶得回
   return show('秘境失手',sceneArt41('poison','昏迷倒地的修士')+'<p>'+(out?(WILD26.fall||'秘境崩塌，被捲入空間亂流'):'重傷遁出')+'，秘境所得盡數散落。氣血恢復三成。</p>'+(kept?kept.big+'<p>護心玉匣護住：</p>'+kept.text:'')+go('回洞府',0,'btn wide'))
  }
- let lost=0;eyeUp43(W26.eye43||0)
+ tookEnd115(W26);tripEnd117(W26);let lost=0;eyeUp43(W26.eye43||0)
  if(out!=='burn')mxGift41(W26)
  if(out==='burn'){ // 燃血破界：行囊隨機丟一半；築基丹、王級妖丹各自五成；身上兵器不在行囊，照留
   const rare=o=>o.k==='zhuji33'||o.k==='king33',all=W26.bag.flatMap(o=>o.items||[o]),rest=all.filter(o=>!rare(o)).sort(()=>Math.random()-.5) // 袋裡的東西也逐件算，袋子本身留著
@@ -22917,7 +22931,7 @@ function dir26(dx,dy){ // 地圖上方是北
 }
 function cultArrive26(o){
  const W26=wildRun26(),lv=Math.max(0,s.lv+o.lv),x=o.gate.x,y=o.gate.y
- const b=humanBody(x,lv,o.style,null,floor(Math.random()*7))
+ const b=humanBody(x,lv,o.style,o.him110?.contents.gear||null,o.him110?3:floor(Math.random()*7));if(o.him110)remains29.apply(b,o.him110)
  Object.assign(b,{y,rim:G.rim,skill26:.3+Math.random()*.4,hidden26:o.habit==='偽君子'||o.habit==='陰狠'})
  npcArm57(b)
  const [a,z]=CULT26.stay[o.habit]
@@ -22932,7 +22946,7 @@ function cultStep26(dt){
  const W26=wildRun26()
  W26.pending??=cultPlanRelic26()
  while(W26.pending.length&&G.time>=W26.pending[0].arrive){const o=W26.pending.shift();cultArrive26(o);const f=W26.foes.at(-1);folkArrive43(f);arrive112(f,o)}
- const p=G.p[0]
+ field117();const p=G.p[0]
  for(const f of W26.foes){
   if(f.kind!=='cult'||f.dead)continue
   const b=f.body,c=f.c
@@ -22963,8 +22977,8 @@ function cultFight26(f){
  const b=f.body,p=G.p[0],c=f.c
  if(c.spar&&(b.h<b.max*.3||p.h<p.max*.3)){ // 好戰的切磋：點到為止
   f.engaged=false;c.spar=false;c.peace=G.time+300;c.state='roam';folk43(f,'spar',5)
-  if(b.h<b.max*.3){wildRun26().bag.push({k:'pot',n:1});return cultSay26(f,'好身手！這瓶回春丹算彩頭。')}
-  return cultSay26(f,'承讓了，道友再練練。')
+  if(b.h<b.max*.3){wildRun26().bag.push({k:'pot',n:1});return cultSay26(f,SAY118.lose[f.trait]||'好身手！這瓶回春丹算彩頭。')}
+  return cultSay26(f,SAY118.win[f.trait]||'承讓了，道友再練練。')
  }
  if(b.h<b.max*.35&&c.charm&&f.quirk!=='傲骨')return cultFlee26(f)
  if(begCheck26(f))return
@@ -22994,7 +23008,7 @@ function seeRoot56(f,d,dt){
 // 依習性決定要不要對你出手
 function cultHostile26(f,d){
  const p=G.p[0],W26=wildRun26(),hurt=p.h/p.max,lv=f.lv+(s.relic26?.own.shell?2:0)+(f.c.root56&&(f.habit==='貪婪'||f.habit==='陰狠')?1:0),seen=W26.lastTake&&G.time-W26.lastTake.t<6&&Math.hypot(W26.lastTake.x-f.body.x,W26.lastTake.y-f.body.y)<700
- if(f.foe43)return f.name+'：'+foeLine43()
+ if(f.foe43)return f.name+'：'+foeLine43(f)
  if(grateful43(f)&&!f.c.grudge)return null
  if(f.habit==='貪婪'){
   if(seen||saw26(f))return f.name+' 看見你得了寶物，眼神一變：「東西留下！」'
@@ -23158,6 +23172,7 @@ function cultBrawl26(f,dt,near){
 // 屍身的身家：身上（body）＋儲物袋。先依出身算出全部家當，再按袋子容量裝：
 // 練氣的儲物袋一只裝 8 種，裝不下才有第二只——所以多袋的一定是富人（items 是第一只，more 是其餘）
 function corpseGoods26(f){
+ const him=f.thief110&&him110(f.name);if(him)return loot110(him,f) // 渡口來的那位：就是他自己的東西
  const O=f.origin||CULT26.origins[0],r=(a,b)=>a+floor(Math.random()*(b-a+1)),rich=CULT26.origins.findIndex(o=>o.name===O.name)
  const body=[],gold=r(...O.gold)
  if(gold)body.push({k:'gold',n:gold})
@@ -23185,9 +23200,9 @@ function corpseGoods26(f){
 // 修士倒下：屍身留在原地，身上藏的（body）與儲物袋（items）分開搜，誰先到是誰的
 function cultDown26(f,quiet){
  const W26=wildRun26(),b=f.body
- f.dead=true;f.engaged=false;f.ai.zone=null;if(f.thief110)fallen110(f.name)
- fell112(f,quiet);b.down=1;W26.loot.push(f.corpse63={k:'bag26',n:1,name:f.name+'的屍身',x:b.x,y:b.y,got:false,corpse:true,fell99:fellOf99(f),...corpseGoods26(f)})
- if(!quiet){battleNotice(f.name+' 隕落，屍身倒在原地');if(f.met43)s.folk43[f.name].dead=true}
+ f.dead=true;f.engaged=false;f.ai.zone=null
+ fell112(f,quiet);b.down=1;W26.loot.push(f.corpse63={k:'bag26',n:1,name:f.name+'的屍身',x:b.x,y:b.y,got:false,corpse:true,fell99:fellOf99(f),...corpseGoods26(f)});if(f.thief110)fallen110(f.name)
+ if(!quiet){battleNotice(f.name+' 隕落，屍身倒在原地');if(f.met43){s.folk43[f.name].dead=true;fall115(f)}}
 }
 // 神識刺（秘境）：刺斷遠處修士的採集或打坐，對方吃痛短暈、知道是你，轉而動手
 function stabWild26(range,stun){
@@ -23867,7 +23882,7 @@ function lootTake26(sec,i,cut){
  const list=lootList26(sec),v=list?.[i];if(!v?.seen)return
  if(S.o.beast26&&!sec&&!cut)return S.dig?.cut===v?cutStop83():cutStart83([v]) // 妖獸身上的要花時間取：點一下開始，再點一下停手
  delete S.o.by80;delete v.seen;delete v.flash;if(!bagPut26(v)){v.seen=true;return false}
- list.splice(i,1);W26.lastTake={x:G.p[0].x,y:G.p[0].y,t:G.time};tipHide26()
+ list.splice(i,1);if(S.o.corpse)took115(S.o.name,v.k==='gem'?v.n:0);W26.lastTake={x:G.p[0].x,y:G.p[0].y,t:G.time};tipHide26()
  sound('loot');battleNotice('拾得 '+name26(v)+(v.n>1?' ×'+v.n:''))
  lootDone26();return true
 }
@@ -23947,7 +23962,7 @@ function lootAll26(){
 function lootBag26(j){
  const W26=wildRun26(),S=W26?.search,b=bags26(S?.o)[j];if(!b?.items.length)return
  const nb={k:'bag26',n:1,name:b.name,items:[]};if(!bagPut26(nb))return
- nb.items=lootOut80(b.items);W26.lastTake={x:G.p[0].x,y:G.p[0].y,t:G.time}
+ nb.items=lootOut80(b.items);if(S.o.corpse)took115(S.o.name,nb.items.reduce((t,v)=>t+(v.k==='gem'?v.n:0),0));W26.lastTake={x:G.p[0].x,y:G.p[0].y,t:G.time}
  sound('loot');battleNotice('收起 '+b.name)
  lootDone26()
 }
@@ -24056,7 +24071,7 @@ function fellOf99(f){
 function clue99(o){
  if(o.corpse)know112(o.name.replace('的屍身','')) // 看見屍身就知道人不在了
  const odd=o.beast26&&VARY99.beasts[(o.name||'').replace(/的屍身$/,'')],why=odd?'<p class="spd26 cause99">'+odd.cause+'。</p>':''
- return why+wound99(o)
+ return why+wound99(o)+note117(o)
 }
 function wound99(o){
  const d=o.fell99;if(!o.corpse||!d||d.mine)return ''
@@ -24252,11 +24267,11 @@ const brewRows50=()=>'<h4>茶酒</h4><p>'+(s.lv>=BREW50.lv?'修為已過築基�
  Object.entries(BREW50.list).map(([k,[name,cost,text]])=>row(findIcon({k:'rest'}),name,'一品茶酒。'+text,btn(s.brew50===k?'已飲':cost+' 碎靈砂',"brewBuy50('"+k+"')",'btn',s.lv>=BREW50.lv))).join('')
 function tavern26(ask){
  page=48
- let h=''
+ let h='',v=visit115()
  if(ask){if(run||fight||!pay('gold',TAVERN26.cost))return;s.tavern26=((s.tavern26||0)+1+floor(random()*3))%TAVERN26.say.length;sound('step')}
- if(s.tavern26!=null&&ask)h='<p class="say26">鄰桌壓低聲音：「'+TAVERN26.say[s.tavern26]+'」</p>'
+ if(s.tavern26!=null&&ask)h='<p class="say26">鄰桌壓低聲音：「'+TAVERN26.say[s.tavern26]+'」</p>'+gossip118()
  show('臨水酒樓','<p class="say26">店小二：「客官，喝酒還是聽故事？酒錢給足，什麼消息都打聽得到。」</p><p class="purse36">身上　碎靈砂 '+s.gold+'</p>'+h
-  +row(findIcon({k:'rest'}),'溫一壺酒，打聽消息','鄰桌的修士會說些江湖傳聞。',btn(TAVERN26.cost+' 碎靈砂','tavern26(1)',prime))+tavern112()+brewRows50()+rumorRows49())
+  +v+visit117()+row(findIcon({k:'rest'}),'溫一壺酒，打聽消息','鄰桌的修士會說些江湖傳聞。',btn(TAVERN26.cost+' 碎靈砂','tavern26(1)',prime))+tavern112()+brewRows50()+rumorRows49())
 }
 function bazaarPeople26(){
  STALL26.forEach((_,k)=>{
@@ -25038,11 +25053,11 @@ const kith43=used=>Object.entries(s.folk43).filter(([n,o])=>o.habit&&!o.dead&&!u
 // 他的癖性露了出來
 function showQuirk43(f,key,rel=0,x){const o=folk43(f,key,rel,false,x),t=NATURE.quirk[f.quirk][0];if(!o.tags.includes(t))o.tags.push(t)}
 const FOE43={hunt:2,help:.6,wait:20,hurt:.4,pack:3,far:1800} // 同場最多兩名仇敵循跡追你（其餘撞見才動手）；莫逆解圍：機率、幾秒擲一次、你氣血幾成以下或被幾隻圍攻、多近才趕得到
-const foeLine43=()=>['又是你！上次之仇，今日連本帶利討回來！','冤家路窄。這一回，你走不了了！','我找你很久了——拿命來！'][floor(Math.random()*3)]
+const foeLine43=f=>f?.habit&&foeRec43(s.folk43[f.name])?SAY118.foe[voice118(f)]:['又是你！上次之仇，今日連本帶利討回來！','冤家路窄。這一回，你走不了了！','我找你很久了——拿命來！'][floor(Math.random()*3)]
 // 宿怨：不談，直接開戰
 function foeOpen43(f){
  if(!f.foe43)return false
- if(f.engaged)battleNotice(f.name+' 殺紅了眼，聽不進半句話');else{meet43(f);cultEngage26(f,f.name+'：'+foeLine43())}
+ if(f.engaged)battleNotice(f.name+' 殺紅了眼，聽不進半句話');else{const t=foeLine43(f);meet43(f);cultEngage26(f,f.name+'：'+t)}
  return true
 }
 // 莫逆：你殘血或被妖獸圍攻時趕來解圍，打完就走
@@ -25106,7 +25121,7 @@ function meet43(f){
   Object.assign(o,{habit:f.habit,trait:f.trait,quirk:f.quirk})
   if(!old)o.log.push('初逢於'+WILD26.name+(art.startsWith('demon')?'，恍惚間只見其面目猙獰':'，彼時其'+state));else if(o.dead)sayLog43(o,f.name,'again')
   if(shift)sayLog43(o,f.name,'shift')
-  o.dead=false;delete o.hush112;delete o.fall112;f.sus43=+((NATURE43[f.habit]==='sly')===(Math.random()<EYE43.tell))
+  o.dead=false;for(const k of ['hush112','fall112','kin115','saw115','took115'])delete o[k];f.sus43=+((NATURE43[f.habit]==='sly')===(Math.random()<EYE43.tell))
   if(mirrorSees72(s.lv+f.lv))o.tags=natureTags43(f) // 照心古鏡照得一清二楚
  }
  if(!f.sensed43||mx&&f.sensed43!==mx.ev){f.sensed43=mx?.ev||'any';const L=SENSE43[mx?.ev==='wound'?'wound':'any'][mx?mx.sus:f.sus43]||SENSE43.any[0];o.sense=L[floor(Math.random()*L.length)]}
@@ -25122,7 +25137,7 @@ function folk43(f,key,rel,bare,x){
  if(rel<=-20&&!bare||['snatch','slain','robBit'].includes(key))o.debt=true;else if(rel>=15)o.debt=false // 你虧欠他的；睚眥必報的會記到下一局
  if(bare)natureTags43(f).forEach(tag);else if(NATURE.trait[f.trait])tag(NATURE.trait[f.trait][0])
  if(f.revealed)tag('深藏不露')
- if(f.dead)o.dead=true
+ if(f.dead){o.dead=true;if(key==='slain')fall115(f,1)}
  return o
 }
 // 事件矩陣的結算
@@ -25184,6 +25199,60 @@ function folkCut43(n,how){
  if(f?.name===n&&f.ally)TALK_DO26.part(f)
  o.ally=false;o.rel=0
  sayLog43(o,n,how);folkAsk43=false;save();folkOpen43()
+}
+// ── 性情與過往影響他說的話（只有文字，沒有數值） ──
+// 開口那句先看你與他的事、再看他的遭遇、最後看出身。約七成照本性說，其餘像別種人，所以不能靠一句話認定；識人錄已看出心性的照本性說。{s} 你的名字、{n} 他的名字
+const SAY118={
+ foe:{謹慎:'我躲了你很久。想來想去，躲不是長久之計。',貪婪:'你欠我的，我算過了。連本帶利，一塊也不能少。',記仇:'那天的事，我每晚都要想一遍。今晚不用想了。',偽君子:'道友，好久不見。這地方沒有旁人，正好說話。',仁厚:'我本來想算了。看見你這張臉，我又算不了了。',好戰:'上回不算！這回誰也別留手！',陰狠:'……你終於落單了。',惜命:'我不想死，所以你得先死。'},
+ bond:{謹慎:'「是你，我就放心了。方才還以為又要繞路。」',貪婪:'「別人問起這附近有什麼，我說沒有。你問，我帶你去。」',記仇:'「誰又得罪你了？說個名字。」',偽君子:'「{s}來了？來得正好，我替你留了個位子。」他說得真像那麼回事，也許是真的。',仁厚:'「氣色不好。山裡不比家裡，丹藥可帶夠了？」',好戰:'「{s}！來來來，上回那一招我想出破法了。」',陰狠:'「有人跟著你。」他朝你身後看了一眼。「現在沒有了。」',惜命:'「前頭別去。你要去，我就只送到這裡。」他站了一會兒，還是跟上來兩步。'},
+ warm:{謹慎:'「又見面了。這一帶我走過一遍，南邊的草有人踩過。」',貪婪:'「道友氣色不錯，今日收穫也不錯罷？」他笑著，沒有往你袋子上看第二眼。',記仇:'「你幫過我的，我記著。別人怎麼對我的，我也記著。」',偽君子:'「道友真是有心人。改日定要好好謝你。」這話他上回也說過。',仁厚:'「道友可還安好？若缺什麼，開口就是。」',好戰:'「是你啊！打不打？」他已經捲起了袖子。',陰狠:'「是你。」他讓開了半條路。對他來說，這已經很客氣了。',惜命:'「你也還活著，太好了。」他是真的鬆了一口氣。'},
+ owe:{謹慎:'「上回那件事，我一直沒有機會當面謝你。」他說得很小聲。',貪婪:'「欠你的我沒忘。」他頓了頓。「只是最近手頭緊。」',記仇:'「我這人記仇，也記恩。你的那一筆，寫在前頭。」',偽君子:'「救命之恩，日日不敢忘。」他一揖到地，起身時已經在說別的事了。',仁厚:'「若不是道友，我今日不會站在這裡。」',好戰:'「欠你一回！要打誰，叫我一聲。」',陰狠:'「我不喜歡欠人。」他說。「你最好早點讓我還。」',惜命:'「我這條命有你一半。」他想了想。「所以你也別太拚。」'},
+ debt:{謹慎:'他看清是你，先退了兩步。「我身上沒有東西了。真的。」',貪婪:'「上回你拿走的，值多少你可知道？」他伸出手，又縮了回去。「我可是記得一清二楚。」',記仇:'「你不記得我了？」他笑了一下。「沒關係，我記得。」',偽君子:'「從前的事都過去了，道友不必放在心上。」他自己先提了起來。',仁厚:'「那日你若是開口，我會給你的。」他說。「你不該動手。」',好戰:'「上回我沒準備好。」他活動著手腕。',陰狠:'他看著你，一個字也沒有說。你忽然很想知道他在想什麼。',惜命:'「東西你都拿走了，總不會還要別的罷？」他的背貼著樹。'},
+ cool:{謹慎:'「我走我的，你走你的。」他等你先動。',貪婪:'「有事？沒事的話，別擋著我找東西。」',記仇:'「上次你說的話，我還沒有忘。」',偽君子:'「道友說笑了，我們之間能有什麼誤會？」',仁厚:'「我不想與你爭執。」他嘆了口氣。「若沒有別的事，就此別過罷。」',好戰:'「看你不順眼。」他倒是說得坦白。',陰狠:'「讓開。」',惜命:'「我沒有惹你，你也別惹我。」'},
+ met:{謹慎:'「見過一面，我記得。」他仍站在原處。「道友往哪邊去？」',貪婪:'「道友這回可找著什麼好東西了？」',記仇:'「{s}，是罷？名字我都記得。」',偽君子:'「有緣，有緣。能再遇見道友，是在下的福氣。」',仁厚:'「又碰上了。山裡路滑，留心腳下。」',好戰:'「又是你。看著比上回結實了些。」',陰狠:'「你一個人？」他問得很隨意。',惜命:'「先說好，遇上妖獸我是要跑的。」'},
+ hurt:{謹慎:'「看出來了？」他把袖子往下拉了拉。「別聲張。」',貪婪:'「身上的傷要錢治。道友可有生意照顧我？」',記仇:'「傷我的那個人，我知道他住在哪裡。」',偽君子:'「一點小傷，不礙事。」他笑得很好看，額上都是汗。',仁厚:'「沒事，舊傷。你自己當心，別像我。」',好戰:'「對方傷得更重！」他一笑，就痛得彎下了腰。',陰狠:'「看什麼？我還能動手。」',惜命:'「離我遠些，我現在聽見樹葉響都怕。」'},
+ from:{散修:['「散修，沒有師門可報。」他先說了，免得你問。','「姓名不值錢，道友隨便叫。」'],宗門弟子:['「在下奉師命入山。」他行的是宗門的禮，一步也不差。','「師兄讓我別和陌生人說話。」說完，他自己也覺得不妥。'],家族子弟:['「家裡讓我出來見見世面。」他摸了一下腰間的佩玉。','「道友可認得我家的紋樣？……不認得也沒關係。」'],家族嫡系:['「你不必自報姓名。」他說。「出了這座山，你我大概不會再見。」','「我身邊的人走散了。」他說這話時，仍站得筆直。'],機緣散修:['「我什麼都沒撿著。」你還沒有開口，他先說了。','他把懷裡的東西往裡按了按，朝你點了點頭。']},
+ win:{重義:'承讓。道友方才留了力，我看得出來。',魯莽:'痛快！我贏了！再來一場？',多疑:'你沒有使全力。為什麼？',膽小:'我、我贏了？道友沒有傷著罷？',沉穩:'承讓。你第三招收得太早。',傲慢:'意料之中。再練十年，再來找我。',健談:'承讓承讓！道友那一下真嚇了我一跳，若再往左半寸，我就輸了！',寡言:'承讓。'},
+ lose:{重義:'輸得服氣。這瓶丹藥說好的，你收下。',魯莽:'啊，輸了！丹藥拿去，下回我一定贏回來！',多疑:'……你先前藏了招。罷了，丹藥給你。',膽小:'夠了夠了！我認輸，丹藥給你！',沉穩:'是我輸了。彩頭在此，道友收好。',傲慢:'哼，今日狀態不佳。丹藥拿走，別到處說。',健談:'好身手！我回去要跟人說上三天。來，彩頭！',寡言:'我輸了。給你。'},
+ // 死者的親友坐下之後的那句話；來的若是兇手本人，也一樣照這裡說
+ grief:{謹慎:'他坐在背牆的位子，看得見門口。',貪婪:'「問一句話，要多少靈石？」他先問了這個，又覺得不該這樣問。',記仇:'他面前攤著一張紙，已經寫了三個名字，留了一行空白。',偽君子:'「客氣的話，道友就不必說了。」他替你把茶斟滿，禮數一樣不少。',仁厚:'「借道友一盞茶的工夫。」他把點心推到你這邊。「我不是來怪誰的。」',好戰:'他的指節是破的，像是剛打過牆。',陰狠:'他不看你，看的是你放在桌上的手。',惜命:'「我問完就走。」他說。「這種事，知道得太多也不好。」'},
+ griefRel:{warm:'「旁人我信不過，所以先來找你。」',debt:'「你我之間的事，先放一放。今日只問這一件。」'},
+ // 渡口的人開口相求之前
+ mood:{owe:{open:'他搓了搓手。「上回那份人情還沒有還，又要開口，實在過意不去。」',wary:'他猶豫了很久。「上回欠你的我記在帳上。這一回，也一併記上。」',sly:'「上回的情分，我可一直掛在嘴邊呢。」他笑著挨近一步。'},
+  eyed:{open:'他往街角看了一眼，把聲音壓低了。',wary:'他先看清楚街上有誰，才湊近來說話。',sly:'他側過身，正好擋住街角那個人的視線。'},
+  bad:{open:'「外頭都說道友下手狠。」他看著你。「我不信，所以來問你。」',wary:'他把話想了又想，才敢說出口。',sly:'「道友的名聲，我聽過。」他笑了笑。「我不在意這些。」'},
+  good:{open:'「都說道友心善，我才厚著臉皮來。」',wary:'「聽人說，道友從不趁人之危。」他鬆了口氣。',sly:'「道友這樣的好人，如今可不多了。」'}},
+ // 鄰桌說起你認得的人：只說看得見的
+ near:{foe:'「{n}放出話來，要找一個人算帳。」說話的人看了你一眼，往旁邊挪開了些。',owe:'「{n}逢人便說欠了別人一條命，不知道該怎麼還。」',debt:'「{n}喝多了，一直說有人搶過他的東西。問是誰，他又不肯說。」',hurt:'「{n}這幾日走路護著一邊。問是誰傷的，只說是自己跌的。」',gone:'「{n}從前坐的那張桌子，掌櫃到現在還空著。」',
+  謹慎:'「{n}住店，每晚換一間房。」',貪婪:'「{n}跟人分東西，數了三遍，還是覺得少。」',記仇:'「有人踩了{n}一腳，三年前的事，他還記得是左腳。」',偽君子:'「{n}待人真周到，誰都說好。可你細想想，誰也說不出他幫過什麼。」',仁厚:'「{n}把傘給了別人，自己冒著雨回來的。」',好戰:'「{n}又找人比試去了，回來時臉青了半邊，還在笑。」',陰狠:'「我跟{n}同桌喝過一回酒。」那人停了停。「沒有第二回。」',惜命:'「{n}說山裡今天風不對，走到門口又回來了。」'}
+}
+const seed118=(t,k=0)=>{let h=floor(W.days)*131+k*7919|0;for(const c of t)h=Math.imul(h,31)+c.charCodeAt(0)|0;h=Math.imul(h^h>>>15,2246822519);return ((h^h>>>13)>>>0)/4294967296} // 同一天同一個人說同一句，重開不變；不動戰鬥的亂數
+// 他用哪一種人的口氣說話
+function voice118(f){
+ const o=s.folk43[f.name],k=o?.log?.length||0,all=Object.keys(NATURE.habit);if(!NATURE.habit[f.habit])return '謹慎'
+ if(o?.tags?.includes(NATURE.habit[f.habit][0])||seed118(f.name,k)<EYE43.tell)return f.habit
+ const L=all.filter(h=>h!==f.habit);return L[floor(seed118(f.name,k+1)*L.length)]
+}
+// 秘境裡上前搭話的第一句；仇人不談、有要事在身的另有說法
+function hail118(f){
+ if(real64!==null||f.engaged||!f.habit)return []
+ const o=s.folk43[f.name],old=o?.log?.length>1||o&&!f.met43,V=voice118(f),hurt=o?.hurt112>clock112()
+ const k=!old||!o?'':o.rel>=60?'bond':o.debt?'debt':hurt?'hurt':f.owe43||o.owe?'owe':o.rel>=20?'warm':o.rel<=-5?'cool':'met'
+ const L=SAY118.from[f.origin?.name]||SAY118.from.散修,t=k?SAY118[k][V]:hurt?SAY118.hurt[V]:L[floor(seed118(f.name,3)*L.length)]
+ if(f.said118?.[0]!==k)f.said118=[k,t.replaceAll('{s}',s.name).replaceAll('{n}',f.name)] // 這一趟裡他對你的看法沒變，就不改口
+ return [f.said118[1]]
+}
+function grief118(E){const o=s.folk43[E.who],k=E.role==='仇家'||!o?'':o.debt?'debt':o.rel>=20?'warm':'';return k?SAY118.griefRel[k]:E.role==='仇家'?'':SAY118.grief[voice118({name:E.who,habit:o?.habit})]}
+function mood118(n){
+ const [h,t]=FACE_NATURE72[n.j]||[],m=t==='多疑'||t==='寡言'?'wary':NATURE43[h]==='sly'?'sly':'open',k=n.owe110?'owe':robber110()?'eyed':L.karma<=-5?'bad':L.karma>=5?'good':''
+ return k?SAY118.mood[k][m]:''
+}
+// 鄰桌閒話：只挑你認得、死活你都清楚的人。你還不知道他死了，就整個不提
+function gossip118(){
+ const P=Object.entries(s.folk43).filter(([n,o])=>o.habit&&!o.hush112&&!(o.dead&&o.rest)).map(([n])=>n).sort();if(!P.length)return ''
+ const n=P[floor(seed118('鄰桌',s.tavern26)*P.length)],o=s.folk43[n]
+ const k=dead112(o)?'gone':foeRec43(o)?'foe':o.hurt112>clock112()?'hurt':o.owe?'owe':o.debt?'debt':voice118({name:n,habit:o.habit})
+ return '<p class="say26">另一桌正說到'+n+'：'+pron41({name:n},SAY118.near[k].replaceAll('他',pro112(n))).replaceAll('{n}',n)+'</p>'
 }
 
 // NPC 利益邏輯第一批：性格決定傾向、利益決定目的、實力決定敢不敢、過往因果影響最後的選擇。四者合成一個數（swing58）推動事件的反轉，
@@ -26236,7 +26305,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1227 · cdcb47a' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1227 · bdfa2e0' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -27357,7 +27426,7 @@ function ambushCome47(who){ // who＝渡口盯上你的那位（plea110.js）；
  const W26=wildRun26(),p=G.p[0],a=Math.random()*tau,used=new Set([...[...W26.foes,...W26.pending||[]].map(f=>f.name),...names112()])
  const L=[...CULT26.names,...CULT26.heirs].filter(n=>!used.has(n)&&(s.folk43[n]?.rel||0)<15&&!s.folk43[n]?.dead),name=who?.name||L.find(foeOf43)||L[pick(L.length)]||'無名劫修'
  W26.chan=null;sound('whistle')
- cultArrive26({name,habit:who?'陰狠':habit43(name,['貪婪','陰狠']),gate:{x:p.x+cs(a)*130,y:p.y+sn(a)*130,name:''},lv:who?limit(who.lv-s.lv,0,2):pick(2),style:who?folkStyle26[3]:pick(forms6.length),look:who?3:pick(12),origin:origin26()})
+ cultArrive26({name,habit:who?'陰狠':habit43(name,['貪婪','陰狠']),gate:{x:p.x+cs(a)*130,y:p.y+sn(a)*130,name:''},lv:who?limit(who.lv-s.lv,0,2):pick(2),style:who?folkStyle26[3]:pick(forms6.length),look:who?0:pick(12),origin:who?{name:trades[3],look:'黑衣束袖，和渡口見到的是同一身打扮'}:origin26(),him110:who&&him110(who.name)})
  const f=W26.foes.at(-1);if(who)f.thief110=true;f.c.peace=G.time+5;f.c.stabbed=true;ambushAsk47(f)
 }
 function ambushAsk47(f){
@@ -27465,19 +27534,20 @@ const BONES_DO43={
 }
 function put43(v){const p=G.p[0];if(!bagPut26(v))wildRun26().loot.push({...v,item26:v,x:p.x,y:p.y,got:false});return '得'+v.name}
 function bonesOpen43(o){
+ if(o.trace117)return bonesOpen117(o)
  o.got=false // 選了才算數
  const R=rumorAt49('bones')
  if(!o.who43){
   const here=wildRun26().foes.map(f=>f.name),L=Object.entries(s.folk43).filter(([n,r])=>r.dead&&!r.rest&&!here.includes(n)),[n,r]=L.find(([n])=>n===R?.who)||L[pick(L.length)]||[]
   o.who43={name:n||'無名屍骨',kind:!r?'none':r.foe||r.rel<=-20?'foe':r.ally||r.rel>=15?'kin':'met',art:['loot','草叢間的屍骨'],o}
  }
- const f=o.who43;know112(f.name);talkPanel26(f,'無名屍骨',[BONES43.kind[f.kind].see.replace('{n}',f.name),...(bones112(f.name)?[bones112(f.name)]:[])],[['超度（降心魔）','rite43'],['摸屍（取遺物）','grave43'],...(R&&(!R.who||R.who===f.name)?[['（傳聞）'+R.opt,'rumor43']]:[]),['離開','none']])
+ const f=o.who43;know112(f.name);if(bones112(f.name))s.folk43[f.name].saw115=1;talkPanel26(f,'無名屍骨',[BONES43.kind[f.kind].see.replace('{n}',f.name),...(bones112(f.name)?[bones112(f.name)]:[])],[['超度（降心魔）','rite43'],['摸屍（取遺物）','grave43'],...(R&&(!R.who||R.who===f.name)?[['（傳聞）'+R.opt,'rumor43']]:[]),['離開','none']])
 }
 function bonesDo43(f,k){
  const R=rumorAt49('bones');if(k==='rumor'&&!R)return
- const [text,...acts]=k==='rumor'?R.out[mxState41(f)][+(Math.random()<BONES43.twist-MX41.check)]:BONES43.kind[f.kind][k][+(Math.random()<BONES43.twist)],r=s.folk43[f.name];f.o.got=true
+ const [text,...acts]=k==='rumor'?R.out[mxState41(f)][+(Math.random()<BONES43.twist-MX41.check)]:BONES43.kind[f.kind][k][+(Math.random()<BONES43.twist)],r=s.folk43[f.name],g0=bagCount26('gem');f.o.got=true
  if(k==='rumor'||R?.who===f.name)rumorDone49()
- const got=acts.map(([fn,...a])=>BONES_DO43[fn](...a));sound('chime')
+ const got=acts.map(([fn,...a])=>BONES_DO43[fn](...a));sound('chime');if(k!=='rite')took115(f.name,bagCount26('gem')-g0)
  if(r&&f.kind!=='none'){r.rest=true;sayLog43(r,f.name,k==='rite'?k:'grave')}
  battleNotice(pron41(f,text.replace('{n}',f.name))+'（'+got.join('、')+'）')
 }
@@ -28589,7 +28659,7 @@ const GUIDE69={
   body(){const d=DUEL83;return [
    ['目的',['結識往來修士：攀談、切磋、換藥，或是奪寶。']],
    ['進場條件',['不限境界。渡口同時有四位過客，修為在你上下。點「等下一班渡船」會換人。']],
-   ['規則',['攀談、贈丹結交會漲交情。初次切磋也漲一點。','神識探查可看見對方的裝備與儲物袋，按鈕上寫著被察覺的機率；交情與神識越高越安全。','被察覺後對方會戒備，不肯切磋，善惡也會降。贈兩枚回春丹可賠禮。','切磋點到為止，生死鬥法不死不休，兩者不同。',...GUIDE110(),...GUIDE112()]],
+   ['規則',['攀談、贈丹結交會漲交情。初次切磋也漲一點。','神識探查可看見對方的裝備與儲物袋，按鈕上寫著被察覺的機率；交情與神識越高越安全。','被察覺後對方會戒備，不肯切磋，善惡也會降。贈兩枚回春丹可賠禮。','切磋點到為止，生死鬥法不死不休，兩者不同。',...GUIDE110(),...GUIDE112(),...GUIDE115(),...GUIDE117()]],
    ['階段',['沒有時限，也沒有分期。']],
    ['撤離',['切磋暫停後可收手。生死鬥法也能暫停離開，不掉東西，對方仍在渡口。']],
    ['死亡風險',['切磋：雙方氣血、靈力、物品照舊。','生死鬥法落敗：散失 '+pct69(1/d.cut)+' 靈石（最多 '+d.max+' 塊），氣血剩三成。','殺人會降善惡：一般 −'+d.karma+'，對陰狠的'+folk[3]+'只 −'+d.evil+'。隕落的修士此世不再出現。']],
@@ -28818,7 +28888,7 @@ GUIDE69.tower={name:'鎮妖試煉',back:()=>towerPage100(),
 // 修士自己活著（DESIGN_REFERENCE 第二十五節 F，第一版）。識人錄裡的修士會自己去尋仇、去找失散的人；玩家在不在場都照樣發生，結果留在人、屍骨、石碑與閒話裡，不另列報告。
 // 同時只有一樁。時間＝入定的息數、渡口的日子、待在秘境的秒數，不看現實日期。整樁事由 seed 與第幾樁算出來：一次算完和一息一息算，結果相同；算到哪裡和結果同一次存檔，不會重複結算
 // 存檔 s.life112（可缺省）：{seed, at 算到哪一息, away 待在秘境多久, n 第幾樁, next 下一樁何時起, now 正在發生的, last 剛了結的}
-//  now：{n, k 哪一種, x 找人的, y 被找的, at 哪處秘境, truth 1＝x 說的是實話, end 沒人插手時何時了結, heard 你聽過誰的說法（1 旁人、2 x、4 y）, act 你做了什麼, mail 誰給你送了信}
+//  now：{n, k 哪一種（feud 尋仇、lost 失散、vow 為死者 d 尋仇，mourn115.js 引出來的）, x 找人的, y 被找的, at 哪處秘境, truth 1＝x 說的是實話, end 沒人插手時何時了結, heard 你聽過誰的說法（1 旁人、2 x、4 y）, act 你做了什麼, mail 誰給你送了信}
 //  識人錄的人身上另有（都可缺省）：hush112 已死但你還不知道、fall112 怎麼死的、hurt112 帶傷到哪一息、news112 下回見面要說的事
 const LIFE112={
  day:60,first:120,gap:[500,500],last:[700,500], // 渡口一日算幾息、頭一樁多久後起、兩樁相隔、一樁多長（下限、浮動）
@@ -28828,6 +28898,7 @@ const LIFE112={
  // 沒有人在場時的結果與權重：xd、yd＝誰死；xh、yh＝誰傷；cold 不了了之；saved 找到人、救了回來
  odds:{
   feud:{'':{yd:20,xd:10,yh:22,xh:18,cold:30},tell:{yd:45,yh:35,xh:20},mislead:{cold:80,yh:20},angry:{yd:35,xd:10,yh:35,xh:20}},
+  vow:{'':{yd:25,xd:12,yh:23,xh:15,cold:25},tell:{yd:45,yh:35,xh:20},mislead:{cold:80,yh:20},angry:{yd:35,xd:10,yh:35,xh:20}},
   lost:[{'':{yd:35,yh:35,saved:0,xh:0,cold:30},tell:{yd:60,yh:40},sell:{yd:55,yh:45},mislead:{yd:30,yh:70}}, // x 圖謀不軌
         {'':{saved:45,yd:25,yh:30},tell:{saved:1},sell:{yd:55,yh:45},mislead:{yd:35,yh:65}}]}         // x 真心找人
 }
@@ -28841,6 +28912,13 @@ const SAY112={
   y:'「你是替{x}來的？」他退了半步。「那株藥是我先採到的，我也不知道旁邊還有個等藥的人。{px}師弟的死，不能算在我頭上。」',
   tell:{x:['提起師弟，他的手抖了一下，又握緊了。','他說到師弟時，目光先看了看你的神色。'],y:['他說「不知道」三個字時，聲音低了下去。','他說得急，卻沒有避開你的眼睛。']}, // [誠實的一方或有愧, 另一種]
   deep:{x:['神識掠過，他懷中是一方小小的靈位，刻著師弟的名字。','神識掠過，他懷中的契紙寫著：那株藥，已有人出價。'],y:['神識掠過，他懷裡有一只舊藥囊，縫著別人的名字。','神識掠過，他袋裡那株藥還在，根上繫著他自己的記號。']}},
+ vow:{
+  talk:'鄰桌兩人壓低了嗓子：「{x}在找{y}。說是為了{n}的死，要當面問個明白。」',
+  hear:['「依我看，這裡頭有蹊蹺。{n}出事那幾日，有人在渡口見過{y}。」','「依我看，錯不了。{n}出事以前，最後見到的人就是{y}。」'],
+  x:'「{y}，你見過沒有？{n}死在{py}手上。」他說得很慢，像已經說過很多遍。',
+  y:'「你也是來問{n}的？」他的手一直按在劍上。「我說什麼，{px}都不會信。」',
+  tell:{x:['說到{n}時，他的聲音穩得像早就練過千百遍。','他說「有人親口告訴我」時，停了一停。'],y:['聽見{n}的名字，他先看了一眼自己的手。','聽見{n}的名字，他怔了一下，像是還沒想明白。']},
+  deep:{x:['神識掠過，他懷中一張黃紙寫著{n}的生辰，還沒有燒。','神識掠過，他袖裡的紙條上只有一個名字，寫了又劃，劃了又寫。'],y:['神識掠過，他袋底壓著一枚舊玉佩，背面刻著{n}的名字。','神識掠過，他身上沒有一件{n}的東西。']}},
  lost:{
   talk:'鄰桌有人嘆氣：「{y}進了{at}，好些天沒回來。{x}到處在問。」',
   hear:['「{x}和{y}，算什麼至交。上回分東西還紅過臉，這會兒倒急得跟什麼似的。」','「{x}當年中了瘴毒，是{y}背著走了一夜才出來的。換作是我，也會這麼找。」'],
@@ -28850,6 +28928,7 @@ const SAY112={
   tell:{x:['他說話時一直望著遠處，像在找一個人影。','他問了兩遍「可有別人知道」。'],y:['說到{x}的時候，他眼睛亮了一下。','說到{x}的時候，他的肩膀縮了一縮。']},
   deep:{x:['神識掠過，他袖中備著三瓶傷藥，瓶口的封泥還是新的。','神識掠過，他袖口有一點乾涸的血，不是他自己的。'],y:['神識掠過，他的傷口是獸爪撕開的，三道，深淺不一。','神識掠過，他的傷口又細又直，是劍傷，自背後來。']}},
  mail:{
+  vow:{x:'「有人說{n}是{y}害的。若見著{py}，先別聲張，告訴我一聲就好。」',y:'「{x}認定是我害了{n}，正在找我。我在{at}避幾日。若有人問起，就說沒見過我。」'},
   feud:{x:'「有件私事相託。若見著{y}，先別聲張，告訴我一聲就好。」',y:'「{x}在找我。我在{at}避幾日。若有人問起，就說沒見過我。」'},
   lost:{x:'「{y}在{at}斷了音訊。道友若也往那邊去，替我留心。」',y:'「困在{at}，傷重，走不動了。這是最後一張傳音符。」'}},
  // 事後見到人：我＝說話的人，{o} 對方，{po} 他或她
@@ -28876,9 +28955,9 @@ const clock112=()=>home.pulses+LIFE112.day*W.days+(s.life112?.away||0)
 // 會有自己的事的人：識人錄裡活著的秘境修士。貨郎、烏行舟一系、渡口的人另有安排
 const men112=()=>{const all=[...CULT26.names,...CULT26.heirs,...MEET35.names];return Object.keys(s.folk43).filter(n=>all.includes(n)&&s.folk43[n].habit&&!s.folk43[n].dead).sort()}
 const now112=()=>real64===null&&s.life112?.now||null
-const names112=()=>{const E=now112();return E?[E.x,E.y]:[]}
+const names112=()=>{const E=now112(),v=mourn115();return [...(E?[E.x,E.y]:[]),...(v?[v.who]:[])]} // 有自己的事、或正在酒樓等你的人，不會同時在別處
 const pro112=n=>she41({name:n})?'她':'他'
-const fill112=(t,E,o='')=>t.replaceAll('{x}',E.x).replaceAll('{y}',E.y).replaceAll('{px}',pro112(E.x)).replaceAll('{py}',pro112(E.y)).replaceAll('{at}',SAY112.at[E.at]).replaceAll('{o}',o).replaceAll('{po}',pro112(o))
+const fill112=(t,E,o='')=>t.replaceAll('{x}',E.x).replaceAll('{y}',E.y).replaceAll('{px}',pro112(E.x)).replaceAll('{py}',pro112(E.y)).replaceAll('{at}',SAY112.at[E.at]).replaceAll('{o}',o).replaceAll('{po}',pro112(o)).replaceAll('{n}',E.d||'')
 // ── 推進 ──
 // 補位的規則照舊（cult26.js 的 names 與 heirs）：同一位子的另一人已經不在了，就不會再有人在看不見的地方死去；和你有交情的人，你連風聲都還沒聽到，也只會受傷
 function mortal112(n,E){
@@ -28887,7 +28966,8 @@ function mortal112(n,E){
  return !few&&!(pair&&s.folk43[pair]?.dead)&&!(s.folk43[n].rel>=20&&!E.heard)
 }
 function begin112(L,t){
- const M=men112(),r=k=>hash112(L,L.n,k);if(M.length<2)return false
+ const V=vowNext115(L),r=k=>hash112(L,L.n,k);if(V){L.now={n:L.n,k:'vow',...V,at:r(5)<.5?'vale':'wild',end:t+LIFE112.last[0]+floor(r(7)*LIFE112.last[1]),heard:0,act:'',...([V.y,V.x].some(n=>s.folk43[n].rel>=20)?{mail:[V.y,V.x].find(n=>s.folk43[n].rel>=20)}:{})};return true}
+ const M=men112().filter(n=>n!==L.kin115?.now?.who);if(M.length<2)return false
  const k=r(1)<.5?'feud':'lost',hot=n=>k==='feud'&&(s.folk43[n].aim==='復仇'||['記仇','好戰','貪婪','陰狠'].includes(s.folk43[n].habit)),pool=M.filter(hot).length&&r(2)<.7?M.filter(hot):M
  const x=pool[floor(r(3)*pool.length)],rest=M.filter(n=>n!==x),y=rest[floor(r(4)*rest.length)],mind=NATURE43[s.folk43[x].habit]
  const friend=[y,x].find(n=>s.folk43[n].rel>=20)
@@ -28897,7 +28977,7 @@ function begin112(L,t){
 function due112(E){ // 沒有人在場時怎麼了結
  const T=LIFE112.odds[E.k],w=(E.k==='lost'?T[E.truth]:T)[E.act]||(E.k==='lost'?T[E.truth]:T)[''],list=Object.entries(w)
  const edge=limit(1+((s.folk43[E.x].lv||0)-(s.folk43[E.y].lv||0))*.08,.6,1.5) // 境界高的一方佔便宜
- const W2=list.map(([k,v])=>[k,E.k==='feud'?k[0]==='y'?v*edge:k[0]==='x'?v/edge:v:v]);let r=roll112(E,11)*W2.reduce((a,v)=>a+v[1],0)
+ const W2=list.map(([k,v])=>[k,E.k!=='lost'?k[0]==='y'?v*edge:k[0]==='x'?v/edge:v:v]);let r=roll112(E,11)*W2.reduce((a,v)=>a+v[1],0)
  let out=W2.find(v=>(r-=v[1])<0)?.[0]||'cold'
  if(out==='yd'&&!mortal112(E.y,E))out='yh';if(out==='xd'&&!mortal112(E.x,E))out='xh'
  return out
@@ -28905,8 +28985,8 @@ function due112(E){ // 沒有人在場時怎麼了結
 // 了結一樁事：out 結果、t 哪一息、seen＝你親眼看著、by＝誰下的手（預設照事情推）
 function close112(out,t=clock112(),{seen=false,by=''}={}){
  const L=s.life112,E=L.now;if(!E)return
- const X=s.folk43[E.x],Y=s.folk43[E.y],feud=E.k==='feud',news=(o,k,n)=>{if(o&&!o.dead)o.news112={k,o:n}}
- const fall=(n,why)=>{const o=s.folk43[n];if(!o)return;o.dead=true;o.fall112={by:why,t,at:E.at};if(!seen)o.hush112=1}
+ const X=s.folk43[E.x],Y=s.folk43[E.y],feud=E.k!=='lost',news=(o,k,n)=>{if(o&&!o.dead)o.news112={k,o:n}}
+ const fall=(n,why)=>{const o=s.folk43[n];if(!o)return;o.dead=true;o.fall112={by:why,t,at:E.at};if(seen)o.saw115=1;else o.hush112=1}
  const you=by===s.name,left=out==='saved'&&you
  L.now=null;L.n++;L.next=t+LIFE112.gap[0]+floor(hash112(L,L.n,9)*LIFE112.gap[1]);L.last={k:E.k,x:E.x,y:E.y,at:E.at,out,t,heard:E.heard}
  if(out==='yd'){
@@ -28923,23 +29003,27 @@ function close112(out,t=clock112(),{seen=false,by=''}={}){
   if(!left&&E.act==='tell')for(const o of [X,Y])if(o){o.rel=limit(o.rel+10,-100,100);o.owe=true}} // 帶話的情分
  // 你洩了他的底，他活著回來就知道是誰說的
  if(Y&&!Y.dead&&['yh','cold'].includes(out)&&(feud&&E.act==='tell'||!feud&&(E.act==='sell'||E.act==='tell'&&!E.truth))&&E.heard&4){Y.rel=limit(Y.rel-25,-100,100);news(Y,'sold',E.x);sayLog43(Y,E.y,'sold112')}
+ vowEnd115(E,Y)
 }
 // 壞值、認不得的欄位：當作還沒開始過
 function clean112(){
  const L=s.life112,fine=v=>Number.isFinite(v);if(!L)return
  if(!['seed','at','n','next'].every(k=>fine(L[k])))return delete s.life112
  if(!fine(L.away))L.away=0
- const E=L.now;if(E&&!(LIFE112.odds[E.k]&&SAY112.at[E.at]&&s.folk43[E.x]&&s.folk43[E.y]&&E.x!==E.y&&fine(E.end)&&fine(E.n)&&(E.truth===0||E.truth===1))){L.now=null;L.next=Math.max(L.next,L.at+LIFE112.gap[0])}
+ const E=L.now;if(E&&!(LIFE112.odds[E.k]&&SAY112.at[E.at]&&s.folk43[E.x]&&s.folk43[E.y]&&E.x!==E.y&&fine(E.end)&&fine(E.n)&&(E.k!=='vow'||s.folk43[E.d])&&(E.truth===0||E.truth===1))){L.now=null;L.next=Math.max(L.next,L.at+LIFE112.gap[0])}
  if(L.last&&!SAY112.after[L.last.out])L.last=null
+ clean115(L);clean117(L)
 }
 // 時間過了多少就補算多少；在戰鬥、試招中不動
 function tick112(){
  if(fight||real64!==null||fresh61())return
  clean112();let L=s.life112;const c=clock112()
- if(!L){if(men112().length<2)return;L=s.life112={seed:floor(Math.random()*1e9),at:c,away:0,n:0,next:c+LIFE112.first,now:null}}
- if(!(c>=L.at)){const d=L.at-c||0;L.next-=d;if(L.now)L.now.end-=d;if(L.last)L.last.t-=d} // 時鐘倒退（讀回較早的進度）：跟著往回挪，不補算
- L.at=c
+ if(!L){if(men112().length<2&&!wait115({}))return;L=s.life112={seed:floor(Math.random()*1e9),at:c,away:0,n:0,next:c+LIFE112.first,now:null}}
+ if(!(c>=L.at)){const d=L.at-c||0;L.next-=d;if(L.now)L.now.end-=d;if(L.last)L.last.t-=d;shift115(L.kin115,d);shift117(L.trace117,d)} // 時鐘倒退（讀回較早的進度）：跟著往回挪，不補算
+ open117(L);L.at=c
  for(;;){
+  const z=next117(L),q=next115(L);if(z<=c&&z<=q&&z<(L.now?L.now.end:L.next)){step117(L,z);continue} // 流落在外的至寶（trace117.js）
+  if(q<=c&&q<(L.now?L.now.end:L.next)){step115(L,q);continue} // 死者的師友（mourn115.js）和這裡排在同一條時間線上
   if(L.now){if(L.now.end>c)break;close112(due112(L.now),L.now.end)}
   else{if(L.next>c)break;if(!begin112(L,L.next)){L.next+=LIFE112.gap[0]}}
  }
@@ -28948,7 +29032,7 @@ function tick112(){
 function trip112(){if(real64!==null||fight?.tower100||!s.life112||!(G?.time>0))return;s.life112.away=(s.life112.away||0)+floor(G.time)}
 // ── 你得知死訊 ──
 const dead112=o=>!!o.dead&&!o.hush112 // 畫面上只有你知道的才算
-function know112(n,key='gone112',x=''){const o=s.folk43[n];if(!o?.hush112)return false;delete o.hush112;sayLog43(o,n,key,x);return true}
+function know112(n,key='gone112',x=''){const o=s.folk43[n];if(o&&key==='sawby112')o.saw115=1;if(!o?.hush112)return false;delete o.hush112;sayLog43(o,n,key,x);return true}
 // 陣外石碑：過了些時日，執事把名字描黑
 function black112(){const c=clock112();let k=0;for(const [n,o] of Object.entries(s.folk43))if(o.hush112&&c-(o.fall112?.t??0)>=LIFE112.black)k+=know112(n);if(k)save()}
 const bones112=n=>{const v=s.folk43[n]?.fall112;return v?pron41({name:n},v.by===''||v.by==='妖獸'?SAY112.bones.beast:v.by==='劫修'?SAY112.bones.robbed:v.by===s.name?'':SAY112.bones.by.replace('{o}',v.by)):''}
@@ -28980,7 +29064,7 @@ function tavern112(){
 }
 function hear112(){const E=now112();if(!E||fight||run||E.heard&1||!pay('gold',rumorFee61()))return;E.heard|=1;sound('step');save();tavern26()}
 function word112(k){
- const E=now112();if(!E||fight||run||E.act||!(E.heard&4)||k==='sell'&&E.k!=='lost'||k==='mislead'&&E.k!=='feud'||!['tell','sell','mislead'].includes(k))return
+ const E=now112();if(!E||fight||run||E.act||!(E.heard&4)||k==='sell'&&E.k!=='lost'||k==='mislead'&&E.k==='lost'||!['tell','sell','mislead'].includes(k))return
  E.act=k;E.end=Math.min(E.end,clock112()+LIFE112.word)
  if(k==='tell'){const o=s.folk43[E.x];o.rel=limit(o.rel+5,-100,100);sayLog43(o,E.x,'tell112',E.y)}
  if(k==='sell'){s.gem+=LIFE112.sell;demon34('grave')}
@@ -28991,7 +29075,7 @@ const here112=()=>{const E=now112();return E&&fight?.wild26&&!fight.tower100&&E.
 const man112=r=>wildRun26().foes.find(f=>f.life112===r&&!f.dead)
 // 入境名單：當事人不會同時出現在別處；那處秘境裡一定有他們
 function plan112(L){
- const E=now112();if(!E)return L
+ const hunt=names117();L=L.filter(o=>!hunt.includes(o.name));const E=now112();if(!E)return L
  const at=wildRun26().vale?'vale':'wild',used=names112();L=L.filter(o=>!used.includes(o.name))
  if(E.at!==at||used.includes(rumorAt49('wound')?.who))return L
  const R=wildRand26(floor(Math.random()*1e9)),man=(r,o)=>{const n=E[r],v=s.folk43[n];return {name:n,habit:v.habit,style:v.arms?.[0]??floor(Math.random()*forms6.length),look:r==='x'?3:7,origin:origin26(),lv:limit((v.lv||0)-s.lv,-2,3),life112:r,...o}}
@@ -29000,7 +29084,7 @@ function plan112(L){
 function arrive112(f,o){
  const r=o.life112,c=f.c,b=f.body,E=now112(),v=s.folk43[f.name],W=LIFE112.weak,hp=k=>{b.h=c.hp=Math.round(b.max*k)}
  if(r&&E){
-  f.life112=r;f.foe43=c.grudge=c.hunt94=false;c.scout94=0;c.last65=c.look65=null;f.show=undefined;b.hidden26=false // 他這一趟是為了那件事來的，沒空理會別的
+  f.life112=r;c.prey=null;f.foe43=c.grudge=c.hunt94=false;c.scout94=0;c.last65=c.look65=null;f.show=undefined;b.hidden26=false // 他這一趟是為了那件事來的，沒空理會別的
   if(r==='y'){c.state='meet';c.leaveAt=Infinity;hp(E.k==='lost'?W.lost:W.hide)}else{c.leaveAt=G.time+900;c.peace=G.time+900;c.seek112=G.time+LIFE112.wait}
   if(r==='y'&&E.heard&4)battleNotice('你記得'+f.name+'說過的地方，在'+away26(b))
  }else if(real64===null&&v?.hurt112>clock112())hp(W.hurt)
@@ -29021,7 +29105,7 @@ function fell112(f,quiet){ // 其中一人倒下，不管是誰下的手
  const by=f.by112||(f.body.fell99?.beast?'妖獸':s.name),r=f.life112;close112(r+'d',clock112(),{seen:!quiet,by})
  const w=man112(r==='x'?'y':'x')
  if(w){w.life112='';w.c.prey=null;if(w.c.state==='meet'){w.c.state='leave';w.c.leaveAt=G.time}
-  if(by===s.name&&!quiet){const kin=E.k==='lost'&&E.truth,o=s.folk43[w.name];o.rel=limit(o.rel+(kin?-20:15),-100,100);if(kin)o.foe=true;else if(E.k==='feud')o.owe=true}}
+  if(by===s.name&&!quiet){const kin=E.k==='lost'&&E.truth,o=s.folk43[w.name];o.rel=limit(o.rel+(kin?-20:15),-100,100);if(kin)o.foe=true;else if(E.k!=='lost')o.owe=true}}
 }
 // ── 當面說 ──
 function clue112(f,E){ // 練氣只看得見神色，七成準；築基起神識外放，看得見藏著的東西
@@ -29031,7 +29115,7 @@ function clue112(f,E){ // 練氣只看得見神色，七成準；築基起神識
 const line112=(f,E)=>{const S=SAY112[E.k];return fill112(E.k==='lost'&&f.life112==='y'?E.truth?roll112(E,33)<.35?S.doubt:S.y[1]:S.y[0]:S[f.life112],E)}
 function open112(f){
  const E=here112();if(!E||!f.life112||f.engaged||f.said112)return false
- const y=f.life112==='y',feud=E.k==='feud',o=y?E.x:E.y,head=f.name+'　'+rankOf26(shownLv26(f)),opts=[];E.heard|=y?4:2
+ const y=f.life112==='y',feud=E.k!=='lost',o=y?E.x:E.y,head=f.name+'　'+rankOf26(shownLv26(f)),opts=[];E.heard|=y?4:2
  if(!y){
   if(E.heard&4&&!E.act)opts.push(['告訴他：'+o+'就在這裡','tell112'],['指他往別處去','lie112'])
   if(feud&&!f.calm112)opts.push(['勸他放下','calm112'])
@@ -29047,7 +29131,7 @@ Object.assign(TALK_DO26,{
  tell112(f){
   const E=E112(f,'x'),y=man112('y');if(!E||!(E.heard&4))return
   E.act='tell';E.end=Math.min(E.end,clock112()+LIFE112.word);folk43(f,'tell112',10,false,E.y);if(y){f.c.prey=y;f.c.preyUntil=G.time+400;f.rush43=true}
-  cultSay26(f,E.k==='feud'?'多謝。這是我和他之間的事，道友請迴避。':'在哪裡？……多謝，多謝！')
+  cultSay26(f,E.k!=='lost'?'多謝。這是我和他之間的事，道友請迴避。':'在哪裡？……多謝，多謝！')
  },
  lie112(f){
   const E=E112(f,'x');if(!E||!(E.heard&4))return
@@ -29057,7 +29141,7 @@ Object.assign(TALK_DO26,{
  calm112(f){
   const E=E112(f,'x');f.calm112=true;if(!E)return
   if(roll112(E,42)<.25+relOf43(f)/200+({仁厚:.25,好戰:.1,記仇:-.2}[f.habit]||0)){peace112(f,E);return cultSay26(f,'……你說得對。人已經走了，再添一條命，他也回不來。')}
-  cultSay26(f,'若是你師弟，你放得下嗎？')
+  cultSay26(f,E.k==='vow'?'若是你身邊的人，你放得下嗎？':'若是你師弟，你放得下嗎？')
  },
  warn112(f){
   const E=E112(f,'y'),x=man112('x');if(!E||!(E.heard&3))return
@@ -29066,11 +29150,11 @@ Object.assign(TALK_DO26,{
  },
  judge112(f){
   const E=E112(f,'y');if(!E||!(E.heard&2))return
-  talkPanel26(f,f.name+'　'+rankOf26(shownLv26(f)),[f.lookText,fill112('兩邊的話你都聽過了。{x}說是奪藥害命，{y}說是無心之失。信錯了人，就是替錯的人開脫。',E)],[['「那株藥，你欠他一個交代。」','blame112'],['「錯不在你，我去說。」','back112'],['再想想','none']])
+  talkPanel26(f,f.name+'　'+rankOf26(shownLv26(f)),[f.lookText,fill112('兩邊的話你都聽過了。'+(E.k==='vow'?'{x}說{n}死在{y}手上，{y}不肯細說。':'{x}說是奪藥害命，{y}說是無心之失。')+'信錯了人，就是替錯的人開脫。',E)],[[E.k==='vow'?'「'+E.d+'的命，你欠他一個交代。」':'「那株藥，你欠他一個交代。」','blame112'],['「錯不在你，我去說。」','back112'],['再想想','none']])
  },
  blame112(f){
   const E=E112(f,'y');if(!E||!(E.heard&2))return
-  if(E.truth){peace112(f,E);const x=s.folk43[E.x];x.rel=limit(x.rel+15,-100,100);x.owe=true;return cultSay26(f,'……我去見他。藥還在，我一口也沒敢吃。')}
+  if(E.truth){peace112(f,E);const x=s.folk43[E.x];x.rel=limit(x.rel+15,-100,100);x.owe=true;return cultSay26(f,E.k==='vow'?'……我去見他。該還的，總是要還。':'……我去見他。藥還在，我一口也沒敢吃。')}
   E.act='angry';folk43(f,'wrong112',-20);cultSay26(f,'連你也信他。那就沒什麼好說的了。')
  },
  back112(f){
@@ -29091,7 +29175,7 @@ Object.assign(TALK_DO26,{
 function peace112(f,E){for(const r of ['x','y']){const g=man112(r);if(g){g.c.prey=null;g.c.stop112=true;g.life112='';if(g.c.state==='meet')g.c.state='roam';g.c.leaveAt=Math.min(g.c.leaveAt,G.time+120)}}for(const [a,b] of [[E.x,E.y],[E.y,E.x]])sayLog43(s.folk43[a],a,'peace112',b);close112('peace',clock112(),{seen:true});sound('chime');save()}
 // 事後再見：他自己說起，說一次。陰的一路不說實話，可是身上的東西瞞不了人
 function news112(f){
- const o=s.folk43[f.name],v=o?.news112;if(!v||real64!==null)return []
+ const o=s.folk43[f.name],v=o?.news112;if(!v||real64!==null)return hail118(f) // 沒有要緊事，就照他的性情開口
  delete o.news112;const sly=NATURE43[f.habit]==='sly',T=SAY112.news[v.k],L=[fill112(Array.isArray(T)?T[+!sly]:T,{x:'',y:'',at:'wild'},v.o)]
  if(v.k==='robbed'||v.k==='slew'&&sly)L.push(SAY112.keep.replace('{o}',v.o))
  if(v.told)L.push(SAY112.news.told)
@@ -29108,6 +29192,512 @@ function hud112(){
 }
 const GUIDE112=()=>['識人錄裡的修士有自己的事：有人尋仇，有人失散，你入定、在渡口過日子、身在秘境時都照樣發生，不等你。','風聲從臨水酒樓的鄰桌、當事人自己、交情好的人送來的傳音符聽得到。每個人說的未必是實情，築基起神識看得見他們藏著的東西。',
  '你可以告訴誰、瞞著誰、替誰說和，也可以不插手。結果不會有人通報：再遇時聽他說、看他身上帶著什麼，或看陣外石碑與山裡的遺骨。']
+
+// 死者的師友（DESIGN_REFERENCE 第二十五節 F 的下文，第一版）。識人錄裡有人死了，與他有關的人各有各的得知方式，會到臨水酒樓等你，問你知道什麼
+// 時間與結算併在 life112.js 的 tick112 裡：來人、離去、事後查明都是時間線上的一件事，一次算完與一息一息算相同；同一個死者只會有一個人來，不重複
+// 存檔 s.life112.kin115（可缺省）：{at 算到哪, next 下一位最早何時來, now 正在等你的, due 以後才會發作的, vows 等著去尋仇的, last 剛走的, news 還沒告訴你的風聲}
+//  now：{d 死者, who 來的人, role 他與死者的關係, sly 1＝他就是下手的人, until 等到何時, rang 提過了, had 你原本就知道人死了, new 你還不認識他時的底細}
+//  識人錄的人身上另有（都可缺省）：kin115 有人來問過了、saw115 你知道是怎麼死的、took115 你拿過他幾塊靈石
+const KIN115={
+ come:.75,sly:.25,known:.6,                         // 死了一個人，有人來問的機會、來的就是兇手的機會、來的是你認得的人的機會
+ role:{師父:.3,道侶:.2,同門:.3,仇家:.2},
+ after:{師父:[120,180],道侶:[80,160],同門:[600,400],仇家:[900,500]}, // 多久得知並找來（下限、浮動，單位同 life112）
+ stay:1200,gap:[500,500],                            // 等你多久、兩位來客相隔
+ lie:{師父:.45,道侶:.35,同門:.3,仇家:.15},high:.4,trust:.2,took:.15, // 假話被看穿的機會；他高你一個大境界、素有交情、你拿過死者的東西
+ later:.35,due:[1200,1200],leak:[400,600],            // 當時信了，事後查明的機會與時候；仇家把話傳出去的時候
+ alone:.5,spoke:.6,pay:4                             // 沒等到你，他自己查出來的機會；被你說出名字的人活下來，知道是你說的機會；仇家的酬謝、兇手的封口費（靈石）
+}
+// {n} 死者、{pn} 他或她；{y} 兇手、{z} 被你指認的人。引號外的「他」是來客（pron41 會照性別換）
+const SAY115={
+ come:{師父:'「{n}的命燈，昨夜在師門裡滅了。」他把一盞燒盡的小燈擱在桌上，燈口還是黑的。「燈只說人沒了，不說是誰。」',道侶:'他攤開手，掌心是半枚裂開的同心佩。「另外半枚，在{n}身上。它是夜裡裂的。」',
+  同門:'「{n}許久沒有回山了。」他坐得很直，茶一口也沒動。「師門沒有人肯出來問，只好我來。」',仇家:'他要了一壺酒，替你也斟上。「聽說{n}死了？我找了{pn}七年。這句話，我得親耳聽見。」'},
+ ask:{took:'「有人看見你從{pn}身邊走開。」',met:'「都說你認得{pn}。」',none:'「{pn}去過的地方，你也去過。」'},
+ deep:{師父:'神識掠過，他袖中收著一張生辰帖，邊角都磨毛了。',道侶:'神識掠過，他懷裡有一封寫了一半的信，抬頭是{n}。',同門:'神識掠過，他懷中的冊子記著打聽過的每一處地方，一處都沒有落下。',仇家:'神識掠過，他腰後的短刀換過三回刀柄，刀身上刻的一直是{n}的名字。',
+  sly:'神識掠過，他袖底壓著一枚舊玉佩，背面刻著{n}的名字。'},
+ tell:['他問的時候一直看著你的眼睛，像怕漏掉一個字。','他不問{n}怎麼死的，只問你看見了多少。'],
+ high:'他的境界高出你一截。當著他的面，假話多半瞞不過。',
+ know:{me:'人是你殺的。',saw:'你知道是{y}下的手。',beast:'你見過那具遺骨，骨上都是齒痕。',robbed:'你見過那具遺骨，傷口在背後，儲物袋被人割走了。',ill:'你見過那具遺骨，是傷重拖死的。',dead:'你只知道{pn}不在了，不知道是怎麼死的。',none:'你頭一回聽說{n}出了事。'},
+ opt:{admit:'承認：「人是我殺的。」',truth:'說出兇手：「是{y}。」',cause:'照實說：「我見過{pn}的遺骨。」',part:'照實說：「我只知道這些。」',deny:'裝作不知',beast:'說是妖獸所為',frame:'說是仇家{z}下的手',relic:'交還遺物，不提別的（{g} 靈石）',show:'拿出{n}的靈石袋給他看',point:'當面點破：「人是你殺的。」'},
+ say:{
+  admit:{師父:'他很久沒有說話，把那盞燈收回袖裡。「渡口不動手。進了山，老夫再來領教。」',道侶:'「……你倒是敢認。」他把半枚佩玉扣在桌上，扣得很輕。「我不在這裡失態。山裡見。」',同門:'他的手按上劍柄，又鬆開。「好。我回去告訴師門，再來尋你。」',仇家:'他怔了一會兒，仰頭把酒喝乾。「七年，我磨了七年的刀。」他數出靈石推過來。「這一杯，我敬你。」'},
+  truth:{師父:'「{y}。」他把這個名字念了兩遍，像要刻進那盞燈裡。「道友今日肯說，老夫記下了。」',道侶:'「{y}……」他站起來，茶倒了一桌也沒有看。「多謝。你不必送。」',同門:'他把名字一筆一劃記進冊子，向你一揖到地。「師門欠你一回。」',仇家:'「原來是{y}搶了先。」他笑了笑，數出靈石推過來。「該請那人喝一杯。」'},
+  cause:{師父:'「是這樣。」他低頭看著那盞燈。「那孩子從小怕黑。勞道友指個方向，老夫去接{pn}回來。」',道侶:'他聽完，把半枚佩玉攥進手心。「痛不痛，你看得出來嗎？」你沒有答。他點點頭，謝過你。',同門:'他合上冊子，鬆了一口氣，眼睛卻紅了。「至少不是同道下的手。多謝。」',仇家:'「就這樣死了？」他對著空杯坐了很久。「便宜{pn}了。」'},
+  part:{師父:'「不知道便說不知道，也好。」他把燈收起來，向你點了點頭。',道侶:'「連你也不知道……」他把佩玉收回懷裡。「若有消息，煩你告訴我一聲。」',同門:'他在冊子上劃掉一行，道了聲謝，往下一處去了。',仇家:'「沒有親眼看見的事，不算數。」他把酒喝完，走了。'},
+  deny:{師父:'他看了你一會兒，沒有再問。',道侶:'「是嗎。那打擾了。」他走到門口，又回頭看了一眼。',同門:'他在你的名字旁邊畫了一個圈，起身告辭。',仇家:'「不肯說也罷。」他把替你斟的那杯酒，自己喝了。'},
+  beast:{師父:'「妖獸……」他嘆了一口氣。「老夫教過{pn}，天黑不要走溪谷。」',道侶:'他低下頭，很久才說：「{pn}說過，這趟回來就不走了。」',同門:'他一字不漏地記下來。「多謝道友。我回去照這樣說。」',仇家:'「給野獸吃了？」他先是笑，笑著笑著就不笑了。'},
+  frame:{師父:'「{z}。」他把名字念了兩遍，眼神沉了下去。「道友可敢為這句話作保？」你點了頭。',道侶:'「{z}……」他站起來就往外走，沒有再看你一眼。',同門:'他把名字記進冊子，筆尖把紙都戳破了。'},
+  relic:{師父:'他接過去，一塊一塊摸過。「是{pn}的。{pn}總把靈石磨得這樣圓。」他沒有問你從哪裡得來。',道侶:'他把東西貼在胸口，肩膀抖了很久。「多謝你還肯拿來。」',同門:'他點過數目，向你深深一揖。「旁人拿了，是不會還的。」'},
+  show:{仇家:'他翻來覆去看了很久，把袋子推回來，又添上幾塊靈石。「夠了。你留著罷，我不想要{pn}的東西。」'}
+ },
+ caught:{師父:'「道友，」他沒有抬頭，「老夫活了這把年紀，聽過的假話比你吃過的丹還多。」',道侶:'「你說話的時候，看了一眼門口。」他的聲音很輕。「你知道的，你不肯說。」',同門:'他把冊子翻到前一頁，推到你面前。「可是有人看見你在那裡。」',仇家:'「喝酒的時候，不要騙我。」他把酒倒在地上。'},
+ sly:{point:['他慢慢放下茶杯，把一袋靈石推到你手邊。「道友眼力好。眼力好的人，更該知道什麼時候閉眼。」','「……原來你看見了。」他把茶喝完，起身時，手已經按在劍上。'],relic:['「就這些？」他掂了掂，笑得有些勉強。「沒有別的了罷。」','他盯著那袋靈石看了很久。「你在那裡。你離得那麼近。」'],quiet:'他像是鬆了一口氣，替你把茶添滿。「不知道就好。這種事，知道了反而不好。」',beast:'「對，是妖獸。」他接得很快。「道友往後若有人問起，也這樣說。」'},
+ tip:{foe:'{x}與你結下了仇，日後在秘境會來尋你。（可在識人錄託人買和）',vow:'{x}會去找{z}討這條命。',cover:'{y}日後會知道，是你瞞下了這件事。',gem:'得 {g} 靈石。',owe:'{x}記下了這份情。',leak:'他今晚還要喝很多酒。喝多了的人，話是留不住的。',cold:'{x}不再信你。',maybe:'話說出去，就收不回來了。',calm:'離開酒樓時，心裡鬆了一些。'},
+ last:{done:'「{x}走了？也好，天天點一盞茶，坐到關門。」',left:'「等你的那位{x}，今早走了。茶錢放在桌上。」',foe:'「等你的那位{x}，不知聽誰說了什麼，臨走時臉色很不好看。」',hunt:'「等你的那位{x}走了。像是自己問著了，出門時念著一個名字。」'}
+}
+Object.assign(SAY43,{
+ lamp115:['經{x}尋上門來打聽，方知其已不在人世'],kin115:['為{x}之死，曾在臨水酒樓等你'],named115:['你告訴其，是誰害了{x}'],cause115:['你將{x}的死因照實相告'],own115:['你當面承認{x}死在你手上，其記下此仇'],
+ lied115:['問起{x}之死，你的假話被其一眼看穿'],found115:['其後來查明，你在{x}之死上說了假話'],heard115:['其從旁人口中得知，{x}死在你手上'],back115:['你將{x}的遺物交還給其'],
+ spoke115:['其得知，自己的名字是你告訴{x}的'],cover115:['你替其瞞下了{x}之死，其心中有數'],point115:['你當面點破，{x}死在其手上'],eyed115:['你拿出{x}的遺物，其斷定你看見了當日之事'],hush115:['其以靈石封你的口，要你忘了{x}']})
+const mourn115=()=>real64===null&&s.life112?.kin115?.now||null
+// 每個死者自己的一組擲骰：重算不變、讀檔重來也不變
+const roll115=(L,d,salt)=>{let h=Math.floor(s.folk43[d]?.fall112?.t||0);for(const c of d)h=Math.imul(h,31)+c.charCodeAt(0)|0;return hash112(L,Math.abs(h)%1e6,salt)}
+const at115=(L,d,salt,[a,b])=>a+floor(roll115(L,d,salt)*b)
+const role115=(L,d)=>{let r=roll115(L,d,201);return Object.keys(KIN115.role).find(k=>(r-=KIN115.role[k])<0)||'同門'}
+// 還沒有人來問過的死者：最早會有人來的那一位
+function wait115(L){
+ let q=null;for(const [n,o] of Object.entries(s.folk43)){if(!o.dead||o.kin115||!o.habit||!Number.isFinite(o.fall112?.t))continue
+  const t=o.fall112.t+at115(L,n,202,KIN115.after[role115(L,n)]);if(!q||t<q.t||t===q.t&&n<q.n)q={n,t}}
+ return q
+}
+function next115(L){
+ const M=L.kin115;let t=Math.min(Infinity,...(M?.due||[]).map(v=>v.t))
+ if(M?.now)t=Math.min(t,M.now.until);else{const q=wait115(L);if(q)t=Math.min(t,Math.max(q.t,M?.next??q.t))}
+ return Math.max(t,M?.at??t)
+}
+// 誰會來：此刻活著、不是死者與兇手、沒有正忙著別的事、還沒和你結仇的人；多半是你認得的。你不認得的先記底細，見了面才進識人錄
+function kin115(L,d,role,salt,not=[]){
+ const o=s.folk43[d],busy=[d,o.fall112?.by,...(L.now?[L.now.x,L.now.y]:[]),...not],ok=n=>!busy.includes(n)&&!s.folk43[n]?.dead
+ const all=[...CULT26.names.filter(ok),...CULT26.heirs.filter((n,i)=>ok(n)&&s.folk43[CULT26.names[i]]?.dead),...MEET35.names.filter(ok)]
+ const mine=all.filter(n=>{const v=s.folk43[n];return v?.habit&&!foeRec43(v)&&(role!=='師父'||v.lv>=(o.lv||0)+2)}).sort(),rest=all.filter(n=>!s.folk43[n]),pool=mine.length&&(roll115(L,d,salt)<KIN115.known||!rest.length)?mine:rest
+ if(!pool.length)return null
+ const who=pool[floor(roll115(L,d,salt+1)*pool.length)];if(s.folk43[who])return {who}
+ const h={師父:['謹慎','仁厚','記仇'],道侶:['仁厚','記仇','惜命'],同門:['謹慎','好戰','仁厚'],仇家:['記仇','陰狠','好戰']}[role],T=Object.keys(NATURE.trait),r=roll115(L,d,salt+2)
+ return {who,new:{habit:h[floor(r*h.length)],trait:T[floor(roll115(L,d,salt+3)*T.length)],lv:limit((o.lv||0)+(role==='師父'?6+floor(r*4):role==='仇家'?floor(r*3):floor(r*3)-1),0,capLevel)}}
+}
+function person115(E){
+ return s.folk43[E.who]??={rel:0,log:['未曾謀面，只聽說其為'+E.d+'的事四處奔走'],tags:[],quirk:'',art:she41({name:E.who})?'greetf':'greetm',state:'酒樓候客',sense:'神色坦蕩，眼神清亮無雜念，暫未察覺其對你有敵意。',...(E.new||{habit:'謹慎',trait:'寡言',lv:s.folk43[E.d]?.lv||0})}
+}
+const rel115=(o,v)=>{o.rel=limit(o.rel+v,-100,100)}
+const vow115=(M,x,y,d,truth,mine)=>{(M.vows??=[]).push({x,y,d,truth,...(mine?{mine:1}:{})})}
+const live115=n=>{const o=s.folk43[n];return o&&!o.dead?o:null}
+// 時間線上的一件事：以後才發作的、等不到你走了的、新到的
+function step115(L,t){
+ const M=L.kin115??={next:t,now:null,due:[],vows:[],last:null},i=M.due.findIndex(v=>v.t<=t);M.at=t
+ if(i>=0){
+  const [v]=M.due.splice(i,1),x=live115(v.who)
+  if(v.k==='lie'&&x){rel115(x,-40);if(v.foe)x.foe=true;sayLog43(x,v.who,'found115',v.d);M.news={k:'lie',x:v.who,d:v.d,t}}
+  if(v.k==='leak'&&s.folk43[v.d]){ // 仇家喝多了說出去：死者另一位親近的人聽見了
+   const K=kin115(L,v.d,'同門',221,[v.who]);if(!K)return
+   const y=s.folk43[v.d].fall112?.by;if(y===s.name)found115(M,{...K,d:v.d},t);else if(live115(y)){person115({...K,d:v.d});vow115(M,K.who,y,v.d,1)}
+  }
+  return
+ }
+ if(M.now?.until<=t){
+  const E=M.now,y=s.folk43[E.d]?.fall112?.by,sure=!E.sly&&E.role!=='仇家'&&roll115(L,E.d,206)<KIN115.alone;let out='left'
+  M.now=null;M.next=t+at115(L,E.d,207,KIN115.gap)
+  if(sure&&y===s.name){found115(M,E,t);out='foe'}else if(sure&&live115(y)){person115(E);vow115(M,E.who,y,E.d,1);out='hunt'}
+  M.last={x:E.who,out,t};return
+ }
+ const q=wait115(L);if(M.now||!q)return
+ const o=s.folk43[q.n];o.kin115=1;if(roll115(L,q.n,203)>=KIN115.come)return
+ const by=o.fall112.by,sly=live115(by)&&!foeRec43(s.folk43[by])&&!(L.now&&[L.now.x,L.now.y].includes(by))&&roll115(L,q.n,204)<KIN115.sly,role=sly?'同門':role115(L,q.n),K=sly?{who:by,sly:1}:kin115(L,q.n,role,211)
+ if(K)M.now={d:q.n,role,until:t+KIN115.stay,...K}
+}
+function found115(M,E,t){const x=person115(E);rel115(x,-50);x.foe=true;sayLog43(x,E.who,'heard115',E.d);M.news={k:'foe',x:E.who,d:E.d,t}}
+// 尋仇（life112.js 的 begin112 先問這裡）：兩人都還活著才成
+function vowNext115(L){
+ const M=L.kin115;if(!M?.vows.length)return null
+ M.vows=M.vows.filter(v=>live115(v.x)?.habit&&live115(v.y)?.habit&&v.x!==v.y)
+ const i=M.vows.findIndex(v=>![v.x,v.y].includes(M.now?.who)) // 還在酒樓等你的人，等他走了再說
+ return i<0?null:M.vows.splice(i,1)[0]
+}
+// 尋仇了結：被你說出名字的人若還活著，多半知道是誰說的
+function vowEnd115(E,Y){if(E.mine&&Y&&!Y.dead&&roll112(E,51)<KIN115.spoke){rel115(Y,-20);sayLog43(Y,E.y,'spoke115',E.x)}}
+function clean115(L){
+ const M=L.kin115,fine=v=>Number.isFinite(v);if(!M)return
+ if(typeof M!=='object'||!fine(M.next))return delete L.kin115
+ M.due=(Array.isArray(M.due)?M.due:[]).filter(v=>v&&fine(v.t));M.vows=(Array.isArray(M.vows)?M.vows:[]).filter(v=>v&&v.x&&v.y);if(!fine(M.at))delete M.at
+ const E=M.now;if(E&&!(s.folk43[E.d]&&E.who&&SAY115.come[E.role]&&fine(E.until)&&(s.folk43[E.who]?!s.folk43[E.who].dead:E.new)))M.now=null
+ if(M.last&&!SAY115.last[M.last.out])M.last=null;if(M.news&&!fine(M.news.t))delete M.news
+}
+const shift115=(M,d)=>{if(!M)return;M.next-=d;if(M.at!=null)M.at-=d;if(M.now)M.now.until-=d;for(const v of M.due)v.t-=d;for(const v of [M.last,M.news])if(v)v.t-=d}
+// ── 你知道多少 ──
+function know115(E){
+ const o=s.folk43[E.d],by=o.fall112?.by
+ if(by===s.name)return 'me'
+ if(o.saw115)return by===''?'ill':by==='妖獸'?'beast':by==='劫修'?'robbed':'saw'
+ return E.had===0?'none':'dead'
+}
+// 你可以推給誰：和你結了仇、還活著、不是當事人的那一位
+const frame115=E=>Object.entries(s.folk43).filter(([n,o])=>foeRec43(o)&&!o.dead&&o.habit&&men112().includes(n)&&![E.d,E.who,s.folk43[E.d].fall112?.by].includes(n)).sort((a,b)=>a[1].rel-b[1].rel||(a[0]<b[0]?-1:1))[0]?.[0]
+const back115=E=>Math.max(2,s.folk43[E.d].took115||0)
+function opts115(E){
+ const k=know115(E),foe=E.role==='仇家',took=s.folk43[E.d].took115!=null,L=[]
+ if(E.sly&&(k==='saw'||s.lv>=LIFE112.see))L.push('point')
+ if(k==='me')L.push('admit');else if(k==='saw')E.sly||L.push('truth');else if(k!=='dead'&&k!=='none')L.push('cause');else L.push('part')
+ if(took)L.push(foe?'show':'relic')
+ if(k==='me'||k==='saw')L.push('deny','beast')
+ if(!foe&&!E.sly&&frame115(E))L.push('frame')
+ return L
+}
+const fill115=(t,E,z='')=>{const y=s.folk43[E.d].fall112?.by||'';return t.replaceAll('{n}',E.d).replaceAll('{pn}',pro112(E.d)).replaceAll('{x}',E.who).replaceAll('{y}',y).replaceAll('{py}',pro112(y)).replaceAll('{z}',z||y).replaceAll('{g}',back115(E))}
+const high115=E=>floor(((s.folk43[E.who]||E.new).lv||0)/9)>floor(s.lv/9)
+// ── 入口：渡口的一行、酒樓最上面的一格、收功與回府時的一句話 ──
+const title115=E=>'自稱'+E.d+(E.role==='仇家'?'的舊識':'的'+E.role)
+function door115(){tick112();const E=mourn115();return E?btn('臨水酒樓有人在等你 · 問的是'+E.d,'meet115()','btn wide'):''}
+function visit115(){
+ tick112();const M=s.life112?.kin115,E=mourn115();if(!M||real64!==null)return ''
+ const talk=v=>v&&clock112()-v.t<LIFE112.talk,N=talk(M.news)?'<p class="say26">'+(M.news.k==='foe'?'「外頭有人放話，說'+M.news.d+'死在你手上。'+M.news.x+'這幾日，四處在問你的去處。」':'「'+M.news.x+'來過，沒有坐下。只問那日你說的話，是不是真的。」')+'</p>':''
+ if(E)return '<h4>有人在等你</h4>'+N+row(findIcon({k:'rest'}),E.who,title115(E)+'，向掌櫃打聽了你的名字。',btn('過去坐下','meet115()',prime))
+ const v=talk(M.last)&&M.last;return v||N?'<h4>來過的人</h4>'+N+(v?'<p class="say26">'+SAY115.last[v.out].replace('{x}',v.x)+'</p>':''):''
+}
+const toast115=()=>{const E=mourn115();if(!E||E.rang)return '';E.rang=1;return '酒樓傳話：有人在等你，問的是'+E.d}
+function face115(E,h){
+ const x=s.folk43[E.who];page=48
+ show('酒樓來客','<div style="max-height:36vh;overflow:hidden">'+sceneArt41(E.role==='仇家'||E.sly?she41({name:E.who})?'guardf':'guardm':she41({name:E.who})?'greetf':'greetm',E.who)+'</div><div class="who41"><b>'+E.who+'</b><i>'+rankOf26(x.lv||0)+'</i><em>「'+title115(E)+'」</em></div>'+h)
+}
+const say115=(E,t,z)=>'<p>'+pron41({name:E.who},fill115(t,E,z))+'</p>'
+function meet115(){
+ if(fight||run)return;tick112();const E=mourn115();if(!E)return tavern26()
+ const o=s.folk43[E.d],isNew=!s.folk43[E.who],x=person115(E);E.had??=+!o.hush112
+ if(E.met===undefined){E.met=1;if(isNew)x.log=['初逢於臨水酒樓，為'+E.d+'而來'];else sayLog43(x,E.who,'kin115',E.d);know112(E.d,'lamp115',E.who);sound('step')}
+ const good=!E.sly,clue=s.lv>=LIFE112.see?SAY115.deep[E.sly?'sly':E.role]:SAY115.tell[+(roll115(s.life112,E.d,208)<.7?!good:good)],z=frame115(E)
+ face115(E,say115(E,SAY115.come[E.role])+say115(E,SAY115.ask[o.took115!=null||know115(E)==='me'?'took':o.log.length>1?'met':'none']+'他頓了頓。「你知道什麼，告訴我。」')+say115(E,grief118(E))+say115(E,clue)+(high115(E)&&E.role!=='仇家'?say115(E,SAY115.high):'')+'<p><small>'+fill115(SAY115.know[know115(E)],E)+(o.took115!=null?'他的儲物袋，你也打開過。'.replace('他',pro112(E.d)):'')+'</small></p>'+
+  opts115(E).map((k,i)=>btn(fill115(SAY115.opt[k],E,z),"ans115('"+k+"')",i?'btn wide':wide,k==='relic'&&s.gem<back115(E))).join('')+btn('改日再說','tavern26()','btn wide'))
+ save()
+}
+// 說了什麼、他信不信、引出什麼，一次結清並存檔
+function ans115(k){
+ const L=s.life112,M=L?.kin115,E=mourn115();if(fight||run||!E||E.met===undefined||!opts115(E).includes(k)||k==='relic'&&!pay('gem',back115(E)))return
+ const o=s.folk43[E.d],x=person115(E),K=know115(E),by=o.fall112?.by,t=clock112(),foe=E.role==='仇家',r=n=>roll115(L,E.d,n),z=k==='frame'?frame115(E):by,T=SAY115.tip,tips=[],gem=KIN115.pay
+ const hate=(v,key)=>{rel115(x,v);x.foe=true;sayLog43(x,E.who,key,E.d);tips.push(T.foe)},earn=()=>{s.gem+=gem;tips.push(T.gem.replace('{g}',gem))},later=(w,at)=>M.due.push({...w,t:t+at,d:E.d,who:E.who})
+ const go=(y,truth,mine)=>{if(!live115(y))return;vow115(M,E.who,y,E.d,truth,mine);if(!L.now)L.next=Math.min(L.next,t+LIFE112.word);tips.push(T.vow)}
+ let say=SAY115.say[k]?.[E.role]
+ M.now=null;M.at=t;M.next=t+at115(L,E.d,207,KIN115.gap);M.last={x:E.who,out:'done',t}
+ if(E.sly){
+  const bad=r(209)<.5
+  if(k==='point'||k==='relic'){say=SAY115.sly[k][+bad];if(k==='relic')delete o.took115;if(bad)hate(-40,k==='relic'?'eyed115':'point115');else if(k==='point'){earn();demon34('grave');sayLog43(x,E.who,'hush115',E.d)}}
+  else{say=SAY115.sly[k==='beast'||k==='cause'?'beast':'quiet'];rel115(x,k==='beast'?10:5)}
+ }else if(k==='admit'&&!foe){hate(-50,'own115');demon34('self');s.life.karma++;tips.push(T.calm)}
+ else if(k==='admit'||k==='show'||foe&&k==='truth'){ // 仇家：有酬謝，可是話會傳出去
+  rel115(x,10);earn();demon34('grave');if(K==='me'||live115(by)){tips.push(T.leak);later({k:'leak'},at115(L,E.d,210,KIN115.leak))}
+ }else if(k==='truth'){rel115(x,15);x.owe=true;sayLog43(x,E.who,'named115',E.d);tips.push(T.owe);go(by,1,1)}
+ else if(k==='cause'){rel115(x,10);if(!foe){x.owe=true;tips.push(T.owe)}sayLog43(x,E.who,'cause115',E.d)}
+ else if(k==='part')rel115(x,foe?0:5)
+ else{ // 不是實話，或沒有說全
+  const p=KIN115.lie[E.role]+(high115(E)&&!foe?KIN115.high:0)-(o.rel>=15||x.rel>=20?KIN115.trust:0)+(o.took115!=null&&k!=='relic'?KIN115.took:0)-(k==='relic'?.2:0),lie=k!=='relic'||K==='me'
+  if(k==='relic'){delete o.took115;demon34('rite');s.life.karma++;rel115(x,20);sayLog43(x,E.who,'back115',E.d)}
+  if(k==='frame'){demon34('betray');s.life.karma--}
+  if(lie&&r(205)<p){
+   say=SAY115.caught[E.role]
+   if(K==='me'&&!foe)hate(-50,'lied115');else{rel115(x,foe?-10:-30);sayLog43(x,E.who,'lied115',E.d);tips.push(T.cold);if(K==='saw'&&!foe)go(by,1)}
+  }else{
+   if(k==='beast')rel115(x,5)
+   if(k==='frame')go(z,0,1)
+   if(lie){tips.push(T.maybe);if(!foe&&r(212)<KIN115.later)later({k:'lie',...(K==='me'||k==='frame'?{foe:1}:{})},at115(L,E.d,213,KIN115.due))}
+   if(K==='saw'&&(k==='deny'||k==='beast')){const y=live115(by);if(y){rel115(y,10);y.owe=true;sayLog43(y,by,'cover115',E.d);tips.push(T.cover)}}
+  }
+ }
+ delete M.news;sound('chime');hud();save()
+ face115(E,say115(E,say)+tips.map(v=>'<p><small>'+pron41({name:E.who},fill115(v,E,k==='frame'&&v===T.vow&&say!==SAY115.caught[E.role]?z:by))+'</small></p>').join('')+btn('離座','closePanel()',wide)+btn('留在酒樓','tavern26()','btn wide'))
+}
+// 你在場時倒下的人，記下是誰下的手（你自己、同場的修士、妖獸）
+function fall115(f,me){
+ const o=s.folk43[f.name];if(real64!==null||!fight?.wild26||!o||o.fall112)return
+ o.saw115=1;o.fall112={by:me?s.name:f.by112||(f.body.fell99?.beast?'妖獸':s.name),t:clock112(),at:wildRun26().vale?'vale':'wild'}
+}
+// ── 你拿走的東西：活著帶出秘境才算（wildEnd26） ──
+function took115(name,gem){const n=name.replace(/的屍身$/,'');if(s.folk43[n]&&fight?.wild26&&real64===null){const T=wildRun26().took115??={};T[n]=(T[n]||0)+gem}}
+function tookEnd115(W26){for(const [n,v] of Object.entries(W26.took115||{})){const o=s.folk43[n];if(o)o.took115=(o.took115||0)+v}}
+const GUIDE115=()=>['識人錄裡有人死了，事情不會就此沒有下文。師父看命燈、道侶看同心佩，同門與仇家要等風聲，先後會到臨水酒樓找你，問你知道什麼。不去見，他等一陣子就走，自己去查。',
+ '說出兇手，他會去尋仇，被你說出名字的人也可能記恨你；替人瞞著，對方會記這份情，被看穿就失了信任。境界高你一截的人不好騙。來問話的，也未必是他自稱的那個人。']
+
+// 機緣至寶的來歷與線索（DESIGN_REFERENCE 第四十一節 九，第一版）。一件至寶的前主死在某處秘境，有人在找；你到處問，自己判斷去哪一處、用什麼法子問它
+// 不動至寶的出現機率、強度與賣價（relic26.js）。找到的是前主遺骨旁的舊物：日後那件至寶真的在同一趟秘境裡時，舊物會發燙，告訴你在哪
+// 時間併在 life112.js 的 tick112 同一條時間線；去處、法子、真假都由種子與第幾樁算出，重讀不變，一次算完與一息一息算相同
+// 存檔 s.life112.trace117（可缺省）：{n 第幾樁, next 下一樁何時起, now 正在傳的, tok 收著的舊物, last 剛了結的, ask 日後有人來問}
+//  now：{n, id 哪件至寶, x 也在找的人, due 他何時去, on 1 追／-1 不追／0 還沒決定, noise 多少人知道你在找, say 聽來的話, pick 你打算去哪一處, no 看過不是的, bad 試過不對的法子, know 知道的來歷}
+const TRACE117={
+ first:200,gap:[900,700],last:[2400,1400],talk:1500, // 頭一樁多久後起、兩樁相隔、對頭多久後動身（下限、浮動，單位同 life112）、酒樓還會提多久
+ table:.75,shard:.7,man:{open:.85,wary:.65,sly:.25}, // 鄰桌、殘頁說對的機會；也在找的人照性情說不說實話
+ corpse:.5,shardFee:2,give:8,blood:.25,calm:40,near:700, // 每具屍身懷裡有草圖的機會、殘頁與捨財幾塊靈石、捨幾成氣血、心魔要低於多少、多近算「身旁」
+ tail:[.1,.45,.75,.95],told:600,lied:900,seen:.4,win:.5, // 風聲越大越多人跟來；告訴他後多久動身、騙他拖延多久、謊話被看穿、讓他先試時他得手的機會
+ hint:12,ask:900
+}
+// 去處：座標同 wild26.js、vale47.js。每樁挑三處，兩座秘境都會有
+const PLACE117={
+ stone:{at:'wild',name:'石像林',x:-900,y:-650,lore:'幾尊獨眼石像圍著的地方'},vault:{at:'wild',name:'古庫後牆',x:-1350,y:-1750,lore:'上古寶庫背陰的那一面'},
+ sword:{at:'wild',name:'劍庫南坡',x:1500,y:1350,lore:'劍修遺庫往南的亂石坡'},wolf:{at:'wild',name:'狼王坡下',x:2600,y:-650,lore:'妖王巢外，風往下灌的坡底'},
+ pool:{at:'vale',name:'蟾池邊',...V47(-7,-4.6),lore:'腐毒巨蟾守著的水邊'},den:{at:'vale',name:'狼穴外',...V47(-10,2),lore:'狼穴藏骨再往西幾步'},
+ dais:{at:'vale',name:'龍眠臺下',...V47(2.4,-13),lore:'龍眠臺的石階底下'},herb:{at:'vale',name:'東圃石後',...V47(10,-8.4),lore:'東邊月華藥圃後面的大石'}
+}
+// 法子：說法、聽來的樣子、做得到嗎、做不到時
+const RITE117={
+ calm:{opt:'盤膝坐下，等心裡沒有聲音',say:'它不應心裡有鬼的人。',ok:()=>s.demon34<TRACE117.calm,no:'你坐了很久，心裡的聲音卻一個接一個，怎麼也靜不下來。（心魔 '+TRACE117.calm+' 以下）'},
+ alone:{opt:'獨自一人，把姓名說給它聽',say:'有旁人在，它一聲也不出。',ok:()=>!wildRun26().foes.some(f=>f.kind==='cult'&&!f.dead&&near117(f)),no:'你剛開口，便覺得有人在看。這話不能說給第三個人聽。（附近還有別的修士）'},
+ blood:{opt:'割破掌心，按在骨上（氣血少兩成半）',say:'前主是用血換來的，它只認血。',ok:()=>G.p[0].h>G.p[0].max*(TRACE117.blood+.05),no:'你已經傷得太重，再割這一刀，只會多一具骨頭。（氣血不足）',pay(){const p=G.p[0];p.h-=p.max*TRACE117.blood}},
+ saved:{opt:'說出一個你救過、幫過的人',say:'它只問一句：你救過誰。',ok:()=>!!saved117(),no:'你張了張口，想不出一個名字。（識人錄裡還沒有交情夠深的人）'},
+ give:{opt:'埋下 '+TRACE117.give+' 塊靈石，再伸手',say:'前主死在一個貪字上，它要看你捨不捨得。',ok:()=>gems71()>=TRACE117.give,no:'你摸遍了身上，湊不出這份誠意。（靈石不足）',pay(){pay('gem',TRACE117.give)}},
+ sword:{opt:'放下兵器，空著手上前',say:'放不下兵器的人，拿不走它。',ok:()=>!wildRun26().foes.some(f=>f.kind!=='cult'&&!f.dead&&near117(f)),no:'兵器剛離手，近處便有獸聲。你又把它握了回來。（附近還有妖獸）'}
+}
+// 來歷：a 傳聞裡的叫法、own 前主、made 誰煉的、died 為誰死過、seek 找它的人 [說真話的, 別有所圖的]、tok 遺骨旁的舊物、end 在遺骨前才知道的後半段、rite 三種法子
+const LORE117={
+ mirror:{a:'一面照得見人心的古鏡',own:'段疏影',rite:['calm','alone','saved'],tok:'空鏡匣',
+  made:'空明寺有個鑄鏡的老僧，鑄了四十九面，只有最後一面照得出人心。鏡成那天，他先照了自己，從此沒有再開口。',
+  died:'後來鏡子落在一對道侶手裡。有人來奪，她替段疏影擋了一劍，倒下時問的是：「鏡子裡，還看得見我嗎？」',
+  seek:['「我兄長說過一句話，我一直不知道是真是假。人已經不在了，我只想照一照他留下的那封信。」','「看得見旁人的心，還有什麼買賣做不成？」他笑了笑，又說只是好奇。'],
+  end:'骨頭的手裡還攥著半片衣角。匣蓋內側刻著一行小字：「看見了。一直都看見。」刻得很淺，像是怕驚動誰。'},
+ lamp:{a:'一盞能替人死的燈',own:'商陸',rite:['saved','blood','give'],tok:'缺口燈座',
+  made:'那燈是一個丹師拿自己的三魂煉的。他徒弟躺了七年，藥石無用，他便不煉丹，改煉了這盞燈。',
+  died:'師父替徒弟死了一回，徒弟又拿燈去換師妹。燈傳到商陸手上時，已經替過五個人，每一個都不肯讓下一個人知道。',
+  seek:['「我女兒還有三個月。」他把手攏在袖裡。「我不是要搶，我只想借一夜。」','「替死的東西，誰不想要？」他壓低聲音。「道友若找著了，價錢好說。」'],
+  end:'燈座壓著一張紙，墨已經暈開：「這一回我不點了。下一個拿到的人，別再替來替去。」燈卻不在這裡。'},
+ scroll:{a:'半卷沒有寫完的劍意',own:'岑孤',rite:['sword','alone','blood'],tok:'舊卷軸套',
+  made:'寫這卷東西的人一輩子只有一個對手。對手死後他封了劍，一筆一筆把那人的劍寫下來，寫到一半，自己也去了。',
+  died:'岑孤本是替師門送這卷書的。半路有人要看一眼，他不肯，兩邊為了「看一眼」死了四個人。',
+  seek:['「寫這卷書的，是我師父的師父。」他說。「門裡只剩前半句口訣，我想知道後半句。」','「劍意這種東西，拿到手才是自己的。」他的手一直沒有離開劍柄。'],
+  end:'卷軸套是空的，裡頭夾著岑孤自己的字：「他們只是想看一眼。我為什麼不肯？」'},
+ seed:{a:'一枚種得出天地的種子',own:'阮青',rite:['give','calm','saved'],tok:'乾枯種囊',
+  made:'有個散修一輩子沒有過自己的洞府，到老還在替人看門。他把積了一生的靈氣封進一枚種子裡，說是要給後來沒地方住的人。',
+  died:'阮青帶著一村逃難的人找地方種它。追兵到的時候，她讓人先走，自己留在谷口。',
+  seek:['「阮青救過我一家。」他說得很慢。「那一村的人還在，還沒有地方住。」','「洞天福地，拿來賣，一輩子不缺。」說完，他才想起要補一句是替故人問的。'],
+  end:'種囊的口是她自己打開的。旁邊的土翻過，又填了回去，沒有發芽。她大概等過一整個春天。'},
+ shell:{a:'一副藏得住氣息的龜甲',own:'鐵三更',rite:['alone','sword','calm'],tok:'斷甲扣',
+  made:'甲是從一頭自願死去的老龜身上取的。煉甲的人答應過牠：穿這副甲的人，只許躲，不許追。',
+  died:'鐵三更穿著它躲了仇家二十年。最後一次，仇家在外面抓了他的故人，叫他的名字。他把甲脫了，走了出去。',
+  seek:['「鐵三更出去的那天，換回來的人是我父親。」他低頭。「我想替他把甲埋回去。」','「穿上它，誰還看得出深淺？」他說這話時，正在看你的深淺。'],
+  end:'甲扣是從裡面解開的，解得整整齊齊。他走出去之前，還把它抹過一遍。'},
+ fruit:{a:'一枚洗得去凡骨的朱果',own:'葛望',rite:['blood','give','calm'],tok:'一截枯枝',
+  made:'那棵樹是個資質最差的外門弟子種的。師門笑他，他每天挑水，挑了六十年，到死也沒有等到結果。',
+  died:'葛望是頭一個見到它結果的人。他想帶回去給同樣進不了內門的弟弟，路上被人跟了三天三夜。',
+  seek:['「葛望是我兄長。」他說。「果子我不要了，我想知道他走到了哪裡。」','「吃一顆，脫胎換骨。」他說到這裡，停了一停。「世上只有一棵樹，一次只結一枚。」'],
+  end:'枯枝上有一個摘過的果蒂。他到死都握著枝，手心朝裡，像怕它被風吹走。'}
+}
+const SAY117={
+ open:'「你聽說沒有？{x}在找{a}。問一句給一壺酒，問了大半個月了。」',openNo:'「你聽說沒有？有人在找{a}，好幾撥人都在問。」',
+ table:'「{o}死在{p}，我表兄親眼見過那堆骨頭。」',shard:'殘頁上只剩一句還讀得通：「{r}」',elder:'{e}散去之前，說過一句沒頭沒尾的話：「{r}」你現在才聽懂。',corpse:'懷裡收著一張草圖，{p}那一處，已經用墨筆劃掉了。',
+ man:'「我查到的，是{p}。」',me:'你去過{p}，不是那裡。',meRite:'遺骨不應：「{t}」。',right:'遺骨微微一熱，又涼了。法子是對的：「{t}」。',
+ sure:['神識掠過，他袖中的輿圖上，圈著的正是{p}。','神識掠過，他袖中的輿圖攤著，圈著的是另一處。'],guess:['他說完便看著你，等你也說一句。','他說得太順，像是說過很多遍了。'],
+ gone:'「{x}回來了。背上多了個布包，誰問都不說話。這幾日酒也不喝了。」',empty:'「{x}去了一趟，空著手回來的。說那堆骨頭還在，就是不理他。」',cold:'「那件東西？沒有人再提了。」',given:'「聽說{x}找著了。還說是別人讓給他的，稀奇。」',done:'「那件東西，聽說已經有人先到了。誰？沒人知道。」',stele:'「有人在秘境裡替{o}立了塊碑。這年頭，還有人記得{o}。」'
+}
+const book117=()=>s.life112?.trace117
+const now117=()=>real64===null&&book117()?.now||null
+const live117=E=>E.x&&s.folk43[E.x]&&!s.folk43[E.x].dead?E.x:'' // 還活著的對頭；死了也不說破，只是人不在
+const names117=()=>{const E=now117();return E?.on===1&&live117(E)?[E.x]:[]} // 他忙著找東西，不會同時在別處
+const near117=f=>{const b=bodyOf26(f),p=G.p[0];return Math.hypot(b.x-p.x,b.y-p.y)<TRACE117.near}
+const saved117=()=>Object.entries(s.folk43).find(([n,o])=>o.habit&&!dead112(o)&&(o.rel>=15||o.owe))?.[0]
+const roll117=(E,salt)=>hash112(s.life112,5000+E.n,salt)
+const pickOf117=(E,salt,L)=>L[floor(roll117(E,salt)*L.length)]
+// 這一樁的三個去處、真的那一處、真的那個法子：都由種子算，不寫進存檔
+function truth117(E){
+ const K=Object.keys(PLACE117),L=[],one=at=>{const M=K.filter(k=>!L.includes(k)&&(!at||PLACE117[k].at===at));L.push(pickOf117(E,300+L.length,M))}
+ one('wild');one('vale');one();L.sort((a,b)=>K.indexOf(a)-K.indexOf(b))
+ return {L,at:pickOf117(E,310,L),rite:pickOf117(E,311,LORE117[E.id].rite)}
+}
+const other117=(E,salt,L,not)=>pickOf117(E,salt,L.filter(k=>k!==not))
+const fill117=(t,E,v={})=>{const o=LORE117[E.id];return t.replaceAll('{x}',E.x||'那人').replaceAll('{a}',o.a).replaceAll('{o}',o.own).replaceAll('{p}',PLACE117[v.p]?.name||'').replaceAll('{r}',RITE117[v.r]?.say||'').replaceAll('{t}',RITE117[v.r]?.opt.replace(/（.*/,'')||'').replaceAll('{e}',v.e||'')}
+// ── 時間線：新的一樁、對頭去了、日後有人來問 ──
+function open117(L){L.trace117??={n:0,next:L.at+TRACE117.first,now:null,tok:{}}}
+const left117=M=>Object.keys(LORE117).filter(id=>!M.tok[id]&&s.relic26?.own?.[id]===undefined)
+function next117(L){
+ const M=L.trace117;if(!M)return Infinity
+ const a=M.now?M.now.due:left117(M).length?M.next:Infinity
+ return M.ask&&!M.ask.here?Math.min(a,M.ask.t):a
+}
+function step117(L,t){
+ const M=L.trace117
+ if(M.ask&&!M.ask.here&&M.ask.t<=t){const o=s.folk43[M.ask.x];if(o&&!o.dead)M.ask.here=1;else delete M.ask;return}
+ if(M.now){const E=M.now,r=roll117(E,320);return close117(live117(E)?r<TRACE117.win?'gone':'empty':'cold',t)}
+ const E={n:M.n,on:0,noise:0,say:[],no:[],bad:[],know:[]},ids=left117(M);E.id=ids[floor(hash112(L,5000+E.n,321)*ids.length)]
+ const men=men112().filter(n=>!foeRec43(s.folk43[n])&&n!==L.kin115?.now?.who&&n!==M.ask?.x);E.x=men.length?men[floor(hash112(L,5000+E.n,322)*men.length)]:''
+ E.due=t+TRACE117.last[0]+floor(hash112(L,5000+E.n,323)*TRACE117.last[1]);M.now=E
+}
+function close117(out,t=clock112()){
+ const L=s.life112,M=L.trace117,E=M.now;if(!E)return
+ M.now=null;M.n++;M.next=t+TRACE117.gap[0]+floor(hash112(L,5000+M.n,324)*TRACE117.gap[1]);M.last={id:E.id,x:E.x,out,t}
+}
+const shift117=(M,d)=>{if(!M)return;M.next-=d;if(M.now)M.now.due-=d;if(M.last)M.last.t-=d;if(M.ask)M.ask.t-=d}
+function clean117(L){
+ const M=L.trace117,E=M?.now,fine=Number.isFinite;if(M===undefined)return
+ if(!M||typeof M!=='object'||!fine(M.n)||!fine(M.next))return delete L.trace117
+ if(!M.tok||typeof M.tok!=='object')M.tok={}
+ if(E&&!(LORE117[E.id]&&fine(E.n)&&fine(E.due)&&[E.say,E.no,E.bad,E.know].every(Array.isArray)&&(!E.x||s.folk43[E.x])))M.now=null
+ else if(E){E.say=E.say.filter(v=>v&&(PLACE117[v.p]||RITE117[v.r]));if(!fine(E.noise))E.noise=0;if(!PLACE117[E.pick])delete E.pick}
+ if(M.last&&!(SAY117[M.last.out]&&LORE117[M.last.id]&&fine(M.last.t)))delete M.last
+ if(M.ask&&!(LORE117[M.ask.id]&&fine(M.ask.t)&&s.folk43[M.ask.x]))delete M.ask
+}
+const toast117=()=>{const E=now117();if(!E||E.on||E.rang)return '';E.rang=1;return '臨水酒樓在傳：有人在找'+LORE117[E.id].a}
+// ── 酒樓 ──
+function visit117(){
+ tick112();const M=book117(),E=now117();if(!M||real64!==null)return ''
+ const v=M.last,talk=v&&clock112()-v.t<TRACE117.talk?'<p class="say26">'+fill117(SAY117[v.out],v)+'</p>':'',A=M.ask?.here&&s.folk43[M.ask.x]&&!s.folk43[M.ask.x].dead?row(findIcon({k:'rest'}),M.ask.x,'坐在你慣常坐的那張桌子旁，像是等了一會兒。',btn('過去坐下','asked117()',prime)):''
+ const now=E&&E.on>=0?row(relicArt26(E.know.includes('made')?RELIC26.unique[E.id][1]:'？',0),E.on?'你在找'+LORE117[E.id].a:'有人在找一件東西',E.on?E.pick?'打算去'+where117(E.pick)+'。':'還沒有決定去哪一處。':fill117(E.x?SAY117.open:SAY117.openNo,E),btn(E.on?'看看線索':'細聽','trace117()',prime)):''
+ const own=Object.keys(M.tok).length?row(relicArt26('匣',1),'你收著的舊物',Object.keys(M.tok).map(id=>LORE117[id].tok).join('、'),btn('拿出來看看','tokens117()')):''
+ return A||now||talk||own?'<h4>流落在外的東西</h4>'+talk+A+now+own:''
+}
+const where117=k=>SAY112.at[PLACE117[k].at]+'的'+PLACE117[k].name
+const FROM117={table:'鄰桌',shard:'殘頁',elder:'古修',corpse:'草圖',me:'你'}
+// 線索頁：來歷、各人說的、三個去處、還能去哪裡問
+function trace117(h=''){
+ if(fight||run)return;tick112();const E=now117();if(!E)return tavern26()
+ const o=LORE117[E.id],T=truth117(E);page=48
+ if(E.on!==1)return show('有人在找一件東西','<div style="max-height:22vh;overflow:hidden">'+sceneArt41('cave','山中石室')+'</div><p class="say26">'+fill117(E.x?SAY117.open:SAY117.openNo,E)+'</p><p>掌櫃說，那東西的前主叫'+o.own+'，死在秘境裡，骨頭至今沒有人收。它不跟人走，拿過它的人都沒有善終。</p><p><small>追下去，要到處打聽；問的人多了，別人也會知道你在找。不追也無事，找它的人不會等你。</small></p>'+btn('追下去','chase117(1)',wide)+btn('與我無關','chase117(-1)','btn wide')+btn('再想想','tavern26()','btn wide'))
+ const know=['made','died'].filter(k=>E.know.includes(k)).map(k=>'<p>'+o[k]+'</p>').join(''),X=live117(E),used=k=>E.say.some(v=>v.s===k),elder=elder117()
+ const said=E.say.map(v=>'<p class="say26"><b>'+(v.s==='man'?E.x:FROM117[v.s])+'</b>　'+line117(E,v)+(v.tell?'<br><small>'+v.tell+'</small>':'')+'</p>').join('')
+ const places=T.L.map(k=>{const who=E.say.filter(v=>v.p===k&&v.s!=='corpse'&&v.s!=='me').map(v=>v.s==='man'?E.x:FROM117[v.s]),not=E.no.includes(k)?'去過了，不是。':E.say.some(v=>v.s==='corpse'&&v.p===k)?'草圖上已經劃掉。':''
+  return row(relicArt26('骨',E.pick===k),PLACE117[k].name,SAY112.at[PLACE117[k].at]+'，'+PLACE117[k].lore+'。'+(not||(who.length?who.join('、')+'說是這裡。':'')),btn(E.pick===k?'就去這裡':'選這裡',"aim117('"+k+"')",E.pick===k?'btn chosen':'btn',E.no.includes(k)))}).join('')
+ const ask=(used('table')?'':row(findIcon({k:'rest'}),'請鄰桌一壺酒','七嘴八舌，多半說得對。聽見的人也多。',btn(rumorFee61()+' 碎靈砂',"hear117('table')")))+
+  (used('shard')?'':row(relicArt26('卷',0),'坊市古玩攤的殘頁','攤主說有半張舊紙提過它。真假難說，他也不會替你保密。',btn(TRACE117.shardFee+' 靈石',"hear117('shard')",'btn',s.gem<TRACE117.shardFee)))+
+  (used('elder')?'':elder?row(relicArt26('影',1),'想起'+elder+'的話','你在煉心塔裡看懂過他。他說的，不會是假話。',btn('靜下來想',"hear117('elder')")):'<p><small>煉心塔裡坐化的古修，也許有人見過它。看懂一位，便能想起他的話。</small></p>')+
+  (E.x&&!E.met?X?row(face117(E.x),E.x,'獨自坐在角落。他也在找。',btn('過去坐下','rival117()')):'<p><small>角落那張桌子空了好幾日。</small></p>':'')+(used('corpse')?'':'<p><small>死在秘境裡的人，懷裡說不定也有張草圖。</small></p>')
+ show(o.a.replace(/^一/,'那'),h+'<p>前主'+o.own+'。'+['還沒有什麼人知道你在找。','有幾個人知道你在找。','不少人知道你在找。','酒樓裡人人都知道你在找。'][Math.min(3,E.noise)]+'</p>'+know+(said?'<h4>聽來的話</h4>'+said:'')+'<h4>去哪一處</h4>'+places+'<h4>還能問誰</h4>'+ask+btn('回酒樓','tavern26()','btn wide'))
+}
+const face117=n=>'<i class="relic26 dim26">'+n[0]+'</i>'
+const line117=(E,v)=>fill117(SAY117[v.s==='me'?v.r?v.ok?'right':'meRite':'me':v.s],E,v)
+const elder117=()=>OLD105.find(o=>s.heart105?.let?.['古'+o.n])?.n||''
+function chase117(v){const E=now117();if(!E||fight||run||E.on===1)return;E.on=v;sound(v>0?'chime':'step');save();if(v>0)trace117();else{tavern26();toast('你喝完這杯酒，沒有再聽下去')}}
+function aim117(k){const E=now117();if(!E||E.on!==1||fight||run||E.no.includes(k)||!truth117(E).L.includes(k))return;E.pick=E.pick===k?undefined:k;if(!E.pick)delete E.pick;sound('pick');save();trace117()}
+function hear117(k){
+ const E=now117();if(!E||E.on!==1||fight||run||E.say.some(v=>v.s===k)||!['table','shard','elder'].includes(k))return
+ const T=truth117(E),R=LORE117[E.id].rite;let v
+ if(k==='table'){if(!pay('gold',rumorFee61()))return;v={s:k,p:roll117(E,330)<TRACE117.table?T.at:other117(E,331,T.L,T.at)};E.noise++;learn117(E,'died')}
+ if(k==='shard'){if(!pay('gem',TRACE117.shardFee))return;v={s:k,r:roll117(E,332)<TRACE117.shard?T.rite:other117(E,333,R,T.rite)};E.noise++;learn117(E,'made')}
+ if(k==='elder'){const e=elder117();if(!e)return;v={s:k,r:T.rite,e};learn117(E,'made');learn117(E,'died')}
+ E.say.push(v);sound(k==='table'?'step':'rustle');hud();save();trace117()
+}
+const learn117=(E,k)=>{if(!E.know.includes(k))E.know.push(k)}
+// ── 也在找它的人：換消息、說假話、不說 ──
+const honest117=E=>{const o=s.folk43[E.x];return roll117(E,340)<TRACE117.man[NATURE43[o.habit]||'wary']+(o.rel>=20?.15:0)}
+function rival117(){
+ const E=now117(),x=E&&live117(E);if(!x||E.on!==1||fight||run||E.met)return trace117()
+ const o=s.folk43[x],true9=NATURE43[o.habit]!=='sly';page=48
+ show(x,'<div style="max-height:32vh;overflow:hidden">'+sceneArt41(she41({name:x})?'greetf':'greetm',x)+'</div><p>'+pron41({name:x},LORE117[E.id].seek[+!true9])+'</p><p>'+pron41({name:x},'他把茶推到你面前。「道友也在找它。各說一句自己知道的，如何？」')+'</p>'+
+  (E.pick?btn('說實話：你打算去'+PLACE117[E.pick].name,"swap117('true')",wide)+btn('換一處說給'+pro112(x)+'聽',"swap117('lie')",'btn wide'):'<p><small>你自己還沒有決定去哪一處，沒有東西可以拿來換。</small></p>')+btn('什麼都不說',"swap117('mute')",'btn wide')+btn('起身離開','trace117()','btn wide'))
+}
+function swap117(k){
+ const E=now117(),x=E&&live117(E);if(!x||E.on!==1||E.met||fight||run||!['true','lie','mute'].includes(k)||k!=='mute'&&!E.pick)return
+ const o=s.folk43[x],T=truth117(E),t=clock112();let h='';E.met=k
+ if(k==='mute'){rel115(o,-3);h='他看了你一會兒，把茶又拉了回去。「那便各憑本事罷。」'}
+ else{
+  const good=honest117(E),p=good?T.at:other117(E,341,T.L,T.at),clear=s.lv>=LIFE112.see,tell=clear?SAY117.sure[+!good]:SAY117.guess[+(roll117(E,342)<.7?!good:good)]
+  if(k==='lie'&&roll117(E,343)<TRACE117.seen){rel115(o,-20);sayLog43(o,x,'lied117',LORE117[E.id].own);h='他聽完，把杯子倒扣在桌上。「那裡我去過了。」他沒有再說第二句。'}
+  else{
+   E.say.push({s:'man',p,tell:pron41({name:x},fill117(tell,E,{p}))});learn117(E,'died')
+   if(k==='true'){rel115(o,10);E.noise++;E.told=E.pick;E.due=Math.min(E.due,t+TRACE117.told);sayLog43(o,x,'told117',LORE117[E.id].own);h='他點了點頭，也說了一處。「先到的人，記得等一等後到的。」'}
+   else{E.due+=TRACE117.lied;E.lied=1;h='他記下你說的地方，也說了一處，起身便走。'}
+  }
+ }
+ sound('step');save();trace117('<p class="say26">'+pron41({name:x},h)+'</p>')
+}
+Object.assign(SAY43,{told117:['你將{x}埋骨之處的猜測如實相告'],lied117:['問起{x}埋骨之處，你的假話被其當場看穿'],yield117:['在{x}的遺骨前，你讓其先請'],share117:['曾同在{x}的遺骨前立過片刻'],scare117:['在{x}的遺骨前，被你一聲喝退'],fight117:['在{x}的遺骨前，與你拔劍相向'],
+ give117:['你將{x}的遺物讓與其，其長揖不起'],show117:['你承認{x}的遺物在你手上，讓其看了一眼'],deny117:['問起{x}的遺物，你說沒有見過，其不信']})
+// ── 秘境：遺骨、跟來的人、問它的法子 ──
+const here117=()=>{const E=now117();return E?.on===1&&fight?.wild26&&!fight.tower100&&!fight.trial64?E:null}
+// 入場十幾秒後擺上（傳聞的屍骨先標完）。沿用無名屍骨的模型，別的修士不會去動
+function lay117(){
+ const W26=wildRun26();if(W26.trace117||G.time<TRACE117.hint||real64!==null||fight.tower100||fight.trial64)return
+ W26.trace117={};const E=here117(),realm=W26.vale?'vale':'wild';if(!E)return
+ for(const k of truth117(E).L){
+  const P=PLACE117[k];if(P.at!==realm||E.no.includes(k))continue
+  let x=P.x,y=P.y;for(let i=0;i<40&&blockers26.some(b=>Math.hypot(b.x-x,b.y-y)<b.r+70);i++){const a=i*2.4,r=40+i*12;x=P.x+Math.cos(a)*r;y=P.y+Math.sin(a)*r}
+  const o={k:'bones43',name:PLACE117[k].name+'的遺骨',look:'trace117',trace117:k,n:1,x,y,got:false,gather:true};W26.loot.push(o)
+  if(E.pick===k){o.spotted=true;battleNotice('你要找的那一處，在'+away26(o)+'（已標在輿圖上）')}
+ }
+}
+// 收著舊物的人：那件至寶真的在這一趟秘境裡時，會知道在哪。只看既有的擲骰結果，不改機率
+function warm117(){
+ const W26=wildRun26(),M=book117();if(!M||real64!==null||W26.warm117||!(G.time>(W26.warmAt117||0)))return;W26.warmAt117=G.time+3
+ for(const id in M.tok){
+  if(relicOwn26(id))continue
+  const o=W26.loot.find(o=>!o.got&&(o.uniq===id||o.items?.some(v=>v.uniq===id)||o.body?.some?.(v=>v.uniq===id))),f=W26.foes.find(f=>f.uniq===id&&!f.dead);if(!o&&!f)continue
+  W26.warm117=1;if(o)o.spotted=true;battleNotice('懷裡的'+LORE117[id].tok+'忽然發燙。'+(o?'就在'+away26(o):'在'+f.name+'身上，'+away26(f.body)));sound('chime');return
+ }
+}
+function field117(){lay117();warm117()}
+const bones117=(o,t)=>({name:o.name,art:['loot','草叢間的遺骨'],o})
+function bonesOpen117(o){
+ o.got=false;const E=here117(),k=o.trace117;if(!E||E.no.includes(k)){o.got=true;return}
+ const T=truth117(E),W26=wildRun26(),me=bones117(o),L=LORE117[E.id]
+ if(k!==T.at){
+  o.got=true;E.no.push(k);E.say.push({s:'me',p:k});if(E.pick===k)delete E.pick;save()
+  return talkPanel26(me,'不是這裡',['你撥開草，骨頭小得多，是個少年。腰牌上的名字早已看不清，不是'+L.own+'。',E.told===k?'旁邊的土有新翻過的痕跡。信了你的話的人，也來過了。':'你把草撥回去，在心裡劃掉了這一處。'],[['離開','none']])
+ }
+ if(!W26.trace117.tail){ // 風聲多大，跟來的人就多準；你告訴過他是這裡，他一定在
+  W26.trace117.tail=1;const x=live117(E),v=s.folk43[x]
+  if(x&&!W26.foes.some(f=>f.name===x)&&!(E.lied&&E.noise<1)&&(E.told===k||roll117(E,350+W26.trace117.tail)<TRACE117.tail[Math.min(3,E.noise)])){
+   const p=G.p[0],a=Math.random()*tau;cultArrive26({name:x,habit:v.habit,gate:{x:p.x+cs(a)*130,y:p.y+sn(a)*130,name:''},lv:limit((v.lv||0)-s.lv,-2,3),style:v.arms?.[0]??pick(forms6.length),look:3,origin:origin26()})
+   const f=W26.foes.at(-1);f.c.peace=G.time+30;f.c.stabbed=true;f.trace117=1;meet43(f);W26.trace117.o=o
+   const sly=NATURE43[v.habit]==='sly'
+   return talkPanel26(f,f.name+'　'+rankOf26(shownLv26(f)),[E.told===k?'他已經站在那裡，像是等了一會兒。':'你剛蹲下去，身後有人踩斷了一根枯枝。',sly?'「道友辛苦。」他看著那堆骨頭，沒有看你。「接下來的事，讓我來罷。」':'「我不是來搶的。」他停在幾步外。「我找了很久，只想問它一句話。」'],[['「你先請。」','yield117'],['「一起看罷。」','share117'],['喝退他','scare117'],['動手','fight117']])
+  }
+ }
+ const foe=W26.foes.find(f=>f.trace117&&!f.dead&&f.engaged);if(foe)return battleNotice('先應付眼前的'+foe.name)
+ talkPanel26(me,L.own+'的遺骨',['骨頭靠石坐著，身前的土被人踩過很多回，沒有一個人動過他。你能感覺到，有什麼東西還在聽。',...E.say.filter(v=>v.r).map(v=>'<small>'+(FROM117[v.s]||'')+'：'+line117(E,v)+'</small>')],[...L.rite.filter(r=>!E.bad.includes(r)).map(r=>[RITE117[r].opt,'rite117'+r]),['先不驚動它','none']])
+}
+function rite117(me,r){
+ const E=here117(),o=me.o;if(!E||!o||o.got||E.bad.includes(r)||o.trace117!==truth117(E).at)return
+ const T=truth117(E),R=RITE117[r],p=G.p[0];if(!R.ok()){if(r===T.rite&&!E.say.some(v=>v.ok)){E.say.push({s:'me',r,ok:1});save()}return battleNotice(R.no)}
+ R.pay?.()
+ if(r!==T.rite){o.got=true;E.bad.push(r);E.say.push({s:'me',r});save();sound('burst');return battleNotice('你等了很久，骨頭只是骨頭。這一趟，它不會再應你了')}
+ // 找對了：舊物要活著帶出去才算；前主刻在石上的山勢圖，把這一趟的寶庫、靈泉標出來
+ o.got=true;const W26=wildRun26(),L=LORE117[E.id];W26.got117={id:E.id,how:'hide'};learn117(E,'made');learn117(E,'died');save()
+ for(const v of [...W26.loot,...W26.springs36||[]])if(!v.got&&(v.k==='vault'||v.k==='treasure'||v.pool>0))v.spotted=true
+ G.title26={text:L.tok,sub:L.own+'的舊物　·　活著帶出去才算數',until:G.time+3.2};sound('chime')
+ const x=W26.foes.find(f=>f.trace117&&!f.dead&&!f.engaged&&near117(f)),say=r==='saved'?'你說了'+saved117()+'的名字。':''
+ talkPanel26(me,L.own+'的遺骨',[say+'石縫裡有什麼鬆開了，滾到你手邊。是'+L.tok+'。',L.made,L.died,L.end,'石上還刻著一幅山勢圖，寶庫與靈泉都在上頭，你一一記下。'],[['收進懷裡，誰也不說','hide117'],['替他立一塊碑，把這件事說出去','stele117'],...(x?[['把東西讓給'+x.name,'give117']]:[])])
+}
+for(const r in RITE117)TALK_DO26['rite117'+r]=f=>rite117(f,r)
+const leave117=f=>{f.c.state='leave';f.c.leaveAt=G.time;f.c.peace=G.time+900;f.trace117=0}
+const own117=()=>LORE117[here117()?.id]?.own
+Object.assign(TALK_DO26,{
+ yield117(f){
+  const E=here117(),o=wildRun26().trace117.o;if(!E||!o)return
+  if(roll117(E,360)<TRACE117.win){folk43(f,'yield117',20,false,own117()).owe=true;o.got=true;leave117(f);close117('given');save();return cultSay26(f,'它應了……多謝。這份情，我記一輩子。')}
+  folk43(f,'yield117',10,false,own117());leave117(f);save();cultSay26(f,'它不理我。……也許是在等你。')
+ },
+ share117(f){const E=here117();if(!E)return;folk43(f,'share117',10,false,own117());f.c.state='meet';f.c.leaveAt=G.time+240;f.c.peace=G.time+900;save();cultSay26(f,'好。你問你的，我不出聲。')},
+ scare117(f){
+  const E=here117();if(!E)return
+  const gap=Math.max(0,f.lv);folk43(f,'scare117',-15,false,own117())
+  if(Math.random()<.6-gap*.1+(['膽小','惜命'].includes(f.trait)||f.habit==='惜命'?.25:0)-(f.quirk==='鎮定'||f.trait==='傲慢'?.25:0)){leave117(f);return cultSay26(f,'……好。東西是你的，話我也記住了。')}
+  cultSay26(f,'我找了這麼久，不是來聽你這句話的。');cultEngage26(f)
+ },
+ fight117(f){if(!here117())return;demon34('rob');folk43(f,'fight117',-30,true,own117());cultEngage26(f,f.name+'：你連問都不問一句？')},
+ hide117(){},
+ stele117(){const g=wildRun26()?.got117;if(!g||g.how!=='hide')return;g.how='stele';demon34('rite');s.life.karma++;battleNotice('你找了塊平整的石頭，把名字一筆一筆刻上去。心魔消減');save()},
+ give117(){
+  const W26=wildRun26(),g=W26?.got117,f=W26?.foes.find(f=>f.trace117&&!f.dead&&!f.engaged);if(!g||!f||g.how!=='hide')return
+  folk43(f,'give117',30,false,own117()).owe=true;s.folk43[f.name].foe=false;delete W26.got117;leave117(f);close117('given');save();cultSay26(f,'……你知道這是什麼，還肯給我？')
+ }
+})
+// 活著出來：舊物歸你，這一樁了結。藏著不說的，他日後會來問
+function tripEnd117(W26){
+ const g=W26.got117,L=s.life112,M=L?.trace117;if(!g||!M?.now||M.now.id!==g.id)return ''
+ const E=M.now,x=live117(E);M.tok[g.id]=1;close117(g.how==='stele'?'stele':'done')
+ if(g.how==='hide'&&x)M.ask={id:g.id,x,t:clock112()+TRACE117.ask}
+ return ''
+}
+// 屍身懷裡的草圖：一張只劃掉一處錯的，不會騙人
+function note117(o){
+ const E=here117();if(!o.corpse||o.beast26||!E)return ''
+ if(o.note117===undefined){
+  o.note117=0;const T=truth117(E);let h=0;for(const c of o.name)h=Math.imul(h,31)+c.charCodeAt(0)|0
+  if(!E.say.some(v=>v.s==='corpse')&&hash112(s.life112,5000+E.n,Math.abs(h)%9973+400)<TRACE117.corpse){o.note117=other117(E,334,T.L,T.at);E.say.push({s:'corpse',p:o.note117});save()}
+ }
+ return o.note117?'<p class="spd26 cause99">'+fill117(SAY117.corpse,E,{p:o.note117})+'</p>':''
+}
+// ── 日後：他來問你有沒有見過 ──
+function asked117(){
+ const A=book117()?.ask,o=A&&s.folk43[A.x];if(!A?.here||!o||o.dead||fight||run||real64!==null)return tavern26()
+ const L=LORE117[A.id];page=48
+ show(A.x,'<div style="max-height:32vh;overflow:hidden">'+sceneArt41(she41({name:A.x})?'greetf':'greetm',A.x)+'</div><p>'+pron41({name:A.x},'「'+L.own+'的骨頭旁邊，少了'+L.tok+'。」他替你斟了茶。「我不是來討的。我只想問，你可見過？」')+'</p>'+
+  btn('拿出來給'+pro112(A.x)+'看一眼',"reply117('show')",wide)+btn('說沒有見過',"reply117('deny')",'btn wide')+btn('讓給'+pro112(A.x),"reply117('give')",'btn wide')+btn('改日再說','tavern26()','btn wide'))
+}
+function reply117(k){
+ const M=book117(),A=M?.ask,o=A&&s.folk43[A.x];if(!A?.here||!o||o.dead||fight||run||!M.tok[A.id])return
+ const L=LORE117[A.id],sly=NATURE43[o.habit]==='sly';let t;delete M.ask
+ if(k==='show'){rel115(o,sly?5:15);sayLog43(o,A.x,'show117',L.own);if(!sly)demon34('hear');t=sly?'他看得很細，連邊角都摸了一遍。「好東西。收好了，別讓旁人看見。」這話聽著不像關心。':'他看了很久，雙手還給你。「夠了。知道它在誰手上，我就能合眼了。」'}
+ else if(k==='deny'){const bad=hash112(s.life112,6000+M.n,361)<TRACE117.seen;if(bad){rel115(o,-25);sayLog43(o,A.x,'deny117',L.own)}else demon34('grave');t=bad?'他的目光落在你懷裡，停了一停。「是嗎。」他沒有喝那杯茶。':'「……那打擾了。」他走到門口，又回頭謝了你一次。你忽然覺得懷裡的東西有點沉。'}
+ else if(k==='give'){delete M.tok[A.id];rel115(o,30);o.owe=true;o.foe=false;sayLog43(o,A.x,'give117',L.own);t='他兩手接過去，半天沒有說話。「它跟著你，比跟著我強。」可他還是收下了。'}
+ else return
+ sound('chime');hud();save();show(A.x,'<p>'+pron41({name:A.x},t)+'</p>'+btn('回酒樓','tavern26()',wide))
+}
+function tokens117(){
+ const M=book117();if(!M||fight||run)return
+ page=48;show('你收著的舊物',Object.keys(M.tok).filter(id=>LORE117[id]).map(id=>{const o=LORE117[id];return '<h4>'+o.tok+'　·　'+o.own+'</h4><p>'+o.made+'</p><p>'+o.died+'</p><p>'+o.end+'</p>'}).join('')+'<p><small>東西的正主還在世上某處，知道這些，不等於它肯出來。若有一日它和你在同一座秘境裡，舊物會發燙。</small></p>'+btn('回酒樓','tavern26()',wide))
+}
+const GUIDE117=()=>['臨水酒樓有時會傳出有人在找一件東西。追下去，要自己問人、判斷前主的遺骨在哪一處，再進那座秘境去看；到了跟前，還得用對的法子問它。聽來的話不一定真，問的人越多，跟來的人也越多。',
+ '找到的是前主留下的舊物，不會讓至寶更容易出現；日後那件至寶若真與你在同一座秘境，舊物會發燙，告訴你在哪。你不去找，別人也會去。']
 
 // 神識追蹤印記（規格第三十四節 八 8.2）：少數築基以上的修士交手時會在你識海留一道印記，追丟之後還能隔一陣子感應一次你的大略方位。
 // 不是透視：要耗他的靈力、有次數、有距離、有期限，每次只知道大概在哪；秘境結束就沒了。印記記在 f.c.mark101，跟著局面快照走。
@@ -30917,7 +31507,7 @@ function enterHome(){
   courtScene.add(heroRig.root);heroRig.root.position.set(0,0,0);heroRig.root.rotation.y=0
   renderer.shadowMap.needsUpdate=true
  }
- tick112();hud();toast([ripe109(true),mailToast112()].filter(Boolean).join(' · ')||'已入私邸 · 在蒲團吐納，走動即收功',4500)
+ tick112();hud();toast([ripe109(true),toast115()||mailToast112()||toast117()].filter(Boolean).join(' · ')||'已入私邸 · 在蒲團吐納，走動即收功',4500)
 }
 function depart(){
  if(!home.inside||run||fight)return
@@ -30944,7 +31534,7 @@ function courtTick(dt){
  const x=joy.x+Number(!!(townKeys.KeyD||townKeys.ArrowRight))-Number(!!(townKeys.KeyA||townKeys.ArrowLeft))
  const z=joy.y+Number(!!(townKeys.KeyS||townKeys.ArrowDown))-Number(!!(townKeys.KeyW||townKeys.ArrowUp))
  const len=Math.hypot(x,z),step=dt*3.7/Math.max(1,len)
- if(len>.04&&s.practice){s.practice=false;hud();toast(['離座收功',ripe109(),mailToast112()].filter(Boolean).join(' · '),4500)}
+ if(len>.04&&s.practice){s.practice=false;hud();toast(['離座收功',ripe109(),toast115()||mailToast112()||toast117()].filter(Boolean).join(' · '),4500)}
  if(!s.practice){
   const a=limit(p.x+x*step,-5.3,5.3),b=limit(p.z+z*step,-4,5.1)
   if(!(a< -2.65&&b<.2&&b> -3)&&Math.hypot(a-4,b+1.7)>.85){p.x=a;p.z=b}
