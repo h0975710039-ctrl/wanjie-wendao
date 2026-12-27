@@ -1871,6 +1871,7 @@ let saved72=0 // 這次開啟後最近一次成功寫入（異常紀錄用）
 let lastWrite=originalSave&&JSON.stringify(originalSave)
 function save(){
  if(!storage||real64!==null||fresh61())return // 創角確認前不建立正式角色
+ if(fight)holdLife103()
  try{
   const next=JSON.stringify(s)
   if(next===lastWrite)return
@@ -2714,8 +2715,8 @@ let locked=boss()&&st>=2&&!s.won[st] // 升築基、金丹不必先勝妖王
 h=gem69('rise')+'<div class="center"><h3>'+realm()+'　→　'+(boss()?realms[st+1]+(st===8?'':'一層'):realms[st]+num[s.lv%9+1]+'層')+'</h3>'+bar(s.xp,need())+'<p>氣血 +18　靈力 +5　攻擊 +4</p>'+(locked?'尚需擊敗'+zones[st]+'妖王'+go('前往歷練',7,wide):full()?cycleUse33()?btn(boss()?'周天衝關':'凝氣突破','cycleOpen33()',wide)+(zhujiOk33()?btn('服築基丹再衝關（持有 '+s.zhuji33+'）','cycleOpen33(1)',wide):''):btn('迎戰天劫','start(5,4)',wide):go('回洞府修煉',0,wide))+'</div>';break
 case 16:h=realms.map((x,j)=>row(svg(7),x,j===9?'飛升成仙':zones[j]+' · '+foes[j],j<st?'已突破':j===st?realm():'未至')).join('');break
 }
-if(i===1)h=go('神識 '+sense()+' · 養神',23,wide)+go('命格 · '+(fate26()?fateSummary26():L.root<0?'尚未定命':roots[L.root]+' · '+bodies[L.body]),17,'btn wide')+h
-if(i===3)h=go('養神 · 神識 '+sense(),23,wide)+h
+if(i===1)h=go('神識 '+senseSeen()+' · 養神',23,wide)+go('命格 · '+(fate26()?fateSummary26():L.root<0?'尚未定命':roots[L.root]+' · '+bodies[L.body]),17,'btn wide')+h
+if(i===3)h=go('養神 · 神識 '+senseSeen(),23,wide)+h
 if(i===5)h+=go('宗門戰爭',20,wide)
 if(i===6)h='<p class="purse36">身上　靈石 '+s.gem+'　碎靈砂 '+s.gold+'　靈草 '+s.herb+'</p>'+trade23()+h+go('前往雲津渡 · 結識修士',8,wide)+go('拍賣場',21,wide)
 if(i===3)h=schoolNav(4)+btn('功法構築 · 四脈同修','paths29.open()',wide)+h
@@ -3481,7 +3482,7 @@ function martialInput(g,i,u,dt){
  const heavy=!!(k&64),sever=heavy&&sever74(p,g),nth=heavy?next76(p,g):0,F=row76(p.style,nth),cost=swingCost26(p,heavy,nth)+(sever?BAL.sever.cost:0),mana=p.style===2?flyCost62(p,heavy)*(p.lash26?2:1):0
  // 體力不足：普攻照出但變慢；重擊與飛劍靈力不足才不出，並提示原因
  const weary=!heavy&&p.stamina<cost
- if(heavy&&p.stamina<cost||p.m<mana){if(p.manual&&!(p.tiredSaid26>g.time)){p.tiredSaid26=g.time+1.2;effect(g,'remedy',p.x,p.y,i,.7,{text:p.m<mana?'靈力不足':'體力不足 · 無法重擊'})}return}
+ if(heavy&&p.stamina<cost||p.m<mana){if(p.manual&&!(p.tiredSaid26>g.time)){p.tiredSaid26=g.time+1.2;effect(g,'remedy',p.x,p.y,i,.7,{text:p.m<mana?'靈力不足':'體力不足 · 等回氣'})}return}
  const finisher=!!(q.stun>0&&!heavy)
  const link=heavy?null:ready57(g,p,q),lunge=link&&(WU57.list[link.to].in[5]?.lunge||pace57(link.from,link.to)==='near')
  let follow=!!((p.evade||p.pursue||lunge)&&!heavy&&p.style!==2)
@@ -4568,7 +4569,9 @@ function control(g,i,input,dt,casting=false){
  if(!casting&&g.p[i].style!==undefined){
   const p=g.p[i]
   if(!p.arts)p.arts=[...weaponArts26[p.style]??[0,3],6]
-  return martialInput(g,i,input,dt)
+  martialInput(g,i,input,dt)
+  if(input.tap&64&&!p.queue&&!(p.charge>0)&&(p.guard>0||p.dash>0||p.cast>0))p.queue=64 // 和格擋、遁步、術法同一刻按下的重擊：那一招先出，重擊照樣記著，和晚一點點才按一樣
+  return
  }
  const p=g.p[i],q=g.p[1-i],r=dist(p,q)
  let {x=0,y=0,k=0}=input
@@ -4688,7 +4691,16 @@ async function fullscreen(){
 
 const shell=$('shell'),field=$('field'),cv=$('arena'),ctx=cv.getContext('2d'),atlas=$('atlas')
 const icons=['M6 34L15 25 M6 20L20 34 M12 22L31 3L37 3L36 9L18 28Z M17 23L30 10 M4 32L8 36','M2 32Q14 9 38 5Q25 12 18 22Q28 14 37 14L12 34L18 24Z','M20 3L35 9V19Q34 30 20 37Q6 30 5 19V9Z M20 9L29 14L20 30L11 14Z','M3 30L21 9H28L12 30Z M16 30L32 9H38L24 30Z M3 18H10 M5 13H14','M15 4H25V10Q36 16 32 29Q29 36 20 36Q11 36 8 29Q4 16 15 10Z M14 23H26 M20 17V29']
-let pressed={},finger={},keys={},joy={x:0,y:0},aim=0,taps=0,paused=false,netIndex=0,G,last,anim,ai,wait=0
+let pressed={},finger={},keys={},joy={x:0,y:0},aim=0,paused=false,netIndex=0,G,last,anim,ai,wait=0
+// taps＝按下、還沒被讀走的動作。每一個都記著是幾點按的，單機戰鬥走到那一刻的那一步才生效：
+// 低幀率時一幀要補好幾步，若全算在第一步，起手、體力回復、預約到期會隨幀率早晚最多一幀
+let tapBits=0,stepAt=null,heavyOff=0 // stepAt＝這一步是幾點（只在讀輸入時有值）；heavyOff＝重擊鍵幾點放開
+const tapAt={}
+// 這個按鍵是幾點按的。沒有事件、時間戳是 0 或壞掉、比現在還晚（有些瀏覽器的起算點不同），都當作現在，不會讓按鍵一直等不到
+const eventAt103=()=>{const now=performance.now(),at=window.event?.timeStamp;return at>0&&at<=now?at:now}
+Object.defineProperty(window,'taps',{get:()=>tapBits,set(v){for(let a=v&~tapBits;a;a&=a-1)tapAt[a&-a]=stepAt??eventAt103();tapBits=v}})
+const early103=bit=>stepAt!==null&&!!(tapBits&bit)&&tapAt[bit]>stepAt+.001
+function dueTaps103(){let v=tapBits;for(let a=v;a;a&=a-1)if(early103(a&-a))v&=~(a&-a);return v}
 icons.push('M20 2L25 13L38 15L28 24L31 37L20 30L9 37L12 24L2 15L15 13Z M20 9V25 M14 20H26')
 for(let j=0;j<6;j++){
  let b=document.createElement('button');b.id='k'+j;b.setAttribute("aria-label",["普攻","劍氣","護體","閃避","回春丹","萬劍歸宗"][j])
@@ -4736,7 +4748,7 @@ function resetKeys(){
  if(G?.p[0]?.arts&&!fight?.net){
   const p=G.p[0]
   p.queue=p.buffer=p.spellWait=p.stormWait=p.blockWait=p.supportWait=p.relicUntil=p.charmUntil=0
-  p.flyUntil=p.want57=0;p.hold=false;p.spellAim=undefined
+  p.flyUntil=p.want57=0;p.hold=false;p.spellAim=undefined;tire103.on=false
  }
  clearTimeout(heldRune);heldRune=0;heavyTouch=null;autoCharge=false;heavyKey.classList.remove('on');padBits=0;padReady=false;pressed={};finger={};keys={};stopPad();taps=aim=0
  $('stick').style.transform='';field.querySelectorAll('.on,.buffered').forEach(b=>b.classList.remove('on','buffered'))
@@ -4748,21 +4760,22 @@ function heavyLabel(){
  heavyKey.textContent=mobileGPU&&s.touch.charge===1?'蓄擊':'重擊' // 鍵位改由角標顯示
 }
 function endHeavy(cancel){
+ if(heavyTouch!==null)heavyOff=eventAt103()
  heavyTouch=null
  heavyKey.classList.remove('on')
  if(!cancel)return
- autoCharge=false;taps&=~64
+ heavyOff=0;autoCharge=false;taps&=~64
  const p=G?.p[0]
  if(!p)return
  p.hold=false
- if(p.queue===64)p.queue=p.buffer=0
+ if(p.queue===64){p.queue=p.buffer=0;tire103.on=false}
 }
 function heavyHeld(){
  const p=G.p[0]
  // Covers a missing end/cancel event on touch interruption or app switch.
  if(heavyTouch!==null&&performance.now()-heavySince>2800)endHeavy(false)
  if(autoCharge&&!(taps&64||p.queue===64||p.heavy&&p.charge))autoCharge=false
- const down=heavyTouch!==null||!!keys.KeyK||!!(padBits&64)
+ const down=(heavyTouch!==null||stepAt!==null&&stepAt+.001<heavyOff||!!keys.KeyK||!!(padBits&64))&&!early103(64)
  // 按著卻還沒出手（體力剛好不夠、失衡、預約過期）就再報一次；出過手要放開才算下一記
  if(!down)heavyOut74=false
  else if(p.heavy&&p.charge>0)heavyOut74=true
@@ -4824,14 +4837,14 @@ window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')dashU
 window.addEventListener('blur',()=>{resetKeys();if(fight&&!paused&&!fight.net)pauseGame()})
 function input(){
  const hold74=heavyHeld()
- let x=joy.x+Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft)),y=joy.y+Number(!!(keys.KeyS||keys.ArrowDown))-Number(!!(keys.KeyW||keys.ArrowUp)),k=taps
- hot.forEach((h,i)=>{if((i===0||fight?.net)&&keys[h]||pressed[i])k|=1<<i})
+ let x=joy.x+Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft)),y=joy.y+Number(!!(keys.KeyS||keys.ArrowDown))-Number(!!(keys.KeyW||keys.ArrowUp)),tap=dueTaps103(),k=tap
+ hot.forEach((h,i)=>{if(((i===0||fight?.net)&&keys[h]||pressed[i])&&!early103(1<<i))k|=1<<i})
  const face=viewYaw99();let a=y*Math.cos(face)*-1-x*Math.sin(face),b=x*Math.cos(face)-y*Math.sin(face)
  x=a;y=b
  let angle=k&2&&aim?aim+face+Math.PI/2:0
  if(k&2&&G?.p[0].arts)angle=pickAngle(G.p[0],G.p[opponent(G,0)],angle)||.000001
  if(padBits&1)k|=1
- let out={x,y,k,tap:taps,repeating:!!(k&1)&&!(taps&1),hold:hold74,aim:angle};taps=0;if(k&2)aim=0
+ let out={x,y,k,tap,repeating:!!(k&1)&&!(tap&1),hold:hold74,aim:angle};taps&=~tap;if(k&2)aim=0
  return chanInput26(tickInput23(out))
 }
 function start(id,type,spar=null){
@@ -4839,6 +4852,7 @@ function start(id,type,spar=null){
  let l=type>=2?s.lv+(type===2?(id-6)*3:type===3?2:0):id*9+(type?8:Math.min(7,s.kills%4))
  let npc=spar?.npc||(type===2?W.visitors[current]:null)
  if(npc)l=npc.lv
+ G=null // 新的戰場還沒擺好，別讓存檔讀到上一場的氣血
  fight={id,type,l,npc,name:npc?folk[npc.j]:type===4?'雷劫化身':(type===1?'妖王 · ':type===3?'秘境 · ':'')+foes[id]}
  const p=profile(fighter(374,Math.max(1,s.hp),s.mp,atk(),def()),s.lv)
  p.max=hp();p.cap=mp()
@@ -4858,7 +4872,7 @@ function start(id,type,spar=null){
   }
   empower(q,!spar?.practice||s.auraOn!==false)
   if(spar){fight.spar=spar;fight.name=spar.name;p.h=p.max;p.m=p.cap}
- }else {q=wildBody(918,l,kind||'common');if(kind==='common'&&foes[id]==='蒼牙狼')q.breed89='狼'}
+ }else {q=wildBody(918,l,kind||'common');if(kind==='common'&&WEAK89.names[foes[id]])q.breed89=WEAK89.names[foes[id]]}
  if(foe64)q=foeStart64()
  G=match(p,q);if(spar?.circle){enterCircle(G);if(spar.circle==='feud'){G.ffa=true;G.p[2].mind=6;G.p[1].enemy=2;G.p[2].enemy=1;G.p[2].x=807;G.p[2].y=593}}if(spar?.sky){G.sky=true;setGround(G,5);for(const fighter of G.p)fighter.lift=0;fight.name='照影劍侍'}
  // 寺前場地與竹林：對打範圍擴到整片看得到的地面（欄杆、花樹、山崖之內），不隨境界縮小；御劍空戰另有場地
@@ -4924,6 +4938,13 @@ function leaveArena(){
  stopField();fight=null;hud();toast('已離開戰場')
 }
 function syncLife(){s.hp=Math.max(1,Math.min(hp(),G.p[0].h));s.mp=floor(G.p[0].m)}
+// save() 寫入前呼叫：正式戰鬥中先帶上當下的氣血、靈力，重開不能當作回滿（切磋、演武、試招、連線不碰）。倒下那一刻照各處同一條落敗規則記三成；山行另有「負傷遁回」結算，不提前記
+function holdLife103(){
+ const p=G?.p?.[0]
+ if(fight.net||fight.spar||fight.trial64||!Number.isFinite(p?.h)||!Number.isFinite(p.m))return
+ if(p.h)syncLife()
+ else if(!run){syncLife();s.hp=Math.ceil(hp()*.3)}
+}
 const globalFight=()=>G,globalAI=()=>ai,globalEncounter=()=>fight
 function monster(dt,G=globalFight(),ai=globalAI(),fight=globalEncounter()){
  let [p,q]=G.p,r=dist(p,q)
@@ -5066,7 +5087,8 @@ function frame(t){
  nextDraw24=due
  markFrame25(t,'fight')
  let dt=limit((t-last)/1000,0,.125);last=t
- stepPad(dt);observeFrames(dt);if(bench70&&fight.wild26)drive70()
+ stepAt=t-dt*1000;stepPad(dt);stepAt=null // 手把一幀只讀一次，不知道確切時刻：算在這一幀開頭，不多等一幀
+ observeFrames(dt);if(bench70&&fight.wild26)drive70()
  if(G.lesson){lessonTick(dt);anim=requestAnimationFrame(frame);return}
  if(run&&fight.rift){
   const n=run.nodes[run.engaged]
@@ -5078,16 +5100,19 @@ function frame(t){
  }
  if(!fight.net){
   // A moment of hit stop for sword contact. Leave taps queued while time is frozen.
-  // 慢動作：停頓期間以 25% 速度前進，畫面不凍結
-  const slow=Math.min(impactPause,dt);impactPause-=slow;dt-=slow*.75
+  // 慢動作：停頓期間以 25% 速度前進，畫面不凍結。逐步算，停頓從打中那一步開始，和幀率無關
+  let left=dt;const drag=v=>{v=Math.min(impactPause,v);impactPause-=v;dt-=v*.75;return v*.75}
   const p=G.p[0],q=G.p[1]
   // Keep collision and skill timing accurate even on slower touch devices.
   const step=1/BAL.hz
-  battleDebt+=dt
-  while(battleDebt+1e-9>=step&&!G.finish){
-   battleDebt-=step
+  for(let a=tapBits;a;a&=a-1)tapAt[a&-a]=Math.min(tapAt[a&-a],t) // 比這一幀還晚的（系統時鐘差一點）當作這一幀按的
+  heavyOff=Math.min(heavyOff,t)
+  while(!G.finish){
+   const need=step-battleDebt,cost=need+Math.min(impactPause,need*4)*.75 // 走完這一步要多少真實時間
+   if(left+1e-9<cost)break
+   drag(cost);left-=cost;battleDebt=0
    for(const a of glide98()){a.ix26=a.x;a.iy26=a.y} // 記下步前位置，畫面內插用
-   const u=auto&&!(fight.wild26&&!autoSees36())?{k:35|(ai.zone&&ai.timer<.4?4:0),x:0,y:0}:input()
+   const u=auto&&!(fight.wild26&&!autoSees36())?{k:35|(ai.zone&&ai.timer<.4?4:0),x:0,y:0}:(stepAt=t-left*1000,input());stepAt=null
    G.impact=0;G.heft=1
    if(!fight.spar)strain23(G,p)
    doseTick23(p,step);update(G,step);if(freeCD26())refresh26(p)
@@ -5107,12 +5132,12 @@ function frame(t){
    if(fight.trial64)step64(step)
    if(G.impact){
     stop54(BAL.hitStop[G.impact-1]*(G.impact===4?2.6:1.6*G.heft))
-    if(impactPause>0)break
    }
    if(G.wild26&&!p.h)fateLock48(p)
    if((G.wild26||run)&&!p.h&&!fight.spar&&!fight.trial64&&!fight.tower100)relicLamp26(p)
    if(!p.h||!hasOpponent(G)||G.wildDone)break
   }
+  if(left>0)battleDebt+=left-drag(left)
   tomeSee99()
   if(!p.h||!hasOpponent(G)||G.wildDone){
    if(!G.finish){
@@ -5443,7 +5468,7 @@ const counter25=document.createElement('output')
 counter25.id='fps25';counter25.hidden=true;shell.append(counter25)
 // 量測列用：每幀程式耗時、普攻鍵最後收到的訊號
 let work53=0,key53='未按'
-{const f=frame;frame=t=>{const a=performance.now();f(t);const ms=performance.now()-a;work53+=ms;bench70?.cost.push(ms)}}
+{const f=frame;frame=t=>{const a=performance.now(),was=last;f(t);const ms=performance.now()-a;work53+=ms;bench70?.cost.push(ms);if(last===t)play70(t-was,ms)}}
 let baseTime25=0,count25=0,previous25=0,scene25='',worst25=0
 // 最近 900 幀的間隔、這個場景累計的長幀；換場景才歸零，暫停與開視窗不算
 const laps54=new Float32Array(900);let lapN54=0,long54=[0,0]
@@ -5835,7 +5860,7 @@ function draw(dt){
  for(let f of G.fx){
   let t=1-f.left/f.life,col=f.team===netIndex?aqua:red,u=project(f.x,f.y,76)
   if(u.z<100||['swing','cast','guard'].includes(f.type))continue
-  if(renderer&&(f.type==='damage'||f.type==='lightning'||f.type==='deflect'||f.type==='clash'||f.type==='array'&&f.castId||f.type==='slash'&&court27.ready))continue
+  if(renderer&&(f.type==='damage'||f.type==='lightning'||f.type==='deflect'||f.type==='clash'||f.type==='array'&&f.castId||f.type==='slash'&&(court27.ready||f.own101)))continue
   if(f.type==='damage'){
    let v=Math.min(1,t*2.95)
    c.globalAlpha=(1-v)**2
@@ -6045,21 +6070,23 @@ function trail26(a,i){
  }
  c.restore()
 }
-// 中央提示：畫面高約四成處，最寬 704，過長平均折行；兩端漸隱的墨煙底，不加框
+// 中央提示：畫面高約四成處（交手中上移，讓出主角與目標頭上的血條、鎖定標記），最寬 704，過長平均折行；兩端漸隱的墨煙底，不加框
+const NOTE104=()=>worldW/worldH>1.7?{top:156,wide:340,mid:610}:{top:200,wide:600,mid:640} // 交手中：文字上緣、每行大約最寬多少、文字中線。手機橫向夾在神識鍵和儲物袋之間，折窄一點、放高一點
 function notice42(){
  const note=G.notice26;if(!note||G.time>=note.until)return
  c.font='bold 20px "Noto Serif CJK TC",serif'
  if(!note.lines){
-  const goal=c.measureText(note.text).width/Math.ceil(c.measureText(note.text).width/600);let line='';note.lines=[]
+  note.busy=anyEngaged26()&&NOTE104() // 同一則提示不半路換位置
+  const all=c.measureText(note.text).width,goal=all/Math.ceil(all/(note.busy?note.busy.wide:600));let line='';note.lines=[]
   for(const ch of note.text){if(c.measureText(line).width>=goal&&!/[，。；：、！？）」 ·]/.test(ch)){note.lines.push(line);line=''}line+=ch}
   note.lines.push(line)
  }
- const n=note.lines.length,w=Math.min(704,Math.max(...note.lines.map(t=>c.measureText(t).width))+120),h=n*24+10,x=640-w/2,y=290-h/2
+ const n=note.lines.length,w=Math.min(704,Math.max(...note.lines.map(t=>c.measureText(t).width))+120),h=n*24+10,mid=note.busy?note.busy.mid:640,x=mid-w/2,y=(note.busy?note.busy.top+n*12:290)-h/2
  const fade=(...stops)=>{const g=c.createLinearGradient(x,0,x+w,0);stops.forEach(([at,col])=>g.addColorStop(at,col));return g}
  c.globalAlpha=Math.min(1,(note.until-G.time)*3)
  c.fillStyle=fade([0,'rgba(11,12,14,0)'],[.2,'rgba(11,12,14,.85)'],[.8,'rgba(11,12,14,.85)'],[1,'rgba(11,12,14,0)']);c.fillRect(x,y,w,h)
  c.fillStyle=fade([0,'#d8b47400'],[.5,'#d8b474aa'],[1,'#d8b47400']);c.fillRect(x,y,w,1);c.fillRect(x,y+h-1,w,1)
- note.lines.forEach((t,i)=>label(t,640,y+24+i*24,20,'#f8eccf'));c.globalAlpha=1
+ note.lines.forEach((t,i)=>label(t,mid,y+24+i*24,20,'#f8eccf'));c.globalAlpha=1
 }
 
 // 神識修行（B 案，規格 DESIGN_REFERENCE 第四十五節 四）。根基＝凝神訣重數（way.focus，每重 6 點）＋養神練出來的點數（way.mind83.grow）。
@@ -6120,6 +6147,7 @@ const talk=['聽聞澗底藏了一柄斷劍，正要去看看。','昨夜雨急�
 const pic=(j,cl)=>'<i class="'+cl+'" style="background-position:'+j%3*50+'% '+floor(j/3)*50+'%"></i>'
 const icon=i=>pic(i,'relic'),face=i=>pic(i,'face')
 const sense=()=>20+3*s.lv+root83()+L.re*4+floor(bonus(2)/3)+paths29.buff(4)
+const senseSeen=()=>+sense().toFixed(1) // 只給畫面用，和神識頁一樣最多一位小數；判定一律用 sense()
 const danger=n=>limit(32+2*(n.spirit-sense())-n.favor*6,2,98)
 const levelText=l=>l>=capLevel?'真仙':realms[floor(l/9)]+num[l%9]+'層'
 W.known??={}
@@ -6165,7 +6193,7 @@ function rotateVisitor(keep){
 function town(){
  page=8
  if(!W.visitors.length)visitors()
- show('雲津渡','<div class="between"><span>渡口過客　·　第 '+(W.days+1)+' 日'+gem69('ferry')+'</span>'+go('神識 '+sense()+'　修習 ›',23,'btn')+'</div><div class="people">'+W.visitors.map((n,i)=>btn(face(n.j)+'<strong>'+folk[n.j]+'</strong><small>'+levelText(n.lv)+' · '+trades[n.j]+'</small><em>'+(n.alert?'心生戒備':n.seen?'已探明':n.favor?'相識':'上前攀談')+'</em>','meet('+i+')','person')).join('')+'</div><div class="between"><small>可結交、探查或鬥法。已隕落的修士此世不再出現。</small>'+btn('等下一班渡船','nextDay()',prime)+'</div>')
+ show('雲津渡','<div class="between"><span>渡口過客　·　第 '+(W.days+1)+' 日'+gem69('ferry')+'</span>'+go('神識 '+senseSeen()+'　修習 ›',23,'btn')+'</div><div class="people">'+W.visitors.map((n,i)=>btn(face(n.j)+'<strong>'+folk[n.j]+'</strong><small>'+levelText(n.lv)+' · '+trades[n.j]+'</small><em>'+(n.alert?'心生戒備':n.seen?'已探明':n.favor?'相識':'上前攀談')+'</em>','meet('+i+')','person')).join('')+'</div><div class="between"><small>可結交、探查或鬥法。已隕落的修士此世不再出現。</small>'+btn('等下一班渡船','nextDay()',prime)+'</div>')
 }
 function nextDay(){
  W.days++;marketDay23()
@@ -6547,7 +6575,9 @@ function packParts(holder,parts){
  geo.computeBoundingSphere()
  holder.add(new T.Mesh(geo,packedMat))
 }
-function batch(root,articulated=false){
+function batch(root,articulated=false){for(const _ of batchParts(root,articulated));}
+// 一堆一堆合，可以分幾幀做
+function* batchParts(root,articulated=false){
  root.updateMatrixWorld(true)
  if(!articulated)packLanterns26(root)
  const clusters=new Map(),pos=new V()
@@ -6558,7 +6588,7 @@ function batch(root,articulated=false){
   if(!clusters.has(k))clusters.set(k,[])
   clusters.get(k).push(m)
  })
- for(const [k,group] of clusters)packParts(articulated||k.isObject3D?k:root,group)
+ for(const [k,group] of clusters){packParts(articulated||k.isObject3D?k:root,group);yield}
  // Static scenery never needs skeleton updates. Prune empty node hierarchies
  // left after batching, then retain local transforms across frames.
  if(!articulated){
@@ -12014,13 +12044,20 @@ const arms63=(()=>{
   return st.pose=g
  }
  // 前搖佔 0～.45（擊中那一刻＝charge 歸零），之後是擊中→收招；蓄力按住時停在舉起的姿勢
- function phase(x,p){
-  if(p.slash>(x.last63||0)+.01){x.wind63=p.charge||0;x.rest63=0;x.from88=kit72(p)?.link?held88(x):null}
+ function phase(x,p,plain){ // plain＝全身動作檔（moves98.js）在播：起手自己混，不用這裡的弧
+  if(p.slash>(x.last63||0)+.01){x.wind63=p.charge||0;x.rest63=0;x.from88=!plain&&kit72(p)?.link?held88(x):null}
   x.last63=p.slash
   if(p.charge===undefined)return 1-p.slash/(p.length||.55)
   if(p.charge>0){x.wind63=Math.max(x.wind63,p.charge);return p.heavy&&p.hold?Math.min(.28,.45*(1-p.charge/x.wind63)):.45*(1-p.charge/x.wind63)}
   x.rest63||=p.slash
   return .45+.55*(1-p.slash/x.rest63)
+ }
+ // 全身動作檔用的 u：前搖與收招的長度從戰鬥數字直接算，不從「第一次看到」的那一幀算，高低幀率同一時刻才是同一個 u
+ function time98(x,p){
+  const fresh=p.slash>(x.last63||0)+.01,rest=p.slash-(p.charge||0);if(!fresh&&!(p.charge>0)&&x.rest98)x.rest63||=x.rest98
+  const u=phase(x,p,true);if(p.charge>0)x.rest98=rest;else if(fresh)x.rest98=0
+  if(fresh&&p.charge>0&&p.length-rest>p.charge){x.wind63=p.length-rest;return phase(x,p,true)}
+  return u
  }
  const ease=t=>t*t*(3-2*t),mix=(a,b,t)=>a==null?b:b==null?a:Array.isArray(a)?a.map((n,i)=>n+(b[i]-n)*t):a+(b-a)*t
  const blend63=(a,b,t)=>({R:mix(a.R,b.R,t),W:mix(a.W,b.W,t),e:mix(a.e||EDGE66,b.e||EDGE66,t),L:mix(a.L,b.L,t),g:mix(a.g,b.g,t),solo:t<.5?a.solo:b.solo,tw:mix(a.tw||0,b.tw||0,t),pt:mix(a.pt||0,b.pt||0,t),lg:mix(a.lg||0,b.lg||0,t)})
@@ -12039,8 +12076,9 @@ const arms63=(()=>{
   }
   const u=a?a.u:phase(x,p)
   x.turn67=K.spin&&round76(p)&&!a?ease(Math.min(1,Math.max(0,(u-.3)/.42)))*Math.PI*2:0
-  if(u<.28&&x.from88)return turn88(x.from88,m[0],ease(Math.min(1,u/.23))) // 比擊出早一點到位，擊中那一刻才跟單發一樣準
-  if(u<.28)return rest?blend63(rest,m[0],ease(u/.28)):m[0]
+  const rise=p.heavy&&!a?t=>t*(2-t):ease // 重擊一按就看得到舉起來，不慢慢加速；到位的時刻不變
+  if(u<.28&&x.from88)return turn88(x.from88,m[0],rise(Math.min(1,u/.23))) // 比擊出早一點到位，擊中那一刻才跟單發一樣準
+  if(u<.28)return rest?blend63(rest,m[0],rise(u/.28)):m[0]
   if(u<.45)return blend63(m[0],m[1],Math.pow((u-.28)/.17,1.6)) // 傷害判定那一刻正好打到底
   if(u<.7)return blend63(m[1],m[2],ease((u-.45)/.25))
   if(K.link){ // 下一式是普攻就先往它的起手帶三成；重擊有好幾種起手，只留在收勢
@@ -12093,11 +12131,29 @@ const arms63=(()=>{
   }
   r.blade.quaternion.setFromAxisAngle(X63.z,st.roll*w).multiply(Q.setFromAxisAngle(X63.y,st.flip||0))
  }
+ // 術法的尾巴裡已經揮出下一式：姿勢立刻接手，不等結印淡完。結印剩 .15 秒、大招剩 1.2 秒起才出得了手（martialInput），所以只認那之後才開始的揮擊；結印前就在揮的不算
+ const after98=p=>{const t=p.length-p.slash;return p.slash>0&&!p.chant&&(!(p.cast>0)||t<=.16-p.cast)&&(!(p.storm>0)||t<=1.21-p.storm)}
+ const busy63=p=>!p||p.down||p.hit>0||p.dash>0||(p.cast>0||p.storm||p.chant)&&!act67(p)&&!after98(p)||p.sipping||p.stun>0||p.lift>0&&!(p.slash>0)
+ // 全身動作檔在播：身體已經在動作裡，這裡只把手與兵器收到檔案說的位置。沒有平滑、不看上一幀，同一個 u 就是同一個姿勢
+ function follow98(r,x,z){
+  const g=moves98.goal(z,z.u,z.k),st=x.arms63??={w:0},root=st.root??=q(),s=r.root.scale.x||1,arm=x.arm||1,flat=p=>[p.x/arm,x.arm?1.42+(p.y-1.42-x.rise)/arm:p.y,p.z/arm]
+  x.turn67=0;x.from88=null;st.style=r.held;st.w=1;st.flip=0;st.l=null
+  st.pose={R:flat(g.R),W:g.W.toArray(),e:g.e.toArray(),L:g.two?null:flat(g.L),g:g.two?g.g:undefined,tw:0,pt:0,lg:0} // 播完由姿勢表接手，從這裡走
+  if(ARMS63[r.held].link&&z.u>.7){x.end88=st.pose;x.at88=G?.time}else x.end88=null
+  r.root.updateMatrixWorld(true);r.root.getWorldQuaternion(root)
+  const to=n=>st[n]??=v(),dir=to('d').copy(g.W);reach(x,'Right',r.root.localToWorld(to('r').copy(g.R)),1,root);aimHand(x,dir.applyQuaternion(root),1)
+  if(r.arm66?.W?.edge)roll66(r,x,st,r.arm66.W.edge,g.e.toArray(),1,root,1)
+  if(!g.two)return reach(x,'Left',r.root.localToWorld(to('l').copy(g.L)),1,root)
+  const palm=x.left,grip=st.g??=v(),gap=g.g*s;x.socket63.getWorldPosition(grip).addScaledVector(dir,gap).addScaledVector(g.off.applyQuaternion(root),s)
+  reach(x,'Left',to('l').copy(grip),1,root)
+  for(let n=palm?2:0;n--;){palm.getWorldPosition(X);bone(x,'LeftHand').getWorldPosition(H);st.l.copy(grip).sub(X).add(H);slide73(x,st.l,dir,gap);reach(x,'Left',st.l,1,root)}
+ }
  function layer(r,p,dt,run){
   const x=r.external,style=r.held;if(p&&style===6&&p.style===6&&typeof G!=='undefined'&&G)grip72(p)
   const K=p&&p.style===style?kit72(p):ARMS63[style]
   shape(r,p,dt)
-  const busy=!p||p.down||p.hit>0||p.dash>0||(p.cast>0||p.storm||p.chant)&&!act67(p)||p.sipping||p.stun>0||p.lift>0&&!(p.slash>0)
+  if(x.play98){x.root63=r.root;return follow98(r,x,x.play98)}
+  const busy=busy63(p)
   if(busy)x.end88=null
   x.root63=r.root;const goal=K&&!busy&&x.model?pick(K,x,p,run):null,st=x.arms63??={w:0}
   if(goal&&x.turn67){r.root.rotation.y+=x.turn67%(Math.PI*2);r.spin67=x.turn67%(Math.PI*2)}
@@ -12146,7 +12202,176 @@ const arms63=(()=>{
   })
  }
  const X63={x:new T.Vector3(1,0,0),y:new T.Vector3(0,1,0),z:new T.Vector3(0,0,1)}
- return {proc,layer}
+ return {proc,layer,busy:busy63,time:time98}
+})()
+
+// 全身動作檔（WD-BLENDER-01，動畫契約 v2）：有檔的兵器，普攻與重擊改播 Blender 做的整套動作；沒有檔、壞檔、錯版本、還沒下載完，一律照原本的姿勢表。
+// 只讀戰鬥算好的 charge、slash 換成 u（0～.45 前搖、.45 擊中、之後收招），不改傷害、命中時序、動作時間與易武代價；戰鬥也不讀這裡的任何東西。
+// 混進來之後，同一個 u 只有一個姿勢，和幀率、上一招是什麼無關：混合器管全身，手與兵器由 arms63 照同一份檔的目標收尾。
+// on：0 全關（預設，畫面與沒有這個檔時逐幀相同）、1 開。arms：開了之後哪幾把用。fade：從眼前的姿勢混進來幾秒。網址加 ?moves=1 可以只在這次開著看
+const MOVES98={on:+(new URLSearchParams(location.search).get('moves')==='1'),arms:{0:true,12:true},fade:.1}
+const moves98=(()=>{
+ if(typeof T==='undefined')return {step:()=>null,hold(){},load(){},trail:()=>false}
+ const N=61,PRE='mixamorig',v=()=>new T.Vector3(),q=()=>new T.Quaternion(),A=v(),B=v(),C=v(),Q=q(),Q2=q(),UNIT=v().set(0,0,1)
+ const files=new Map(),packs=new Map(),dir=new URL('public/models/moves/',location.href).pathname
+ const bad=t=>{throw Error(t)},len=a=>Math.hypot(...a)
+ // 讀檔並驗到底：欄位、長度、有限數字、單位長度、骨架都對才用，差一項就整份不用。回傳 {檔頭, 各式資料}
+ function read(d,style,has){
+  if(d.byteLength<8||String.fromCharCode(...new Uint8Array(d,0,4))!=='WJM2')bad('不是 WJM2 動作包')
+  const n=new DataView(d).getUint32(4,true);if(n%4||8+n>d.byteLength)bad('檔頭長度不對或被截斷')
+  const J=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(d,8,n))),L=J?.bones
+  if(J?.v!==2||J.n!==N)bad('版本或格數不對');if(J.style!==style)bad('不是這把兵器的檔')
+  if(!Array.isArray(L)||L[0]!=='Hips'||new Set(L).size!==L.length||!L.every(b=>typeof b==='string'&&has(PRE+b)))bad('骨架不對')
+  if(!J.moves||typeof J.moves!=='object'||Array.isArray(J.moves)||!Object.keys(J.moves).length)bad('沒有招式')
+  const two=ARMS63[style].two!==undefined,out={};let end=8+n
+  for(const [name,m] of Object.entries(J.moves)){
+   if(m?.two!==two||m.at!==end-8-n||!Array.isArray(m.n)||m.n.length!==3||!(Math.abs(len(m.n)-1)<.005))bad(name+' 的檔頭不對')
+   const short=(k,top)=>{const c=N*k*2;if(end+c>d.byteLength)bad(name+' 被截斷');const o=Float32Array.from(new Int16Array(d,end,N*k),x=>x/top);end+=c;return o}
+   const unit=(a,k)=>{for(let i=0;i<a.length;i+=k)if(!(Math.abs(len(a.subarray(i,i+k))-1)<.002))bad(name+' 有不是單位長度的方向');return a}
+   const o={n:v().fromArray(m.n),rot:L.map(()=>unit(short(4,32767),4))}
+   if(end+N*12>d.byteLength)bad(name+' 被截斷');o.hips=new Float32Array(d.slice(end,end+N*12));end+=N*12
+   if(!o.hips.every(x=>Math.abs(x)<400))bad(name+' 的骨盆位移不對')
+   o.R=short(3,8192);o.tip=short(3,8192);o.base=short(3,8192);o[two?'g':'L']=short(two?1:3,8192);o.W=unit(short(3,32767),3);end+=-(end-8-n)&3
+   out[name]=o
+  }
+  // 握姿常數（選填）：握著這把兵器時的指骨旋轉（父骨座標）與兵器插槽位置（骨架單位），整份共用一組，接在最後一式後面
+  let grip=null;if(J.grip!==undefined){
+   const H=J.grip,list=(a,ok)=>Array.isArray(a)&&new Set(a).size===a.length&&a.every(b=>typeof b==='string'&&ok(b)),nb=H?.bones?.length,ns=H?.sockets?.length
+   if(!list(H?.bones,b=>/^(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)\d$/.test(b)&&has(PRE+b))||!list(H.sockets,b=>(b==='Weapon_R'||two&&b==='Weapon_L')&&has(b))||H.at!==end-8-n)bad('握姿常數的檔頭不對')
+   if(end+nb*8+ns*12>d.byteLength)bad('握姿常數被截斷')
+   const Q=Float32Array.from(new Int16Array(d,end,nb*4),x=>x/32767);end+=nb*8;const P=new Float32Array(d,end,ns*3);end+=ns*12
+   for(let i=0;i<Q.length;i+=4)if(!(Math.abs(len(Q.subarray(i,i+4))-1)<.002))bad('握姿常數不是單位長度')
+   if(!P.every(x=>Math.abs(x)<400))bad('握姿常數的插槽位置不對')
+   grip={bones:H.bones.map((b,i)=>[PRE+b,q().fromArray(Q,i*4).normalize()]),sockets:H.sockets.map((b,i)=>[b,v().fromArray(P,i*3)])}
+  }
+  if(end!==d.byteLength)bad('資料區長度不對')
+  return {bones:L,moves:out,grip}
+ }
+ // 檔裡沒寫的骨頭（手指、右手腕、末端）一律用待機那一格補上。留空的話混合器不會每幀放回去，會跟著上一招與幀率走
+ function build(d,style,x){
+  const names=new Set;x.model.traverse(o=>o.name&&names.add(o.name))
+  const P=read(d,style,b=>names.has(b)),idle=(x.actions.get('stand')||x.actions.get('idle'))?.getClip()
+  if(!idle)bad('沒有待機動作')
+  const times=Float32Array.from({length:N},(_,i)=>i/(N-1)),own=new Set(P.bones.map(b=>PRE+b)),still=[]
+  x.model.traverse(o=>{
+   if(!o.isBone||own.has(o.name)||!o.name.startsWith(PRE))return
+   const t=idle.tracks.find(t=>t.name===o.name+'.quaternion');still.push(new T.QuaternionKeyframeTrack(o.name+'.quaternion',[0],(t?[...t.values.slice(0,4)]:o.quaternion.toArray())))
+  })
+  for(const [k,m] of Object.entries(P.moves)){
+   const clip=n=>new T.AnimationClip('98:'+k+n,1,tracks),tracks=[...P.bones.map((b,i)=>new T.QuaternionKeyframeTrack(PRE+b+'.quaternion',times,m.rot[i])),new T.VectorKeyframeTrack(PRE+'Hips.position',times,m.hips),...still]
+   m.clips=[clip('a'),clip('b')];m.grip=P.grip;m.rot=m.hips=null // 兩份共用同一份資料：同一式接同一式時一份淡出、一份淡入
+  }
+  return P.moves
+ }
+ // 這個素體的這把兵器要不要檔、到了沒。壞檔與缺檔記成空的，不再問
+ function load(x,body,style){
+  if(!MOVES98.on||!MOVES98.arms[style]||!body||location.protocol==='file:')return null
+  const key=body+'_'+style;if(packs.has(key))return packs.get(key)
+  const p={moves:null};packs.set(key,p);const name=body.replace(/_far$/,'')+'_'+style+'.bin' // 遠處用的低面數素體骨架相同
+  if(!files.has(name))files.set(name,fetch(dir+name).then(r=>r.ok?r.arrayBuffer():null))
+  p.ready=files.get(name).then(d=>{if(d)p.moves=build(d,style,x)}).catch(e=>console.warn(name+' 不用，照原本的姿勢',e.message))
+  return p
+ }
+ const name98=p=>{const K=ARMS63[p.style];return !p.heavy?'m'+(((p.combo||1)-1)%K.moves.length+1):p.sever74&&K.sever?'sever':K.chain?.[p.heavyN76-2]?'chain'+(p.heavyN76-1):'heavy'}
+ // 眼前畫面上的手、兵器、左手（角色座標）：每一式從這裡混進來
+ function grab(r,x){
+  const get=n=>x.model.getObjectByName(n),k=x.socket63??=get('Weapon_R');r.root.updateMatrixWorld(true)
+  const at=(o,to)=>r.root.worldToLocal(o.getWorldPosition(to)).clone(),s=at(k,A);k.getWorldQuaternion(Q).premultiply(r.root.getWorldQuaternion(Q2).invert())
+  const f={R:at(get(PRE+'RightHand'),A),W:UNIT.clone().applyQuaternion(Q),L:at(get(PRE+'LeftHand'),A)}
+  f.e=v().set(1,0,0).applyQuaternion(Q.multiply(r.blade.quaternion))
+  const d=x.left?at(x.left,A).sub(s):v();f.g=d.dot(f.W);f.off=d.addScaledVector(f.W,-f.g) // 左掌在桿上多遠、離桿多少
+  return f
+ }
+ const point=(a,u,to)=>{const p=Math.min(N-1,Math.max(0,u*(N-1))),i=Math.min(N-2,p|0)*3,f=p-i/3;return to.set(a[i]+(a[i+3]-a[i])*f,a[i+1]+(a[i+4]-a[i+1])*f,a[i+2]+(a[i+5]-a[i+2])*f)}
+ const arc=(a,b,t,to)=>{Q.setFromUnitVectors(a,b);return to.copy(a).applyQuaternion(Q2.identity().slerp(Q,t)).normalize()} // 方向走弧，不從中間穿過去
+ // 這一刻手與兵器該在哪（全部是角色座標）。k＝混進來多少，1 之後只看 u
+ function goal(z,u,k){
+  const m=z.m,o=z.goal??={R:v(),W:v(),L:v(),e:v(),off:v(),g:0},p=Math.min(N-1,Math.max(0,u*(N-1))),i=Math.min(N-2,p|0),f=z.from
+  point(m.R,u,o.R);arc(A.fromArray(m.W,i*3).normalize(),B.fromArray(m.W,i*3+3).normalize(),p-i,o.W)
+  o.e.crossVectors(m.n,o.W);if(o.e.length()<.05)o.e.set(0,-.5,1).addScaledVector(o.W,-(o.W.z-.5*o.W.y));o.e.normalize() // 刃口＝揮擊平面的法向 × 指向；剛好指著法向時借一個朝前下的
+  o.two=!!m.g;if(m.g)o.g=m.g[i]+(m.g[i+1]-m.g[i])*(p-i);else point(m.L,u,o.L)
+  o.off.set(0,0,0)
+  if(k<1){
+   o.R.lerpVectors(f.R,C.copy(o.R),k);arc(f.W,C.copy(o.W),k,o.W)
+   if(z.edge2&&f.e.dot(o.e)<0)f.e.negate() // 雙刃正反一樣，轉近的那邊
+   arc(f.e,C.copy(o.e),k,o.e);if(m.g){o.g=f.g+(o.g-f.g)*k;o.off.copy(f.off).multiplyScalar(1-k)}else o.L.lerpVectors(f.L,C.copy(o.L),k)
+  }
+  return o
+ }
+ // 混合器這一幀該播哪個動作；null＝照原本的走。free＝這一刻真的在出招，沒有受擊、閃避、施法打斷。整招只在起手決定一次用哪一套，檔中途才到就等下一招
+ function step(r,p,dt,free){
+  const x=r.external
+  if(!MOVES98.on&&!x.play98){x.slash98=0;if(x.fade98)release(x,.18);return null}
+  if(!x.pack98||x.style98!==r.held||x.body98!==r.body73){x.style98=r.held;x.body98=r.body73;x.pack98=load(x,r.body73,r.held)}
+  const slash=p?.slash>0&&p.style===r.held?p.slash:0,name=slash&&MOVES98.arms[r.held]?name98(p):'',fresh=slash>(x.slash98||0)+.01||name!==x.name98
+  x.slash98=slash;x.name98=name
+  if(fresh||!slash){const m=MOVES98.on&&name&&!(p.lift>0)&&x.pack98?.moves?.[name];x.next98=m?{m,edge2:r.arm66?.W?.edge===2}:null;if(m)x.last63=0} // 御空出招維持原樣：腳踩在劍上，不能踏步
+  const z=x.next98
+  if(!z||!free){x.play98=null;if(x.fade98)release(x,.18);return null}
+  z.u=arms63.time(x,p)
+  if(x.play98!==z){ // 起手，或被打斷後又接回來：記下眼前的樣子，從這裡混過去
+   z.from=grab(r,x);z.k=0
+   let i=x.current===x.mixer.clipAction(z.m.clips[0])?1:0;const act=z.act=x.mixer.clipAction(z.m.clips[i])
+   const L=new Map;for(const a of new Set([...x.actions.values(),...x.acts98??=new Set]))if(a!==act&&a.isScheduled()&&a.getEffectiveWeight()>.001)L.set(a,a.getEffectiveWeight())
+   const sum=[...L.values()].reduce((a,b)=>a+b,0)||1;z.rest=[...L].map(([a,w])=>[a,w/sum])
+   act.reset().setLoop(T.LoopOnce,1);act.clampWhenFinished=true;act.play();act.timeScale=0
+   x.fade98=z.rest.map(a=>a[0]);x.acts98.add(x.current=act);x.play98=z
+  }
+  z.k=Math.min(1,z.k+Math.min(dt,.1)/MOVES98.fade);z.act.time=z.u;z.act.setEffectiveWeight(z.k)
+  for(const [a,w] of z.rest)if(z.k<1)a.setEffectiveWeight(w*(1-z.k));else a.stop()
+  if(z.k>=1&&z.rest.length)z.rest=x.fade98=[]
+  return z.act
+ }
+ const release=(x,s)=>{for(const a of x.fade98)a!==x.current&&a.fadeOut(s);x.fade98=null} // 還沒混完就被打斷：剩下的照原本的方式淡掉
+ // 握姿：混合器算完、手臂反解之前，把指骨與兵器插槽帶到檔裡的常數，跟著出招混進混出。檔裡的手與兵器位置已經算進插槽的位移，別處不必補
+ function hold(r,dt){
+  const x=r.external,z=x.play98,g=z?.m.grip;let h=x.grip98;if(!g&&!h)return
+  const home=()=>{for(const [o,,p] of h.sockets)o.position.copy(p)}
+  if(h&&(h.style!==r.held||g&&h.g!==g)){home();h=null} // 換了兵器：下一把從原位開始
+  if(g){
+   const get=n=>x.model.getObjectByName(n)
+   h??={g,style:r.held,w:0,bones:g.bones.map(([n,to])=>[get(n),to]),sockets:g.sockets.map(([n,to])=>{const o=get(n);return [o,to,o.position.clone()]})}
+   if(h.z!==z){h.z=z;h.from=h.w} // 一式接一式：手已經握好就不鬆開
+   h.w=h.from+(1-h.from)*z.k
+  }else if(h){h.z=null;h.w-=Math.min(dt,.1)/.18}
+  x.grip98=h;if(!h)return
+  if(h.w<=0){home();x.grip98=null;return}
+  for(const [o,to] of h.bones)o.quaternion.slerp(to,h.w)
+  for(const [o,to,p] of h.sockets)o.position.lerpVectors(p,to,h.w)
+ }
+ // 刀光：兩幀之間照檔裡刃尖的弧補點，不逐幀直線相連；30 幀也是圓的。留多久用秒算，不用幀數
+ const SHOW=.18,FINE=240
+ const curve=(a,u,to)=>{ // 過每一格的平滑曲線
+  const p=Math.min(N-1,Math.max(0,u*(N-1))),i=Math.min(N-2,p|0),f=p-i,g=k=>Math.min(N-1,Math.max(0,k))*3,e=[g(i-1),g(i),g(i+1),g(i+2)]
+  const h=c=>{const [w,x,y,z]=e.map(k=>a[k+c]);return .5*(2*x+(y-w)*f+(2*w-5*x+4*y-z)*f*f+(3*x-w-3*y+z)*f*f*f)};return to.set(h(0),h(1),h(2))
+ }
+ function trail(r,b,line,col,dt){
+  const z=r.external?.play98;let t=r.trail98;if(!z&&!t?.m.visible)return false
+  t=r.trail98??=Object.assign(trail40(96),{born:new Float64Array(96),now:0,ends:[v(),v()],was:[v(),v()]})
+  if(t.m.parent!==ring3)ring3.add(t.m)
+  t.now+=dt;b.updateWorldMatrix(true,false)
+  const [base,tip]=t.ends;[base,tip].forEach((o,k)=>o.set(line[k][0],line[k][2]||0,line[k][1]).applyMatrix4(b.matrixWorld))
+  const same=z&&t.z===z,fast=same&&dt>0&&tip.distanceTo(t.was[1])/dt>7
+  if(z&&!same){t.z=z;t.u=z.u;if(!t.m.visible){for(let i=0;i<t.n;i++)t.pos.set([...base.toArray(),...tip.toArray()],i*6);t.born.fill(-9)}}
+  const n=same&&z.u>t.u?Math.min(t.n-1,Math.ceil((z.u-t.u)*FINE)):1,L=z&&[z.m.base,z.m.tip]
+  t.pos.copyWithin(n*6,0,(t.n-n)*6);t.born.copyWithin(n,0,t.n-n)
+  // 檔裡的弧是照角色站定畫的：頭尾兩點對準畫面上真正的刃，中間的差照比例攤掉
+  const gap=n>1&&t.ends.map((o,k)=>[r.root.localToWorld(curve(L[k],t.u,A)).sub(t.was[k]).clone(),r.root.localToWorld(curve(L[k],z.u,B)).sub(o).clone()])
+  for(let j=1;j<=n;j++){
+   const s=j/n,at=(n-j)*6;t.born[n-j]=t.now-dt*(1-s)
+   t.ends.forEach((o,k)=>{
+    if(j===n)return void o.toArray(t.pos,at+k*3)
+    r.root.localToWorld(curve(L[k],t.u+(z.u-t.u)*s,C)).addScaledVector(gap[k][0],s-1).addScaledVector(gap[k][1],-s).toArray(t.pos,at+k*3)
+   })
+  }
+  t.was.forEach((o,k)=>o.copy(t.ends[k]));if(z)t.u=z.u
+  t.age=fast?0:t.age+dt;if(!(t.m.visible=t.age<.15))return !!z
+  t.m.material.uniforms.color.value.setHex(col)
+  for(let i=0;i<t.n;i++)t.alpha[i*2]=t.alpha[i*2+1]=Math.max(0,1-(t.now-t.born[i])/SHOW)*.7*(1-t.age/.15)
+  t.m.geometry.attributes.position.needsUpdate=true;t.m.geometry.attributes.alpha.needsUpdate=true
+  return true
+ }
+ return {step,hold,load,goal,read,trail}
 })()
 
 // Keep the gameplay root (and all hit tests) independent of the rendered body.
@@ -12186,7 +12411,7 @@ const art26=(()=>{
      if(m.isMesh){count++;m.castShadow=m.receiveShadow=true}
      if(m.isLight)m.visible=false
     })
-    obj.updateMatrixWorld(true);obj.traverse(m=>m.isSkinnedMesh&&m.skeleton.update()) // 蒙皮的精確包圍盒要先算骨骼矩陣，否則量到的身高不對
+    obj.updateMatrixWorld(true);obj.traverse(m=>{if(m.isSkinnedMesh){m.skeleton.update();m.computeBoundingSphere()}}) // 蒙皮的精確包圍盒要先算骨骼矩陣，否則量到的身高不對；出不出鏡的範圍也在這裡算一次，分身直接沿用，不必每個人進場時各把所有頂點走一遍
     const box=new T.Box3().setFromObject(obj,true),size=box.getSize(new V())
     if(missing||!count||!Number.isFinite(size.length())||size.y<.0001)throw Error('模型或貼圖不完整')
     for(const c of source.animations)if(c.name==='Cast')for(const t of c.tracks)if(/Hips\.position$/.test(t.name))for(let i=0;i<t.values.length;i++)if(i%3!==1)t.values[i]=t.values[i%3]+(t.values[i]-t.values[i%3])*.2 // 結印原本往前踏半公尺，判定點卻在原地：水平位移只留兩成重心晃動，上下起伏不動
@@ -12407,7 +12632,7 @@ const art26=(()=>{
    p?.slash&&!arms63.proc(p)?[p.lift?'airattack':p.heavy?'heavy':'attack'+(p.combo||1),'attack']:
    p?.lift?['fly']:s.practice&&home.inside&&r===heroRig?['meditate']:
    (r.move26=run>(r.move26?.12:.18))?[r.back26?'back':(r.walk26=speed<(r.walk26?2.9:2.3))?'walk':'run','run']:[] // 遲滯：門檻上下各留一段，不在臨界速度來回閃換
-  let next=actions.get(names.find(k=>actions.has(k)))||idle62(ext,dt)
+  let next=moves98.step(r,p,dt,!names.length&&arms63.proc(p)&&!arms63.busy(p))||actions.get(names.find(k=>actions.has(k)))||idle62(ext,dt)
   const swing=actions.get('attack'),cast=actions.get('cast'),cur=ext.current,nm=a=>a?.getClip().name.toLowerCase()
   // 揮劍、結印：每次出招從起手重播；播完（略過長收勢）才淡回跑步或待機。被擊、閃避、格擋可打斷，揮劍可打斷結印
   const fresh=p?.slash&&!arms63.proc(p)&&p.slash>(ext.lastSlash||0)+.01?swing:p?.cast&&!p.act67&&p.cast>(ext.lastCast||0)?cast:null
@@ -12452,6 +12677,7 @@ const art26=(()=>{
   for(const [b,q] of ext.pure73)b.quaternion.copy(q)
   mixer.update(Math.min(dt,.1))
   for(const [b,q] of ext.pure73)q.copy(b.quaternion)
+  moves98.hold(r,dt)
   const sit=sat97(r,p),hurry=run>.1||p?.hit>0||p?.dash>0||p?.slash>0||p?.charge>0||p?.cast>0;if(sit||ext.sit97)ext.arms63&&(ext.arms63.w=0);else arms63.layer(r,p,dt,run)
   fall63(r,p?.down||0);sit97(r,p,dt,sit,hurry)
  }
@@ -15229,6 +15455,19 @@ const vfx26=(()=>{
   g.material={color:new T.Color(),opacity:1};g.sync=()=>{for(const t of mats)t.emissive.copy(g.material.color)}
   return g
  }
+ // 斧震起的碎石：一把七塊共用一個實例網格，只多一次繪製；每塊往哪飛由種子算，不用亂數
+ const rockGeo=new T.TetrahedronGeometry(1),rockAt=new T.Object3D()
+ function makeRock(){const m=new T.InstancedMesh(rockGeo,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,fog:false,toneMapped:false}),7);m.instanceMatrix.setUsage(T.DynamicDrawUsage);return m}
+ // 收鋒：一道淡淡的弧邊，外緣正好是這把兵器第一式打得到的遠近與左右（forms6 的 reach、arc），由右往左排，掃到哪畫到哪。不發光，淺色襯墨線，暗地亮地都看得見
+ const RIM=32
+ function makeRim(style){
+  const {reach,arc}=forms6[style],R=reach*battleScale,P=[],A=[],I=[]
+  for(let i=0;i<=RIM;i++){const a=arc*(1-2*i/RIM),mid=Math.min(1,.35+3*Math.min(i,RIM-i)/RIM),w=R*(style==='12'?.17:.1)*mid
+   for(const [q,v,c] of [[R-w,0,1],[R-w*.25,mid,1],[R-w*.08,mid*.8,.06],[R,0,.06]]){P.push(q*Math.cos(a),0,q*Math.sin(a));A.push(c,c,c,v)} // 最外側勾一線墨，亮地也分得出邊
+   if(i)for(const j of [0,1,2]){const n=i*4+j;I.push(n-4,n,n-3,n,n+1,n-3)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(A,4));g.setIndex(I)
+  return new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false,side:T.DoubleSide,forceSinglePass:true}))
+ }
  const pool=[],live=[]
  function grab(kind,map){
   let o=pool.find(o=>!o.used&&o.kind===kind&&o.map===map)
@@ -15238,6 +15477,8 @@ const vfx26=(()=>{
     :kind==='sword'?makeSword()
     :kind==='seal'?makeSeal()
     :kind==='fly66'?makeFly66()
+    :kind==='rock'?makeRock()
+    :kind==='rim'?makeRim(map)
     :new T.Mesh(flat,dk?new T.MeshBasicMaterial({...look,transparent:true,opacity:0,depthWrite:false,fog:false,side:T.DoubleSide,forceSinglePass:true}):mat(src))
    if(kind==='sprite'&&map==='pillar')m.center.set(.5,0)
    m.renderOrder=10;m.frustumCulled=false;ring3.add(m)
@@ -15251,13 +15492,13 @@ const vfx26=(()=>{
   let spot=live.length
   if(spot>140){
    if(minor)return
-   const end=l=>l.t0+l.life-(l.minor?1e6:0)
+   const end=l=>l.t0+l.life-(l.minor?1e6:0)+(l.cut?1e6:0) // 第一式的筆勢最後才讓：它代替了二維弧光，擠掉就什麼都看不到
    spot=0;for(let i=1;i<live.length;i++)if(end(live[i])<end(live[spot]))spot=i
    const old=live[spot].o;old.used=false;old.m.visible=false
   }
   const o=grab(kind,dark?map+'Dark':map),M=o.m.material
   M.color.setHex(color).multiplyScalar(dark?1:boost);o.m.material.opacity=0;o.m.visible=false
-  live[spot]={o,t0:G.time+delay,life,draw,minor}
+  return live[spot]={o,t0:G.time+delay,life,draw,minor}
  }
  const ease=k=>1-(1-k)**2
  // 通用小積木
@@ -15291,6 +15532,74 @@ const vfx26=(()=>{
   play('flat','slash',color,life,(o,k)=>{const m=o.m;m.position.set(x+Math.cos(angle)*r*.45,y,z+Math.sin(angle)*r*.45)
    m.rotation.set(0,-angle+Math.PI/2+side*(.9-1.4*ease(k)),tilt,'YXZ');m.scale.set(r*wide*side,1,r*deep);m.material.opacity=Math.min(1,k*12)*(1-k)**1.2*alpha})
  }
+ // ── 長劍、開山斧的第一式（WD-BLENDER-01）：水墨筆勢，不是光束。都不用亂數，畫什麼不影響戰鬥 ──
+ // 長劍一筆細線，前四成時間就掃完，然後收鋒變細；斧一筆厚墨，慢、散開，落下時斧口前揚塵帶碎石
+ // 每一刀記一筆：打中、擋下的事件回頭找是哪一刀，才知道方向；擋下時筆勢停在那裡
+ const CUT101={0:{r:3.5,wide:1,deep:.32,ink:.58,life:.19,sweep:.4,close:.75,core:C.silver,glow:.95,tilt:.32,rim:.6},12:{r:3.25,wide:.95,deep:.45,ink:1.55,life:.46,sweep:.62,close:-.3,core:0xd6c9b2,glow:.62,tilt:.42,rim:.6}},DUST=0xd6c3a0,STONE=0x8b7d69
+ const cuts=Array.from({length:8},()=>({t:-9}));let cutAt=0
+ const crowd101=()=>{let n=0;for(const c of cuts)if(G.time-c.t<.5)n++;return n>2} // 混戰三刀以上同時在場：省腳邊塵、墨點、命中那把碎石
+ const seed101=(id,k)=>{const v=Math.sin(id*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)}
+ const gone101=(c,K,k,age)=>{ // [掃到哪, 收到哪]
+  if(c.stop>=0)k=Math.max(k,.55+(age-c.stop)/K.life) // 被擋下：不再往前掃，很快散掉
+  return [ease(Math.min(1,(c.stop>=0?c.stop/K.life:k)/K.sweep)),Math.max(0,(k-K.sweep)/(1-K.sweep))]
+ }
+ function rim101(c,K,x,z,color){
+  play('rim',String(c.style),color,K.life,(o,k,age)=>{const m=o.m,[go,out]=gone101(c,K,k,age),i=Math.floor(RIM*out*.6)
+   m.position.set(x,.3,z);m.rotation.set(0,-c.angle,0);m.geometry.setDrawRange(i*18,Math.max(0,Math.ceil(RIM*go)-i)*18);m.material.opacity=K.rim*(1-out)**1.2},0,1,false,true)
+ }
+ function stroke(c,K,x,z,color,dark){
+  const a=c.angle
+  return play('flat','slash',color,K.life,(o,k,age)=>{const m=o.m,[go,out]=gone101(c,K,k,age),d=(dark?K.ink:K.deep)*(1-K.close*out)
+   m.position.set(x+Math.cos(a)*K.r*.42,(dark?.86:.9)-.12*go,z+Math.sin(a)*K.r*.42);m.rotation.set(0,-a+Math.PI/2-(1-1.5*go),K.tilt,'YXZ');m.scale.set(-K.r*K.wide*(.55+.45*go),1,K.r*d)
+   m.material.opacity=Math.max(0,Math.min(1,age/K.life*14)*(1-out)**1.3*(dark?.9:K.glow))},0,dark?1:1.25,dark,dark)
+ }
+ function dust(c,x,z,size,delay,minor,back=0){ // 貼地的塵：往前推開；擋下的那一刀沒有落地，不揚
+  const a=c.angle,w=seed101(c.id,size)*6.28
+  play('flat','smoke',DUST,.6,(o,k)=>{const m=o.m,u=ease(k);m.position.set(x+Math.cos(a)*u*(back||.45),.06,z+Math.sin(a)*u*(back||.45));m.rotation.y=w+k*.5;m.scale.setScalar(size*(.45+.75*u));m.material.opacity=!back&&c.stop>=0?0:1.9*Math.min(1,k*9)*(1-k)**1.2},delay,1,true,minor)
+ }
+ function rocks(c,x,y,z,way,delay,power=1){ // 碎石：沿 way 方向扇形彈起再落下
+  play('rock',null,STONE,.5,(o,k,age)=>{const m=o.m;m.material.opacity=way===c.angle&&!y&&c.stop>=0?0:Math.min(1,(1-k)*4)
+   for(let j=0;j<7;j++){const p=seed101(c.id,j),q=seed101(c.id,j+9),a=way+(p-.5)*2,v=(1+q*1.7)*power,up=(1.6+p*1.8)*power
+    rockAt.position.set(x+Math.cos(a)*v*age,Math.max(.03,y+.04+up*age-6.5*age*age),z+Math.sin(a)*v*age);rockAt.rotation.set(p*6+age*9,q*6+age*7,0);rockAt.scale.setScalar(.07+.08*q);rockAt.updateMatrix();m.setMatrixAt(j,rockAt.matrix)}
+   m.instanceMatrix.needsUpdate=true},delay,1)
+ }
+ const at101=new V()
+ function turn101(p,u,v){ // 看板轉到弧口背對 (u,v)：把地面方向投到畫面上
+  at101.set(p.x,p.y,p.z).project(lens);const x=at101.x,y=at101.y;at101.set(p.x+u*.3,p.y,p.z+v*.3).project(lens);return Math.atan2(at101.y-y,(at101.x-x)*lens.aspect)+Math.PI/2
+ }
+ // 這一刀是誰揮的：圍攻時輪流站上 1 號位，畫的時候 G.p[1] 只是主目標，要照位置找回來
+ const who101=(f,p)=>{if(!f.team||!G.wild26)return p;let b=p,d=Math.hypot(p.x-f.x,p.y-f.y);for(const w of wildRun26()?.foes||[]){const q=w.body,e=q&&!w.dead&&q.style===f.style?Math.hypot(q.x-f.x,q.y-f.y):1e9;if(e<d){d=e;b=q}}return b}
+ function cut101(f,p,tint){ // 回傳這一刀是不是第一式；不是的話，同一個人的上一刀不再認領命中
+  const K=!f.heavy&&f.art==null&&!fight?.net&&tex.slash.image?.width&&who101(f,p)?.combo===1&&CUT101[f.style] // 連線對戰的特效每次都整批換新，照舊畫；貼圖沒載到也照舊
+  for(const c of cuts)if(c.team===f.team&&Math.hypot(c.x-f.x,c.y-f.y)<90)c.t=-9
+  if(!K)return false
+  const c=cuts[cutAt=(cutAt+1)%cuts.length],x=atX(f.x),z=atZ(f.y);Object.assign(c,{t:G.time-(f.life-f.left),x:f.x,y:f.y,team:f.team,style:f.style,angle:f.angle,id:f.id,color:tint??K.core,stop:-1})
+  stroke(c,K,x,z,tint!=null?tint>>2&0x3f3f3f:0x0b0d10,true);rim101(c,K,x,z,tint??(f.style===12?0xe2d6be:0xe4ecf2))
+  stroke(c,K,x,z,c.color,false).cut=f;Object.defineProperty(f,'own101',{value:1}) // 給 view.js 看：這一刀的筆勢真的在畫，二維弧光不必再疊。列舉不到，秘境快照（haul72.js）不會存進去
+  if(f.style===12){const u=Math.cos(f.angle),v=Math.sin(f.angle);dust(c,x+u*1.35,z+v*1.35,1.7,.09,false);rocks(c,x+u*1.35,0,z+v*1.35,f.angle,.09);if(!crowd101())dust(c,x-u*.1,z-v*.1,1.05,.05,true)}
+  return true
+ }
+ function met101(f){ // 命中、擋下：找是誰的哪一刀
+  if(f.strong||f.type==='damage'&&f.weapon==null)return
+  const at=G.time-(f.life-f.left);let c=null
+  for(const o of cuts)if(at-o.t>=-.01&&at-o.t<.4&&o.team!==f.team&&(f.type!=='damage'||f.weapon===o.style)&&(!c||Math.hypot(o.x-f.x,o.y-f.y)<Math.hypot(c.x-f.x,c.y-f.y)))c=o
+  if(!c||Math.hypot(c.x-f.x,c.y-f.y)>forms6[c.style].reach*1.4)return
+  let q=G.p[f.team];for(const o of G.p)if(o&&Math.hypot(o.x-f.x,o.y-f.y)<Math.hypot(q.x-f.x,q.y-f.y))q=o
+  if(f.type==='guard'&&!(Math.abs((q.hitAt57??-9)-at)<.02))return // 自己舉盾、開罩也發這個事件，要真的挨了一下才算
+  const dx=atX(f.x)-atX(c.x),dz=atZ(f.y)-atZ(c.y),d=Math.hypot(dx,dz)||1,a=d>.05?Math.atan2(dz,dx):c.angle,u=Math.cos(a),v=Math.sin(a),axe=c.style===12,held=f.type!=='damage'||q.guard>0
+  const x=atX(f.x)-(held?u*.75:0),z=atZ(f.y)-(held?v*.75:0),y=1+(q.lift||0)*battleScale
+  if(held){ // 擋下：筆勢停住，斷口在兵器相接的地方往回彈，身上沒有刀口
+   c.stop=Math.max(0,G.time-c.t)
+   play('sprite','slash',axe?0xe8d9b8:0xfff2cf,axe?.34:.24,(o,k)=>{const m=o.m,r=axe?1.9:1.5;m.position.set(x-u*.5*ease(k),y+.1,z-v*.5*ease(k));m.material.rotation=turn101(m.position,-u,-v);m.scale.set(r*(1-.35*k),r*(axe?1:.5)*(1-.5*k),1);m.material.opacity=Math.min(1,k*16)*(1-k)**1.2},0,1.6)
+   if(axe&&!crowd101()){dust({...c,angle:a+Math.PI,stop:-1},x,z,1.2,0,true,.6);rocks({...c,angle:a},x,.9,z,a+Math.PI,0,.7)}
+   return
+  }
+  // 命中：刀口斜斜劃過身體（右上到左下），墨點順著刀走的方向甩出去
+  play('sprite','slash',c.color,axe?.26:.15,(o,k)=>{const m=o.m,r=axe?1.5:1.25;m.position.set(x+u*.1,y,z+v*.1);m.material.rotation=axe?.95:.75;m.scale.set(r*(.6+.4*ease(Math.min(1,k*3))),r*(axe?.95:.4)*(1-.4*k),1);m.material.opacity=Math.min(1,k*16)*(1-k)**1.2},0,1.35)
+  if(crowd101())return
+  play('sprite','smoke',axe?0x2a221b:0x0d0f13,axe?.42:.3,(o,k)=>{const m=o.m,g=ease(k)*(axe?.55:.85);m.position.set(x+u*(.15+g),y-.1-.25*k*k,z+v*(.15+g));m.material.rotation=seed101(c.id,3)*6.28;const w=(axe?1.15:.6)*(.6+.6*ease(k));m.scale.set(w,w,1);m.material.opacity=.85*(1-k)},0,1,true,true)
+  if(axe)rocks({...c,angle:a},x,.3,z,a,0,1.15)
+ }
  // 發光菱形飛劍從高空墜下；落地瞬間收起劍影，原地起光柱＋地裂紋（＋鏡頭微震）
  // 破空下墜：0.15 秒高速俯衝、劍尾綁一道垂直流光尾焰；劍尖觸地後繼續貫入地底（地面會遮住），0.2 秒內縮短淡出，
  // 畫面焦點留給地裂紋與衝天光柱
@@ -15320,6 +15629,14 @@ const vfx26=(()=>{
   const [c,r,wide,deep,life,alpha,stab]=L,[sway,tilt]=p?sway74(p):[0,0],col=tint??c,big=f.heavy?1.33:1,last=f.heavy?1.25:1
   if(stab&&!(st===5&&(f.heavy?p?.heavyN76===2:p?.combo===3))&&!(st===6&&(p?.rev72||f.heavy&&p?.heavyN76===2))&&!(st===0&&(f.heavy&&p?.heavyN76!==3||sway)))return thrust(x,z,f.angle,col,stab[0]*big,stab[1]*(f.heavy?1.25:1),{life:life*last,alpha:alpha*.8}) // 槍的第三式與重擊第二段是橫掃、長劍重擊第三段是刺、匕首反握與繞影是抹
   arc(x,z,f.angle,col,r*big,sway?-sway:f.side||1,life*last,.9,wide,deep,alpha*(f.heavy?1.1:1),tilt) // arc 的 1 是左往右
+ }
+ // 第一式的筆勢真的有畫，手上那把才不拖光帶（forge40.js 的尾巴、moves98.js 的刀光）：動作檔開或關、哪一級畫質、貼圖有沒有載到，都剛好一套
+ let drew101=false // 起手時看這一刀畫不畫得出筆勢；揮出去之後看它實際上畫了沒有，一直算到收招
+ function calm101(){
+  const p=G.p[netIndex];if(fight?.net||!p||!CUT101[p.style]||p.heavy||p.combo!==1||!(p.charge>0||p.slash>0||p.recover>0||cuts.some(c=>c.team===netIndex&&G.time-c.t<CUT101[c.style].life)))return
+  if(p.charge>0)drew101=gfxLevel>0&&!!tex.slash.image?.width
+  if(!drew101)return
+  for(const t of [arenaHero.trails66?.[0],arenaHero.trail98])if(t){t.m.visible=false;t.age=9}
  }
  const pending=[] // 劍落地時要震鏡頭／頓幀
  // 讀新出現的戰鬥特效，對應到招式
@@ -15412,8 +15729,8 @@ const vfx26=(()=>{
    for(const [u,v] of [[f.x0,f.y0],[f.x,f.y]])if(u!=null)for(let k=0;k<3;k++)smoke(atX(u)+(k-1)*.15,.6+k*.25,atZ(v),0x140c22,1.7+k*.2,{life:.4,grow:1.3,alpha:2.4,dark:true}) // 疊三團、透明度放大（貼圖偏灰）才夠濃
   }
   else if(f.type==='slash'&&f.angle!==undefined){ // 揮砍刀光：依兵器上色
-   const p=G.p[f.team],im=p?.imbue26
-   light72(f,atX(f.x),atZ(f.y),p,f.style??p?.style??0,im>=0&&typeof YI26!=='undefined'?parseInt(YI26.els[im][3].slice(1),16):null) // 附魔時刀光染成屬性色
+   const p=G.p[f.team],im=p?.imbue26,tint=im>=0&&typeof YI26!=='undefined'?parseInt(YI26.els[im][3].slice(1),16):null // 附魔時刀光染成屬性色
+   if(!cut101(f,p,tint))light72(f,atX(f.x),atZ(f.y),p,f.style??p?.style??0,tint)
   }
  }
  // 飛劍：三才劍訣、追魂劍、劍河、青冥飛劍的劍氣，每支換成一把程式劍跟著飛，劍尖朝前、劍面朝上，後面拖殘影
@@ -15450,7 +15767,8 @@ const vfx26=(()=>{
   if(G.time>snowAt){snowAt=G.time+.03
    for(let i=trails.length;i--;){const r=trails[i];if(G.time>r.until){trails.splice(i,1);continue}
     const x=atX(r.p.x),z=atZ(r.p.y);smoke(x,.25,z,0xdff8ff,.9,{flat:true,life:.5,grow:1.8,alpha:.7,minor:true});smoke(x,.7,z,0xbfefff,.6,{life:.35,rise:.5,grow:1.6,alpha:.6,minor:true})}}
-  for(const f of G.fx)if(f.id>seen){seen=f.id;if(gfxLevel>0||f.type!=='slash'||f.art!=null)spawn(f)} // 最低畫質只省一般揮砍刀光，招式照播
+  for(const f of G.fx)if(f.id>seen){seen=f.id;if(gfxLevel>0||f.type!=='slash'||f.art!=null){spawn(f);if(gfxLevel>0&&(f.type==='damage'||f.type==='guard'))met101(f)};if(f.type==='slash'&&f.team===netIndex)drew101=!!f.own101} // 最低畫質只省一般揮砍刀光，招式照播
+  calm101()
   if(gfxLevel>1&&G.time>trailAt){trailAt=G.time+.05 // 凝霜指：沿飛行軌跡留寒氣拖尾
    for(const b of G.bolts)if(b.ice)smoke(atX(b.x),.88+(b.lift||0)*battleScale,atZ(b.y),C.ice,.7,{life:.4,grow:1.5,alpha:.6,minor:true})}
   for(let i=pending.length;i--;)if(G.time>=pending[i].at){const big=pending[i].big;pending.splice(i,1)
@@ -15461,8 +15779,8 @@ const vfx26=(()=>{
    l.o.m.visible=true;l.o.m.quaternion?.identity?.();l.draw(l.o,age/l.life,age);l.o.m.sync?.()}
  }
  // 每種特效拿一個出來給 warmFx53 畫，畫完放回物件池
- tick.warm=()=>[...Object.keys(URL).flatMap(k=>[['sprite',k],['flat',k],['sprite',k+'Dark'],['flat',k+'Dark']]),['sword',null],['seal',null],...G.p.some(p=>p.style===2||p.off57===2)&&art26.ware(2,true).obj?[['fly66',null]]:[]].map(([kind,map])=>{const o=grab(kind,map);return ()=>{o.used=o.m.visible=false}})
- tick.live=live
+ tick.warm=()=>[...Object.keys(URL).flatMap(k=>[['sprite',k],['flat',k],['sprite',k+'Dark'],['flat',k+'Dark']]),['sword',null],['seal',null],['rock',null],['rim','0'],...G?.p.some(p=>p.style===2||p.off57===2)&&art26.ware(2,true).obj?[['fly66',null]]:[]].map(([kind,map])=>{const o=grab(kind,map);return ()=>{o.used=o.m.visible=false}})
+ tick.live=live;tick.tex=tex
  return tick
 })()
 
@@ -15562,10 +15880,10 @@ function bladeFx40(r,p,dt){
  if(r.last66!==R){r.last66=R;for(const t of tr)t.last.setScalar(NaN),t.age=9} // 剛換兵器：不從上一把的位置拉一道過來
  if(W.trail)while(tr.length<R.mounts.length)tr.push(trail40())
  r.fx40.trail=tr[0]
- for(let i=0;i<tr.length;i++){const m=W.trail&&R.mounts[i];if(m&&r.blade.visible)trailStep40(tr[i],m,W.trail,el>=0?col:0xcfefff,dt);else{tr[i].m.visible=false;tr[i].age=9}} // 換兵器、收起來：上一把的尾巴立刻收掉
+ for(let i=0;i<tr.length;i++){const m=W.trail&&R.mounts[i];if(m&&r.blade.visible&&!(MOVES98.on&&!i&&moves98.trail(r,m,W.trail,el>=0?col:0xcfefff,dt)))trailStep40(tr[i],m,W.trail,el>=0?col:0xcfefff,dt);else{tr[i].m.visible=false;tr[i].age=9}} // 換兵器、收起來：上一把的尾巴立刻收掉
 }
-function trail40(){
- const n=12,pos=new Float32Array(n*6),alpha=new Float32Array(n*2),idx=[]
+function trail40(n=12){
+ const pos=new Float32Array(n*6),alpha=new Float32Array(n*2),idx=[]
  for(let i=0;i<n-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('alpha',new T.BufferAttribute(alpha,1));geo.setIndex(idx)
  const mat=new T.ShaderMaterial({uniforms:{color:{value:new T.Color()}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,forceSinglePass:true,
@@ -15982,7 +16300,7 @@ function meet(i,step=0){
    else if(!n.traded&&n.sword!=='kept')h+=btn('以三株靈草換兩枚回春丹','exchange()', 'btn wide')
   }
   if(!n.alert)h+=btn('切磋 · 點到為止','sparAt()',wide)
-  h+='<div class="between"><em>我方神識 '+sense()+'</em>對方神識 '+n.spirit+'</div>'
+  h+='<div class="between"><em>我方神識 '+senseSeen()+'</em>對方神識 '+n.spirit+'</div>'
   if(n.seen)h+='<small>神識所見 · 佩戴裝備與隨身儲物袋</small>'+contents(n.contents)
   else if(!n.alert)h+=btn('神識探查　·　被察覺 '+Math.round(danger(n))+'%','probe()','btn wide')
   h+='<div class="grid">'+btn(n.alert?'贈丹賠禮 ×2':n.favor?'已結交':'贈丹結交 ×1','befriend()','btn',n.favor&&!n.alert)+btn('生死鬥法','challenge()','btn blood')+'</div>'
@@ -17632,7 +17950,7 @@ function kitFooter(from){
 }
 function kitView(from=-1){
  if(!run||fight)return
- let h=kitTabs(from,1)+'<div class="vitals">氣血 '+s.hp+'/'+hp()+'　靈力 '+s.mp+'/'+mp()+'　攻擊 '+atk()+'　防禦 '+def()+'　神識 '+sense()+'</div>'
+ let h=kitTabs(from,1)+'<div class="vitals">氣血 '+s.hp+'/'+hp()+'　靈力 '+s.mp+'/'+mp()+'　攻擊 '+atk()+'　防禦 '+def()+'　神識 '+senseSeen()+'</div>'
  h+='<div class="wearLine">'+slots.map((slot,k)=>{
   const x=activeGear(k)
   return '<div>'+icon(k)+'<span>'+(x?itemName(x):slot+' · 空位')+'<small>'+(x?stat(x):gearTypes[k])+'</small></span></div>'
@@ -19155,8 +19473,19 @@ function setupKeys(local){
   relicKey.setAttribute('aria-label',relicBook[s.relic][0])
  }
 }
+// 按了重擊但體力還不夠：預約等體力回來時，鍵名換成「等體力」；到期沒打出去就改成「體力不足」一下，頭上也說一次。只看狀態，不碰戰鬥
+let tire103={g:null,on:false,until:0}
+function tireTick103(p){
+ if(tire103.g!==G)tire103={g:G,on:false,until:0}
+ const t=tire103,wait=p.queue===64&&p.stamina<swingCost26(p,true,next76(p,G))
+ if(wait)t.until=0
+ else if(t.on&&p.queue!==64&&!p.buffer&&!(p.heavy&&p.charge>0)){t.until=G.time+.9;effect(G,'remedy',p.x,p.y,0,.7,{text:'體力沒回夠 · 重擊未出'})}
+ t.on=wait
+}
+const tireName103=()=>tire103.g===G&&(tire103.on?'等體力':tire103.until>G.time&&'體力不足')
 function combatLabels(p){
  if(!p.arts)return
+ tireTick103(p)
  if(G.flying){
   cycleKey.disabled=false;setLabel(cycleKey,p.flying?'降落 ↕':p.grounded?'禁空':p.liftCD?p.liftCD.toFixed(1):voidWalk26(p)?'御空 ↕':'御劍 ↕')
  }else if(G.sky){
@@ -19589,7 +19918,8 @@ function tickInput23(out){
   if(t.id==='cycleKey')v+=t.axis||0
  }
  out.vertical=limit(v,-1,1)
- out.blockHeld=Object.values(finger).includes(2)||!!keys.KeyE||!!(padBits&4)||!!(out.k&4)
+ out.k&=~taps // 還留著的是這一步還沒按到的：按著的訊號也不可以比按下早
+ out.blockHeld=!(taps&4)&&(Object.values(finger).includes(2)||!!keys.KeyE||!!(padBits&4)||!!(out.k&4))
  if(out.k&2){out.focused=charged23;charged23=false}
  if(queued23&&out.k&32){out.place=queued23;queued23=null}
  if(orders23.length)out.order=orders23.shift()
@@ -20363,7 +20693,7 @@ function wildStart26(realm='wild',back){ // back：中斷的那一局（haul72.j
   yaw=Math.atan2(G.p[1].y-G.p[0].y,G.p[1].x-G.p[0].x)-.3
   return
  }
- const W26=fight.wild26={...wildLayout26(),bag:[],active:-1,kills:0,gather:null}
+ const W26=fight.wild26={...(takeLayout104()||wildLayout26()),bag:[],active:-1,kills:0,gather:null}
  vary99(W26.foes)
  if(realm==='vale')valeInit47(W26)
  fight.type=3;fight.name=WILD26.realm+' · '+WILD26.name
@@ -20598,23 +20928,28 @@ function fogPuff26(){
  const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace
  return new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false})
 }
-function buildWild26(){
+// 分幾段蓋：平常一口氣蓋完，進場前的面板開著時一幀蓋一段（warm104.js）
+function* raiseWild26(){
  const root=group(ring3),[w,h]=WILD26.rim,W26=wildRun26()
- root.add(groundMesh26(w,h))
- flora26(root,W26)
+ root.add(groundMesh26(w,h));yield root
+ for(const _ of flora26(root,W26))yield root
+ yield root
  // 傳送陣（上古秘境只有西南一座）
  const plain=root.userData.plan48.old // 石柱圈只當法陣模型的備用造型
  for(const at of WILD26.gates||[WILD26.start]){const gate=group(plain,atX(at.x),.03,atZ(at.y));for(let j=0;j<8;j++){const a=j*pi/4;solid(gate,round,'#9fefff',Math.cos(a)*1.4,.12,Math.sin(a)*1.4,.12,.24,.12)}}
- buildGrass26(W26.vale?plain:root,W26)
- batch(root,true)
+ buildGrass26(W26.vale?plain:root,W26);yield root
+ batch(root,true);yield root
  buildSense26(root);buildTide26(root);buildEvent26(root);buildYi26(root);if(W26.vale)buildVale47(root)
- {const {plan,old}=root.userData.plan48;batch(old,true);root.add(old);groveBuild48(root,plan,old)}
+ yield root
+ {const {plan,old}=root.userData.plan48;for(const _ of batchParts(old,true))yield root
+  root.add(old);yield root;groveBuild48(root,plan,old)}
  islandEdge26(root,w,h,root.userData.plan48.old)
  return root
 }
+function buildWild26(){for(const it=raiseWild26();;){const r=it.next();if(r.done)return r.value}}
 function showWild26(){
  if(!renderer)return
- if(!wildSet26)wildSet26=buildWild26()
+ if(!wildSet26)wildSet26=restWild104()||buildWild26()
  wildSet26.visible=true;arenaSet.visible=false
  if(!wildSky26)wildSky26={fog:ring3.fog,background:ring3.background}
  mood48On()
@@ -20683,28 +21018,31 @@ const autoSees36=()=>{const W=wildRun26(),f=W?.foes[W.active];if(!f||f.dead)retu
 // 天光、四周壓暗、視野黑霧五層全螢幕疊色：有 3D 時由顯示晶片在同一次繪製裡算完。
 // 原本每幀在二維畫布整面填五次，iPad 原生解析度約 400 萬像素，是秘境掉到 12～21 幀的主因之一
 let veil63=null
+function veilMesh63(){
+ if(veil63)return veil63
+ const mat=new T.ShaderMaterial({transparent:true,premultipliedAlpha:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false,
+  uniforms:{inv:{value:new T.Matrix4()},eye:{value:new T.Vector3()},hero:{value:new T.Vector2()},R:{value:0},size:{value:new T.Vector2()},glow:{value:new T.Vector3()},haze:{value:new T.Vector4()}},
+  vertexShader:'varying vec2 at;void main(){at=position.xy;gl_Position=vec4(at,0.,1.);}',
+  fragmentShader:`uniform mat4 inv;uniform vec3 eye,glow;uniform vec2 hero,size;uniform float R;uniform vec4 haze;varying vec2 at;
+   void main(){
+    vec4 o=vec4(0.);
+    float a=.22*max(0.,1.-(1.-at.y)*.5/.55);o=vec4(glow*a,a);
+    a=.42*clamp((length(at*size*.5)-size.y*.45)/(size.x*.72-size.y*.45),0.,1.);o=vec4(vec3(.157,.094,.039)*a,a)+o*(1.-a);
+    if(R>0.){
+     vec4 w=inv*vec4(at,1.,1.);vec3 d=w.xyz/w.w-eye;
+     float r=d.y<0.?length(eye.xz-d.xz*eye.y/d.y-hero)/R:9.,e=max(fwidth(r),.004);
+     if(d.y>=0.)e=.004;
+     a=1.-pow(1.-haze.a,smoothstep(-e,e,r-1.)+smoothstep(-e,e,r-1.08)+smoothstep(-e,e,r-1.16));o=vec4(haze.rgb*a,a)+o*(1.-a);
+    }
+    gl_FragColor=o;
+   }`})
+ veil63=new T.Mesh(new T.PlaneGeometry(2,2),mat);veil63.frustumCulled=false;veil63.renderOrder=9999;ring3.add(veil63)
+ return veil63
+}
 function wildVeil63(){
  if(!renderer)return
  if(!G.wild26){if(veil63)veil63.visible=false;return}
- if(!veil63){
-  const mat=new T.ShaderMaterial({transparent:true,premultipliedAlpha:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false,
-   uniforms:{inv:{value:new T.Matrix4()},eye:{value:new T.Vector3()},hero:{value:new T.Vector2()},R:{value:0},size:{value:new T.Vector2()},glow:{value:new T.Vector3()},haze:{value:new T.Vector4()}},
-   vertexShader:'varying vec2 at;void main(){at=position.xy;gl_Position=vec4(at,0.,1.);}',
-   fragmentShader:`uniform mat4 inv;uniform vec3 eye,glow;uniform vec2 hero,size;uniform float R;uniform vec4 haze;varying vec2 at;
-    void main(){
-     vec4 o=vec4(0.);
-     float a=.22*max(0.,1.-(1.-at.y)*.5/.55);o=vec4(glow*a,a);
-     a=.42*clamp((length(at*size*.5)-size.y*.45)/(size.x*.72-size.y*.45),0.,1.);o=vec4(vec3(.157,.094,.039)*a,a)+o*(1.-a);
-     if(R>0.){
-      vec4 w=inv*vec4(at,1.,1.);vec3 d=w.xyz/w.w-eye;
-      float r=d.y<0.?length(eye.xz-d.xz*eye.y/d.y-hero)/R:9.,e=max(fwidth(r),.004);
-      if(d.y>=0.)e=.004;
-      a=1.-pow(1.-haze.a,smoothstep(-e,e,r-1.)+smoothstep(-e,e,r-1.08)+smoothstep(-e,e,r-1.16));o=vec4(haze.rgb*a,a)+o*(1.-a);
-     }
-     gl_FragColor=o;
-    }`})
-  veil63=new T.Mesh(new T.PlaneGeometry(2,2),mat);veil63.frustumCulled=false;veil63.renderOrder=9999;ring3.add(veil63)
- }
+ veilMesh63()
  const u=veil63.material.uniforms,p=G.p[0],rgb=t=>t.match(/[\d.]+/g).map(Number),R=sight36(),dx=atX(p.x)-lens.position.x,dz=atZ(p.y)-lens.position.z,l=Math.hypot(dx,dz)||1,g=rgb(WILD26.glow),h=rgb(WILD26.haze)
  veil63.visible=true;u.inv.value.multiplyMatrices(lens.matrixWorld,lens.projectionMatrixInverse);u.eye.value.copy(lens.position);u.hero.value.set(atX(p.x),atZ(p.y))
  u.size.value.set(worldW,worldH);u.glow.value.set(g[0]/255,g[1]/255,g[2]/255);u.haze.value.set(h[0]/255,h[1]/255,h[2]/255,h[3])
@@ -20819,6 +21157,118 @@ const wildPick26=j=>j>=100?wildRun26()?.foes[j-100]?.body:null
 // 選定後換成主目標，回傳戰鬥用的索引 1
 function wildFocus26(j){if(j>=100){swapFoe26(j-100);return 1}return j}
 
+// 開場停頓：進戰鬥的面板開著時，先把第一場要用的東西備好——著色程式、貼圖、荒原的地形與樹石、羅盤底圖。
+// 面板開著時主城停在原地不重畫，這段時間本來就空著；每幀只做幾毫秒，沒做完就進場也沒關係，剩的照舊在開場做。
+// 只動「什麼時候準備」，畫面、規則、亂數都不變：準備時用自己的一組亂數，不碰戰鬥那一組。
+const WARM104={slice:6,wait:10,rest:200,calm:250,most:2000} // 每幀最多做幾毫秒、等編譯時隔幾毫秒看一次、面板打開多久才開始、玩家按過或捲過之後讓多久、樹石模型最多等多久
+let touch104=-1e9;for(const k of ['pointerdown','touchmove','wheel','scroll'])document.addEventListener(k,()=>{touch104=performance.now()},{capture:true,passive:true})
+let job104=null,beat104=false,arenaDone104=false,wildDone104=null,layout104=null,raise104=null
+const want104=new Set,random104=wildRand26(crypto.getRandomValues(new Uint32Array(1))[0]) // 每次開頁都不同，第一局的荒原才不會永遠同一種擺設
+const lot104=o=>({traverse:f=>f(o),traverseVisible(){}}),lit104={isScene:true,fog:null,environment:null,traverseVisible:f=>ring3.traverseVisible(f)}
+let spare104=null,target104=null // 影子畫在另一張貼圖上，著色程式的設定和畫到螢幕不同
+const depth104=new Map,linked104=new WeakSet
+// 一個物件要用的著色程式：本體一支，會投影的再加影子那一支。這裡只送出編譯，不等它
+function compile104(o,cast=true){
+ renderer.compile(lot104(o),lens,ring3)
+ if(!cast||!o.castShadow||!o.isMesh)return
+ for(const m of [].concat(o.material)){
+  if(m.alphaTest>0||m.displacementMap)continue // 這種的影子材質由引擎各自複製，備了也用不到
+  const side=m.shadowSide??[T.BackSide,T.FrontSide,T.DoubleSide][m.side],key=side+(m.map?'圖':'');let d=depth104.get(key)
+  if(!d)depth104.set(key,d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side,map:m.map||null}))
+  const own=o.material,to=renderer.getRenderTarget();o.material=d;renderer.setRenderTarget(target104??=new T.WebGLRenderTarget(1,1))
+  try{renderer.compile(lot104(o),lens,lit104)}finally{o.material=own;renderer.setRenderTarget(to)}
+ }
+}
+// 送出去的全部編好、顯示晶片也消化完了，才去讀它們的欄位，一次一支；還在忙的時候讀，會當場停下來等
+let fence104=null
+function link104(){
+ const L=renderer.info.programs.filter(p=>!linked104.has(p)),gl=renderer.getContext();if(!L.length){fence104=null;return false}
+ if(L.some(p=>!p.isReady()))return null
+ if(!fence104){fence104=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();return null}
+ if(fence104!==true){if(gl.getSyncParameter(fence104,gl.SYNC_STATUS)!==gl.SIGNALED)return null;gl.deleteSync(fence104);fence104=true}
+ linked104.add(L[0]);L[0].getUniforms();L[0].getAttributes();return true
+}
+// 場景裡每一種材質挑一個代表；網格種類不同（骨架、實例）著色程式也不同
+function kinds104(root){
+ const seen=new Set,out=[];root.traverse(o=>{if(!o.geometry||!o.material)return
+  const k=[].concat(o.material).map(m=>m.uuid).join()+!!o.isSkinnedMesh+!!o.isInstancedMesh+!!o.castShadow+!!o.receiveShadow+!!o.instanceColor;if(!seen.has(k)){seen.add(k);out.push(o)}})
+ return out
+}
+function* ready104(roots,fog,maps=true){
+ const L=roots.flatMap(kinds104)
+ for(const o of L){const own=ring3.fog;ring3.fog=fog();try{compile104(o)}finally{ring3.fog=own}yield}
+ for(let r;(r=link104())!==false;)yield r===null // 先等編好再傳貼圖：編譯還排著隊時傳，會卡在它後面
+ if(maps&&!phone53)for(const t of new Set(L.flatMap(o=>[].concat(o.material)).flatMap(m=>Object.values(m).filter(t=>t?.isTexture&&!t.isRenderTargetTexture&&t.image)))){renderer.initTexture(t);yield}
+}
+// 荒原先蓋好：地形照「這一局」的擺設蓋，所以擺設也先排，進場時直接拿來用（takeLayout104）；蓋到一半就進場，由 showWild26 接著蓋完
+function stepWild104(){
+ const own=fight;fight={wild26:layout104.W26}
+ try{const r=raise104.next();if(r.done){wildSet26=r.value;raise104=null}r.value.visible=false}finally{fight=own}
+}
+function restWild104(){let r;while(raise104)if((r=raise104.next()).done){raise104=null;return r.value}return null}
+// 換地圖前：蓋到一半的先蓋完，才照原本的方式整套收掉
+function dropWild104(){while(raise104)stepWild104();layout104=null}
+function takeLayout104(){const L=layout104;layout104=null;return L&&L.free===relicFree26('scroll')?L.W26:null}
+function* wild104(){
+ if(!wildSet26){
+  if(!raise104){layout104={W26:wildLayout26(),free:relicFree26('scroll')};raise104=raiseWild26()}
+  while(raise104){stepWild104();yield}
+ }
+ if(!smoke41.wild)smoke41.wild=yield* smokeParts41(INK42.wild)
+ if(!lands42.wild?.paper){const paper=yield* paperParts42(INK42.wild);(lands42.wild??={}).paper=paper}
+ if(!grain41)grain41=yield* fbmParts41(256,12,4)
+ yield
+ land42({key:'wild',live:true,half:WILD26.rim.map(v=>v+EDGE63),mid:[640,567],s:.1},1);yield
+ for(let i=0;i<600&&!grove48?.ready;i++)yield true
+ const fog=new T.FogExp2(WILD26.sky,.036)
+ veilMesh63().visible=false
+ yield* ready104(ring3.children.filter(o=>o!==arenaSet&&o!==skyGroup),()=>fog)
+ wildDone104=wildSet26
+}
+function* arena104(){yield* ready104(ring3.children.filter(o=>o!==wildSet26&&o!==skyGroup),()=>ring3.fog);arenaDone104=true}
+function* all104(){
+ if(!mood48)env59(ring3,'ring') // 開場第一步本來就會換上這套天光
+ yield
+ for(const f of [...vfx26.warm(),spellLight31.warm()])f()
+ for(const {geo,m} of qi63.kinds)compile104(new T.Mesh(geo,m)) // 護罩
+ if(!spare104)(spare104=trail40().m).visible=false // 刀光帶
+ yield
+ for(;;){
+  if(want104.delete('arena')){if(!arenaDone104)yield* arena104()}
+  else if(want104.delete('wild')){if(realm47==='wild'&&(!wildSet26||wildDone104!==wildSet26))yield* wild104()} // 沉星谷要換一整套設定，不在這裡先蓋
+  else return
+ }
+}
+function tick104(){
+ beat104=false
+ if(!job104||fight||run||!panel.open)return
+ if(performance.now()-touch104<WARM104.calm)return goOn104() // 玩家正在按或捲：先讓路
+ const end=performance.now()+WARM104.slice,own=Math.random;Math.random=random104
+ try{do{const r=job104.next();if(r.done){job104=null;break}if(r.value)break}while(performance.now()<end)}
+ catch(e){job104=null;console.warn('開場預備中止，照舊在開場準備',e)}finally{Math.random=own}
+ goOn104()
+}
+function goOn104(){if(job104&&!beat104){beat104=true;requestAnimationFrame(tick104)}}
+// 面板上有進戰鬥的按鈕才開始備；自由試招照選的人數決定場地
+{const draw=show;show=(title,html)=>{draw(title,html)
+ if(!renderer||fight||run)return
+ const trial=/trialPage64|trialGo64/.test(html)
+ if(/wildStart26|towerGo100/.test(html)||trial&&c64.n>1)want104.add('wild')
+ else if(trial||/[^a-z]start\(|practicePeer/.test(html))want104.add('arena')
+ if(want104.size){job104??=all104();setTimeout(goOn104,WARM104.rest)} // 面板先畫出來再開始
+}}
+// 一批東西分幾幀編好、傳好，全部能畫了才叫 go；太慢的裝置最多等 most 毫秒就直接換上，剩的照舊在畫的時候做
+function soon104(L,fog,go){
+ const it=ready104(L,()=>fog),late=performance.now()+WARM104.most
+ const step=()=>{
+  const end=performance.now()+WARM104.slice;let r
+  try{do r=it.next();while(!r.done&&!r.value&&performance.now()<end)}catch(e){console.warn(e);r={done:true}}
+  if(r.done||performance.now()>late)return go()
+  r.value?setTimeout(step,WARM104.wait):requestAnimationFrame(step)
+ }
+ step()
+}
+
 // 秘境沒有回復丹時的回血（使用者 2026-12-21 選 ①②③⑥）：
 // ①打坐調息：情境鍵，不能動、視野減半，每秒回 4%；挨打即中斷，那一擊多吃五成（氣血逆衝）
 // ②靈眼：全圖兩處，一次性，站上每秒回 25%，一處共回 80% 就枯竭
@@ -20855,7 +21305,10 @@ function healStep36(dt){
   if(p.h<m.h){ // 被打斷：這一擊多吃五成
    p.h=Math.max(1,p.h-(m.h-p.h)*HEAL36.crit);W26.medi36=null;battleNotice('調息被打斷 · 氣血逆衝！')
   }else if(Math.hypot(p.x-m.x,p.y-m.y)>8||p.charge||p.live||p.chant){W26.medi36=null;battleNotice('收功起身')}
-  else{p.h=Math.min(p.max,p.h+p.max*HEAL36.medi*dt);m.h=p.h;if(p.h>=p.max&&!marked101()){W26.medi36=null;battleNotice('調息完畢 · 氣血已滿')}}
+  else{
+   if(p.x===(m.px??m.x)&&p.y===(m.py??m.y)&&!acting54(p))refine101(dt) // 正在挪動、出招的這一步不給煉化進度
+   m.px=p.x;m.py=p.y
+   p.h=Math.min(p.max,p.h+p.max*HEAL36.medi*dt);m.h=p.h;if(p.h>=p.max&&!marked101()){W26.medi36=null;battleNotice('調息完畢 · 氣血已滿')}}
  }
  for(const o of W26.springs36||[]){
   if(o.pool<=0)continue
@@ -21086,18 +21539,20 @@ function groundMesh26(w,h){
  if(m.emissiveMap){m.emissiveMap.wrapS=m.emissiveMap.wrapT=T.RepeatWrapping;m.emissiveMap.repeat.set(W*battleScale/9,H*battleScale/9)}
  m.vertexColors=true;m.map.wrapS=m.map.wrapT=T.RepeatWrapping;m.map.repeat.set(W*battleScale/9,H*battleScale/9)
  const mesh=new T.Mesh(geo,m);mesh.rotation.x=-pi/2;mesh.position.set(0,.01,atZ(567))
+ mesh.renderOrder=9;m.depthFunc=T.LessDepth // 地面最後畫，被人物、山石蓋住的地方不用算；同深度時讓先畫的留著，和先畫地面的結果一樣
  return mesh
 }
 // 上古秘境遺跡的一圈斷柱：每三根有一根矮的，高度固定由位置算出，模型與備用造型共用
 const wildPosts26=z=>Array.from({length:z.n},(_,j)=>{const a=j/z.n*tau,low=j%3===1;return {x:z.x+cs(a)*z.r,y:z.y+sn(a)*z.r,a,low,hgt:low?.6:1.2+(sn(z.x+j*2.3)+1)*.8}})
 // 植被與地標：依 1400 一塊分組，每塊合成一個網格（可被鏡頭裁掉）
-function flora26(root,W26){
+function* flora26(root,W26){ // 分幾段種，wild26.js 的 raiseWild26 接著往下走
  const [w,h]=WILD26.rim,rand=wildRand26(2611),cells=new Map()
  const cellOf=(x,y,par=root)=>{const k=floor((x+4000)/1400)+','+floor((y+4000)/1400)+(par===root?'':'old');if(!cells.has(k))cells.set(k,group(par));return cells.get(k)}
  const busy=[WILD26.start,...W26.foes,...W26.loot,...(WILD26.entry?[WILD26.entry]:[]),...W26.tide.solo,...W26.springs36,...CULT26.gates]
  const free=(x,y,r)=>!busy.some(o=>Math.hypot(o.x-x,o.y-y)<(o===WILD26.start?320:r))&&pathGap26(x,y)>110&&!FLORA26.ponds.some(z=>Math.hypot(x-z.x,y-z.y)<z.r+60)&&!FLORA26.ruins.some(z=>Math.hypot(x-z.x,y-z.y)<z.r+80)
  const spot=()=>[640-w+rand()*w*2,567-h+rand()*h*2]
- const plan=WILD26.grove?grovePlan48(free,rand):null,old=plan?new T.Group():root // 古戰場：位置照 grove48，這裡只畫沒有模型時的備用造型
+ const plan=WILD26.grove?yield* grovePlan48(free,rand):null,old=plan?new T.Group():root // 古戰場：位置照 grove48，這裡只畫沒有模型時的備用造型
+ yield
  // 樹：闊葉、松、秋楓、枯木；樹林有疏有密（用低頻雜訊決定）
  for(let n=0,tries=0;n<(plan?plan.tree.length:300*(WILD26.dense||1))&&tries<6000;tries++){
   const [x,y]=plan?[plan.tree[n].x,plan.tree[n].y]:spot()
@@ -21127,6 +21582,7 @@ function flora26(root,W26){
   }
   if(!plan)blockers26.push({x,y,r:26*k})
  }
+ yield
  // 岩石：大小混雜、偏暖灰，少數成堆
  const stones=plan&&[...plan.rock,...(plan.sword||[])]
  for(let n=0,tries=0;n<(plan?stones.length:80*(WILD26.dense||1))&&tries<2000;tries++){
@@ -21137,6 +21593,7 @@ function flora26(root,W26){
   if(rand()<.35)solid(par,chunk,tone,atX(x+60*k),.15*k,atZ(y+40*k),.4*k,.3*k,.4*k)
   if(!plan)blockers26.push({x,y,r:58*k})
  }
+ yield
  // 灌木與花叢：不擋路，只填滿地面
  for(let n=0,tries=0;n<320*(WILD26.dense||1)&&tries<3000;tries++){
   const [x,y]=spot();if(pathGap26(x,y)<90||!free(x,y,90))continue;n++
@@ -21148,6 +21605,7 @@ function flora26(root,W26){
   const par=cellOf(x,y,old),tint=['#f2efe0','#f3d35c','#e58fb0','#a98ce0','#f08a5d'][floor(rand()*5)]
   for(let j=0;j<6;j++)solid(par,chunk,tint,atX(x+(rand()-.5)*90),.12,atZ(y+(rand()-.5)*90),.08,.08,.08)
  }
+ yield
  const [slab,step,gold,pillar]=WILD26.grove==='vale'?['#66757c','#566469','#8d7d4c','#6b7a80']:['#c3bba6','#b1a993','#d9b45a','#b2aa95']
  // 遺跡：一圈斷柱與倒下的石塊，是秘境的「古」
  for(const z of FLORA26.ruins){
@@ -21331,7 +21789,7 @@ const theme48=()=>GROVE48[WILD26.grove]
 const glow48={time:{value:0},eye:{value:new T.Vector3()},hero:{value:new T.Vector4()}} // hero＝主角 x、z 與鏡頭水平朝向
 let grove48=null,mood48=null
 // 在 flora26 裡叫用：free(x,y,r) 會避開獸巢、寶物、傳送陣、土路、水潭與遺跡
-function grovePlan48(free,rand){
+function* grovePlan48(free,rand){
  if(WILD26.grove==='vale')return valePlan48(free,rand)
  const [w,h]=WILD26.rim,plan={tree:[],sword:[],rock:[],grass:[],altar:[],dais:[],post:[],stone:[]}
  const clear=(x,y,gap)=>[plan.tree,plan.sword,plan.rock].every(l=>l.every(o=>Math.hypot(o.x-x,o.y-y)>gap+o.r))
@@ -21342,6 +21800,7 @@ function grovePlan48(free,rand){
   if(!inside(x,y)||pathGap26(x,y)<r+110||!free(x,y,r+180)||!clear(x,y,r+120))continue
   add('sword',x,y,k,r);break
  }
+ yield
  // 古樹：外圍一圈、道路兩側、其餘零星；彼此留出兩人並行的空隙
  const spots={
   rim:()=>{const u=rand()*2-1,d=60+rand()*430,s=rand()<.5?-1:1;return rand()<w/(w+h)?[640+u*w,567+s*(h-d)]:[640+s*(w-d),567+u*h]},
@@ -21353,11 +21812,13 @@ function grovePlan48(free,rand){
   if(!inside(x,y)||pathGap26(x,y)<200||!free(x,y,240)||!clear(x,y,gap))continue
   add('tree',x,y,k,r);n++
  }
+ yield
  for(let n=0,t=0;n<85&&t<3000;t++){
   const [x,y]=spots.any(),k=.8+1.7*rand()**2,r=45*k
   if(!inside(x,y)||pathGap26(x,y)<r+90||!free(x,y,r+190)||!clear(x,y,r+95))continue
   add('rock',x,y,k,r);n++
  }
+ yield
  // 傳送陣、遺跡石臺與斷碑、潭邊石：只換外觀，遺跡的碰撞仍在 flora26
  plan.altar.push({...WILD26.start,k:1,a:0,dy:-.067*GROVE48.wild.kinds.altar.size}) // 陣面與地面齊平
  for(const z of FLORA26.ruins){
@@ -21405,7 +21866,8 @@ const dais48=(z,size)=>{const k=z.r/DAIS48.r;return {x:z.x,y:z.y,k,r:0,a:0,dy:DA
 // 遺跡一圈斷柱的位置（中央留給寶匣）；離傳送陣、土路太近的不立，免得擋住陣盤與人
 const ruinPosts48=z=>Array.from({length:z.n},(_,j)=>{const a=j/z.n*tau;return {x:z.x+cs(a)*z.r,y:z.y+sn(a)*z.r,a,low:j%3===1}}).filter(o=>pathGap26(o.x,o.y)>115&&VALE47.gates.every(g=>Math.hypot(g.x-o.x,g.y-o.y)>450))
 // 材質：沿用模型貼圖；擋在鏡頭與主角之間的部分用網點淡出，樹再高也不遮住戰鬥；立在主角後方的巨劍不擋人，整把留著
-function groveSkin48(src,kind){
+// solid＝沒在淡出的那些用：少了網點剔除（discard），畫出來一模一樣，但顯示晶片可以先略過被前面擋住的像素（Apple 晶片遇到 discard 就不能略過）
+function groveSkin48(src,kind,solid=false){
  const m=src.clone(),vale=WILD26.grove==='vale',tint=theme48().kinds[kind].tint
  if(tint)m.color.set(tint).multiplyScalar(kind==='cliff'?1.9:1.45)
  const glow={sword:`float b=smoothstep(.42,.5,tall48),l=dot(diffuseColor.rgb,vec3(.33));
@@ -21420,33 +21882,41 @@ function groveSkin48(src,kind){
   const aura=kind==='chest' // 每口匣子自己的星輝顏色
   sh.vertexShader=(aura?'attribute vec3 tone48;varying vec3 aura48;\n':'')+'uniform vec4 hero48;attribute float fade48;varying float tall48,back48,hide48;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntall48=position.y;hide48=fade48;'+(aura?'aura48=tone48;':'')+'back48=dot((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz-hero48.xy,hero48.zw);')
   sh.fragmentShader=(aura?'varying vec3 aura48;\n':'')+'uniform float time48;uniform vec3 eye48;varying float tall48,back48,hide48;\n'+sh.fragmentShader
-   .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+   .replace('#include <clipping_planes_fragment>',solid?'#include <clipping_planes_fragment>':`#include <clipping_planes_fragment>
     {vec3 v=-vViewPosition;float t=dot(v,eye48)/dot(eye48,eye48),off=length(v-eye48*t)/max(t,.05);
      float keep=max(smoothstep(2.6,3.8,off)*smoothstep(.45,.6,t),smoothstep(.9,.96,t));keep=mix(1.,keep,hide48);${kind==='sword'?'keep=max(keep,smoothstep(-.5,1.,back48));':''}
      if(keep<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}`)
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{'+glow+'}')
  }
- const realm=WILD26.grove;m.customProgramCacheKey=()=>'grove48'+realm+kind
+ const realm=WILD26.grove;m.customProgramCacheKey=()=>'grove48'+realm+kind+solid
  return m
 }
 const far48=k=>k==='tree'?'far':k+'Far' // 遠景網格的名字
 function groveBuild48(root,plan,old){
- const {kinds}=theme48(),g=grove48={plan,mesh:{},lists:{}},holder=group(root),got={},want=Object.entries(kinds).flatMap(([k,v])=>v.far?[[k,v.key,k],[far48(k),v.far,k]]:[[k,v.key,k]])
+ const {kinds}=theme48(),g=grove48={plan,mesh:{},fade:{},lists:{},near:{}},holder=group(root),got={},want=Object.entries(kinds).flatMap(([k,v])=>v.far?[[k,v.key,k],[far48(k),v.far,k]]:[[k,v.key,k]])
  for(const k in plan)g.lists[k]=plan[k].map(o=>place48(o,kinds[k].size))
  for(const [name,key] of want)art26.building(group(holder,0,-99,0),key,1,model=>{
   model.traverse(m=>{if(m.isMesh)got[name]=m})
   if(want.some(([n])=>!got[n])||grove48!==g)return
   // 全部到齊才換下程式造型，不會半新半舊
-  for(const [n,,kind] of want){
+  const made={},fade={} // 擺設各有兩份：沒在淡出的、正在淡出的；會變動的小物（靈草、匣子、骸骨）只有後一種寫法，放在 made
+  const raise=(n,kind,solid)=>{
    const cap=kinds[kind].cap||plan[kind].length,geo=new T.BufferGeometry(),src=got[n].geometry // 頂點資料共用，只多一條每株的淡出值
    for(const a in src.attributes)geo.setAttribute(a,src.attributes[a]);geo.setIndex(src.index)
    geo.setAttribute('fade48',new T.InstancedBufferAttribute(new Float32Array(cap),1))
    if(kind==='chest')geo.setAttribute('tone48',new T.InstancedBufferAttribute(new Float32Array(cap*3),3))
-   const m=new T.InstancedMesh(geo,groveSkin48(got[kind].material,kind),cap)
+   const m=new T.InstancedMesh(geo,groveSkin48(got[kind].material,kind,solid),cap)
    if(kind==='chest')m.setColorAt(0,new T.Color('#ffffff')) // 著色器要用到每口匣子的色調，先建好
-   m.castShadow=n!=='cliffFar'&&n!=='pineFar';m.receiveShadow=true;m.frustumCulled=false;m.count=0;root.add(m);g.mesh[n]=m
+   m.castShadow=n!=='cliffFar'&&n!=='pineFar';m.receiveShadow=true;m.frustumCulled=false;m.count=0;return m
   }
-  root.remove(holder);old.visible=false;g.ready=true
+  for(const [n,,kind] of want){const own=!!plan[kind];made[n]=raise(n,kind,own);if(own)fade[n]=raise(n,kind,false)}
+  const all=[...Object.values(made),...Object.values(fade)]
+  // 新模型的著色程式與貼圖分幾幀備好才換上，不在換上的那一幀一起編
+  soon104(all,new T.FogExp2(WILD26.sky,.036),()=>{
+   if(grove48!==g)return
+   for(const m of all)root.add(m)
+   g.mesh=made;g.fade=fade;root.remove(holder);old.visible=false;g.ready=true
+  })
  })
 }
 const turn48=new T.Quaternion(),up48=new T.Vector3(0,1,0),view48=new T.Frustum(),mat48=new T.Matrix4()
@@ -21454,6 +21924,8 @@ function place48(o,size){
  const s=size*o.k,at=new T.Vector3(atX(o.x),o.dy||0,atZ(o.y))
  return {m:new T.Matrix4().compose(at,turn48.setFromAxisAngle(up48,o.a),new T.Vector3(s,s*(o.sy||1),s*(o.sz||1))),ball:new T.Sphere(new T.Vector3(at.x,at.y+s*.5*(o.sy||1),at.z),s*.75*Math.max(1,o.sy||1)),x:at.x,z:at.z,s,hide:0,tint:o.tint,aura:o.aura,low:o.low}
 }
+// 近的先畫，後面被擋住的就不用算；另存一份順序，每幀只差一點，排起來很快
+function near48(g,k,eye){const L=g.near[k]??=[...g.lists[k]];for(const o of L)o.gap=(o.x-eye.x)**2+(o.z-eye.z)**2;return L.sort((a,b)=>a.gap-b.gap)}
 function groveStep48(d){
  const p=G.p[0],x=atX(p.x),z=atZ(p.y),g=grove48,sun=ring3.userData.key26
  glow48.time.value=G.time;glow48.eye.value.set(x,.9,z).applyMatrix4(lens.matrixWorldInverse)
@@ -21465,19 +21937,20 @@ function groveStep48(d){
  const dt=Math.min(.1,Math.max(0,G.time-(g.at??G.time)));g.at=G.time
  const eye=lens.position,ex=x-eye.x,ey=.9-eye.y,ez=z-eye.z,far=ex*ex+ey*ey+ez*ez
  view48.setFromProjectionMatrix(mat48.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse))
- for(const k in g.mesh)g.mesh[k].count=0
+ const all=[...Object.values(g.mesh),...Object.values(g.fade)];for(const m of all)m.count=0
  const lod=GROVE48.lod/Math.max(1,zoom26*lens74.k) // 鏡頭拉遠多少，就早多少換遠景模型：畫面上看起來一樣大時才換，抵銷看得多的負擔
  const fill=(kind,list)=>{for(const o of list){
   const r=Math.hypot(o.x-x,o.z-z),seen=r<d*GROVE48.reach&&view48.intersectsSphere(o.ball);if(!seen&&r>GROVE48.near)continue
-  const m=g.mesh[g.mesh[far48(kind)]&&(!seen||o.low||r>lod+(kind==='cliff'?o.s*.5:0))?far48(kind):kind],n=m.count;if(n>=m.instanceMatrix.count)continue
   // 擋不擋視線以整株判斷，再用 0.25 秒漸變，樹冠進出遮擋區不會一閃一閃
   const bx=o.ball.center.x-eye.x,by=o.ball.center.y-eye.y,bz=o.ball.center.z-eye.z,t=(bx*ex+by*ey+bz*ez)/far,off=Math.hypot(bx-ex*t,by-ey*t,bz-ez*t),block=t<.98&&off<o.s*.6+3.8
-  o.hide=limit(o.hide+(block?1:-1)*dt/GROVE48.fade,0,1)
+  const name=g.mesh[far48(kind)]&&(!seen||o.low||r>lod+(kind==='cliff'?o.s*.5:0))?far48(kind):kind,hide=limit(o.hide+(block?1:-1)*dt/GROVE48.fade,0,1)
+  const m=hide&&g.fade[name]||g.mesh[name],n=m.count;if(n>=m.instanceMatrix.count)continue
+  o.hide=hide
   m.geometry.attributes.fade48.array[n]=o.hide
   if(kind==='herb')o.m.elements[13]=.1+.08*sn(G.time*2.6+o.x)
   m.setMatrixAt(n,o.m);if(kind==='chest'){m.setColorAt(n,o.tint);o.aura.toArray(m.geometry.attributes.tone48.array,n*3);m.geometry.attributes.tone48.needsUpdate=true}m.count++
  }}
- for(const k in g.lists)fill(k,g.lists[k])
+ for(const k in g.lists)fill(k,near48(g,k,eye))
  if(g.mesh.herb)fill('herb',wildRun26().loot.filter(o=>o.k==='herb'&&!o.got&&(!o.hidden||o.seen)).map(o=>o.pose48??=place48({x:o.x,y:o.y,k:1,a:o.x},GROVE48.wild.kinds.herb.size)))
  if(g.mesh.herb)for(const o of wildRun26().loot)if(o.look==='herb'&&!o.got)fill('herb',o.pose48??=Array.from({length:7},(_,j)=>{const a=j*2.4,r=j?25+j*8:0;return place48({x:o.x+cs(a)*r,y:o.y+sn(a)*r,k:.8+j%3*.15,a},GROVE48.vale.kinds.herb.size)}))
  if(g.mesh.chest)fill('chest',wildRun26().loot.filter(o=>o.look==='chest'&&!o.got).map(o=>o.pose48??=place48({x:o.x,y:o.y,a:(o.x%7-3)*.12,dy:FLORA26.ruins.some(z=>Math.hypot(z.x-o.x,z.y-o.y)<z.r)?DAIS48.top:0,...chest48(o.name)},GROVE48.vale.kinds.chest.size)))
@@ -21487,7 +21960,7 @@ function groveStep48(d){
   if(o.pose48?.key!==n+','+o.x+','+o.y)o.pose48=Object.assign(place48({x:o.x,y:o.y,a:wildModels26[i]?.model.root.rotation.y||0,k:(wildModels26[i]?.model.root.scale.x||1)*(n>1?.6:1),dy:n>1?-.03:-.08,...(n>1&&{sy:.35})},1.5),{key:n+','+o.x+','+o.y})
   return [o.pose48]
  }))
- for(const k in g.mesh){const m=g.mesh[k];m.instanceMatrix.needsUpdate=m.geometry.attributes.fade48.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+ for(const m of all){m.instanceMatrix.needsUpdate=m.geometry.attributes.fade48.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
 }
 // 三種匣子遠看就分得出：沉香木匣小而無光、星隕古匣藍紫、藏經石龕大而暖金；龍眠臺秘藏最大
 const CHEST48={沉香木匣:[.75,'#d8a878','#000000'],藏經石龕:[1.2,'#ffe2b0','#ffb030'],龍眠臺秘藏:[1.35,'#ffffff','#b070ff']}
@@ -22218,7 +22691,7 @@ function buildTide26(root){
 }
 function renderTide26(){
  const T=wildRun26().tide,open=exitsOpen26()
- soloSet26.forEach((g,i)=>g.visible=open&&!T.solo[i].used)
+ soloSet26.forEach((g,i)=>{const o=T.solo[i];g.visible=open&&!o.used;g.position.x=atX(o.x);g.position.z=atZ(o.y);g.updateMatrix()}) // 同頁再打一局時場地沿用、但三選二重抽：模型跟著這一局走
 }
 
 // 上古秘境 · 第五階段：結盟、背叛、傳音算計（純規則＋選項，不接 LLM）。
@@ -24134,19 +24607,24 @@ let veil41=null,mask41=null,grain41=null
 const ease41=(a,b,v)=>{const t=limit((v-a)/(b-a),0,1);return t*t*(3-2*t)}
 const rgb41=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))
 // 可循環拼接的碎形雜訊，n 見方，p＝最粗一層的格數
-function fbm41(n,p,octaves){
+const whole41=it=>{for(;;){const r=it.next();if(r.done)return r.value}} // 分段的工作一口氣跑完
+const fbm41=(n,p,octaves)=>whole41(fbmParts41(n,p,octaves))
+function* fbmParts41(n,p,octaves){
  const out=new Float32Array(n*n);let amp=.5,sum=0
  for(let o=0;o<octaves;o++,p*=2,amp/=2){
+  yield
   const v=Float32Array.from({length:p*p},Math.random),at=Array.from({length:n},(_,i)=>{const u=i*p/n,a=floor(u),f=u-a;return [a,(a+1)%p,f*f*(3-2*f)]});sum+=amp
   for(let y=0;y<n;y++){const [j,J,g]=at[y];for(let x=0;x<n;x++){const [i,I,f]=at[x];out[x+n*y]+=amp*((v[i+p*j]*(1-f)+v[I+p*j]*f)*(1-g)+(v[i+p*J]*(1-f)+v[I+p*J]*f)*g)}}
  }
  return out.map(v=>v/sum)
 }
 // 宣紙與岩層底：斑駁噪點＋細纖維，做成 512 見方貼圖鋪滿
-function drawPaper42(tone){
- const n=512,q=sheet41(n,n),d=q.createImageData(n,n),a=fbm41(n,4,6),b=fbm41(n,64,3),[base,dark,lit]=[tone.base,tone.dark,tone.lit].map(rgb41)
+const drawPaper42=tone=>whole41(paperParts42(tone))
+function* paperParts42(tone){
+ const n=512,q=sheet41(n,n),d=q.createImageData(n,n),a=yield* fbmParts41(n,4,6),b=yield* fbmParts41(n,64,3),[base,dark,lit]=[tone.base,tone.dark,tone.lit].map(rgb41)
+ yield
  for(let i=0;i<n*n;i++){const v=(a[i]-.5)*2.6+(b[i]-.5)*.7,c=v<0?dark:lit,k=Math.min(.9,Math.abs(v));for(let j=0;j<3;j++)d.data[i*4+j]=base[j]+(c[j]-base[j])*k;d.data[i*4+3]=255}
- q.putImageData(d,0,0);q.lineWidth=.6
+ yield;q.putImageData(d,0,0);q.lineWidth=.6
  for(let i=0;i<700;i++){const x=Math.random()*n,y=Math.random()*n,l=5+Math.random()*16,g=Math.random()*tau;q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(x+Math.cos(g)*l*.5+3,y+Math.sin(g)*l*.5,x+Math.cos(g)*l,y+Math.sin(g)*l);q.strokeStyle=(i%2?tone.lit:tone.dark)+'66';q.stroke()}
  return q.canvas
 }
@@ -24269,15 +24747,17 @@ function drawLand42(R,m){
  }
  return q.canvas
 }
-// 底圖快取：荒原每局地形不同，沉星谷固定
+// 底圖快取：同一套地形只畫一次；換地圖會重蓋（wildSet26），底圖跟著重畫
 function land42(R,m){
- const o=lands42[R.key]??={},id=R.live?R.run:R.key,n=R.live?blockers26.length:0
+ const o=lands42[R.key]??={},id=R.live?wildSet26||R.run:R.key,n=R.live?blockers26.length:0
  if(o.id!==id||o.n!==n)Object.assign(o,{id,n,1:null,3:null,2:null})
  return o[m]??=drawLand42(R,m)
 }
 // 可循環拼接的翻湧煙縷（透明底，疊在濃墨上）：雜訊互相扭曲成團塊，再勾出細絲
-function drawSmoke41(tone){
- const n=256,q=sheet41(n,n),d=q.createImageData(n,n),a=fbm41(n,4,5),b=fbm41(n,3,4),[low,high]=tone.mist
+const drawSmoke41=tone=>whole41(smokeParts41(tone))
+function* smokeParts41(tone){
+ const n=256,q=sheet41(n,n),d=q.createImageData(n,n),a=yield* fbmParts41(n,4,5),b=yield* fbmParts41(n,3,4),[low,high]=tone.mist
+ yield
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   const i=x+n*y,u=(b[i]-.5)*150,v=(b[(x+97&255)+n*(y+61&255)]-.5)*150,e=a[(floor(x+u)&255)+n*(floor(y+v)&255)]
   const body=ease41(.44,.68,e),wisp=(1-Math.abs(2*b[(floor(x-v)&255)+n*(floor(y+u)&255)]-1))**9,k=Math.min(1,body*.8+wisp*.3)
@@ -24902,7 +25382,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1226 · e2529b2' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1227 · 1c18189' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -25408,7 +25888,7 @@ function hudKey26(el,name,img,ch){
 function hudGlyph26(p){
  const text=el=>[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()
  const k0=$('k0'),n0=p.link57?.until>G.time?WU57.list[p.style].in[0]:text(k0)||'普攻',sn=text($('strong')).split(' ')[0]||'重擊'
- const w=p.style??0;hudKey26(k0,n0,HUD26.weapon[w],HUD26.weaponCh[w]);hudKey26($('strong'),sn,'heavy','重')
+ const w=p.style??0;hudKey26(k0,n0,HUD26.weapon[w],HUD26.weaponCh[w]);hudKey26($('strong'),tireName103()||sn,'heavy','重')
  hudKey26($('k2'),'卸勢','shield');hudKey26($('k3'),'遁步','step')
  const a=p.arts||[],art=(el,id,def,own)=>id==null||!formsBook[id]?hudKey26(el,own?null:def,null,def[1]):hudKey26(el,own?null:formsBook[id][0],HUD26.artImg[id],HUD26.artCh[id])
  art($('k1'),a[0],'劍訣');art($('k5'),a[1],'劍陣');art(supportKey,a[2],'奇術',true)
@@ -25593,17 +26073,20 @@ function beastHit51(g,q,a,dmg,strong,proof){
  if(strong){drainFlow(g,g.p.indexOf(q),18);return dmg}
  say('鐵甲難傷');return Math.max(1,Math.round(dmg*B.front))
 }
-// ── 弱點戰法（第四十五節 八，甲案）：讀招走位只多削架勢，傷害不加倍。先試兩種，on 改 false 就整個關掉 ──
+// ── 弱點戰法（第四十五節 八，甲案）：讀招走位只多削架勢，傷害不加倍。on 改 false 就整個關掉 ──
 // side 離牠正面多遠算側背（弧度）；open 撲空後露側幾秒（沒寫＝平時就在）、turn 這段時間每秒轉回多少；flow 多削的架勢（滿是 60）。同一隻隔 gap 秒才有下一次；妖王不列
-const WEAK89={on:true,gap:4,see:300,beasts:{
+// say 露側時的字。沒有自己一套招式的妖獸照名字認：names 加一筆 {名字:代號}
+const WEAK89={on:true,gap:4,see:300,names:{蒼牙狼:'狼',碧鱗蟒:'蟒',玄冰虎:'虎'},beasts:{
  狼:{side:.8,open:.9,turn:.5,flow:30,tip:'撲空會露側，側背命中才破勢'},
+ 蟒:{side:.8,open:.9,turn:.5,flow:30,say:'纏空 · 露側',tip:'撲身纏人落空會露側，側背命中才破勢'},
+ 虎:{side:.8,open:.9,turn:.5,flow:30,tip:'撲空會露側，側背命中才破勢'},
  甲:{side:1.2,flow:30}}}
 const weakOf89=q=>WEAK89.on&&q.kind!=='boss'&&WEAK89.beasts[q.sort51||q.breed89]||null
 // 現在打得到破綻嗎：撲空型要在露側那段時間裡
 const weakNow89=(g,q)=>{const W=weakOf89(q);return W&&q.h>0&&!(q.stun>0)&&!(q.weakAt89>g.time)&&(!W.open||q.open89>g.time)?W:null}
 function weakOpen89(g,q,a){ // 撲空：衝過頭，側身露出來
  const W=weakOf89(q);if(!W?.open||q.stun>0||q.weakAt89>g.time)return
- q.open89=g.time+W.open;q.face51=a;effect(g,'remedy',q.x,q.y,1,W.open,{text:'撲空 · 露側'})
+ q.open89=g.time+W.open;q.face51=a;effect(g,'remedy',q.x,q.y,1,W.open,{text:W.say||'撲空 · 露側'})
 }
 function weakTurn89(g,p,q,dt){ // 露側時照常走動，只是慢慢轉回來面向人（站住不動會讓圍攻變好打也變慢，量過不划算）；時間到就恢復平常
  if(!(q.open89>g.time)){q.face51=null;return}
@@ -25897,6 +26380,7 @@ function wildRealm47(k){
  for(const m of wildModels26)if(m){ring3?.remove(m.model.root);m.model.root.traverse(o=>o.skeleton?.dispose())} // 骨架各有一張貼圖，不收會每局多留幾張
  wildModels26=[] // 模型照這一局的對手重建
  if(k===realm47)return
+ dropWild104()
  if(k==='vale')base47=SET47.map(([o,v])=>Object.fromEntries(Object.keys(v).map(n=>[n,o[n]])))
  SET47.forEach(([o,v],i)=>Object.assign(o,k==='vale'?v:base47[i]));realm47=k
  if(wildSet26){ring3.remove(wildSet26);wildSet26.traverse(o=>{o.geometry?.dispose();o.skeleton?.dispose();for(const m of [].concat(o.material||[]))for(const t of [m.map,m.emissiveMap])if(t?.isCanvasTexture)t.dispose()});wildSet26=null}
@@ -26126,7 +26610,7 @@ function sitOpen26(sel){
   '<p>'+(s.lv>=capLevel?'已至極境':full()?'<b class="gold26t">修為圓滿</b>':'修為 '+Math.floor(100*s.xp/need())+'%')+'</p>'+
   '<dl><dt>靈根</dt><dd>'+(F?root.name+' '+F.els.map(e=>'<span style="color:'+YI26.els[e][3]+'">'+YI26.els[e][0]+'</span>').join(''):'尚未定命')+'</dd>'+
   '<dt>體質</dt><dd>'+(F?fateBodyOf26().name||'—':'—')+'</dd><dt>氣血</dt><dd>'+s.hp+' / '+hp()+'</dd><dt>靈力</dt><dd>'+s.mp+' / '+mp()+'</dd>'+
-  '<dt>攻擊</dt><dd>'+atk()+'</dd><dt>防禦</dt><dd>'+def()+'</dd><dt>神識</dt><dd>'+sense()+'</dd></dl>'+
+  '<dt>攻擊</dt><dd>'+atk()+'</dd><dt>防禦</dt><dd>'+def()+'</dd><dt>神識</dt><dd>'+senseSeen()+'</dd></dl>'+
   (s.lv<capLevel&&full()?btn('衝擊瓶頸（突破）','openPage(13)','btn prime wide break26'):go('回洞府修煉',0,'btn wide'))+btn('招式與鍵位','academy()','btn wide')+go('角色詳情',1,'btn wide')+'</div></div>'
  h+='<div class="pick26"><h3>'+SIT26.slots[sitSel26][0]+'</h3>'+sitList26(sitSel26)+'</div>'
  show('盤膝打坐　·　配裝與修煉',h)
@@ -26217,15 +26701,15 @@ function offItems57(){
 const warmed57=new Set
 let warmAt66=null,warmN66=0,warmMap66=''
 function compile66(){
- const odd=[];ring3.traverse(o=>{if(o.isGroup&&o.material){odd.push([o,o.material]);o.material=undefined}}) // 飛劍特效的群組借放了材質，沒有網格，three 編譯時會出錯
  const rock=new T.Mesh(cone26,rockMat51());ring3.add(rock) // 妖獸岩刺：出招才會加進場景
- try{renderer.compile(ring3,lens)}finally{ring3.remove(rock);for(const [o,m] of odd)o.material=m}
+ try{for(const o of ring3.children)if(o!==arenaSet&&o!==skyGroup)for(const m of kinds104(o))compile104(m,false)}finally{ring3.remove(rock)} // 演武場與空戰場在秘境裡不會出現，不用陪著編
 }
 function warmOff57(){
  const map=G.wild26?(wildRun26().vale?'谷':'荒')+!!grove48.ready:'';if(map&&map!==warmMap66){warmMap66=map;compile66()}
  const W26=G.wild26&&wildRun26(),n=W26?W26.foes.length+(W26.pending?.5:0):G.p.length;if(warmAt66===G&&warmN66===n)return
  const late=warmAt66===G&&warmN66%1;warmAt66=G;warmN66=n
  const want=new Set;for(const b of [...G.p,...(W26?[...W26.foes.map(f=>f.body),...W26.pending||[]]:[])])if(b)for(const w of [b.style,b.off57])if(w>=0&&!warmed57.has(w))want.add(w)
+ if(MOVES98.on)for(const w of [G.p[0].style,G.p[0].off57])if(w>=0&&arenaHero.external)moves98.load(arenaHero.external,arenaHero.body73,w) // 主副手的動作檔先備好
  if(!want.size)return
  const h=arenaHero.held,shown=arenaHero.root.visible;arenaHero.root.visible=true
  for(const w of want){
@@ -26375,7 +26859,7 @@ function body64(x){
  }
  const b=wildBody(x,lv,kind==='dummy'?'elite':kind);b.look51=look
  if(kind==='dummy')b.kind='dummy' // 木樁照尋常人的抗性挨打
- if(TRIAL64.foes[c64.foe][0]==='蒼牙狼')b.breed89='狼'
+ if(WEAK89.names[TRIAL64.foes[c64.foe][0]])b.breed89=WEAK89.names[TRIAL64.foes[c64.foe][0]]
  if(sort){b.sort51=sort;b.h=b.max=Math.round(b.max*(BEAST51[sort].hp||1))}
  return b
 }
@@ -26571,6 +27055,20 @@ const BENCH70={
  parts:[['陰影不更新','shadow'],['不畫介面字與預警','hud'],['隱藏按鍵','keys'],['不畫草木山石','grove'],['三維解析度減半','half'],['不畫三維','world']] // 在五人混戰與沉星谷做
 }
 let bench70=null,last70='',stuckLog70=[],stuck70=0,stuckAt70=null
+// 平常玩的每一場自動記幀數：打完到診斷頁抄一行就好。半毫秒一格計數，打多久都不佔記憶體；換一場就重來，打不到五秒的不蓋掉上一場
+let lap70=null,laps70s=[]
+function play70(gap,ms){
+ if(!fight||bench70||!G)return
+ if(lap70?.g!==G){if(lap70?.sum<5000)laps70s.shift();laps70s.unshift(lap70={g:G,name:(fight.trial64?'自由試招 · ':'')+fight.name,n:0,sum:0,code:0,open:0,max:0,long:0,foes:0,box:new Uint32Array(400)});laps70s.length=Math.min(3,laps70s.length)}
+ if(gap<=0)return // 暫停、切走再回來會重設起點，不算在內
+ const L=lap70;L.n++;L.sum+=gap;L.code+=ms;L.box[Math.min(399,gap*2|0)]++;if(gap>25)L.long++
+ if(L.sum<3000)L.open=Math.max(L.open,gap);else L.max=Math.max(L.max,gap)
+ L.foes=Math.max(L.foes,G.wild26?fight.wild26.foes.filter(f=>f.engaged&&!f.dead).length:1);L.view=gfxLevel+'/5 '+display.width+'×'+display.height
+}
+function playText70(L){
+ const at=q=>{let n=L.n*q,i=0;while(i<399&&(n-=L.box[i])>0)i++;return ((i+1)/2).toFixed(0)}
+ return L.name+'（對手 '+L.foes+'、'+Math.round(L.sum/1000)+' 秒）：'+(1000*L.n/L.sum).toFixed(0)+' FPS · P95 '+at(.95)+' · P99 '+at(.99)+' ms · 開場最長 '+L.open.toFixed(0)+' · 之後最長 '+L.max.toFixed(0)+' ms · 長幀 '+L.long+'/'+L.n+' · 程式 '+(L.code/L.n).toFixed(1)+' ms · 畫質 '+L.view
+}
 // 有推搖桿卻走不動的原因（給診斷記錄用，不影響規則）
 function hold70(p){
  return p.stun>0?'失衡':p.root>0?'定身':wildRun26()?.chan&&G.wild26?'聚能':p.sipping?'服藥':p.chant?'唸咒':p.charge>0?p.heavy?'蓄力':'起手':p.storm>1.2?'布陣':p.cast>.15?'施法':p.recover>0?'收招':p.live>0?'揮砍':'地形或其他'
@@ -26612,7 +27110,7 @@ function part70(k,on){
  else if(k==='hud')for(const f of ['fill','stroke','fillRect','strokeRect','fillText','strokeText','drawImage'])if(on)ctx[f]=()=>{};else delete ctx[f]
  if(k==='hud')cv.style.visibility=on?'hidden':''
  if(k==='keys')field.classList.toggle('bare70',on)
- if(k==='grove'&&grove48)for(const n in grove48.mesh)grove48.mesh[n].visible=!on
+ if(k==='grove'&&grove48)for(const m of [...Object.values(grove48.mesh),...Object.values(grove48.fade)])m.visible=!on
  if(k==='half')applyDetail(on?0:bench70.level)
  if(k==='world'){if(on){bench70.draw=renderer.render;renderer.render=()=>{}}else{renderer.render=bench70.draw}}
 }
@@ -26644,18 +27142,20 @@ async function benchGo70(){
 }
 function text70(raw,rows){
  const f=v=>v.toFixed(1),best=['五人混戰','沉星谷'].map(n=>{const i=rows.findIndex(r=>r.name===n),L=rows.slice(i+1),e=L.findIndex(r=>!r.part),b=(e<0?L:L.slice(0,e)).filter(r=>r.name!=='　不畫三維').sort((a,b)=>b.fps-a.fps)[0];return [n,rows[i],b]})
- return '瀏覽器空轉更新率 '+f(raw.fps)+' 次／秒'+(raw.fps<70&&cap25()===120?'（瀏覽器只給 60，遊戲再快也到不了 120）':'')+'\n'+
+ const fps=r=>r.name.trim()+' '+r.fps.toFixed(0),five=rows.findIndex(r=>r.name==='五人混戰'),part=rows.slice(five+1,five+1+BENCH70.parts.length)
+ return '【抄這兩行】各場 FPS：'+rows.filter(r=>!r.part).map(fps).join(' · ')+'\n五人混戰 '+f(rows[five].fps)+' FPS，逐項關掉：'+part.map(fps).join(' · ')+'\n\n'+
+  '瀏覽器空轉更新率 '+f(raw.fps)+' 次／秒'+(raw.fps<70&&cap25()===120?'（瀏覽器只給 60，遊戲再快也到不了 120）':'')+'\n'+
   '畫質 '+bench70.level+'/5 · 三維 '+display.width+'×'+display.height+' · 介面 '+cv.width+'×'+cv.height+' · 上限 '+cap25()+' · 像素倍率 '+devicePixelRatio+'\n'+
   rows.map(r=>r.name+'：'+f(r.fps)+' FPS · 中位 '+f(r.p50)+' · P95 '+f(r.p95)+' · P99 '+f(r.p99)+' ms · 長幀 '+r.long+'/'+r.n+' · 程式 '+f(r.code)+' ms').join('\n')+
   best.map(([n,base,b])=>'\n'+n+'：'+(b&&b.fps>base.fps*1.08?'最有效的一項是'+b.name.trim()+'（'+f(base.fps)+' → '+f(b.fps)+' FPS）':'逐項關閉都沒有明顯變快，多半是瀏覽器限速、省電模式或程式本身')).join('')
 }
 function diagText70(){
- return ['《萬劫問道》診斷',navigator.userAgent.replace(/^Mozilla\/5.0 /,''),last70||'（還沒跑過效能測試）','走不動的記錄：'+(stuckLog70.length?'\n'+stuckLog70.join('\n'):'無'),diagFaults72()].join('\n')
+ return ['《萬劫問道》診斷',navigator.userAgent.replace(/^Mozilla\/5.0 /,''),'最近打的場次：'+(laps70s.filter(L=>L.sum>=5000).map(L=>'\n'+playText70(L)).join('')||'（還沒有，打一場五秒以上再來看）'),last70||'（還沒跑過效能測試）','走不動的記錄：'+(stuckLog70.length?'\n'+stuckLog70.join('\n'):'無'),diagFaults72()].join('\n')
 }
 function diagPage70(){
  if(fight&&!paused){paused=true;field.inert=true;resetKeys()}
  page=12
- show('診斷與效能測試','<p>測試約一分半鐘：自動跑空場、單挑、五人混戰、上古秘境、沉星谷，過程請勿觸碰。不會動到存檔。跑完按「複製」貼給開發者。</p>'+(fight?'':btn('開始效能測試','benchGo70()',wide))+
+ show('診斷與效能測試','<p>測試約一分半鐘：自動跑空場、單挑、五人混戰、上古秘境、沉星谷，過程請勿觸碰。不會動到存檔。跑完按「複製」貼給開發者。沒空跑測試的話，打完一場直接來這裡抄最上面的場次也可以。</p>'+(fight?'':btn('開始效能測試','benchGo70()',wide))+
   '<textarea id="diag70" readonly>'+diagText70().replace(/[<&]/g,'')+'</textarea>'+btn('複製','copy70()',wide)+(fight?btn('返回戰鬥','resume()','btn wide'):btn('返回設定','openPage(12)','btn wide')))
 }
 function copy70(){const e=$('diag70'),toast=t=>title26?.isConnected?$('copied72').textContent=t:window.toast(t);e.select();(navigator.clipboard?.writeText(e.value)||Promise.reject()).then(()=>toast('已複製'),()=>toast(document.execCommand('copy')?'已複製':'請長按文字自行複製'))}
@@ -26865,7 +27365,7 @@ function moves99(n){
  return [...plain99,...(foes.includes(n)||n==='蒼牙狼王'?kingMoves26(n):[])]
 }
 const mats99=n=>(BEAST80.beasts[n]||[['bone'],['meat']]).map(([id])=>id)
-const weak99=n=>TOME99.beasts[n][3]||kit99(n)?.tip||(n==='蒼牙狼'?WEAK89.beasts.狼.tip:foes.includes(n)?'尋常的沒有明顯破綻，躲開紅圈再還手；妖王重擊落空會露破綻':'沒有明顯破綻，躲開紅圈再還手')
+const weak99=n=>TOME99.beasts[n][3]||kit99(n)?.tip||(WEAK89.names[n]?WEAK89.beasts[WEAK89.names[n]].tip:foes.includes(n)?'尋常的沒有明顯破綻，躲開紅圈再還手；妖王重擊落空會露破綻':'沒有明顯破綻，躲開紅圈再還手')
 const sees99=()=>fight&&!fight.net&&!fight.spar&&!fight.trial64&&!fight.tower100&&!bench70&&!fight.npc // 試招、切磋、測試、線上都不記
 // 每畫一幀看一次正在交手的妖獸（client.js 的 frame）
 function tomeSee99(){
@@ -27095,7 +27595,7 @@ const conf69=(o,vale)=>{const i=SET47.findIndex(([t])=>t===o);return vale?{...o,
 const JIAO69='青鱗妖蛟：探淵與吐息只走一直線，出手後不會再追，橫移躲開就露破綻；在牠側後太久會被擺尾掃到；狂暴後會盤身纏雷，用重擊打斷，或遁步躲開。'
 const flee69=()=>'燃血破界（隨處可用）：耗當前氣血 '+pct69(TIDE26.burn.hp)+'，讀條 '+TIDE26.burn.time+' 秒。行囊隨機丟一半，王級妖丹、築基丹各有一半機會保住，另添一層衝關暗傷。'
 const MATS69='妖獸屍身除了妖丹，還有皮、牙、鱗、精血等材料，佔行囊格，目前可以變賣。秘境裡取材要花時間：牙爪約一秒，皮鱗兩秒，精血三秒。「快速」先取值錢的，「完整」連獸肉、獸骨一起取；走動、受擊會停手，已取下的留著。常取材會提升採集技藝，最多省四成時間。尋常的蒼牙狼、赤尾靈蜂可以整具帶走，佔 3 格，每局最多 2 具，回洞府再取材或變賣。不是自己殺的屍身，打開就看得到傷口與死了多久；築基神識還看得出殘留靈力，金丹認得出像哪門術法。'
-const WEAK69=()=>'破綻：蒼牙狼撲空後會側身露出一瞬，鐵甲穿山甲的背側隨時都是。站到地上青色弧那一側（弧外的箭尖指著是哪一隻）打中牠，會多削架勢、更快打到失衡；傷害不變，同一隻要隔 '+WEAK89.gap+' 秒。'
+const WEAK69=()=>'破綻：蒼牙狼、碧鱗蟒、玄冰虎撲空後會側身露出一瞬，鐵甲穿山甲的背側隨時都是。站到地上青色弧那一側（弧外的箭尖指著是哪一隻）打中牠，會多削架勢、更快打到失衡；傷害不變，同一隻要隔 '+WEAK89.gap+' 秒。'
 const VARY69=()=>'變異妖獸：每次入秘境約有 '+pct69(VARY99.rate)+' 機會，狼群裡混進一隻血煞蒼狼或雷紋蒼狼。血煞半血後發狂，煞氣也會反噬牠自己，撐過去就好打；雷紋會繞到側面、連衝兩次，兩次都落空才露破綻。材料帶異種血脈，更值錢。'
 const GUIDE69={
  wild:{name:'上古秘境',back:()=>riftGate(),
@@ -27377,15 +27877,18 @@ function track101(f,d){
  c.last65={x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r,t:G.time};c.felt101=G.time;return true
 }
 function clear101(f,why){const m=f.c.mark101;f.c.mark101=null;f.c.touch101=0;if(m.told&&why)battleNotice(why)}
-// 每步：到期、煉化、神識外放抹除
+// 每步：到期、神識外放抹除（煉化在 refine101）
 function markStep101(dt){
  const W26=wildRun26(),S=W26.sense
  for(const f of W26.foes){
   const m=f.c?.mark101;if(!m)continue
   if(f.dead||f.ally||G.time>m.until||!f.engaged&&m.n<1)clear101(f,'識海中那道陌生氣息散去了')
   else if(S.scanAt>m.at&&floor(s.lv/9)>=realm101(f))clear101(f,'神識掃過識海，抹去了一道追蹤印記')
-  else if(m.told&&W26.medi36&&(m.left-=dt*(1+root83()/MARK101.root))<=0)clear101(f,'煉化了識海中的追蹤印記')
  }
+}
+// 打坐這一步沒有被打斷才由 healStep36 呼叫：先判中斷、再給進度，同一步挨打不會算煉化成功
+function refine101(dt){
+ for(const f of wildRun26().foes){const m=f.c?.mark101;if(m?.told&&!f.dead&&(m.left-=dt*(1+root83()/MARK101.root))<=0)clear101(f,'煉化了識海中的追蹤印記')}
 }
 const guide101=()=>'少數築基以上的修士交手時會在你識海留下追蹤印記，甩開後 '+MARK101.len+' 秒內仍能感應你的大略方位。察覺後可打坐煉化、神識外放抹除，或用隱身符、拉開 '+MARK101.range/100+' 丈避開。'
 for(const k of ['wild','vale']){const g=GUIDE69[k],body=g.body;g.body=()=>{const L=body.call(g);L.find(v=>v[0]==='規則')[1].push(guide101());return L}}
