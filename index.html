@@ -2593,7 +2593,7 @@ function gain(v){if(s.lv>=capLevel)return;s.xp=Math.min(need(),s.xp+v);if(full()
 function train(){
  if(fight||run)return
  if(!home.inside)return enterHome()
- if(s.practice){s.practice=false;note('收功起身，暫停修煉。');tone()}
+ if(s.practice){s.practice=false;note('收功起身，暫停修煉。');tone();const o=ripe109();if(o)toast('收功 · '+o,4500)}
  else if(s.lv>=capLevel){s.hp=hp();s.mp=mp();home.pulses+=13;toast('仙人調息，氣血與靈力已回滿，靈圃長成')}
  else if(full())return openPage(13)
  else{
@@ -2648,7 +2648,7 @@ function npcRelic87(l,rich,owner){
 }
 function loot(l,min){let x=makeRelic(l,min);s.bag.unshift(x);return x}
 
-function toast(str){let t=$('toast');(panel.open?panel:$('shell')).append(t);t.textContent=str;clearTimeout(timer);timer=setTimeout(()=>t.textContent='',2300)}
+function toast(str,ms=2300){let t=$('toast');(panel.open?panel:$('shell')).append(t);t.textContent=str;clearTimeout(timer);timer=setTimeout(()=>t.textContent='',ms)}
 function note(str,cat='修行'){s.log.push([cat,str]);if(s.log.length>80)s.log.shift()}
 function tone(f=530){if(muted||!window.AudioContext)return;ac??=new AudioContext();let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.055;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.8);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.8)}
 function bar(n,max,cl=''){return '<div class="bar '+cl+'"><i style="width:'+n/max*100+'%"></i><b>'+n+' / '+max+'</b></div>'}
@@ -2713,7 +2713,7 @@ h=sectPage();break
 case 6:
 h=charts32.list(true)+apothecary()+armShop63()+['靈草 ×5','回春丹 ×3','碎靈砂 ×100','玄機寶匣'].map((x,j)=>j===1?'':row(art([6,8,5,7][j]),x,['2 靈石','6 靈石','1 靈石','60 靈石 · 隨機法器以上裝備'][j],btn('購買','buy('+j+')',prime))).join('');break
 case 7:
-h=gem69('hunt')+'<small>獵殺妖獸後可收取屍身，取丹煉藥。擊敗妖王後，九層圓滿時可挑戰天劫。</small>'+row(art(beasts[0],true),'鎮妖試煉 · 十關','陣法投影，倒下不掉東西；最深第 '+mark100().best+' 關',btn('入陣',"enter69('tower',towerPage100)",prime))+zones.map((x,j)=>row(art(beasts[j],true),x+' · '+realms[j],foes[j]+(varies99(foes[j]).length?' · 偶見變異':'')+(s.won[j]?'　✓ 已破關':''),j>st?'未開放':btn('狩獵',"enter69('hunt',()=>hunt99("+j+"))",prime)+btn('妖王',"enter69('hunt',()=>start("+j+",1))"))).join('');break
+h=gem69('hunt')+'<small>獵殺妖獸後可收取屍身，取丹煉藥。擊敗妖王後，九層圓滿時可挑戰天劫。</small>'+row(art(beasts[0],true),'鎮妖試煉 · 十關','陣法投影，倒下不掉東西；最深第 '+mark100().best+' 關。眼下天時：'+skyNow100().map(k=>SKY100.list[k].name).join('、'),btn('入陣',"enter69('tower',towerPage100)",prime))+zones.map((x,j)=>row(art(beasts[j],true),x+' · '+realms[j],foes[j]+(varies99(foes[j]).length?' · 偶見變異':'')+(j<=st&&huntOmen99(j)?'<br>獵人傳聞：'+VARY99.beasts[huntOmen99(j)].omen:'')+(s.won[j]?'　✓ 已破關':''),j>st?'未開放':btn('狩獵',"enter69('hunt',()=>hunt99("+j+"))",prime)+btn('妖王',"enter69('hunt',()=>start("+j+",1))"))).join('');break
 case 9:
 h='<div class="center" style="--size:145px">'+art(3)+'<h3>月白靈狐 · '+(s.pet?s.pet+' 階':'未結契')+'</h3>隨行助戰，攻擊 +'+3*s.pet+'</div>'+btn(s.pet>=30?'圓滿':(s.pet?'餵養':'結契')+' · '+(5+s.pet)+' 靈石','pet()',wide,s.pet>=30);break
 case 10:
@@ -4883,6 +4883,7 @@ function start(id,type,spar=null){
    q.arts=[...weaponArts26[q.style]??[0,3],6]
   }
   empower(q,!spar?.practice||s.auraOn!==false)
+  if(!spar&&hurt110(npc))q.h=Math.ceil(q.h*PLEA110.weak) // 渡口的人帶著傷上場
   if(spar){fight.spar=spar;fight.name=spar.name;p.h=p.max;p.m=p.cap}
  }else {q=wildBody(918,l,kind||'common');if(kind==='common'&&WEAK89.names[foes[id]])q.breed89=WEAK89.names[foes[id]]}
  if(foe64)q=foeStart64()
@@ -4935,7 +4936,7 @@ function toggleFreeCD26(){s.freeCD26=!s.freeCD26;save();battleNotice(s.freeCD26?
 function pauseGame(){
  if(G.lesson){if(!G.lesson.halt&&!G.lesson.done)toggleLesson();return}
  if(fight.net)return leaveArena()
- paused=true;field.inert=true;resetKeys();show('戰鬥暫停',frameReport24()+btn('調整鍵位 · 布陣','edit23()',wide)+(fight.trial64?btn('試招設定','trialPage64()',prime)+btn('重置敵人','again64()',wide)+btn('重置自身','self64()',wide):'')+(guideKey69()?btn('玩法說明',fight.tower100?"guideOpen69('tower')":'guideOpen69()','btn wide'):'')+(fight.wild26?btn('識人錄','folkOpen43()','btn wide'):'')+(fight.spar?.practice?btn(s.freeCD26?'免冷卻·開':'免冷卻·關',"toggleFreeCD26();pauseGame()",wide):'')+(court27.ready?btn('儲物袋 · 試穿','robe28.open()',wide):'')+'<p>搖桿或 WASD 移動。點普攻連招；長按普攻選敵，往敵人拖、放開鎖定，拖到小圈放開解鎖（可在「手勢與按鍵」改成連打）。追身視角拖空白處可轉向和俯仰，切換視角可回正。萬劍輕點追敵，短拖近放、長拖遠放。'+(s.touch.quick?'劍訣按下即放':'拖曳劍訣瞄準')+'，長按符籙切換。金圈代表已接收下一招。紅圈落下前閃避。</p><p>J 普攻連招　Q '+formsBook[study.slots[0]][0]+'　E 卸勢　K 長按蓄力　F '+formsBook[study.slots[1]][0]+'<br>空白鍵 閃避　C 奇術　B 法寶　R 回春　T 回靈　Z 符籙　V 視角　Esc 暫停'+(G.sky?'　U 起落 · I／O 升降 · P 俯衝 · L 禁空 · N 神通 · 1 追擊／2 護主／3 召回／4 佈陣／5 三劍 · 手把右桿按下起落，十字左右升降':'')+'<br>手把左桿移動、右桿瞄準，X 普攻、Y 蓄力、A 閃避、B 卸勢，肩鍵與扳機出招，方向鍵用藥／符。</p>'+(G.flying&&renderer&&ridges24(G).length?btn('俯瞰地形 · 寒潭與峽口','survey24()',wide):'')+btn('手勢與按鍵','touchPage()','btn wide')+btn('診斷記錄','diagPage70()','btn wide')+btn('繼續戰鬥','resume()',wide)+(fight.spar?btn('切磋收手','finishSpar(null)','btn wide'):run?btn(run.fled?'遁符已耗盡':'使用遁符 · 退回谷口','riftRetreat()','btn wide',run.fled):btn(fight.trial64?'結束試招':'撤離戰場','leaveArena()','btn wide')))
+ paused=true;field.inert=true;resetKeys();show('戰鬥暫停',frameReport24()+btn('調整鍵位 · 布陣','edit23()',wide)+(fight.trial64?btn('試招設定','trialPage64()',prime)+btn('重置敵人','again64()',wide)+btn('重置自身','self64()',wide):'')+(guideKey69()?btn('玩法說明','guideOpen69()','btn wide'):'')+(fight.wild26?btn('識人錄','folkOpen43()','btn wide'):'')+(fight.spar?.practice?btn(s.freeCD26?'免冷卻·開':'免冷卻·關',"toggleFreeCD26();pauseGame()",wide):'')+(court27.ready?btn('儲物袋 · 試穿','robe28.open()',wide):'')+'<p>搖桿或 WASD 移動。點普攻連招；長按普攻選敵，往敵人拖、放開鎖定，拖到小圈放開解鎖（可在「手勢與按鍵」改成連打）。追身視角拖空白處可轉向和俯仰，切換視角可回正。萬劍輕點追敵，短拖近放、長拖遠放。'+(s.touch.quick?'劍訣按下即放':'拖曳劍訣瞄準')+'，長按符籙切換。金圈代表已接收下一招。紅圈落下前閃避。</p><p>J 普攻連招　Q '+formsBook[study.slots[0]][0]+'　E 卸勢　K 長按蓄力　F '+formsBook[study.slots[1]][0]+'<br>空白鍵 閃避　C 奇術　B 法寶　R 回春　T 回靈　Z 符籙　V 視角　Esc 暫停'+(G.sky?'　U 起落 · I／O 升降 · P 俯衝 · L 禁空 · N 神通 · 1 追擊／2 護主／3 召回／4 佈陣／5 三劍 · 手把右桿按下起落，十字左右升降':'')+'<br>手把左桿移動、右桿瞄準，X 普攻、Y 蓄力、A 閃避、B 卸勢，肩鍵與扳機出招，方向鍵用藥／符。</p>'+(G.flying&&renderer&&ridges24(G).length?btn('俯瞰地形 · 寒潭與峽口','survey24()',wide):'')+btn('手勢與按鍵','touchPage()','btn wide')+btn('診斷記錄','diagPage70()','btn wide')+btn('繼續戰鬥','resume()',wide)+(fight.spar?btn('切磋收手','finishSpar(null)','btn wide'):run?btn(run.fled?'遁符已耗盡':'使用遁符 · 退回谷口','riftRetreat()','btn wide',run.fled):btn(fight.trial64?'結束試招':'撤離戰場','leaveArena()','btn wide')))
 }
 function stopField(){
  if(tablet25&&s.detail===3&&gfxLevel<5&&!capped25){trial25=null;applyDetail(5)} // iPad 高畫質：戰鬥中太慢才暫降，離場就還原
@@ -5961,7 +5962,7 @@ function draw(dt){
  // 所有兵器對戰統一用竹林版介面（細血條、透明按鍵）
  const light=court27.ready||p.style!==undefined&&!fight.net
  field.classList.toggle('trial28',light)
- if(light)hud28(p,q,court27.ready?null:G.exam26?examTitle26():G.lesson?G.lesson.name:G.ffa?'三方爭鋒':fight.spar?.bamboo?'竹林試劍':fight.spar?.sky?'凌雲試劍':G.circle?'雙修士合圍':fight.spar?'同道切磋':fight.trial64?'自由試招':fight.net?(fight.mode==='war'?'宗門戰':'跨服鬥法'):['斬妖歷練','妖王試煉','生死鬥法',fight.tower100?'鎮妖試煉':fight.wild26?WILD26.realm:'上古秘境','九霄天劫'][fight.type],court27.ready?null:G.exam26?examSub26():G.lesson?(G.lesson.manual?'跟練 · ':'演示 · ')+G.lesson.sub:G.ffa?(G.treaty>G.time?'兩人聯手 · 暫避鋒芒':'各自為戰 · 換敵切鎖'):G.sky?(p.tumble?'遁步受身':p.grounded?'禁空中':p.flying?'拖御劍升降 · 靈力持續消耗':'御劍升空 · 禁空克敵'):G.circle?(hasOpponent(G)&&G.p[1].h&&G.p[2].h?'換敵 · '+(mobileGPU?'點按左側按鍵':'Tab'):'最後一人'):fight.spar?'點到為止 · 不掉裝':fight.wild26?wildSub26():fight.rift?(run.hard?'黑風山脈 · ':'沉星谷 · ')+raidTime():fight.net?'剩餘 '+Math.ceil(120-G.time)+' 秒':(fight.type<2?zones[fight.id]:fight.type===2?'雲津渡':'凌霄臺'))
+ if(light)hud28(p,q,court27.ready?null:G.exam26?examTitle26():G.lesson?G.lesson.name:G.ffa?'三方爭鋒':fight.spar?.bamboo?'竹林試劍':fight.spar?.sky?'凌雲試劍':G.circle?'雙修士合圍':fight.spar?'同道切磋':fight.trial64?'自由試招':fight.net?(fight.mode==='war'?'宗門戰':'跨服鬥法'):['斬妖歷練','妖王試煉','生死鬥法',fight.tower100?towerName100():fight.wild26?WILD26.realm:'上古秘境','九霄天劫'][fight.type],court27.ready?null:G.exam26?examSub26():G.lesson?(G.lesson.manual?'跟練 · ':'演示 · ')+G.lesson.sub:G.ffa?(G.treaty>G.time?'兩人聯手 · 暫避鋒芒':'各自為戰 · 換敵切鎖'):G.sky?(p.tumble?'遁步受身':p.grounded?'禁空中':p.flying?'拖御劍升降 · 靈力持續消耗':'御劍升空 · 禁空克敵'):G.circle?(hasOpponent(G)&&G.p[1].h&&G.p[2].h?'換敵 · '+(mobileGPU?'點按左側按鍵':'Tab'):'最後一人'):fight.spar?'點到為止 · 不掉裝':fight.wild26?wildSub26():fight.rift?(run.hard?'黑風山脈 · ':'沉星谷 · ')+raidTime():fight.net?'剩餘 '+Math.ceil(120-G.time)+' 秒':(fight.type<2?zones[fight.id]:fight.type===2?'雲津渡':'凌霄臺'))
  else{
  ;[p,q].forEach((a,i)=>{
   let x=i?827:23
@@ -5970,7 +5971,7 @@ function draw(dt){
   box(x+17,58,290,11,'#05101a');box(x+17,58,290*a.h/a.max,11,i?'#e6564a':'#46d3a2')
   if(a.cap)box(x+17,77,290*a.m/a.cap,7,'#62c7ff')
  })
- label(G.lesson?G.lesson.name:G.ffa?'三方爭鋒':fight.spar?.bamboo?'竹林試劍':fight.spar?.sky?'凌雲試劍':G.circle?'雙修士合圍':fight.spar?'同道切磋':fight.trial64?'自由試招':fight.net?(fight.mode==='war'?'宗門戰':'跨服鬥法'):['斬妖歷練','妖王試煉','生死鬥法',fight.tower100?'鎮妖試煉':fight.wild26?WILD26.realm:'上古秘境','九霄天劫'][fight.type],593,51,26,gold)
+ label(G.lesson?G.lesson.name:G.ffa?'三方爭鋒':fight.spar?.bamboo?'竹林試劍':fight.spar?.sky?'凌雲試劍':G.circle?'雙修士合圍':fight.spar?'同道切磋':fight.trial64?'自由試招':fight.net?(fight.mode==='war'?'宗門戰':'跨服鬥法'):['斬妖歷練','妖王試煉','生死鬥法',fight.tower100?towerName100():fight.wild26?WILD26.realm:'上古秘境','九霄天劫'][fight.type],593,51,26,gold)
  label(G.lesson?(G.lesson.manual?'跟練 · ':'演示 · ')+G.lesson.sub:G.ffa?(G.treaty>G.time?'兩人聯手 · 暫避鋒芒':'各自為戰 · 換敵切鎖'):G.sky?(p.tumble?'遁步受身':p.grounded?'禁空中':p.flying?'拖御劍升降 · 靈力持續消耗':'御劍升空 · 禁空克敵'):G.circle?(hasOpponent(G)&&G.p[1].h&&G.p[2].h?'換敵 · '+(mobileGPU?'點按左側按鍵':'Tab'):'最後一人'):fight.spar?'點到為止 · 不掉裝':fight.wild26?wildSub26():fight.rift?(run.hard?'黑風山脈 · ':'沉星谷 · ')+raidTime():fight.net?'剩餘 '+Math.ceil(120-G.time)+' 秒':(fight.type<2?zones[fight.id]:fight.type===2?'雲津渡':'凌霄臺'),593,81,19)
  }
  if(wait)label(Math.ceil(wait/1000),640,350,66,gold)
@@ -6205,7 +6206,7 @@ function rotateVisitor(keep){
 function town(){
  page=8
  if(!W.visitors.length)visitors()
- show('雲津渡','<div class="between"><span>渡口過客　·　第 '+(W.days+1)+' 日'+gem69('ferry')+'</span>'+go('神識 '+senseSeen()+'　修習 ›',23,'btn')+'</div><div class="people">'+W.visitors.map((n,i)=>btn(face(n.j)+'<strong>'+folk[n.j]+'</strong><small>'+levelText(n.lv)+' · '+trades[n.j]+'</small><em>'+(n.alert?'心生戒備':n.seen?'已探明':n.favor?'相識':'上前攀談')+'</em>','meet('+i+')','person')).join('')+'</div><div class="between"><small>可結交、探查或鬥法。已隕落的修士此世不再出現。</small>'+btn('等下一班渡船','nextDay()',prime)+'</div>')
+ show('雲津渡','<div class="between"><span>渡口過客　·　第 '+(W.days+1)+' 日'+gem69('ferry')+'</span>'+go('神識 '+senseSeen()+'　修習 ›',23,'btn')+'</div><div class="people">'+W.visitors.map((n,i)=>btn(face(n.j)+'<strong>'+folk[n.j]+'</strong><small>'+levelText(n.lv)+' · '+trades[n.j]+'</small><em>'+(n.alert?'心生戒備':open110(n)?'欲言又止':n.seen?'已探明':n.favor?'相識':'上前攀談')+'</em>','meet('+i+')','person')).join('')+'</div><div class="between"><small>可結交、探查或鬥法。已隕落的修士此世不再出現。</small>'+btn('等下一班渡船','nextDay()',prime)+'</div>')
 }
 function nextDay(){
  W.days++;marketDay23()
@@ -6215,7 +6216,7 @@ function nextDay(){
  save();town()
 }
 function contents(a){
- return row(icon(a.gear.t),itemName(a.gear),stat(a.gear))+'<div class="rich">靈石 ×'+a.gem+'　碎靈砂 ×'+a.gold+'　靈草 ×'+a.herb+(a.pot?'　回春丹 ×'+a.pot:'')+charts32.keys.filter(k=>a[k]).map(k=>'　'+charts32.data[k].name).join('')+'</div>'
+ return row(icon(a.gear.t),itemName(a.gear),stat(a.gear))+'<div class="rich">靈石 ×'+a.gem+'　碎靈砂 ×'+a.gold+'　靈草 ×'+a.herb+(a.pot?'　回春丹 ×'+a.pot:'')+charts32.keys.filter(k=>a[k]).map(k=>'　'+charts32.data[k].name).join('')+Object.keys(a).filter(k=>MAT80[k]).map(k=>'　'+itemTitles[k]+' ×'+a[k]).join('')+'</div>'
 }
 function probe(){
  let n=W.visitors[current];if(!n||n.alert||n.seen)return
@@ -6283,7 +6284,7 @@ function end(win){
    h+='<p>秘境靈石 +12　聚靈丹 +1</p><small>這些原本就藏在石龕裡，不是從妖獸身上取得。屍身只有妖丹、靈草與妖獸材料。</small><h3>妖獸屍身</h3>'
   }
   s.remains=body80({name,num:f.type===1?0:f.type?2:1,price:floor((40+f.l*5)*(L.path===2?1.3:1)),herb:2+pick(3)},f.type===1?3:f.type?1:0) // 妖王的內丹上面已經給了，屍身不再放一份
-  h+=row(icon(6),name+'屍身','可取'+(s.remains.num?'妖丹、':'')+'靈草與妖獸材料，或換取靈石。')+btn('搜刮 · 收取屍身','collectCorpse()',wide)+btn('留下屍身，再戰一次',f.type?'start('+f.id+','+f.type+')':'hunt99('+f.id+')','btn wide')
+  h+=row(icon(6),name+'屍身','可取'+(s.remains.num?'妖丹、':'')+'靈草與妖獸材料，或換取靈石。')+(VARY99.beasts[name]?'<p>'+VARY99.beasts[name].cause+'。</p>':'')+btn('搜刮 · 收取屍身','collectCorpse()',wide)+btn('留下屍身，再戰一次',f.type?'start('+f.id+','+f.type+')':'hunt99('+f.id+')','btn wide')
  }
  if(!L.event&&pick(4)===0)L.event=pick(3)+1
  if(L.event)h+=go('查看奇遇',19,'btn wide')
@@ -12241,8 +12242,8 @@ const arms63=(()=>{
 // 全身動作檔（WD-BLENDER-01，動畫契約 v2）：有檔的兵器，普攻與重擊改播 Blender 做的整套動作；沒有檔、壞檔、錯版本、還沒下載完，一律照原本的姿勢表。
 // 只讀戰鬥算好的 charge、slash 換成 u（0～.45 前搖、.45 擊中、之後收招），不改傷害、命中時序、動作時間與易武代價；戰鬥也不讀這裡的任何東西。
 // 混進來之後，同一個 u 只有一個姿勢，和幀率、上一招是什麼無關：混合器管全身，手與兵器由 arms63 照同一份檔的目標收尾。
-// on：0 全關（預設，畫面與沒有這個檔時逐幀相同）、1 開。arms：開了之後哪幾把用。fade：從眼前的姿勢混進來幾秒。網址加 ?moves=1 可以只在這次開著看
-const MOVES98={on:+(new URLSearchParams(location.search).get('moves')==='1'),arms:{0:true,12:true},fade:.1}
+// on：1 開（預設）、0 全關（畫面與沒有這個檔時逐幀相同，什麼都不下載）。arms：哪幾把用；哪幾式由檔案決定，現在只有第一式（使用者 2026-12-27 同意）。fade：從眼前的姿勢混進來幾秒。網址加 ?moves=0 這次關掉
+const MOVES98={on:+(new URLSearchParams(location.search).get('moves')!=='0'),arms:{0:true,12:true},fade:.1}
 const moves98=(()=>{
  if(typeof T==='undefined')return {step:()=>null,hold(){},load(){},trail:()=>false}
  const N=61,PRE='mixamorig',v=()=>new T.Vector3(),q=()=>new T.Quaternion(),A=v(),B=v(),C=v(),Q=q(),Q2=q(),UNIT=v().set(0,0,1)
@@ -12335,7 +12336,9 @@ const moves98=(()=>{
  function step(r,p,dt,free){
   const x=r.external
   if(!MOVES98.on&&!x.play98){x.slash98=0;if(x.fade98)release(x,.18);return null}
-  if(!x.pack98||x.style98!==r.held||x.body98!==r.body73){x.style98=r.held;x.body98=r.body73;x.pack98=load(x,r.body73,r.held)}
+  if(p?.style===r.held&&(!x.pack98||x.style98!==r.held||x.body98!==r.body73)){ // 城鎮裡的路人沒有戰鬥資料，不為他們下載
+   x.style98=r.held;x.body98=r.body73;x.pack98=load(x,r.body73,r.held)
+  }
   const slash=p?.slash>0&&p.style===r.held?p.slash:0,name=slash&&MOVES98.arms[r.held]?name98(p):'',fresh=slash>(x.slash98||0)+.01||name!==x.name98
   x.slash98=slash;x.name98=name
   if(fresh||!slash){const m=MOVES98.on&&name&&!(p.lift>0)&&x.pack98?.moves?.[name];x.next98=m?{m,edge2:r.arm66?.W?.edge===2}:null;if(m)x.last63=0} // 御空出招維持原樣：腳踩在劍上，不能踏步
@@ -16307,7 +16310,7 @@ const stories=[
 ]
 function meet(i,step=0){
  const n=W.visitors[i];if(!n)return town()
- current=i;page=24;panel.scrollTop=0
+ current=i;page=24;panel.scrollTop=0;settle110(n)
  const [question,reply,choice,end]=stories[n.j]
  if(n.j===0&&n.story&&!n.sword&&!seekingSword()){
   n.sword='seek';note('昔日的尋劍之約尚未完成，前往青竹林查探。','斷劍歸人');hud()
@@ -16322,6 +16325,7 @@ function meet(i,step=0){
  step===5?'算了，今日就到這裡。下回有什麼想問的，直說便是。':
  step===6?'咦，剛剛那陣風……罷了。道友方才說到哪了？':chatBack
  if(n.sword&&!n.alert&&[0,2].includes(step))line=swordLines[n.sword]
+ if(!step&&!n.alert&&!['seek','found'].includes(n.sword))line=greet110(n)||line
  const glass=mirrorSay72(n.lv,...FACE_NATURE72[n.j],n.alert?'，此刻正防著你':n.favor>=2?'，待你有幾分真心':'')
  let h='<div class="encounter"><section>'+face(n.j)+'<h3>'+folk[n.j]+'</h3>'+levelText(n.lv)+' · '+trades[n.j]+'<small>交情 '+n.favor+'　'+(n.alert?'戒備':n.favor>=2?'知己':n.favor?'相識':'初見')+'</small>'+(glass?'<small>'+glass+'</small>':'')+'</section><section><p>「'+line+'」</p>'
  if(step===1&&!n.story)h+=btn(choice,'respond()',wide)+btn('改日再敘','meet(current)','btn wide')
@@ -16332,7 +16336,8 @@ function meet(i,step=0){
    else if(n.sword==='found')h+=btn('物歸原主　靈石 +12 · 善惡 +5','settleSword(true)',wide)+btn('留下青玉殘劍　斷交 · 善惡 −5','settleSword(false)','btn wide blood')
    else if(!n.traded&&n.sword!=='kept')h+=btn('以三株靈草換兩枚回春丹','exchange()', 'btn wide')
   }
-  if(!n.alert)h+=btn('切磋 · 點到為止','sparAt()',wide)
+  h+=lines110(n)
+  if(!n.alert)h+=hurt110(n)?'<small>他身上帶傷，今日不宜切磋。</small>':btn('切磋 · 點到為止','sparAt()',wide)
   h+='<div class="between"><em>我方神識 '+senseSeen()+'</em>對方神識 '+n.spirit+'</div>'
   if(n.seen)h+='<small>神識所見 · 佩戴裝備與隨身儲物袋</small>'+contents(n.contents)
   else if(!n.alert)h+=btn('神識探查　·　被察覺 '+Math.round(danger(n))+'%','probe()','btn wide')
@@ -16367,16 +16372,16 @@ function inspectBag(j,keep=false){
  if(b.lots)return lotsView(j)
  if(!keep)selected.clear()
  page=25
- let a=b.contents
+ const a=b.contents,goods=goods110(a)
  let cells=goods.filter(k=>a[k]).map((k,i)=>{
-  let x=a[k],title=charts32.data[k]?.name||(k==='gear'?itemName(x):({gem:'靈石',gold:'碎靈砂',herb:'靈草',pot:'回春丹'})[k])
-  let badge=charts32.data[k]?charts32.icon(k):k==='gear'?icon(x.t):k==='pot'?icon(4):art({gem:4,gold:5,herb:6}[k])
+  let x=a[k],title=MAT80[k]?itemTitles[k]:charts32.data[k]?.name||(k==='gear'?itemName(x):({gem:'靈石',gold:'碎靈砂',herb:'靈草',pot:'回春丹'})[k])
+  let badge=MAT80[k]?matArt80(k):charts32.data[k]?charts32.icon(k):k==='gear'?icon(x.t):k==='pot'?icon(4):art({gem:4,gold:5,herb:6}[k])
   return btn(badge+'<b>'+title+'</b><small>'+(k==='gear'?stat(x):'× '+x)+'</small>','toggleGood('+j+','+goods.indexOf(k)+')',selected.has(k)?'active':'')
  }).join('')
  show(b.name+'的儲物袋','<div class="between"><span>'+(j<0?'地上遺物':'隨身儲物袋')+'　·　點選想取走的物品</span><em>裝備 '+s.bag.length+' / 30</em></div><div class="lootGrid">'+cells+'</div><div class="grid">'+btn('拿取所選（'+selected.size+'）','transfer('+j+',false)',prime,!selected.size)+btn('只取內容物','transfer('+j+',true)')+'</div>'+(j<0?btn('整袋帶走 · 保留袋內物品','carryBag()',wide):'')+btn(j<0?'留在原地':'返回儲物袋',j<0?'closePanel()':'stash(3)','btn wide'))
 }
 function toggleGood(j,k){
- const kind=goods[k]
+ const kind=goods110(found(j).contents)[k]
  if(selected.has(kind))selected.delete(kind);else selected.add(kind)
  inspectBag(j,true)
 }
@@ -16386,14 +16391,15 @@ function carryBag(){
 }
 function transfer(j,all){
  const b=found(j);if(!b)return
- const a=b.contents
+ const a=b.contents,goods=goods110(a)
  let count=0,fullBag=false
  for(let k of goods){
   if(!a[k]||(!all&&!selected.has(k)))continue
   if(k==='gear'){
    if(s.bag.length>=30){fullBag=true;continue}
    s.bag.unshift(a.gear)
-  }else s[k]+=k==='gold'&&L.path===2?Math.ceil(1.3*a[k]):a[k]
+  }else if(MAT80[k])hold72(k,a[k])
+  else s[k]+=k==='gold'&&L.path===2?Math.ceil(1.3*a[k]):a[k]
   delete a[k];count++
  }
  b.opened=true
@@ -16564,6 +16570,7 @@ function enterRift(hard=false){
  for(const n of nodes)for(const o of n.goods)if(o.k==='body')body80(o.data,o.data.num>2?3:o.data.num>1?1:0)
  s.practice=false
  closePanel();mountValley();save()
+ const odd=nodes.map(varied99).find(Boolean);if(odd){const t='入山傳聞：'+VARY99.beasts[odd].omen;toast(t);note(t,'傳聞')}
 }
 const unsafe=n=>!!n.enemy&&!n.dead
 const lockedGate=i=>i===1&&!run.nodes[7].dead
@@ -16655,14 +16662,18 @@ function beginExit(i){
  if(lockedGate(i)||rangeTo(run.nodes[i])>2.35)return
  closePanel();focusNode=i;channel=3;sound('guard')
  // 神識警兆（一局只擲一次）：沉星谷三成、黑風山四成；斬過妖王加 15%、本局撿到戰利品（行囊或玉匣）加一成；氣運每高於 5 一點減 4%；介於一成到八成
- if(run.ambush26==null)run.ambush26=Math.random()<ambushOdds26()?1:0
+ if(run.ambush26==null){
+  run.ambush26=Math.random()<ambushOdds26()?1:0;const o=covetOut110(run.ambush26)
+  if(o?.saved){run.ambush26=0;toast(o.saved)}else if(o)run.thief110={name:o.name,lv:limit(o.lv,s.lv,s.lv+2)}
+  save()
+ }
 }
 const ambushOdds26=()=>ambushRate47(run.hard?.4:.3,run.nodes[7].dead,run.pack.length||run.safe,run.safe)
 // 攔路劫殺：硬接一戰（打贏再啟陣），或自爆護身符／丟靈石（沉星谷 15、黑風山 30）斷尾求生（直接撤離）
 const ambushFee26=()=>run.hard?30:15
 function ambushRift26(i){
  run.gate26=i;sound('whistle');const fee=ambushFee26()
- riftPanel('攔路劫殺','<h3>傳送陣靈光閃爍之際，一道黑影從暗處暴起偷襲！</h3>'+btn('硬接一戰（打贏才能繼續撤離）','ambushFight26()',wide)+
+ riftPanel('攔路劫殺','<h3>傳送陣靈光閃爍之際，'+(run.thief110?.name||'一道黑影')+'從暗處暴起偷襲！</h3>'+btn('硬接一戰（打贏才能繼續撤離）','ambushFight26()',wide)+
   btn('自爆一張護身符，斷尾求生（剩 '+s.charms[1]+' 張）','ambushPay26(0)',wide,!s.charms[1])+btn('丟出 '+fee+' 靈石，斷尾求生','ambushPay26(1)',wide,gems71()<fee)+(!s.charms[1]&&gems71()<fee?'<p>靈石與符籙不足，唯有一戰！</p>':''))
 }
 function ambushPay26(k){
@@ -16673,7 +16684,7 @@ function ambushPay26(k){
 function ambushFight26(){
  if(run?.ambush26!==1)return
  run.ambush26=2;closePanel()
- run.nodes.push({name:'攔路劫修',x:run.x+.6,z:run.z,kind:'duel',goods:[bundle('gem',4+pick(8)),bundle('pot',1)],enemy:'rogue',dead:false,ambush26:true})
+ run.nodes.push({name:'攔路劫修',...run.thief110,x:run.x+.6,z:run.z,kind:'duel',goods:[bundle('gem',4+pick(8)),bundle('pot',1)],enemy:'rogue',dead:false,ambush26:true})
  run.engaged=run.nodes.length-1;save();mountValley() // 重建地圖標記與模型，再由它開戰
 }
 function riftFight(i){
@@ -16707,6 +16718,7 @@ function riftEnd(win){
  if(isAgent(n))killNPC(n,s.name)
  else if(n.enemy==='rogue')remains29.split(n)
  else tomeKill99(riftName(n),n.lv??s.lv,n.enemy==='king')
+ if(n.ambush26&&run.thief110)fallen110(n.name)
  delete run.foe73;n.dead=true;n.bagTaken=false;run.engaged=-1;run.wins++;save()
  if(renderer)renderer.shadowMap.needsUpdate=true
  valleyTick(0);checkNode(i)
@@ -16950,6 +16962,8 @@ const SMITH108={
  part:{牙:0,爪:0,角:0,刺:0,骨:0,皮:1,鱗:1,筋:2,羽:2,晶:2,核:2,石:2},
  aim:[[80,68,54,30],[62,50,38,22],[52,70,46,38]], // 三錘與淬火各宜幾分火色
  steps:['定胚','延展','修形','淬火'],hues:[[0,'暗紅','#6b2417'],[24,'櫻紅','#a8301c'],[40,'橘紅','#d9531f'],[56,'橘黃','#f08a2b'],[72,'亮黃','#fbc34a'],[88,'白熾','#fff1c4']],
+ // 器名用的主材稱呼：上次斬的是什麼，器名就記著什麼。沒列到的用材料本名
+ call:{wolffang:'蒼狼牙',venomfang:'蟒牙',beesting:'蜂刺',wolfhide:'蒼狼皮',bearhide:'玄熊皮',ironscale:'鐵鱗',stoneshell:'石甲',jiaosinew:'蛟筋',jiaobone:'蛟骨'},tail:['法劍','法衣','佩'],
  grade:[{need:0,main:2,bone:1,fee:1},{need:20,main:3,bone:2,fee:2}], // 凡器、法器：熟練、主材、獸骨、工本倍數。法寶以上不可鍛
  up:1.5,down:1.9,quench:1.7,rest:.7, // 升溫、降溫、淬火前放涼各幾秒；每錘之間的空檔
  full:22,easy:5,fine:2,again:5,mark:[58,78,93],xp:4 // 每步滿分、差幾分內算正好、主材每高一級品質加幾分、錯過重燒扣幾分（最多三次）、中上極品的門檻、每件熟練
@@ -16985,7 +16999,7 @@ function pick108(k,r){
  draft108={k,r};const t=typeOf108(k),old=activeGear(t),lack=lack108(k,r),g=SMITH108.grade[r],unit=stat({t,v:0}).split(' ')[0]
  labPage('備料 · '+slots[t],'<div class="between">'+btn('返回鍛器臺','forge108()')+'<b>'+itemTitles[k]+' '+held72(k)+' / '+g.main+'　獸骨 '+held72('mt_bone0')+' / '+g.bone+'　靈石 '+s.gem+' / '+fee108(s.lv,t,r)+'</b></div><div class="labLinks">'+
   SMITH108.grade.map((x,i)=>btn(grades[i]+(smithLv108()<x.need?'<br>熟練 '+x.need:'<br>'+unit+' '+forgeV87(s.lv,t,i,0)+'～'+forgeV87(s.lv,t,i,3)),"pick108('"+k+"',"+i+')',i===r?prime:'btn')).join('')+'</div>'+
-  '<p>現在用的：'+(old?itemName(old)+' · '+unit+' '+gearPower26(old):'空位')+'</p><p>宜的火色：'+SMITH108.aim[t].map((n,i)=>SMITH108.steps[i]+' '+hue108(n)[1]).join('　')+'</p>'+
+  '<p>鍛成後叫「'+name108(k,t)+'」。現在用的：'+(old?itemName(old)+' · '+unit+' '+gearPower26(old):'空位')+'</p><p>宜的火色：'+SMITH108.aim[t].map((n,i)=>SMITH108.steps[i]+' '+hue108(n)[1]).join('　')+'</p>'+
   btn(lack.length?lack.join('、'):'起火 · 靈石 '+fee108(s.lv,t,r),'light108()',wide,lack.length>0)+
   '<small>燒紅後看指針落進白框就落錘，三錘定形，最後放涼到宜的火色下水淬火。偏了只是成色差，一定鍛得成。'+(MAT80[k].q?'這份主材品質高，成色多 '+MAT80[k].q*SMITH108.fine+' 分。':'')+'工本比賣價高，鍛來賣會虧，留著自己用才划算。</small>')
 }
@@ -17040,6 +17054,9 @@ function strike108(step){
  anvil108=null;b.trace.push(p);save();sound(step>2?'quench':p>=SMITH108.full-6?'anvil':'anvilOff')
  heat108('<b>'+(p===SMITH108.full?'火候正好':(off>0?'偏熱':'偏涼')+(p>8?'一點':'太多'))+'</b> +'+p)
 }
+// 器名帶主材（蒼狼牙法劍）；mats108 記用料，只給人看，不影響數值與賣價
+const name108=(k,t)=>(SMITH108.call[MAT80[k].id]||BEAST80.mats[MAT80[k].id][0])+SMITH108.tail[t]
+const usedOf108=b=>itemTitles[b.k]+' ×'+SMITH108.grade[b.r].main+'、'+itemTitles.mt_bone0+' ×'+SMITH108.grade[b.r].bone
 const score108=b=>limit(b.trace.reduce((x,y)=>x+y,0)+floor(smithLv108()/8)+MAT80[b.k].q*SMITH108.fine-limit(+b.again||0,0,3)*SMITH108.again,0,100)
 // 收器：器物進袋、砧清空、熟練一起記下，只寫一次檔。袋子滿了進洞府，都滿就留在砧上
 function take108(){
@@ -17047,7 +17064,7 @@ function take108(){
  const t=typeOf108(b.k),to=s.bag.length<30?s.bag:s.vault.length<90?s.vault:null
  if(!to)return labPage('鍛器臺','<p>器已成，可是儲物袋與洞府都滿了，先騰出一格再來取。</p>'+btn('整理裝備','stash(0)',wide)+btn('收取','take108()','btn wide'))
  const score=score108(b),q=SMITH108.mark.filter(n=>score>=n).length,x=forge87(b.l,t,b.r,q),was=smithLv108(),old=activeGear(t)
- x.history=['親手所鍛'];to.unshift(x)
+ x.name=name108(b.k,t);x.mats108=usedOf108(b);x.history=['親手所鍛'];to.unshift(x)
  s.smith108.xp=Math.min(100,was+SMITH108.xp+q);s.smith108.batch=null;note('鍛成'+gradeName(x)+' · '+x.name,'器道');hud()
  labPage('器成 · '+quality26[q],row(findIcon({k:'gear',data:x}),itemName(x)+'　'+score+' 分',SMITH108.steps.map((n,i)=>n+' '+b.trace[i]).join('　')+(b.again?'　重燒 −'+Math.min(3,b.again)*SMITH108.again:'')+'<br>'+comparison(x))+'<p>鍛器熟練 '+was+' → '+smithLv108()+'　已放入'+(to===s.bag?'儲物袋':'洞府（儲物袋滿了）')+'</p>'+
   (to===s.bag?btn('佩戴','wear108()',wide):'')+btn('返回鍛器臺','forge108()',to===s.bag?'btn wide':wide))
@@ -17077,6 +17094,16 @@ const len109=b=>b.g>0?b.g:base109(b.id)
 const due109=(b,k)=>b.ready+Math.ceil(len109(b)*(GARDEN109.years[k][1]-1)*(b.seed?GARDEN109.seed.age:1))
 const year109=b=>GARDEN109.years.reduce((v,_,k)=>home.pulses>=due109(b,k)?k:v,-1)
 const odd109=(j,b,k=year109(b))=>k>0&&b.u>=0&&fit109(soil109(j)?.e,b.id)<2&&b.u<GARDEN109.odd[k]*(b.seed?GARDEN109.seed.luck:1)
+// 進洞府、收功時說哪一畦年份到了、哪一畦長出異種。told109 記說過的（不存檔）：進門全說，收功只說這次入定裡新到的
+let told109=[]
+function ripe109(all){
+ const L=[];for(let j=0;j<3;j++){
+  const b=home.beds[j],k=b?year109(b):-1,odd=k>=0&&odd109(j,b,k),now=k<0?'':b.id+'-'+k+odd
+  if(now&&(all||now!==told109[j]))L.push('第'+num[j]+'畦'+herbTitle(b.id)+(odd?'長出異種，等你決定':'已到'+GARDEN109.years[k][0]))
+  told109[j]=now
+ }
+ return L.length?'靈圃：'+L.join('；'):''
+}
 const crop109=(b,k=year109(b))=>k<0?0:GARDEN109.years[k][2]+(study.herbal>=20?1:0)
 const seeds109=id=>limit(floor(+home.seed?.[id]||0),0,GARDEN109.seed.cap)
 function garden(){
@@ -17129,6 +17156,158 @@ function laySoil109(j,e){
 }
 const GUIDE109=()=>{const S=GARDEN109.soil,D=GARDEN109.seed;return ['靈圃種一株靈草，要在洞府入定才會長，關掉遊戲不會長也不會枯。熟了可收 '+GARDEN109.years[0][2]+' 株；留著長到'+GARDEN109.years.slice(1).map(([n,,c])=>n+'收 '+c+' 株').join('、')+'，但一直占著那一畦。想快就早收重種，想省靈草就放著。採藥熟練 20 起每次多一株。',
  '靈土每畦 '+S.price+' 靈石，可收 '+S.uses+' 次：和藥材同五行、相生長得快，相剋長得慢。三十年份起可留種，少收 '+D.cost+' 株換一顆良種，下次不用靈草、長得快些，每種最多存 '+D.cap+' 顆。']}
+
+// 修士私下求物（Issue #2 留言 8108011501 第二節，第一版）。雲津渡的修士各缺各的東西：信得過才開口，付得出的只有自己袋裡的靈石與舊物，東西給了他就真的帶著、用掉
+// 缺什麼由「人、修為底子、第幾個兩日」算出來，不必存、重讀也不會變；存檔只在成交後才多欄位：
+// 訪客身上 deal110 上一筆、owe110 欠你的人情、told110 哪一輪已經開過口；W.covet110＝誰看見你露財，下次撤離時來攔你；run.thief110＝這一趟來攔的是他
+const PLEA110={
+ days:2,odds:65,hurt:25, // 幾日換一輪心事、有心事的機會（%）、其中是受傷的（%）
+ weak:.7,                // 帶傷的人在生死鬥法裡剩幾成氣血
+ pot:70,rich:300,eye:.3, // 一枚回春丹值多少碎靈砂（同 valueOfLot）、多貴重才招眼、被盯上後撤離遇劫多幾成
+ wound:{k:'pot',n:2,hurt:1,see:'袖裡纏著滲血的布，袋中一枚療傷丹都不剩',say:'讓道友見笑了，前夜在山裡吃了虧，傷口一直不收。百草堂的丹藥如今買不起，道友可肯照本錢讓我兩枚回春丹？',back:'上回那兩枚丹藥，救了我一條手臂。'},
+ // 依身分：t＝要哪一種器物；ids＝要哪些妖獸材料、k＝要哪種丹藥，各 n 份
+ who:{
+  0:{t:0,see:'佩劍崩了一道口子，正缺一柄合用的兵器',say:'不瞞道友，我這把劍前日崩了口。坊市裡來路不明的不敢用，道友手上可有合用的？我拿身上的東西換。',back:'你讓給我的{x}，我日日帶在身上。前日遇上狼群，多虧有它。'},
+  1:{t:1,see:'法衣被荊棘劃破了好幾處，正缺一件護身的',say:'崖上風露重，這件衣裳又被荊棘劃破了。道友可有用不上的法衣？我存下的都給你。',back:'這件{x}真擋風。我穿著它，總算採到了崖頂那株月華草。'},
+  2:{ids:['wolfhide','bearhide','tigerhide','strangehide','toadskin','ironscale','snakescale','dragonscale','jiaoscale'],n:3,see:'貨擔空了一格，帳上寫著欠北邊主顧三張皮料',say:'道友是走山路的人，我便直說了。北邊的主顧訂了三張皮料，貨還沒著落。獸皮、獸鱗都成，價錢照坊市的算。',back:'那批{x}，主顧一見就收了。往後還有好貨，先想著我。'},
+  4:{t:2,see:'腰間繫玉佩的絲繩空著，正缺一枚佩玉',say:'我那枚佩玉，前日替人擋劫碎了。空著一根絲繩，總覺得少了什麼。道友可願割愛？',back:'你看，{x}我還繫著呢。旁人問起，我只說是故人所贈。'},
+  5:{ids:['blood','jiaoblood'],n:1,see:'丹方攤在袋口，獨缺一味妖獸精血作藥引',say:'老朽一爐丹只差一味藥引，要妖獸心頭的精血。放久了便失了藥性，坊市上買不著剛取的。道友可有？',back:'那滴{x}入了爐，丹成兩枚。老朽許久沒開過這麼順的爐了。'},
+  6:{t:0,see:'手裡還是入門時發的舊劍，正缺一柄像樣的兵器',say:'宗門試劍就在眼前，我還拿著入門時的舊劍。師兄們只會笑話我。道友可有合用的？身上這些，你都拿去。',back:'我用{x}過了前兩輪！第三輪輸了半招，下回定要討回來。'},
+  7:{k:'pot',n:2,child:1,see:'布袋空空，懷中收著一張退熱的方子',say:'渡口有個孩子燒了三日。我身無長物，只能四處求人。施主若有兩枚回春丹，我替那孩子謝過。',back:'那孩子退燒了，今早還追著船跑。我替他給施主磕個頭。'},
+  8:{t:2,see:'推演時用來鎮氣的佩玉裂了，正缺一枚',say:'昨夜推到要緊處，鎮氣的佩玉忽然裂了。星象不等人，道友可有一枚能用的？',back:'有{x}鎮著，那一卦總算推完了。卦上說，你我還有緣。'}
+ }
+}
+const roll110=(n,k)=>{let h=Math.imul(n.j*73+n.spirit*1009+floor(W.days/PLEA110.days)*9176+k*131+17,2654435761);h=Math.imul(h^h>>>15,2246822519);return ((h^h>>>13)>>>0)%100}
+const round110=()=>floor(W.days/PLEA110.days)
+// 他這兩日缺什麼；沒有就 null。劫道的不求人，戒備你、和你斷交的不會有這回事
+function want110(n){
+ if(!n||n.alert||n.sword==='kept'||n.j===0&&!n.story||!n.contents?.gear)return null
+ if(n.deal110&&floor(n.deal110.d/PLEA110.days)>=round110()||roll110(n,1)>=PLEA110.odds)return null
+ return PLEA110.who[n.j]&&n.j!==7&&roll110(n,2)<PLEA110.hurt?PLEA110.wound:PLEA110.who[n.j]||null
+}
+const trust110=w=>w.t===undefined?1:2 // 藥材小事，相識就肯開口；兵器衣甲要到知己
+const open110=n=>{const w=want110(n);return w&&n.favor>=trust110(w)?w:null}
+const hurt110=n=>!!want110(n)?.hurt
+const need110=w=>w.t!==undefined?'一件勝過舊物的'+slots[w.t]:w.k?itemTitles[w.k]+' ×'+w.n:w.n>1?'同一種獸皮或獸鱗 ×'+w.n:'妖獸精血或蛟龍精血 ×'+w.n
+// 他自己正用著的那一件：主要裝備在 contents.gear，其餘在 kit29
+const worn110=(n,t)=>n.contents.gear?.t===t?n.contents.gear:n.kit29?.find(o=>o.data.t===t)?.data
+const purse110=n=>(n.contents.gem||0)*100+(n.contents.gold||0) // 他真有的錢，換成碎靈砂
+// 你身上他看得上的：器物要比他的舊物強、鎖定的不列。v＝現有賣價（碎靈砂），old＝他拿來抵的舊物，cash＝他付得出的
+function fits110(n,w){
+ const g=floor(n.lv/9),old=w.t===undefined?null:worn110(n,w.t),worthOf=x=>100*stones26(sell(x))
+ const L=w.t!==undefined?s.bag.filter(x=>x.t===w.t&&!x.lock72&&(!old||gearAt87(x,g)>gearAt87(old,g)&&worthOf(x)>=worthOf(old))).map(x=>({x,v:worthOf(x)}))
+  :(w.k?[w.k]:Object.keys(MAT80).filter(k=>w.ids.includes(MAT80[k].id))).filter(k=>held72(k)>=w.n&&!s.lock72[k]).map(k=>({k,v:w.k?PLEA110.pot*w.n:floor(matSum80(k,w.n))}))
+ for(const o of L){o.old=old;o.due=o.v-(old?worthOf(old):0);o.cash=Math.min(o.due,purse110(n))}
+ return L.sort((a,b)=>a.v-b.v)
+}
+const robber110=()=>W.visitors.find(v=>v.j===3) // 此刻在街上的劫道邪修
+const name110=o=>o.x?itemName(o.x):itemTitles[o.k]
+const worth110=o=>(o.k==='pot'?'估值 ':'坊市可賣 ')+cash26(o.v)
+let plea110=null // 面板上正在談的：{n 是誰, o 哪一件}
+function talk110(n,title,h){
+ page=24;panel.scrollTop=0;show(title,'<div class="encounter"><section>'+face(n.j)+'<h3>'+folk[n.j]+'</h3></section><section>'+h+'</section></div>')
+ if(closeCompanion(n))panel.classList.add('talking')
+}
+function askPlea110(i){
+ const n=W.visitors[current],w=open110(n);if(run||fight||!w)return
+ if(n.told110!==round110()){n.told110=round110();note(folk[n.j]+'私下相求：'+need110(w)+'。','雲遊');save()}
+ const L=fits110(n,w),o=L[i],thief=robber110()
+ plea110=o?{n,o}:null
+ let h='<p>「'+w.say+'」</p><small>他要的是'+need110(w)+'。'+(w.t===undefined?'':'他現在用的：'+(worn110(n,w.t)?itemName(worn110(n,w.t)):'空著')+'。')+'</small>'
+ if(!L.length)h+='<p>你身上沒有他用得上的東西。'+(w.t===undefined?'':'坊市的寶匣、鍛器臺和秘境都能得到裝備。')+'鎖定或存在洞府的不算。</p>'
+ else if(!o)h+=L.map((o,j)=>row(findIcon(o.x?{k:'gear',data:o.x}:{k:o.k,n:w.n}),name110(o)+(o.x?'':' ×'+w.n),(o.x?stat(o.x)+'　':'')+worth110(o),btn('拿給他看','askPlea110('+j+')',prime))).join('')
+ else{
+  h+=row(findIcon(o.x?{k:'gear',data:o.x}:{k:o.k,n:w.n}),name110(o)+(o.x?'':' ×'+w.n),worth110(o)+(o.old?'　他的舊物抵 '+cash26(o.v-o.due):''))+
+  '<small>'+(o.cash<o.due?'他把袋子整個翻過來，只湊得出 '+cash26(o.cash)+'。':'他數了數袋裡的靈石，付得出來。')+(o.old?'舊的那件也一併給你。':'')+'</small>'+
+  (thief&&o.v>=PLEA110.rich?'<p><b class="decrease">'+folk[3]+'就在街上。當面拿出這樣的東西，會被他看見。</b></p>':'')+
+  btn((o.cash?'收下 '+cash26(o.cash):o.old?'只收下舊物':'分文未取')+'　交情 +1','dealPlea110(0)',wide)+btn('不收錢，讓他記著這份人情　交情 +2','dealPlea110(1)','btn wide')
+ }
+ talk110(n,'私下相求',h+btn(o&&L.length>1?'換一件':'改日再說',o&&L.length>1?'askPlea110()':'meet(current)','btn wide'))
+}
+// 交物、付錢、記帳都在同一次存檔裡。fav＝不收錢，欠著
+function dealPlea110(fav){
+ const p=plea110,n=W.visitors[current];plea110=null
+ if(run||fight||!p||p.n!==n)return
+ const w=open110(n),o=w&&fits110(n,w).find(o=>o.x?o.x===p.o.x:o.k===p.o.k);if(!o)return meet(current)
+ const c=n.contents,deal=n.deal110={d:W.days,name:o.x?o.x.name:itemTitles[o.k],v:o.v}
+ if(o.x){
+  s.bag.splice(s.bag.indexOf(o.x),1);hillGear(o.x,s.name).data.history.push(folk[n.j]);deal.uid=o.x.uid
+  const kit=n.kit29??=[]
+  if(o.old&&c.gear!==o.old)kit.splice(kit.findIndex(l=>l.data===o.old),1)
+  if(c.gear!==o.old)kit.push(hillGear(c.gear,folk[n.j])) // 原本的主要裝備是別的部位：照樣穿著
+  c.gear=o.x
+  if(o.old){hillGear(o.old,folk[n.j]).data.history.push(s.name);s.bag.unshift(o.old)}
+ }else{
+  hold72(o.k,-w.n);const left=w.child?0:w.hurt?w.n-1:w.n // 給孩子的都用掉了；受傷的當場服下一枚
+  if(left)c[o.k]=(c[o.k]||0)+left
+  if(!w.k)Object.assign(deal,{k:o.k,n:w.n})
+ }
+ if(fav){n.owe110={v:(n.owe110?.v||0)+o.due,d:W.days};if(w.child)L.karma++}
+ else payUp110(n,o.cash)
+ n.favor+=fav?2:1
+ const seen=robber110()&&o.v>=PLEA110.rich;if(seen)W.covet110={name:folk[3]}
+ note('把'+deal.name+'讓給'+folk[n.j]+'，'+(fav?'他記下這份人情。':'得 '+cash26(o.cash)+(o.old?'與舊物一件':'')+'。'),'雲遊');sound(fav?'chime':'coin');hud()
+ talk110(n,'私下相求','<p>「'+(fav?'這份情我記下了。日後有用得著的地方，道友只管開口。':'銀貨兩訖。道友肯讓給我，這份情也在。')+'」</p>'+(o.old?row(findIcon({k:'gear',data:o.old}),itemName(o.old),'他換下的舊物，已放進儲物袋'):'')+
+  (fav?'':'<small>得 '+cash26(o.cash)+'</small>')+(w.hurt?'<small>他當場服下一枚，臉上有了血色。</small>':'')+(seen?'<p><b class="decrease">街角的'+folk[3]+'收回目光，轉身走了。下回從秘境撤離時要當心。</b></p>':'')+btn('繼續說話','meet(current)',wide)+btn('拱手道別','closePanel()','btn wide'))
+}
+// 他付錢：先數碎的，不夠就破開一塊靈石。付的一定不超過他有的
+function payUp110(n,v){
+ const c=n.contents,left=purse110(n)-v;if(left<0)return
+ c.gem=Math.min(c.gem||0,floor(left/100));c.gold=left-c.gem*100;earn26(v)
+}
+// 笑裡藏刀、見利忘義的那幾位，三個裡有兩個事後不認帳；同一個人永遠一樣
+const fickle110=n=>NATURE43[FACE_NATURE72[n.j][0]]==='sly'&&(n.spirit*7+n.j)%3>0
+function callPlea110(){
+ const n=W.visitors[current],o=n?.owe110;if(run||fight||!o||n.alert||W.days<=o.d)return
+ delete n.owe110
+ if(fickle110(n)){n.favor=Math.max(0,n.favor-2);note(folk[n.j]+'翻臉不認那份人情。','雲遊');hud();return talk110(n,'討還人情','<p>「人情？什麼人情？道友怕是記錯人了。」</p><small>他不肯認帳，交情也淡了。</small>'+btn('記住這個人','meet(current)',wide))}
+ const v=Math.min(o.v,purse110(n));payUp110(n,v);note(folk[n.j]+'還了人情，得 '+cash26(v)+'。','雲遊');sound('coin');hud()
+ talk110(n,'討還人情','<p>「正該如此。」他解下錢袋，'+(v<o.v?'把剩下的都倒在你手心：「眼下只有這些，道友莫嫌少。」':'一塊一塊數給你。')+'</p><small>得 '+cash26(v)+'，人情兩清。</small>'+btn('繼續說話','meet(current)',wide))
+}
+// 隔日之後，材料真的被他用掉：行商轉手換成錢，丹師開爐換成丹
+function settle110(n){
+ const d=n.deal110,c=n.contents;if(!d?.k||W.days<=d.d||!(c?.[d.k]>=d.n))return
+ c[d.k]-=d.n;if(!c[d.k])delete c[d.k]
+ if(n.j===5)c.pot=(c.pot||0)+2;else{const v=(c.gold||0)+d.v;c.gem=(c.gem||0)+floor(v/100);c.gold=v%100}
+ delete d.k;save()
+}
+// 再見面時的招呼；沒有往來就回空字串
+function greet110(n){
+ if(n.j===3)return coveted110()?'道友那日拿出來的東西，成色真不錯。路上，可要當心些。':''
+ const d=n.deal110;if(!d||d.uid&&n.contents.gear?.uid!==d.uid)return ''
+ if(W.days>d.d+4)return '' // 說過幾日就不再提
+ const w=d.name===itemTitles.pot&&n.j!==7?PLEA110.wound:PLEA110.who[n.j]
+ return W.days>d.d?w.back.replace('{x}',d.name):'方才多謝道友。'+(d.uid?'這件'+d.name+'，我這就換上。':'')
+}
+// 交談面板多出的幾行：神識看出他缺什麼、他開口相求、討還人情、他正用著你給的東西
+function lines110(n){
+ const w=want110(n),ask=open110(n),d=n.deal110;let h=''
+ if(d?.uid&&n.contents.gear?.uid===d.uid)h+='<small>他身上正是你讓出的'+d.name+'。</small>'
+ if(n.seen&&w)h+='<small>神識所見 · '+w.see+(ask?'。':'。交情還淺，他不會開口。')+'</small>'
+ if(ask)h+=btn('他欲言又止 · 聽他說說','askPlea110()',wide)
+ if(n.owe110)h+=W.days>n.owe110.d&&!n.alert?btn('請他還上回的人情','callPlea110()','btn wide'):'<small>他還欠你一份人情。</small>'
+ return h
+}
+// ── 露財：劫道的看見了，下一次從沉星谷、黑風山撤離時多三成機會攔你，來的就是他 ──
+const coveted110=()=>!!W.covet110&&W.covet110.name===folk[3]
+// 撤離那一擲之後結清：hit＝這次有人來攔。欠你人情又認帳的人會替你擋下（'saved'），否則回傳來的人
+function covetOut110(hit){
+ const on=coveted110();if(!on)return null
+ delete W.covet110;if(!hit)return null
+ const f=[...W.visitors,...Object.values(W.known)].find(n=>n.owe110&&!n.alert&&!fickle110(n))
+ if(f){delete f.owe110;note(folk[f.j]+'替你引開了'+folk[3]+'，人情兩清。','雲遊');return {saved:folk[f.j]+'攔在前頭，引開了'+folk[3]+'：「欠道友的，今日還上。」'}}
+ return {name:folk[3],lv:[...W.visitors,...Object.values(W.known)].find(n=>n.j===3)?.lv??s.lv}
+}
+// 他死在秘境裡，城裡也就沒有這個人了
+function fallen110(name){
+ const j=folk.indexOf(name);if(j<0)return
+ W.visitors=W.visitors.filter(n=>n.j!==j);delete W.known[j];W.dead.push(j);replenish()
+}
+const goods110=c=>[...goods,...Object.keys(c).filter(k=>MAT80[k])] // 訪客的袋子裡也可能有你給的材料
+const GUIDE110=()=>['修士也會缺東西，兩日換一輪。相識的肯求藥材丹藥，到了知己才肯開口要裝備；沒開口之前，只有神識探查看得出他缺什麼。',
+ '他付得出的只有自己袋裡的靈石和換下的舊物，最多照坊市賣價。也可以不收錢，讓他欠一份人情：隔日能討還，或在你被攔路時替你擋一次；有些人事後不認帳。',
+ '東西給了他就是他的：裝備他會穿上，材料他會用掉或轉手，生死鬥法也會一起掉出來。帶傷的人氣血不滿。',
+ '當面成交值 '+cash26(PLEA110.rich)+'以上的東西時，若'+folk[3]+'在街上，他會盯上你，下次從沉星谷或黑風山撤離更容易被攔。']
 
 // One baked ground texture carries the broken path edges, moss and leaf litter.
 let bakedGround
@@ -18049,7 +18228,7 @@ function comparison(x){
  const secondary=['提升劍招傷害','另加防禦 '+floor(x.v/10),'另加神識 '+floor(x.v/3)][x.t]
  const weak=x.q!=null&&stage()<gradeNeed26[x.r]?'<br><b class="decrease">'+grades[x.r]+'需'+realms[gradeNeed26[x.r]]+'方能完全驅使，目前只發揮一半（+'+gearPower26(x)+'）</b>':''
  const lash=x.t===0&&x.r>yiLv26(s.stance??0)?'<br><b class="decrease">'+grades[x.r]+'兵器需意境「'+DAO26[s.stance??0][x.r-1]+'」才壓得住：眼下兵器意境不到，攻擊只剩六成</b>':''
- return gearTypes[x.t]+' +'+x.v+'　'+secondary+weak+lash+made87(x)+'與'+(old?old.name:'空位')+'相比，'+gearTypes[x.t]+'<b class="'+(diff<0?'decrease':'increase')+'">'+change+'</b>'
+ return gearTypes[x.t]+' +'+x.v+'　'+secondary+weak+lash+made87(x)+(x.mats108?'<small>用料 · '+x.mats108+'</small>':'')+'與'+(old?old.name:'空位')+'相比，'+gearTypes[x.t]+'<b class="'+(diff<0?'decrease':'increase')+'">'+change+'</b>'
 }
 // 數值怎麼來的：器階、品質、煉製火候各佔多少。火候差得多時，低品的也可能比高品的強
 function made87(x){
@@ -18884,7 +19063,7 @@ function drawArts(p,q){
 function sparAt(index=-1){
  if(fight)return
  const n=index<0?W.visitors[current]:run?.nodes[index]
- if(!n||n.alert||n.dead||n.out||index>=0&&(rangeTo(n)>2.35||run.duels?.some(d=>d.ids.includes(index))))return
+ if(!n||n.alert||n.dead||n.out||index<0&&hurt110(n)||index>=0&&(rangeTo(n)>2.35||run.duels?.some(d=>d.ids.includes(index))))return
  const j=index<0?n.j:n.agent??3,name=index<0?folk[j]:n.name
  const level=n.lv??s.lv
  start(6,2,{index,name,npc:{j,lv:level,kit29:n.kit29,contents:n.contents||{gear:n.goods?.find(x=>x.k==='gear')?.data}},style:n.style??(j%3)})
@@ -19624,7 +19803,7 @@ const treasures30=(()=>{
     const x=o.data,old=activeGear(x.t)
     card.push(clean(x.name),gradeName(x)+'　·　'+slots[x.t],stat(x),
      '與'+(old?clean(old.name):'空位')+'相比　'+gearTypes[x.t]+' '+(gearPower26(x)>=gearPower26(old)?'+':'')+(gearPower26(x)-gearPower26(old)),
-     '變賣可得 '+stones26(sell(x))+' 靈石',(x.history||[]).slice(-4).map(clean).join(' → '))
+     '變賣可得 '+stones26(sell(x))+' 靈石',[...(x.mats108?['用料 '+x.mats108]:[]),...(x.history||[]).slice(-4)].map(clean).join(' → '))
    }else if(o.form){
     const w=forms6[id]
     card.push(w.name,'兵器　·　'+title[id],w.text,w.branch,'體力 '+w.cost+'　起手 '+w.prep+' 秒','')
@@ -20209,7 +20388,7 @@ function permits23(id){
 }
 function apply23(){
  if(!fight)return
- guide69.hidden=!guideKey69()||!!fight?.tower100 // 鎮妖試煉的說明在暫停頁
+ guide69.hidden=!guideKey69()
  const w=chosen23(),custom=!!w,base=custom?null:preset23(2)
  if(custom)settle56(w)
  for(const id of slots23){
@@ -21100,9 +21279,10 @@ function owned66(b){for(const o of G.bolts)if(o.team===1)o.by??=b;for(const f of
 function wildStep26(dt){
  const W26=wildRun26(),p=G.p[0]
  for(const f of W26.foes)if(f.body&&!f.dead&&f.body.h<=0)foeDown26(f)
- senseStep26(dt);if(fight.tower100)towerStep100();else if(fight.trial64)cultStep26(dt);else{percept65();cultStep26(dt);markStep101(dt);tideStep26(dt);eventStep26(dt);lootStep26(dt)}healStep36(dt);beastTick51(dt)
+ senseStep26(dt);if(fight.tower100)towerStep100(dt);else if(fight.trial64)cultStep26(dt);else{percept65();cultStep26(dt);markStep101(dt);tideStep26(dt);eventStep26(dt);lootStep26(dt)}healStep36(dt);beastTick51(dt)
  for(const f of W26.foes){
   if(f.dead||f.engaged||f.kind==='cult')continue
+  omen99(f,p)
   const b=bodyOf26(f)
   if(detect26(f,b,p))engage26(f)
  }
@@ -22679,7 +22859,7 @@ function corpseGoods26(f){
 // 修士倒下：屍身留在原地，身上藏的（body）與儲物袋（items）分開搜，誰先到是誰的
 function cultDown26(f,quiet){
  const W26=wildRun26(),b=f.body
- f.dead=true;f.engaged=false;f.ai.zone=null
+ f.dead=true;f.engaged=false;f.ai.zone=null;if(f.thief110)fallen110(f.name)
  b.down=1;W26.loot.push(f.corpse63={k:'bag26',n:1,name:f.name+'的屍身',x:b.x,y:b.y,got:false,corpse:true,fell99:fellOf99(f),...corpseGoods26(f)})
  if(!quiet){battleNotice(f.name+' 隕落，屍身倒在原地');if(f.met43)s.folk43[f.name].dead=true}
 }
@@ -23547,6 +23727,10 @@ function fellOf99(f){
  return {at:G.time,w:who?.body?.style,n:9}
 }
 function clue99(o){
+ const odd=o.beast26&&VARY99.beasts[(o.name||'').replace(/的屍身$/,'')],why=odd?'<p class="spd26 cause99">'+odd.cause+'。</p>':''
+ return why+wound99(o)
+}
+function wound99(o){
  const d=o.fell99;if(!o.corpse||!d||d.mine)return ''
  const t=G.time-d.at,rank=Math.min(2,floor(s.lv/9)),out=[d.beast?'爪牙撕咬的傷':FELL99.wound[d.w]||(d.el==='火'?'周身焦痕':d.el==='雷'?'雷擊焦痕':d.el||d.art!=null?'術法所傷，不見刃口':'看不出死因')]
  if(d.n===1)out.push('一擊斃命');else if(d.n>=12)out.push('傷痕累累，纏鬥了很久')
@@ -24578,6 +24762,7 @@ const SAY43={
  wolves:['曾並肩擊退蒼牙狼群，其言救命之恩，沒齒難忘'],snatch:['曾趁人之危，出手強奪其物'],duped:['其裝傷騙走{x}，暴起背刺'],wall:['曾同參石壁，互相印證，各有所得'],
  oath:['以血為契，結為盟友，同進同退'],pal:['口頭為約，結伴同行一程'],oathBreak:['撕毀血契，自其背後出劍'],palBreak:['同行途中，自其背後出劍'],turned:['同行途中，其翻臉相向'],
  stabbed:['其自暗處現身，一劍刺向你的後心'],feint:['其假意投降，袖中暗器傷人'],ambush:['其跪地求饒，卻趁你俯身拾袋時偷襲'],spare:['其跪地求饒，你收劍放他一條生路'],slain:['交手至死，其命喪你手'],
+ mark101:['交手時其在你識海留下一縷神念，煉化時認出是其手筆。此人懂得追蹤之術'],
  wounded:['曾於交手中將其重創，其負傷遁走，結下因果'],spar:['曾切磋一場，點到為止，互道承讓'],begged:['曾向其低頭求饒，獻出半數行囊'],mercy:['曾向其求饒，其嘆息一聲，收劍而去'],
  split:['於{x}前各退一步，未生齷齪'],yield:['將{x}讓與他，其記下這份情'],aided:['被圍之際，其拔刀相助'],left:['見你落入下風，其掉頭便走'],proud:['殘血之際，其仍死戰不退，不曾低頭'],
  shift:['歷經劫難後氣機大變'],repay:['再逢時念及舊恩，以靈石丹藥相贈'],chat:['言語投機，相談片刻'],stiff:['言語不合，不歡而散'],chart:['向其購得輿圖一卷'],waylay:['攔路劫殺，欲奪其一趟所得'],rite:['秘境中得見其遺骨，焚香超度，因果就此了結'],grave:['秘境中得見其遺骨，取走身上遺物'],
@@ -25721,7 +25906,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1227 · 5ecfd9f' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1227 · 3e89f1f' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -26295,7 +26480,16 @@ const BEAST51={
 // 變異妖獸（DESIGN_REFERENCE 第三十節 十，第一批）：每次入秘境有 rate 的機會，狼群裡混進一隻。照名字認，不把新代號寫進牠身上，舊版讀得回中途存檔。
 // 斬妖歷練與黑風山脈也照同一個機會（hunt99、vary99Hill）。of＝原本是哪一種，沒寫就是上面那個 of
 // 加一種＝beasts 加一筆、BEAST51 加招式、FORM51 加外觀，再到 BEAST80 與 TOME99 各加一列。on 改 false 就不再出現
-const VARY99={on:true,rate:.2,of:'蒼牙狼',beasts:{血煞蒼狼:{kit:'煞',look:12,tone:1.35},雷紋蒼狼:{kit:'紋',look:13,tone:1.9},裂岩巨熊:{kit:'岩',look:14,tone:.7,of:'黑風巨熊'}}}
+const VARY99={on:true,rate:.2,of:'蒼牙狼',beasts:{
+ 血煞蒼狼:{kit:'煞',look:12,tone:1.35,omen:'腥風不散，道旁的殘骸被吸得乾乾淨淨：狼群裡有一隻嘗過人血',cause:'腹中有半枚碎裂的宗門玉牌。牠吞食過橫死的修士，怨煞入骨，才成了這副模樣'},
+ 雷紋蒼狼:{kit:'紋',look:13,tone:1.9,omen:'焦土上的爪印還帶著細細電光：有隻狼，是從天雷底下活著走出來的',cause:'骨上盤著樹枝般的焦紋。曾遭天雷劈中而未死，雷氣便留在了骨血裡'},
+ 裂岩巨熊:{kit:'岩',look:14,tone:.7,of:'黑風巨熊',omen:'山壁上滿是咬出的缺口，碎石裡的靈礦都不見了：窟裡那頭，怕是吞著地脈長大的',cause:'胃裡盡是磨圓的靈礦。常年吞食地脈，土石之氣長進了皮毛'}}}
+// 變異都有來由：交手前先見異狀（omen），倒下後查看屍身才知成因（cause）。秘境裡走近牠那一群才察覺，還沒驚動就能繞開
+const OMEN99=2.4 // 在察覺距離的幾倍處看見異狀
+function omen99(f,p){
+ const v=VARY99.beasts[f.name];if(!v||f.omen99||Math.hypot(f.x-p.x,f.y-p.y)>WILD26.aggro*OMEN99)return
+ f.omen99=1;battleNotice(dir26(f.x-p.x,f.y-p.y)+'方有異：'+v.omen)
+}
 const varies99=n=>Object.keys(VARY99.beasts).filter(k=>(VARY99.beasts[k].of||VARY99.of)===n) // 這一種會變異成哪幾種
 function vary99(foes){
  if(!VARY99.on||Math.random()>=VARY99.rate)return
@@ -26306,12 +26500,18 @@ function vary99(foes){
 }
 const varyTell99=n=>{vary99tone=VARY99.beasts[n].tone;sound('roar99');battleNotice('妖氣異變！'+n+'現身：'+BEAST51[VARY99.beasts[n].kit].tip)} // 吼聲用妖王那聲換音高：血煞尖、雷紋更尖、裂岩低沉
 // 斬妖歷練的「狩獵」：每斬過一隻妖獸才擲一次，離開、落敗再進場遇到的都是尋常的，重進刷不出來；第一次狩獵一定是尋常的。修為、妖丹、靈草照尋常的給
-let huntRoll99=0
+// 斬過一隻後，翻開歷練頁時就擲好：獵人的傳聞先說出異狀，要不要去由你
+let huntRoll99=0,omenRoll99=null
+function huntOmen99(id){
+ const L=varies99(foes[id]);if(!VARY99.on||!L.length||huntRoll99===s.kills)return ''
+ if(omenRoll99?.k!==s.kills)omenRoll99={k:s.kills,n:Math.random()<VARY99.rate?L[floor(Math.random()*L.length)]:''}
+ return omenRoll99.n
+}
 function hunt99(id){
  start(id,0)
- const L=varies99(foes[id]);if(!VARY99.on||!L.length||!fight||fight.type||huntRoll99===s.kills)return
- huntRoll99=s.kills;if(Math.random()>=VARY99.rate)return
- fight.name=L[floor(Math.random()*L.length)];G.p[1]=wildBody(918,fight.l,'elite')
+ if(!VARY99.on||!varies99(foes[id]).length||!fight||fight.type)return
+ const n=huntOmen99(id);huntRoll99=s.kills;if(!n)return
+ fight.name=n;G.p[1]=wildBody(918,fight.l,'elite')
  setGround(G,4);openSkies(G);setupKeys(true);battleSetup();varyTell99(fight.name)
 }
 // 黑風山脈：每次入山同樣的機會，狼穴或熊窟其中一處換成變異的。只改那具屍身的名字（本來就在存檔裡），舊版讀得回來
@@ -26780,7 +26980,7 @@ function valeStep47(dt){
   battleNotice(f.name+' 滿載而歸，正往西南歸雲陣去。此時攔路，或可奪寶')
  }
  if(N.star)for(const g of W26.foes)if(g.patrol47&&!g.dead&&!g.engaged)patrol47(g,dt)
- if(W26.chan?.kind==='gate'&&W26.chan.t>=VALE47.ambush.at&&N.amb===null){N.amb=Math.random()<ambush47();if(N.amb)ambushCome47()}
+ if(W26.chan?.kind==='gate'&&W26.chan.t>=VALE47.ambush.at&&N.amb===null){N.amb=Math.random()<ambush47();const o=covetOut110(N.amb);if(o?.saved){N.amb=false;battleNotice(o.saved)}else if(N.amb)ambushCome47(o)}
 }
 function starTide47(W26){
  W26.vale.star=true;sound('chime');shake=5
@@ -26810,14 +27010,14 @@ function exitAction47(){
  return {text:'啟動'+g.name+'（靜守三息）',gate47:g}
 }
 // 攔路劫殺的機率（舊探索場景與黑風山共用）：斬過妖王 +15%、有收穫 +10%、玉匣裡是王級妖丹、築基丹或星髓再 +10%；天賦氣運每點 −2%，最低 5%
-const ambushRate47=(base,king,loot,safe)=>limit(base+(king?.15:0)+(loot?.1:0)+(rich47(safe)?VALE47.ambush.rich:0)-fatePt48('luck')*.02,.05,.8)
+const ambushRate47=(base,king,loot,safe)=>limit(base+(king?.15:0)+(loot?.1:0)+(rich47(safe)?VALE47.ambush.rich:0)+(coveted110()?PLEA110.eye:0)-fatePt48('luck')*.02,.05,.8)
 const ambush47=()=>{const W=wildRun26();return ambushRate47(VALE47.ambush.base,W.foes.some(f=>f.kind==='boss'&&f.dead),W.bag.length||W.safe47,W.safe47)}
-function ambushCome47(){
+function ambushCome47(who){ // who＝渡口盯上你的那位（plea110.js）；平常是路過的劫修
  const W26=wildRun26(),p=G.p[0],a=Math.random()*tau,used=new Set([...W26.foes,...W26.pending||[]].map(f=>f.name))
- const L=[...CULT26.names,...CULT26.heirs].filter(n=>!used.has(n)&&(s.folk43[n]?.rel||0)<15&&!s.folk43[n]?.dead),name=L.find(foeOf43)||L[pick(L.length)]||'無名劫修'
+ const L=[...CULT26.names,...CULT26.heirs].filter(n=>!used.has(n)&&(s.folk43[n]?.rel||0)<15&&!s.folk43[n]?.dead),name=who?.name||L.find(foeOf43)||L[pick(L.length)]||'無名劫修'
  W26.chan=null;sound('whistle')
- cultArrive26({name,habit:habit43(name,['貪婪','陰狠']),gate:{x:p.x+cs(a)*130,y:p.y+sn(a)*130,name:''},lv:pick(2),style:pick(forms6.length),look:pick(12),origin:origin26()})
- const f=W26.foes.at(-1);f.c.peace=G.time+5;f.c.stabbed=true;ambushAsk47(f)
+ cultArrive26({name,habit:who?'陰狠':habit43(name,['貪婪','陰狠']),gate:{x:p.x+cs(a)*130,y:p.y+sn(a)*130,name:''},lv:who?limit(who.lv-s.lv,0,2):pick(2),style:who?folkStyle26[3]:pick(forms6.length),look:who?3:pick(12),origin:origin26()})
+ const f=W26.foes.at(-1);if(who)f.thief110=true;f.c.peace=G.time+5;f.c.stabbed=true;ambushAsk47(f)
 }
 function ambushAsk47(f){
  const fee=VALE47.ambush.fee,rich=rich47(wildRun26().safe47),opts=[['硬接一戰','block47']]
@@ -27421,18 +27621,19 @@ const BENCH70={
  parts:[['陰影不更新','shadow'],['不畫介面字與預警','hud'],['隱藏按鍵','keys'],['不畫草木山石','grove'],['三維解析度減半','half'],['不畫三維','world']] // 在五人混戰與沉星谷做
 }
 let bench70=null,last70='',stuckLog70=[],stuck70=0,stuckAt70=null
-// 平常玩的每一場自動記幀數：打完到診斷頁抄一行就好。半毫秒一格計數，打多久都不佔記憶體；換一場就重來，打不到五秒的不蓋掉上一場
+// 平常玩的每一場自動記幀數：打完到診斷頁抄一行就好。200 毫秒以下半毫秒一格，以上照 TAIL70 分段（只知道落在哪一段，就寫範圍，不寫成精確數字），打多久都不佔記憶體；換一場就重來，打不到五秒的不蓋掉上一場
+const TAIL70=[200,250,300,400,500,700,1000,1500,2000,3000,5000]
 let lap70=null,laps70s=[]
 function play70(gap,ms){
  if(!fight||bench70||!G)return
- if(lap70?.g!==G){if(lap70?.sum<5000)laps70s.shift();laps70s.unshift(lap70={g:G,name:(fight.trial64?'自由試招 · ':'')+fight.name,n:0,sum:0,code:0,open:0,max:0,long:0,foes:0,box:new Uint32Array(400)});laps70s.length=Math.min(3,laps70s.length)}
+ if(lap70?.g!==G){if(lap70?.sum<5000)laps70s.shift();laps70s.unshift(lap70={g:G,name:(fight.trial64?'自由試招 · ':'')+fight.name,n:0,sum:0,code:0,open:0,max:0,long:0,foes:0,box:new Uint32Array(400+TAIL70.length)});laps70s.length=Math.min(3,laps70s.length)}
  if(gap<=0)return // 暫停、切走再回來會重設起點，不算在內
- const L=lap70;L.n++;L.sum+=gap;L.code+=ms;L.box[Math.min(399,gap*2|0)]++;if(gap>25)L.long++
+ const L=lap70;L.n++;L.sum+=gap;L.code+=ms;L.box[gap<200?gap*2|0:399+TAIL70.filter(v=>gap>=v).length]++;if(gap>25)L.long++
  if(L.sum<3000)L.open=Math.max(L.open,gap);else L.max=Math.max(L.max,gap)
  L.foes=Math.max(L.foes,G.wild26?fight.wild26.foes.filter(f=>f.engaged&&!f.dead).length:1);L.view=gfxLevel+'/5 '+display.width+'×'+display.height
 }
 function playText70(L){
- const at=q=>{let n=L.n*q,i=0;while(i<399&&(n-=L.box[i])>0)i++;return ((i+1)/2).toFixed(0)}
+ const at=q=>{let n=L.n*q,i=0;while(i<L.box.length-1&&(n-=L.box[i])>0)i++;if(i<400)return ((i+1)/2).toFixed(0);const a=TAIL70[i-400],b=TAIL70[i-399];return b?a+'～'+b:'≥'+a}
  return L.name+'（對手 '+L.foes+'、'+Math.round(L.sum/1000)+' 秒）：'+(1000*L.n/L.sum).toFixed(0)+' FPS · P95 '+at(.95)+' · P99 '+at(.99)+' ms · 開場最長 '+L.open.toFixed(0)+' · 之後最長 '+L.max.toFixed(0)+' ms · 長幀 '+L.long+'/'+L.n+' · 程式 '+(L.code/L.n).toFixed(1)+' ms · 畫質 '+L.view
 }
 // 有推搖桿卻走不動的原因（給診斷記錄用，不影響規則）
@@ -27963,9 +28164,9 @@ const JIAO69='青鱗妖蛟：探淵與吐息只走一直線，出手後不會再
 const flee69=()=>'燃血破界（隨處可用）：耗當前氣血 '+pct69(TIDE26.burn.hp)+'，讀條 '+TIDE26.burn.time+' 秒。行囊隨機丟一半，王級妖丹、築基丹各有一半機會保住，另添一層衝關暗傷。'
 const MATS69='妖獸屍身除了妖丹，還有皮、牙、鱗、精血等材料，佔行囊格，可以變賣；妖丹、精血、獸肉、獸骨另可在丹房妖材灶入丹、做靈食，牙爪、皮鱗、筋羽等可在丹房鍛器臺鍛成器物。秘境裡取材要花時間：牙爪約一秒，皮鱗兩秒，精血三秒。「快速」先取值錢的，「完整」連獸肉、獸骨一起取；走動、受擊會停手，已取下的留著。常取材會提升採集技藝，最多省四成時間。尋常的蒼牙狼、赤尾靈蜂可以整具帶走，佔 3 格，每局最多 2 具，回洞府再取材或變賣。不是自己殺的屍身，打開就看得到傷口與死了多久；築基神識還看得出殘留靈力，金丹認得出像哪門術法。'
 const WEAK69=()=>'破綻：蒼牙狼、碧鱗蟒、焚天凰、玄冰虎、青冥龍撲空後會側身露出一瞬，鐵甲穿山甲的背側隨時都是。站到地上青色弧那一側（弧外的箭尖指著是哪一隻）打中牠，會多削架勢、更快打到失衡；傷害不變，同一隻要隔 '+WEAK89.gap+' 秒。'
-const VARY69=()=>'變異妖獸：每次入秘境約有 '+pct69(VARY99.rate)+' 機會，狼群裡混進一隻血煞蒼狼或雷紋蒼狼。血煞半血後發狂，煞氣也會反噬牠自己，撐過去就好打；雷紋會繞到側面、連衝兩次，兩次都落空才露破綻。材料帶異種血脈，更值錢。'
-const VARYHUNT69=()=>'變異妖獸：狩獵蒼牙狼時約有 '+pct69(VARY99.rate)+' 機會，現身的是血煞蒼狼（黑毛紅紋，半血後發狂）或雷紋蒼狼（銀毛雷紋，會繞到側面）。牠們比尋常的難纏，修為與妖丹相同，材料帶異種血脈，更值錢。每斬過一隻妖獸才有一次機會，離開重進不會再出現。',
- VARYHILL69=()=>'變異妖獸：每次入山約有 '+pct69(VARY99.rate)+' 機會，寒潭狼穴或黑風熊窟裡守著的是變異的：血煞蒼狼、雷紋蒼狼，或土黃皮毛、岩紋發亮的裂岩巨熊。走近就看得出毛色不同。裂岩巨熊會往前裂出一排岩刺，橫移躲開；岩環炸開時貼著牠反而安全。材料帶異種血脈，更值錢。'
+const VARY69=()=>'變異妖獸：每次入秘境約有 '+pct69(VARY99.rate)+' 機會，狼群裡混進一隻血煞蒼狼或雷紋蒼狼。血煞半血後發狂，煞氣也會反噬牠自己，撐過去就好打；雷紋會繞到側面、連衝兩次，兩次都落空才露破綻。走近狼群前會先看到異狀，斬殺後查看屍身可知成因。材料帶異種血脈，更值錢。'
+const VARYHUNT69=()=>'變異妖獸：狩獵蒼牙狼時約有 '+pct69(VARY99.rate)+' 機會，現身的是血煞蒼狼（黑毛紅紋，半血後發狂）或雷紋蒼狼（銀毛雷紋，會繞到側面）。牠們比尋常的難纏，修為與妖丹相同，材料帶異種血脈，更值錢。有變異時歷練頁先有獵人傳聞。每斬過一隻妖獸才有一次機會，離開重進不會再出現。',
+ VARYHILL69=()=>'變異妖獸：每次入山約有 '+pct69(VARY99.rate)+' 機會，寒潭狼穴或黑風熊窟裡守著的是變異的：血煞蒼狼、雷紋蒼狼，或土黃皮毛、岩紋發亮的裂岩巨熊。入山時會先聽到傳聞，走近就看得出毛色不同。裂岩巨熊會往前裂出一排岩刺，橫移躲開；岩環炸開時貼著牠反而安全。材料帶異種血脈，更值錢。'
 const GUIDE69={
  wild:{name:'上古秘境',back:()=>riftGate(),
   brief(){const t=conf69(TIDE26);return ['採藥、開寶庫、斬妖、與修士周旋，活著帶出來的才算你的。',at69(t.gate.open)+'起可用古傳送陣，'+at69(t.open)+'開單人傳送陣，'+at69(t.close)+'秘境崩塌。','倒下或來不及走，行囊全失；危急時可燃血破界。']},
@@ -28046,7 +28247,7 @@ const GUIDE69={
   body(){const d=DUEL83;return [
    ['目的',['結識往來修士：攀談、切磋、換藥，或是奪寶。']],
    ['進場條件',['不限境界。渡口同時有四位過客，修為在你上下。點「等下一班渡船」會換人。']],
-   ['規則',['攀談、贈丹結交會漲交情。初次切磋也漲一點。','神識探查可看見對方的裝備與儲物袋，按鈕上寫著被察覺的機率；交情與神識越高越安全。','被察覺後對方會戒備，不肯切磋，善惡也會降。贈兩枚回春丹可賠禮。','切磋點到為止，生死鬥法不死不休，兩者不同。']],
+   ['規則',['攀談、贈丹結交會漲交情。初次切磋也漲一點。','神識探查可看見對方的裝備與儲物袋，按鈕上寫著被察覺的機率；交情與神識越高越安全。','被察覺後對方會戒備，不肯切磋，善惡也會降。贈兩枚回春丹可賠禮。','切磋點到為止，生死鬥法不死不休，兩者不同。',...GUIDE110()]],
    ['階段',['沒有時限，也沒有分期。']],
    ['撤離',['切磋暫停後可收手。生死鬥法也能暫停離開，不掉東西，對方仍在渡口。']],
    ['死亡風險',['切磋：雙方氣血、靈力、物品照舊。','生死鬥法落敗：散失 '+pct69(1/d.cut)+' 靈石（最多 '+d.max+' 塊），氣血剩三成。','殺人會降善惡：一般 −'+d.karma+'，對陰狠的'+folk[3]+'只 −'+d.evil+'。隕落的修士此世不再出現。']],
@@ -28066,7 +28267,7 @@ const GUIDE69={
 s.guide69??={}
 const gem69=k=>'<button type="button" class="gem69" aria-label="'+GUIDE69[k].name+'玩法說明" title="玩法說明" onclick="guideOpen69(\''+k+'\')"><i>說</i></button>'
 // 現在這場屬於哪個玩法；切磋、試招、線上鬥法不放菱形鍵
-const guideKey69=()=>fight?fight.spar||fight.net||fight.trial64?null:fight.wild26?realm47:fight.rift?run.hard?'hill':null:['hunt','hunt','ferry',null,'rise'][fight.type]:run?.hard?'hill':null
+const guideKey69=()=>fight?fight.spar||fight.net||fight.trial64?null:fight.tower100?'tower':fight.wild26?realm47:fight.rift?run.hard?'hill':null:['hunt','hunt','ferry',null,'rise'][fight.type]:run?.hard?'hill':null
 let guideBack69=null
 function guideShow69(k,html,back){
  if(fight&&!paused){paused=true;field.inert=true;resetKeys()}
@@ -28102,29 +28303,78 @@ const TOWER100={
  pay:{3:{first:{cores:2}},5:{first:{cores:3,elixir:1},again:{cores:1}},8:{first:{cores:4,gem:12},again:{cores:1}},10:{first:{king33:1,cores:3,gem:20},again:{cores:2}}}, // 首通按大境界各算一次
  items:{cores:'妖丹',elixir:'聚靈丹',gem:'靈石',king33:'王級妖丹'}
 }
+// 陣中天時（規格第三十節 六）：由不得人選。入定每滿 turn 息流轉一次，同時只有兩種；尋常的外陣一直開著。
+// 收益只有同一套修為比例，沒有首通與妖丹；倒下會帶經脈傷出陣。加一種＝list 加一筆，再排進 pairs
+// hp 投影氣血再乘幾成；regen 你的靈力自復剩幾成；atk 投影攻擊力幾倍；haste 兩招之間快多少（預警長短不變）；stages 換掉十關的搭配；
+// ward 護衛還在時，王（每關第一隻的嗜、王）少受幾成傷，王一散護衛跟著潰散
+const SKY100={turn:120,pairs:[['dry','rush'],['moon','king'],['dry','moon'],['rush','king'],['moon','rush'],['king','dry']],
+ kinds:{血:{name:'血煞蒼狼',kind:'elite',look:0},雷:{name:'雷紋蒼狼',kind:'elite',look:0},岩:{name:'裂岩巨熊',kind:'elite',look:0}},
+ list:{
+  dry:{name:'地脈枯竭',say:'地脈被陣抽乾：靈力幾乎不會自己回復，妖影也跟著弱了一圈。靠兵器與身法，術法留到要緊時。',tip:'地脈枯竭：靈力難回',hp:.85,regen:.15,look:{sky:0xb8a888,glow:'205,190,150',haze:'rgba(44,38,24,.36)'}},
+  rush:{name:'妖氣沖陣',say:'妖氣外洩：妖影出手更快、下手更重，身子卻散得快。拖得越久越吃虧。',tip:'妖氣沖陣：妖影更兇也更脆',hp:.65,atk:1.7,haste:.35,look:{sky:0x7f9a5a,glow:'170,210,90',haze:'rgba(34,48,14,.36)'}},
+  moon:{name:'血月',say:'月色入陣，妖影裡混進變異的：血煞半血後發狂，雷紋繞側連衝，裂岩踏裂地面。先認出是哪一隻。',tip:'血月：妖影中混有變異',look:{sky:0x8a3a3a,glow:'225,90,80',haze:'rgba(52,10,14,.38)'},stages:['狼','狼血','狼狼雷','狼狼蜂','血狼狼','蜂蜂狼雷','狼狼狼蟾','嗜岩','血狼狼蜂蜂','王雷']},
+  king:{name:'妖影成王',say:'妖影自成主從：護衛未散，王身難傷；先破了王，護衛會跟著潰散，只是潰散的不算修為。',tip:'妖影成王：護衛護著王',ward:.6,look:{sky:0x6f6a9a,glow:'170,150,220',haze:'rgba(24,18,48,.36)'},stages:['狼','狼狼','嗜狼','狼狼蜂','嗜狼狼','蜂蜂狼狼','狼狼狼蟾','嗜狼狼蟾','嗜狼狼蜂蜂','王狼狼']}}
+}
+const skyTurn100=()=>floor(s.seconds/SKY100.turn),skyNow100=()=>SKY100.pairs[skyTurn100()%SKY100.pairs.length]
+const skyOf100=()=>SKY100.list[fight?.tower100?.sky]
+const team100=(i,k)=>SKY100.list[k]?.stages?.[i]||TOWER100.stages[i][1]
+// 各天時的最深紀錄另放一欄（舊版不認得就原樣留著），不混進十關的 best／paid
+const skyBest100=k=>s.sky100?.[realm100()]?.[k]||0
 const realm100=()=>floor(s.lv/9),mark100=()=>s.tower100?.[realm100()]||{best:0,paid:[]}
 const gifts100=o=>Object.entries(o||{}).map(([k,n])=>TOWER100.items[k]+' ×'+n).join('、')
 function towerPage100(){
  if(fight||run)return
- const T=TOWER100,m=mark100(),count=t=>[...new Set(t)].map(k=>T.kinds[k].name+(t.split(k).length>2?' ×'+(t.split(k).length-1):'')).join('、')
+ const T=TOWER100,m=mark100(),K={...T.kinds,...SKY100.kinds},left=SKY100.turn-s.seconds%SKY100.turn,count=t=>[...new Set(t)].map(k=>K[k].name+(t.split(k).length>2?' ×'+(t.split(k).length-1):'')).join('、')
  page=7
  show('鎮妖試煉 · '+T.name,'<small>'+realms[realm100()]+'境　·　'+(m.best?'最深破到第 '+m.best+' 關':'尚未挑戰')+'</small><p>陣法投影，倒下只會被送出陣外，不掉東西。用的是你自己的氣血、靈力與丹藥，關與關之間只有 '+T.rest+' 秒調息。第 3、5、8、10 關結算，可以收功，也可以繼續。</p>'+
-  btn('入陣 · 從第一關開始','towerGo100()',prime)+btn('返回歷練','openPage(7)','btn')+
+  btn('入陣 · 從第一關開始','towerGo100()',prime)+btn('陣外石碑','stelePage100()','btn')+btn('返回歷練','openPage(7)','btn')+
+  '<h3>眼下天時</h3><p><small>天時由不得人，入定再滿 '+left+' 息便會流轉。天時之中只得修為與碑上留名，沒有首通與妖丹；倒下會被妖氣侵入經脈，帶傷出陣。</small></p>'+
+  skyNow100().map(k=>{const v=SKY100.list[k],n=skyBest100(k);return row('',v.name+(n?'　<em>最深第 '+n+' 關'+(n===T.stages.length?' ✓':'')+'</em>':''),v.say,btn('入陣',"towerGo100('"+k+"')"))}).join('')+'<h3>尋常陣勢</h3>'+
   T.stages.map(([n,t],i)=>{const g=T.pay[i+1],paid=m.paid.includes(i+1);return '<div class="between"><b>第 '+(i+1)+' 關 · '+n+'</b><span>'+count(t)+(g?'<br><small>'+(paid?'已首通'+(g.again?' · 再破 '+gifts100(g.again):''):'首通 '+gifts100(g.first))+'</small>':'')+(m.best>i?'　✓':'')+'</span></div>'}).join(''))
 }
-function towerGo100(){
+// 陣外石碑：執事刻下每個人撐到第幾關。名字用現有修士，深淺看他自己的天資，隨天時流轉慢慢往前；只有你認得的人才有評語。不存檔
+const STELE100={lag:[7,11],
+ habit:{記仇:'他盯著碑上高過他的名字，看了很久。',貪婪:'聽說他入陣前，先問執事給不給靈石。',陰狠:'同陣的人說，沒見他出過手，妖影卻散了。',偽君子:'他逢人便說是運氣，碑卻是他自己請人描深的。',謹慎:'到了能收功的地方便收，一步也不多走。',惜命:'他說再深一關，就不值當了。',仁厚:'據說他讓了別人先出陣。',好戰:'執事攔過他兩回，叫他養好傷再來。'}}
+const hash100=n=>{let h=7;for(const c of n)h=(h*31+c.codePointAt(0))%99991;return h}
+function stele100(){
+ const t=skyTurn100(),keys=Object.keys(SKY100.list),N=TOWER100.stages.length
+ const L=CULT26.names.map((n,i)=>alive43([n,CULT26.heirs[i]])).filter(n=>!s.folk43[n]?.dead).map(n=>{
+  const h=hash100(n),top=5+h%(N-4),[a,b]=STELE100.lag
+  return {n,at:Math.min(top,3+floor(h/13)%(top-3)+floor((t+h%a)/(a+h%b))),sky:keys[floor(h/7)%keys.length],o:s.folk43[n]}
+ })
+ const mine=[['',mark100().best],...keys.map(k=>[k,skyBest100(k)])].reduce((a,b)=>b[1]>a[1]?b:a)
+ if(mine[1])L.push({me:true,n:s.dao26||s.name,at:mine[1],sky:mine[0]})
+ return {L:L.sort((a,b)=>b.at-a.at||(b.me?1:0)-(a.me?1:0)),mine:mine[1],dead:Object.entries(s.folk43).filter(([,o])=>o.dead).map(([n])=>n)}
+}
+function steleSay100({n,at,o},mine){
+ if(!o)return ''
+ const deeper=at>mine,known=o.habit&&o.tags?.includes(NATURE.habit[o.habit]?.[0])
+ return pron41({name:n},foeRec43(o)?(deeper?'仇人的名字刻得比你深，看著刺眼。':'他的名字在你下頭，怕是又添一筆恨。'):
+  o.ally||o.rel>=20?(deeper?'他在碑前替你留了話：下頭那關，留心腳下。':'他見了你的名字，笑說下回要向你討教。'):
+  known?STELE100.habit[o.habit]:deeper?'見過一面，倒沒看出他有這份能耐。':'見過一面的人，想來也在這陣裡吃過苦頭。')
+}
+function stelePage100(){
  if(fight||run)return
+ const {L,mine,dead}=stele100();page=7
+ show('陣外石碑','<p>執事把每個人撐到哪裡刻在碑上。投影照入陣者的境界凝成，所以碑上只比深淺，不比修為。</p>'+
+  L.map(v=>row('',(v.me?'<em>'+v.n+'（你）</em>':v.n)+(v.o?.lv!=null?'　'+rankOf26(v.o.lv):''),(v.sky?SKY100.list[v.sky].name:'尋常陣勢')+(v.me?'':(v.o?'　'+steleSay100(v,mine):'　素未謀面')),'<b>第 '+v.at+' 關</b>')).join('')+
+  (mine?'':'<p>碑上還沒有你的名字。</p>')+(dead.length?'<p><small>已描黑的名字：'+dead.join('、')+'。人已故去，碑還留著。</small></p>':'')+btn('返回','towerPage100()',wide))
+}
+function towerGo100(sky=''){
+ if(fight||run)return
+ if(sky&&!skyNow100().includes(sky))return towerPage100() // 頁面開著時天時已經流轉
  if(wait73)return resume73() // 還有沒走完的秘境：先接回
  if(home.inside)depart()
  const tea=s.brew50;s.brew50=null;hold107=true // 茶酒、靈食是秘境用的，別在這裡喝掉
  try{wildStart26('wild')}finally{s.brew50=tea;hold107=false}
  const W26=fight.wild26,p=G.p[0]
- fight.tower100={n:0,xp:0,rest:0,clear:0,paid:0,got:{},won:0}
+ fight.tower100={n:0,xp:0,rest:0,clear:0,paid:0,got:{},won:0,sky}
  fight.name=TOWER100.name;W26.foes=[];W26.pending=[];W26.loot.forEach(o=>o.got=true);W26.springs36.forEach(o=>o.pool=0);W26.ev={i:0,plan:[],shop:null,trib:null,strike:null}
- towerLook100(TOWER100.look)
+ towerLook100(skyOf100()?.look||TOWER100.look)
  G.rim=TOWER100.rim;p.x=640;p.y=567;p.rim=G.rim
+ if(skyOf100()?.regen)p.mana29=(p.mana29??1)*skyOf100().regen
  apply23();towerNext100();battleSetup();G.intro26=0 // 不放荒原的地名
- battleNotice('鎮散全部投影即過關；第 '+Object.keys(TOWER100.pay).join('、')+' 關結算')
+ battleNotice((sky?skyOf100().tip+'。':'')+'鎮散全部投影即過關；第 '+Object.keys(TOWER100.pay).join('、')+' 關結算')
 }
 let sky100=null
 function towerLook100(v){
@@ -28133,28 +28383,35 @@ function towerLook100(v){
 }
 // 下一關：上一關的投影連模型一起收掉，氣血、靈力、冷卻都照原樣
 function towerNext100(){
- const T=fight.tower100,W26=fight.wild26,p=G.p[0],[name,list,round]=TOWER100.stages[T.n++],[w,h]=TOWER100.rim
+ const T=fight.tower100,W26=fight.wild26,p=G.p[0],sky=skyOf100(),list=team100(T.n,T.sky),[name,,round]=TOWER100.stages[T.n++],[w,h]=TOWER100.rim
  T.rest=T.clear=0;W26.medi36=null;W26.active=-1
  for(const m of wildModels26)if(m){ring3?.remove(m.model.root);m.model.root.traverse(o=>o.skeleton?.dispose())}
  wildModels26=[]
  W26.foes=[...list].map((k,i)=>{
   const n=list.length,a=round?yaw+i*tau/n:yaw+(i-(n-1)/2)*.6
-  return {...TOWER100.kinds[k],x:limit(p.x+Math.cos(a)*TOWER100.ring,640-w+80,640+w-80),y:limit(p.y+Math.sin(a)*TOWER100.ring,567-h+80,567+h-80),pack:T.n,dead:false,body:null,engaged:true,ai:{timer:1.6+i*.5,count:0}}
+  return {...(TOWER100.kinds[k]||SKY100.kinds[k]),king100:!!sky?.ward&&n>1&&!i&&'嗜王'.includes(k),x:limit(p.x+Math.cos(a)*TOWER100.ring,640-w+80,640+w-80),y:limit(p.y+Math.sin(a)*TOWER100.ring,567-h+80,567+h-80),pack:T.n,dead:false,body:null,engaged:true,ai:{timer:1.6+i*.5,count:0}}
  })
- for(const f of W26.foes){const b=bodyFor26(f);b.h=b.max=Math.round(b.max*TOWER100.hp[f.kind])}
+ for(const f of W26.foes){const b=bodyFor26(f);b.h=b.max=Math.round(b.max*TOWER100.hp[f.kind]*(sky?.hp||1));if(sky?.atk)b.a*=sky.atk}
  swapFoe26(0);battleLast=[]
  G.title26={text:'第 '+T.n+' 關 · '+name,sub:'鎮散全部投影',until:G.time+2};sound('chime')
+ const odd=W26.foes.find(f=>VARY99.beasts[f.name]);if(odd)varyTell99(odd.name)
+ else if(W26.foes[0].king100)battleNotice('王影已成：護衛未散，王身難傷')
 }
 // 投影散去：沒有屍身、圖鑑與斬妖數，只累積待結算的修為
 function towerDown100(f){
  const T=fight.tower100
+ if(f.dead)return // 王散時一起潰散的，同一步裡不再算一次
  f.dead=true;f.engaged=false;f.ai.zone=null;f.body.down=1;f.gone100=G.time+1.3;fight.wild26.kills++
  T.xp+=(42+s.lv*13)*TOWER100.xp*TOWER100.weight[f.kind]
- battleNotice(f.name+'的投影散去')
+ const guards=f.king100?fight.wild26.foes.filter(g=>!g.dead):[]
+ for(const g of guards){g.dead=true;g.engaged=false;g.ai.zone=null;g.body.h=0;g.body.down=1;g.gone100=G.time+1.3}
+ battleNotice(f.name+'的投影散去'+(guards.length?'，護衛隨之潰散':''))
 }
 // 每個物理步（wildStep26 呼叫）
-function towerStep100(){
- const T=fight.tower100,W26=fight.wild26
+function towerStep100(dt){
+ const T=fight.tower100,W26=fight.wild26,sky=skyOf100()
+ if(sky?.haste)for(const f of W26.foes)if(!f.dead&&!f.ai.zone)f.ai.timer-=dt*sky.haste
+ if(sky?.ward){const king=W26.foes[0],guards=W26.foes.filter(f=>!f.dead).length-1;if(king.king100&&!king.dead){if(king.body.tough48&&!guards)battleNotice('護衛散盡 · 王身可傷');king.body.tough48=guards?sky.ward:0}}
  for(const f of W26.foes)if(f.dead&&!f.corpse63&&G.time>=f.gone100)f.corpse63={got:true,away84:true} // 同整具帶走：模型收起來
  if(!G.p[0].h||T.won)return
  if(T.rest){if(G.time>=T.rest)towerNext100();return}
@@ -28163,18 +28420,21 @@ function towerStep100(){
  if(G.time>=T.clear)towerClear100()
 }
 function towerClear100(){
- const T=fight.tower100,all=s.tower100??={},m=all[realm100()]??={best:0,paid:[]},pay=TOWER100.pay[T.n]
+ const T=fight.tower100,sky=T.sky,all=sky?s.sky100??={}:s.tower100??={},m=all[realm100()]??=sky?{}:{best:0,paid:[]},pay=TOWER100.pay[T.n],N=TOWER100.stages.length
  for(const b of G.bolts)if(b.team)b.life=0
- m.best=Math.max(m.best,T.n);T.rest=G.time+TOWER100.rest
+ const fresh=sky&&T.n===N&&(m[sky]||0)<N
+ if(sky)m[sky]=Math.max(m[sky]||0,T.n);else m.best=Math.max(m.best,T.n)
+ T.rest=G.time+TOWER100.rest
  if(pay){
-  const first=!m.paid.includes(T.n),o=(first?pay.first:pay.again)||{},was=s.xp
+  const first=!sky&&!m.paid.includes(T.n),o=sky?{}:(first?pay.first:pay.again)||{},was=s.xp
   if(first)m.paid.push(T.n)
   gain(Math.round(T.xp));T.xp=0;T.paid=T.n
   for(const [k,n] of Object.entries({...o,xp:s.xp-was})){T.got[k]=(T.got[k]||0)+n;if(k==='cores')W.cores=(W.cores||0)+n;else if(k!=='xp')s[k]=(s[k]||0)+n}
-  if(first&&T.n===TOWER100.stages.length)note('首次破盡'+TOWER100.name+'（'+realms[realm100()]+'境）。','鬥法')
+  if(fresh)note('於'+skyOf100().name+'之中破盡'+TOWER100.name+'（'+realms[realm100()]+'境），執事為你刻碑。','鬥法')
+  if(first&&T.n===N)note('首次破盡'+TOWER100.name+'（'+realms[realm100()]+'境）。','鬥法')
  }
  syncLife();save() // 用掉的丹藥、剩下的氣血和獎勵同一筆寫入
- if(T.n===TOWER100.stages.length){T.won=1;G.wildDone=true;return}
+ if(T.n===N){T.won=1;G.wildDone=true;return}
  if(!pay)return battleNotice('第 '+T.n+' 關已破 · 調息 '+TOWER100.rest+' 秒')
  paused=true;field.inert=true;resetKeys()
  show('第 '+T.n+' 關已破','<p>這一段已經結算，之後落敗也不會收回。</p>'+towerGot100(T)+'<p>氣血 '+Math.ceil(G.p[0].h)+'／'+G.p[0].max+'　靈力 '+floor(G.p[0].m)+'／'+G.p[0].cap+'</p><p>下一關：'+TOWER100.stages[T.n][0]+'。繼續後有 '+TOWER100.rest+' 秒調息。</p>'+btn('繼續鎮妖','resume()',prime)+btn('收功離去','towerEnd100(true)','btn wide'))
@@ -28186,25 +28446,28 @@ function towerAction100(){
  if(!T.rest)return null
  return mediAction36()||{text:'鎮妖 · 第 '+(T.n+1)+' 關',next100:true}
 }
-const towerHud100=()=>{const T=fight.tower100;return '第 '+T.n+'／'+TOWER100.stages.length+' 關'+(T.rest?' · 調息 '+Math.max(0,Math.ceil(T.rest-G.time))+' 秒':' · 餘 '+fight.wild26.foes.filter(f=>!f.dead).length+' 隻')}
+const towerName100=()=>'鎮妖試煉'+(skyOf100()?' · '+skyOf100().name:'')
+const towerHud100=()=>{const T=fight.tower100;return '第 '+T.n+'／'+TOWER100.stages.length+' 關'+(T.rest?' · 調息 '+Math.max(0,Math.ceil(T.rest-G.time))+' 秒':' · 餘 '+fight.wild26.foes.filter(f=>!f.dead).length+' 隻'+(fight.wild26.foes[0]?.body.tough48?' · 王有護衛':''))}
 // 收場：out＝true 破完或收功、null 中途離開、false 倒下
 function towerEnd100(out){
  const T=fight.tower100
  if(T.paid&&G.p[0].h)paths29.train(G,fight)
  syncLife();stopField();fight=null;auto=false;page=15;L.age++
  hideWild26();towerLook100();zoomTo26(zoom26)
+ const hurt=out===false&&!!T.sky
  if(out===false)s.hp=Math.ceil(hp()*.3)
+ if(hurt)(s.scars??={}).meridian=Math.max(s.scars.meridian||0,DAO_RULE.wound) // 妖氣入體：沿用戰傷，入定自會養好，洗髓也能清
  save();hud()
  const lost=Math.round(T.xp)
- show(T.won?'鎮妖功成':out?'收功離陣':out===false?'被送出陣外':'中途離陣','<p>破到第 '+(T.won||T.rest?T.n:T.n-1)+' 關'+(out===false?'。投影不傷性命，氣血恢復三成。':'。')+'</p>'+towerGot100(T)+(lost?'<p>還沒結算的修為 '+lost+' 隨陣散去。</p>':'')+btn('再入陣','towerPage100()',wide)+go('回洞府',0,'btn wide'))
+ show(T.won?'鎮妖功成':out?'收功離陣':out===false?'被送出陣外':'中途離陣','<p>破到第 '+(T.won||T.rest?T.n:T.n-1)+' 關'+(out===false?'。投影不傷性命，氣血恢復三成。':'。')+'</p>'+(hurt?'<p>'+SKY100.list[T.sky].name+'之中妖氣入體，經脈受損：靈力回得慢。回洞府入定 '+s.scars.meridian+' 息自會養好，或花靈石洗髓。</p>':'')+towerGot100(T)+(lost?'<p>還沒結算的修為 '+lost+' 隨陣散去。</p>':'')+btn('再入陣','towerPage100()',wide)+go('回洞府',0,'btn wide'))
 }
 GUIDE69.tower={name:'鎮妖試煉',back:()=>towerPage100(),
  brief:()=>['一關比一關難的陣法投影，倒下只會被送出陣外，不掉東西。','氣血、靈力、丹藥都用你自己的，過關不回滿，只有 '+TOWER100.rest+' 秒調息。','第 '+Object.keys(TOWER100.pay).join('、')+' 關結算，可以收功離去，也可以繼續。'],
  body(){const T=TOWER100;return [
   ['目的',['一關比一關難的陣法試煉，考久戰、群戰與取捨。共 '+T.stages.length+' 關，妖獸都是你目前境界的投影。']],
   ['進場條件',['戰鬥與秘境之外隨時可進，每次都從第一關開始。']],
-  ['規則',['用你自己的氣血、靈力、丹藥與法寶，用掉就是用掉了。','過關不會回滿，冷卻也不會重置；每關之間有 '+T.rest+' 秒，可以打坐，也可以按鍵提早開下一關。','投影沒有屍身，不算斬妖數，也不記圖鑑。']],
-  ['階段',T.stages.map(([n],i)=>'第 '+(i+1)+' 關 '+n+(T.pay[i+1]?'（結算）':''))],
+  ['規則',['用你自己的氣血、靈力、丹藥與法寶，用掉就是用掉了。','過關不會回滿，冷卻也不會重置；每關之間有 '+T.rest+' 秒，可以打坐，也可以按鍵提早開下一關。','投影沒有屍身，不算斬妖數，也不記圖鑑。','陣中天時由不得人，入定每滿 '+SKY100.turn+' 息流轉一次，同時只有兩種，進場前就看得到。',...Object.values(SKY100.list).map(v=>v.name+'：'+v.say),'天時之中同樣是十關、同樣的地方結算，只得修為與碑上留名；各境界、各天時的最深一關分開記。','在天時裡倒下，妖氣入體，會帶經脈傷出陣：靈力回得慢，入定 '+DAO_RULE.wound+' 息或洗髓可癒。自己收功或中途離開不會受傷。']],
+   ['階段',T.stages.map(([n],i)=>'第 '+(i+1)+' 關 '+n+(T.pay[i+1]?'（結算）':''))],
   ['撤離',['每到結算關可以收功離去。中途從暫停離開也可以，只是還沒結算的修為會散掉。']],
   ['死亡風險',['倒下會被送出陣外，氣血剩三成，不掉東西。已結算的都留著。']],
   ['獎勵',['首通按大境界各算一次：'+Object.entries(T.pay).map(([n,g])=>'第 '+n+' 關 '+gifts100(g.first)).join('；')+'。','之後再破仍有修為與少量妖丹，但比不上野外狩獵。']]
@@ -28257,9 +28520,9 @@ function markStep101(dt){
 }
 // 打坐這一步沒有被打斷才由 healStep36 呼叫：先判中斷、再給進度，同一步挨打不會算煉化成功
 function refine101(dt){
- for(const f of wildRun26().foes){const m=f.c?.mark101;if(m?.told&&!f.dead&&(m.left-=dt*(1+root83()/MARK101.root))<=0)clear101(f,'煉化了識海中的追蹤印記')}
+ for(const f of wildRun26().foes){const m=f.c?.mark101;if(m?.told&&!f.dead&&(m.left-=dt*(1+root83()/MARK101.root))<=0){clear101(f,'煉化了識海中的追蹤印記：這縷神念，是'+f.name+'留下的');sayLog43(f.met43&&s.folk43[f.name]||meet43(f),f.name,'mark101')}}
 }
-const guide101=()=>'少數築基以上的修士交手時會在你識海留下追蹤印記，甩開後 '+MARK101.len+' 秒內仍能感應你的大略方位。察覺後可打坐煉化、神識外放抹除，或用隱身符、拉開 '+MARK101.range/100+' 丈避開。'
+const guide101=()=>'少數築基以上的修士交手時會在你識海留下追蹤印記，甩開後 '+MARK101.len+' 秒內仍能感應你的大略方位。察覺後可打坐煉化、神識外放抹除，或用隱身符、拉開 '+MARK101.range/100+' 丈避開。煉化後認得出是誰，記在識人錄。'
 for(const k of ['wild','vale']){const g=GUIDE69[k],body=g.body;g.body=()=>{const L=body.call(g);L.find(v=>v[0]==='規則')[1].push(guide101());return L}}
 
 // 術法書（使用者 2026-12-23）：一門術法一頁，跟兵器譜同一種古書。數字都從戰鬥用的同一份資料來，不另抄。
@@ -28943,7 +29206,7 @@ function enterHome(){
   courtScene.add(heroRig.root);heroRig.root.position.set(0,0,0);heroRig.root.rotation.y=0
   renderer.shadowMap.needsUpdate=true
  }
- hud();toast('已入私邸 · 在蒲團吐納，走動即收功')
+ hud();toast(ripe109(true)||'已入私邸 · 在蒲團吐納，走動即收功',4500)
 }
 function depart(){
  if(!home.inside||run||fight)return
@@ -28970,7 +29233,7 @@ function courtTick(dt){
  const x=joy.x+Number(!!(townKeys.KeyD||townKeys.ArrowRight))-Number(!!(townKeys.KeyA||townKeys.ArrowLeft))
  const z=joy.y+Number(!!(townKeys.KeyS||townKeys.ArrowDown))-Number(!!(townKeys.KeyW||townKeys.ArrowUp))
  const len=Math.hypot(x,z),step=dt*3.7/Math.max(1,len)
- if(len>.04&&s.practice){s.practice=false;hud();toast('離座收功')}
+ if(len>.04&&s.practice){s.practice=false;hud();toast(['離座收功',ripe109()].filter(Boolean).join(' · '),4500)}
  if(!s.practice){
   const a=limit(p.x+x*step,-5.3,5.3),b=limit(p.z+z*step,-4,5.1)
   if(!(a< -2.65&&b<.2&&b> -3)&&Math.hypot(a-4,b+1.7)>.85){p.x=a;p.z=b}
@@ -29004,7 +29267,8 @@ function infuse(){
 function retreatRate(){const r=rate()+(home.incense>0?Math.ceil(rate()/2):0);return s.relic26?.own.seed!==undefined?Math.ceil(r*1.5):r} // 芥子洞天種：閉關修為多五成
 function retreatPulse(){
  for(const key in s.scars)if(s.scars[key])s.scars[key]--
- journal.poison=Math.max(0,journal.poison-1);home.pulses++;s.seconds++;if(mindOn83)nurture83();else gain(retreatRate());paths29.clash();cycleRest33()
+ journal.poison=Math.max(0,journal.poison-1);home.pulses++;s.seconds++;if(mindOn83)nurture83();else gain(retreatRate());if(!s.practice){const o=ripe109();if(o)toast((mindOn83?'神識已臻此境圓滿':'修為圓滿')+' · '+o,4500)} // 圓滿自己收功
+ paths29.clash();cycleRest33()
  if(home.incense>0)home.incense--
  if(s.seconds%120===0)L.age++
 }
