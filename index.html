@@ -2030,13 +2030,15 @@ function save(){
  if(!storage||real64!==null||bench70?.walk||fresh61())return // 創角確認前不建立正式角色
  if(fight)holdLife103()
  try{
-  if(clash131())return // 別處也存了新進度：先停寫，兩份都留著讓玩家選
+  if(clash131())return void again226() // 別處也存了新進度：先停寫，兩份都留著讓玩家選
   const next=pack172()
   if(next===lastWrite&&!bad131&&!(saveWarning&&seen131!==lastWrite))return // 讀的是備份：正本還壞著，內容沒變也要寫一次補回去
+  if(!turn226(next))return // 還沒輪到這一頁寫（turn226.js）：先收在自己的一格，輪到了會再進來
+  let full=null;try{dirty52(next)}catch(e){full=e} // 先記「有新進度」再寫主檔：中間當掉，頂多同一份多傳一次；反過來就會被當成沒有新進度
   if(lastWrite)localStorage.setItem(key+'.last',lastWrite)
   localStorage.setItem(key,next)
   seen131=lastWrite=next;saved72=Date.now();body172=made172
-  mark52()
+  wrote226();mark52();if(full)throw full
   if(bad131)mend131(next)
  }catch(e){fail131(e)}
 }
@@ -2122,20 +2124,30 @@ const bootAt52={...cloud52.at} // 開頁自動存檔會更新時間，比對要�
 let bootRaw52=null
 // 真的有新進度，還是只有時間更新：放著不動也會變的只有氣血、靈力（每秒回復）與離線帳本的時刻，其他任何一欄不同都算新進度
 const gist52=raw=>{try{const {hp,mp,idle172,...d}=JSON.parse(raw);return JSON.stringify(d)}catch{return raw}}
-const keep52=()=>localStorage.setItem(CLOUD52.keep,JSON.stringify(cloud52))
+const keep52=()=>{const v=JSON.stringify(cloud52);localStorage.setItem(CLOUD52.keep,v);say226(CLOUD52.keep,v)}
 // 別的分頁也在寫同一份：動手前先把磁碟上的帳號與各欄時間讀回來，磁碟有的以磁碟為準。回 false＝那邊已經登入、登出別人，這一頁什麼都不要寫、不要傳
 function disk52(){
- const c=cloud52;let d=null;try{d=JSON.parse(localStorage.getItem(CLOUD52.keep))}catch{}
- if(!d)return true
- if(d.who?.id!==c.who?.id)return false
- for(const k of ['at','base','sent'])Object.assign(c[k],d[k])
- if(d.who&&d.who.access!==c.who.access&&d.who.exp>c.who.exp)Object.assign(c.who,d.who) // 那邊剛換過新憑證，舊的已經作廢
+ const c=cloud52,L=two226(CLOUD52.keep).map(v=>{try{return JSON.parse(v)}catch{return null}}).filter(Boolean) // 平常只有一份；讀到的和別頁說的不一樣、又認不出哪份新，就兩份都看，時間取晚的
+ if(L.some(d=>d.who?.id!==c.who?.id))return false
+ L.forEach((d,n)=>{
+  for(const k of ['at','base','sent'])for(const i in d[k])c[k][i]=n?Math.max(c[k][i]||0,d[k][i]):d[k][i]
+  if(d.who&&d.who.access!==c.who.access&&d.who.exp>c.who.exp)Object.assign(c.who,d.who) // 那邊剛換過新憑證，舊的已經作廢
+ })
  return true
 }
-function touch52(i){if(!disk52())return;cloud52.at[i]=Math.max(Date.now(),(cloud52.base[i]||0)+1);keep52()} // 裝置時鐘偏慢也不會輸給自己剛載入的版本
+function touch52(i){if(!disk52())return;cloud52.at[i]=Math.max(Date.now(),(cloud52.base[i]||0)+1);keep52();back226(i)} // 裝置時鐘偏慢也不會輸給自己剛載入的版本
+// 沒有鎖的瀏覽器、還沒重新整理的舊網頁：它們寫時間不排隊，可能把這一欄退回舊值。過一會看一次，這一欄還是自己寫的那份、時間卻變舊了，就補回去
+function back226(i){
+ if(+i!==slot26)return
+ const t=cloud52.at[i],id=cloud52.who?.id
+ clearTimeout(back226.t);back226.t=setTimeout(async()=>{
+  const old=()=>storage&&cloud52.who?.id===id&&!stale131()&&disk52()&&(cloud52.at[i]||0)<t
+  if(old()&&await claim226()&&old()){cloud52.at[i]=t;try{keep52()}catch{}back226(i)}
+ },TURN226.after)
+}
+const dirty52=next=>{if(!boot52||gist52(next)!==gist52(bootRaw52))touch52(slot26)} // save() 寫主檔前呼叫。還沒比完就關頁，下次開頁也認得出這份有新進度
 function mark52(){ // save() 寫完本地後呼叫
- if(boot52){wait52=true;if(gist52(localStorage.getItem(key))!==gist52(bootRaw52))touch52(slot26);return} // 還沒比完就關頁，下次開頁也認得出這份有新進度
- touch52(slot26)
+ if(boot52){wait52=true;return}
  if(cloud52.who&&!timer52)timer52=setTimeout(push52,fight?.wild26?60000:CLOUD52.every) // 秘境中每兩秒都有新快照，不必跟著一直上傳
  badge52()
 }
@@ -2156,7 +2168,7 @@ const seat52=(w,d)=>Object.assign(w,{access:d.access_token,refresh:d.refresh_tok
 let renew52=null
 async function rest52(w,query,o={}){
  if(Date.now()>w.exp-60000){
-  renew52??=ask52('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:w.refresh})}).then(d=>{seat52(w,d);if(cloud52.who===w&&disk52())keep52()}).finally(()=>renew52=null)
+  renew52??=ask52('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:w.refresh})}).then(d=>{seat52(w,d);claim226(2e9).then(ok=>{if(ok&&cloud52.who===w&&disk52())try{keep52()}catch{}})}).finally(()=>renew52=null)
   try{await renew52}catch(e){if(e.status===400||e.status===401||e.status===403)w.out=true;throw e}
  }
  try{return await ask52('/rest/v1/player_saves'+query,{...o,headers:{Authorization:'Bearer '+w.access,...o.headers}})}
@@ -2171,6 +2183,7 @@ async function rows52(w){ // asked52：發問當時各欄的版本，回來時�
 // 同一頁也會在等待時存進新的（WD-SAVE131-FOCUS-SELF-01）：原文和發問時不同就算兩邊都有新進度。交手、秘境中什麼都不換，下次上傳再比。「設定」裡還收著另一份時不問，先請玩家處理那一份
 async function merge52(rows,at){
  const c=cloud52
+ if(!await claim226()||!sure226())throw Error('turn226') // 還看不到別頁剛寫的：什麼都不換，下次再比
  if(!disk52())return false
  const late=i=>rows.asked52&&rows.asked52[i]!==c.base[i]
  let swapped=false
@@ -2192,13 +2205,15 @@ async function merge52(rows,at){
   const mine=(i===slot26?at:c.at)[i]||0
   let raw=localStorage.getItem(k),own=null,take=true;try{own=JSON.parse(raw)}catch{} // 本機那份壞了就直接用雲端
   const real=i===slot26&&!!rows.asked52&&gist52(raw)!==gist52(rows.raw52),both=own&&(real||mine>(base||0)),kept=localStorage.getItem(k+'.other')
+  if(own&&gist52(raw)===gist52(text)){const was=c.at[i]||0;c.at[i]=c.base[i]=r.saved_at;done[i]=[was,base||0,r.saved_at,r.saved_at];continue} // 兩邊本來就一樣（換到一半當掉、傳到了沒收到回應）：不用問
   if(both&&kept!==raw&&kept!==text&&read131(kept)){
    if(!crowd52.has(i)){crowd52.add(i);toast(jam52(i),8000)}
    continue
   }
   if(both){
-   keep52();take=confirm('存檔 '+(i+1)+' 在這台和別的裝置都有新進度。\n雲端：'+card(r.data,r.saved_at)+'\n本機：'+card(own,real?Date.now():mine)+'\n「確定」載入雲端進度，「取消」以這台裝置為準。\n沒選的那份會收在「設定」裡，隨時換得回來。')
-   await new Promise(f=>setTimeout(f,50)) // 視窗一關馬上讀，讀到的還是視窗打開前的內容；讓瀏覽器先把別的分頁寫的送過來
+   keep52();yield226();await nap226(0) // 視窗開著時這一頁整個停住：先讓別頁寫得進去
+   take=confirm('存檔 '+(i+1)+' 在這台和別的裝置都有新進度。\n雲端：'+card(r.data,r.saved_at)+'\n本機：'+card(own,real?Date.now():mine)+'\n「確定」載入雲端進度，「取消」以這台裝置為準。\n沒選的那份會收在「設定」裡，隨時換得回來。')
+   await new Promise(f=>setTimeout(f,50));if(!await claim226())throw Error('turn226') // 視窗一關馬上讀，讀到的還是視窗打開前的內容；讓瀏覽器先把別的分頁寫的送過來
    if(playing52()){later52=true;break} // 視窗剛關就開戰：這一欄什麼都不寫，下次再問
    if(!disk52())return swapped
    if(c.base[i]!==base||localStorage.getItem(k+'.other')!==kept||(i===slot26&&storage?stale131():localStorage.getItem(k)!==raw)){n--;continue} // 選的時候又變了：重新比過
@@ -2208,7 +2223,7 @@ async function merge52(rows,at){
   const was=c.at[i]||0
   if(take){
    if(raw)localStorage.setItem(k+'.last',raw)
-   localStorage.setItem(k,text);c.at[i]=c.base[i]=r.saved_at
+   localStorage.setItem(k,text);say226(k,text);c.at[i]=c.base[i]=r.saved_at
    if(i===slot26){storage=false;swapped=true}
   }else{c.base[i]=r.saved_at;c.at[i]=Math.max(c.at[i]||0,r.saved_at+1)}
   done[i]=[was,base||0,c.at[i],c.base[i]]
@@ -2248,6 +2263,7 @@ async function send52(){
   let jam=-1
   for(let i=0;i<TITLE26.slots;i++){
    if(jammed52(i)){jam=i;continue}
+   if(!mine226&&!await claim226()||!sure226())throw Error('turn226') // 輪到了就不多等一拍：切到背景那一刻的上傳要馬上送
    if(!disk52()||stale131())return // 時間和存檔要是同一刻的一對；帳號換了就不能再傳
    const c=cloud52,at=c.at[i],base=c.base[i],raw=at>(base||0)&&localStorage.getItem(slotKey26(i))
    if(!raw)continue
@@ -2255,6 +2271,7 @@ async function send52(){
    c.sent[i]=at;keep52()
    // 只在雲端仍是上次看到的版本時才覆寫，別台裝置的新進度不會被蓋掉
    const got=await rest52(w,(base?'?slot=eq.'+i+'&saved_at=eq.'+base+'&':'?')+'select=slot',{method:base?'PATCH':'POST',body,headers:{Prefer:'return=representation'},keepalive:document.hidden&&new Blob([body]).size<60000}).catch(e=>{if(e.status===409)return [];throw e})
+   if(!mine226&&!await claim226())throw Error('turn226')
    if(cloud52.who!==w||!disk52())return
    if(got.length){c.base[i]=Math.max(c.base[i]||0,at);keep52();continue}
    const rows=await rows52(w)
@@ -2273,7 +2290,7 @@ async function send52(){
 }
 const FULL52='瀏覽器空間不足，雲端與本機兩份都還在；請先匯出存檔、清出空間，再重新整理'
 const playing52=()=>!!(fight||run) // 戰鬥、秘境中不重新整理；下次上傳會再核對版本
-function reload52(){sessionStorage.setItem('title26','go');location.reload()}
+function reload52(){try{sessionStorage.setItem('title26','go')}catch{}location.reload()}
 function cloudPush52(){save();return push52()} // 突破、離開秘境：不等三十秒
 async function cloudSave52(){
  save();if(!storage)return toast('瀏覽器不允許儲存')
@@ -2288,14 +2305,26 @@ function switch52(to){
  const other={};for(const i of ids){const v=ls.getItem(slotKey26(i)),o=ls.getItem(slotKey26(i)+'.other');if(v)slots[i]=v;if(o)other[i]=o}
  sessionStorage.removeItem('new61') // 創角到一半就換人：下一位不接著創
  ls.setItem(CLOUD52.keep+'.'+from,JSON.stringify({at:c.at,base:c.base,sent:c.sent,slots,...(Object.keys(other).length&&{other})}))
+ ls.setItem(TURN52,JSON.stringify({from,to,at:c.at})) // 字據：從這裡到帳號寫好，中間當掉就由 mend226 整批還原
  storage=false
  const next=JSON.parse(ls.getItem(CLOUD52.keep+'.'+to))
  for(const i of ids){
-  const k=slotKey26(i);ls.removeItem(k+'.last')
+  const k=slotKey26(i)
   if(next?.slots[i])ls.setItem(k,next.slots[i]);else ls.removeItem(k)
   if(next?.other?.[i])ls.setItem(k+'.other',next.other[i]);else ls.removeItem(k+'.other')
+  say226(k);say226(k+'.other')
  }
  c.at=next?.at||{};c.base=next?.base||{};c.sent=next?.sent||{}
+}
+// 換主人並記下是誰；換不成就把記憶體與存檔都放回原來那個人，再把原因丟出去。放不回去就重新整理：字據還在，會停在說明的視窗（stuckDraw226）
+function swap52(w){
+ const c=cloud52,was={...c},on=storage
+ try{switch52(w?.id||'guest');c.who=w;c.guest=false;keep52();for(let i=0;i<TITLE26.slots;i++)localStorage.removeItem(slotKey26(i)+'.last');localStorage.removeItem(TURN52)}  // 備份是前一個人的：帳號記好了才清，換不成時還在
+ catch(e){
+  Object.assign(c,was);if(localStorage.getItem(TURN52)===null){storage=on;throw e} // 還沒動手
+  try{mend226();if(moved131())throw 0}catch{storage=false;location.reload();throw e}
+  storage=on;throw e
+ }
 }
 const TAB52='另一個分頁換了帳號，或存了新進度。請關掉其他分頁，重新整理後再試'
 const FAIL52={tab52:TAB52,user_already_exists:'這個帳號已有人使用',email_exists:'這個帳號已有人使用',invalid_credentials:'帳號或密碼不對',weak_password:'密碼太簡單，請換長一點的',over_request_rate_limit:'嘗試太多次，請稍後再試',over_email_send_rate_limit:'嘗試太多次，請稍後再試',email_not_confirmed:'後台還開著信箱驗證，請先關閉',signup_disabled:'後台關閉了註冊',PGRST205:'後台還沒建立存檔資料表，請先執行 supabase.sql'}
@@ -2305,28 +2334,30 @@ async function login52(form,fresh){
  if(!/^[\p{L}\p{N}_]{2,10}$/u.test(name)||id.length>63)return say('帳號請用二至十個文字、數字或底線')
  if(password.length<6||new TextEncoder().encode(password).length>72)return say('密碼至少六個字，最多七十二個英數字')
  if(form.inert)return
+ let in52=false // 帳號換好、也記下了
  form.inert=true;say(fresh?'立下道號中……':'叩問山門中……')
  try{
   const d=await ask52(fresh?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:'u'+id+CLOUD52.mail,password})})
   if(!d.access_token)throw Error('email_not_confirmed')
   const w=seat52({id:d.user.id,name},d),rows=await rows52(w)
   for(const r of rows)readSlot(JSON.stringify(r.data))
-  if(!disk52()||stale131()){look131();throw Error('tab52')}
-  if(cloud52.who?.id!==w.id)switch52(w.id)
-  cloud52.who=w;cloud52.guest=false;keep52()
+  if(!await claim226()||!disk52()||stale131()){look131();throw Error('tab52')}
+  if(cloud52.who?.id!==w.id)swap52(w);else{cloud52.who=w;cloud52.guest=false;keep52()}
+  in52=true
   await merge52(rows,cloud52.at)
   const last=Object.keys(cloud52.at).filter(i=>localStorage.getItem(slotKey26(+i))).sort((a,b)=>cloud52.at[b]-cloud52.at[a])[0]
-  localStorage.setItem('cloudDao1.slot',last||0)
+  try{localStorage.setItem('cloudDao1.slot',last||0)}catch{} // 只是下次先開哪一欄
   if(fresh)sessionStorage.setItem('title26','new') // 新帳號直接上輪迴轉世台創角
   storage=false;location.reload()
- }catch(e){console.warn('登入失敗',e);form.inert=false;say(FAIL52[e.message]||(e.status?'雲端回應異常（'+e.message+'）':storage?'連不上雲端，請檢查網路，或先用遊客試玩':'瀏覽器空間不足，請重新整理後再試'))}
+ }catch(e){console.warn('登入失敗',e);form.inert=false;say(FAIL52[e.message]||(e.status?'雲端回應異常（'+e.message+'）':in52?'已經登入，雲端存檔還沒比對完'+(FULL226(e)?'：瀏覽器空間不足':'')+'。請重新整理':FULL226(e)?'瀏覽器空間不足，沒有登入；存檔都照舊':'連不上雲端，請檢查網路，或先用遊客試玩'))}
 }
-function guest52(){if(!disk52())return location.reload();cloud52.guest=true;keep52();titleShow26()}
+function guest52(){if(later226(guest52))return;if(!disk52())return location.reload();cloud52.guest=true;keep52();titleShow26()}
 async function logout52(){
  await cloudPush52()
- if(!disk52()||stale131()){look131();return toast(TAB52,5000)}
- try{switch52('guest')}catch{storage=true;return toast('瀏覽器空間不足，無法登出')}
- cloud52.who=null;cloud52.guest=false;keep52();sessionStorage.removeItem('title26');localStorage.setItem('cloudDao1.slot',0);location.reload()
+ if(!await claim226()||!disk52()||stale131()){look131();return toast(TAB52,5000)}
+ try{swap52(null)}catch(e){return toast((FULL226(e)?'瀏覽器空間不足':'瀏覽器不讓寫入')+'，無法登出；存檔都照舊',5000)}
+ try{sessionStorage.removeItem('title26');localStorage.setItem('cloudDao1.slot',0)}catch{}
+ location.reload()
 }
 // 試玩頁（claude.ai）自己有雲端存檔，也連不到外站，不顯示帳號
 const noCloud52=()=>!!window.claude
@@ -2339,12 +2370,12 @@ const form52=()=>'<form class="acct52" onsubmit="login52(this,event.submitter?.v
 const foot52=()=>noCloud52()?'':'<p class="foot52">'+(cloud52.who?'道號 '+cloud52.who.name+' · '+(boot52?'雲端比對中……':state52)+' <button onclick="'+(cloud52.who.out?'titleShow26(\'acct\')">重新登入':'logout52()">登出')+'</button>':'本機遊客 <button onclick="titleShow26(\'acct\')">帳號登入／註冊</button>')+'</p>'
 async function start52(){
  const w=cloud52.who
- if(!w||noCloud52())return
+ if(!w||noCloud52()||torn226)return
  boot52=true;bootRaw52=localStorage.getItem(key)
- try{half52();const rows=await rows52(w);if(cloud52.who===w&&!playing52()&&await merge52(rows,bootAt52))return location.reload()}
+ try{if(sessionStorage.getItem('half52')&&!await claim226())throw Error('turn226');half52();const rows=await rows52(w);if(cloud52.who===w&&!playing52()&&await merge52(rows,bootAt52))return location.reload()}
  catch(e){console.warn('雲端比對失敗',e);state52=halt52?FULL52:w.out?'登入已過期，請重新登入':'暫時連不上雲端，進度先存本機';if(halt52)bad52=true}
  boot52=false
- if(wait52)mark52()
+ if(wait52&&await claim226())try{touch52(slot26);mark52()}catch(e){console.warn('時間沒記下',e)} // 空間滿了：存檔本身已經寫好，下次存檔再記
  await push52()
  if(title26?.isConnected&&title26.querySelector('.tbtn26,.load52'))titleShow26()
 }
@@ -2508,7 +2539,7 @@ function fateRespecDone48(){
 }
 const fateList48=()=>FATE26.stats.map(([k,n])=>n+' '+fatePt48(k)).join('　')
 function fateDone26(){
- const d=fateDraft26;if(!d||d.re48||fate26()||lack61(d))return // 連按、已定命：只算一次
+ const d=fateDraft26;if(!d||d.re48||fate26()||lack61(d)||later226(fateDone26))return // 連按、已定命：只算一次
  const O=FATE26.origins[d.origin],first=fresh61()
  rename170((d.name??s.name).trim());if(first)keep182(s.name,1);if(d.dao?.trim())s.dao26=d.dao.trim();else delete s.dao26
  s.look61={g:d.g,robe:d.robe,hair:d.hair}
@@ -3033,15 +3064,16 @@ function checkCode26(){
  show('確認匯入',Object.entries(incoming26.slots).map(([i,d])=>{const old=slotInfo26(+i);return '<p>存檔 '+(+i+1)+'：<b>'+safe(d.name)+' · '+grade(d.lv)+'</b>'+(old?'，將取代目前的 '+safe(old.name)+' · '+old.realm:'')+'</p>'}).join('')+btn('確認匯入並重新開始','useCode26()',wide)+btn('取消','loadCode26()','btn wide'))
 }
 function useCode26(){
- if(!incoming26)return
- storage=false // 不讓舊的記憶體狀態再寫回去
- try{
-  for(const [i,d] of Object.entries(incoming26.slots)){
-   const k=slotKey26(+i),now=localStorage.getItem(k);if(now)localStorage.setItem(k+'.last',now)
-   localStorage.setItem(k,JSON.stringify(d));touch52(i)
-  }
-  localStorage.setItem('cloudDao1.slot',incoming26.at)
- }catch{storage=true;return toast('瀏覽器空間不足，匯入未完成；原本的進度還在')}
+ if(!incoming26||later226(useCode26))return
+ if(!disk52())return toast(TAB52,5000)
+ const on=storage,ids=Object.keys(incoming26.slots);storage=false // 不讓舊的記憶體狀態再寫回去
+ let r;try{for(const i of ids)touch52(i)}catch(e){r={e,left:[]}} // 先記時間再寫主檔
+ // 原來那份先收進那一欄的「設定」，再換主檔：停在一半、關頁、當掉都拿得回來。全部換好才改放備份
+ const now=ids.map(i=>{const k=slotKey26(+i),raw=localStorage.getItem(k);return {k,raw,side:k+'.side.mend.'+Date.now()}})
+ r||=all226(now.flatMap(({k,raw,side},n)=>[...raw?[[side,JSON.stringify({who:who226(),at:Date.now(),raw}),k]]:[],[k,JSON.stringify(incoming26.slots[ids[n]])]]))
+ if(!r)try{for(const {k,raw,side} of now)if(raw){localStorage.setItem(k+'.last',raw);localStorage.removeItem(side)}localStorage.setItem('cloudDao1.slot',incoming26.at)}catch{} // 都換好就算匯入成功；這裡只是收拾，頂多多留一份、下次先開原來那一欄
+ if(r?.left.length)return halt226(r,'匯入')
+ if(r){storage=on;return toast('瀏覽器空間不足，匯入未完成；原本的進度還在')}
  setTimeout(()=>location.reload(),1200);toast('已讀入，重新開始中……')
 }
 
@@ -4691,6 +4723,8 @@ function hurt(g,i,n,strong=false,weapon,source=opponent(g,i),proof){
  if(p.art67&&!p.iron&&(strong||p.art67.id===31)&&!(p.art67.id===31&&p.art67.n))drop67(p,g) // 蓄勢中的兵器招式被打斷；重刀要重擊才打得斷
  if(p.chant&&!p.iron){cancelChant(p);effect(g,"remedy",p.x,p.y,i,.68,{text:"施法中斷"})}
  if(p.sipping&&(strong||dmg>p.max*.22)){p.sipping=null;effect(g,'remedy',p.x,p.y,i,.6,{text:'服藥中斷'})}
+ if(i&&typeof soft227==='function')dmg=soft227(g,p,g.p[source],source,dmg,strong,proof) // 收力：留牠一口氣（carcass227.js，要玩家自己開）
+ const over227=dmg-p.h
  dmg=Math.min(p.h,dmg)
  if(g.ffa){p.grudge=source;p.until=g.time+DUEL.feud.grudge}
  p.lost=(p.lost||0)+dmg;p.peak=Math.max(p.peak||0,dmg)
@@ -4713,6 +4747,7 @@ function hurt(g,i,n,strong=false,weapon,source=opponent(g,i),proof){
  p.combo26=0
  p.impact=Math.min(1.6,.5+dmg/p.max*4);p.lean=g.p[source].x>p.x?-1:1
  effect(g,'damage',p.x,p.y,i,.75,{dmg,weapon,source,strong})
+ if(!p.h&&i&&typeof end227==='function')end227(p,g.p[source],source,weapon,proof,over227)
  if(!p.h&&i&&g.wild26&&typeof fell99==='function')fell99(g,p,g.p[source],source,weapon,proof) // 屍身留下的線索：只記，不影響結算
  if(g.trial64&&typeof hit97==='function')hit97(g,i,source,dmg,strong,weapon,proof) // 自由試招的戰報：只記，不影響結算
 }
@@ -6627,7 +6662,7 @@ function end(win){
    h+='<p>秘境靈石 +12　聚靈丹 +1</p><small>這些原本就藏在石龕裡，不是從妖獸身上取得。屍身只有妖丹、靈草與妖獸材料。</small><h3>妖獸屍身</h3>'
   }
   s.remains=body80({name,num:f.type===1?0:f.type?2:1,price:floor((40+f.l*5)*(L.path===2?1.3:1)),herb:2+pick(3)},f.type===1?3:f.type?1:0) // 妖王的內丹上面已經給了，屍身不再放一份
-  h+=row(icon(6),name+'屍身','可取'+(s.remains.num?'妖丹、':'')+'靈草與妖獸材料，或換取靈石。')+(VARY99.beasts[name]?'<p>'+VARY99.beasts[name].cause+'。</p>':'')+btn('搜刮 · 收取屍身','collectCorpse()',wide)+btn('留下屍身，再戰一次',f.type===1?'lairBoss111('+f.id+')':f.type?'start('+f.id+','+f.type+')':'hunt99('+f.id+')','btn wide')+(f.type?'':lairEnd111())
+  const tell=hunt227(s.remains);h+=row(icon(6),name+'屍身',(tell?tell+'。':'')+'可取'+(s.remains.num?'妖丹、':'')+'靈草與妖獸材料，或換取靈石。')+(VARY99.beasts[name]?'<p>'+VARY99.beasts[name].cause+'。</p>':'')+btn('搜刮 · 收取屍身','collectCorpse()',wide)+btn('留下屍身，再戰一次',f.type===1?'lairBoss111('+f.id+')':f.type?'start('+f.id+','+f.type+')':'hunt99('+f.id+')','btn wide')+(f.type?'':lairEnd111())
  }
  if(!L.event&&pick(4)===0)L.event=pick(3)+1
  if(L.event)h+=go('查看奇遇',19,'btn wide')
@@ -20719,16 +20754,16 @@ const touchOptions=[
  ['quick','劍訣施放',['拖曳瞄準','按下即放']],
  ['left','慣用手',['右手出招','左手出招']],['size','戰鬥按鍵',['小','標準','大']],
  ['place','按鍵位置',['靠外','內移','上移']],['fade','按鍵透明度',['不透明','半透','淡化']],
- ['aim','輔助瞄準',['軟鎖','鎖敵','自由']],['pick66','自動選敵',['距離最近','氣血最低','面向優先']],['aid66','鎖定輔助',['關','開']],['mark72','鎖定標記大小',['小','標準','大']],['markCol72','鎖定標記顏色',['暗金','霜白','朱砂','青碧']],['markFade72','鎖定標記透明度',['不透明','半透','淡化']],['shake','鏡頭震動',['關','輕','完整']],['hud','血條大小',['小','標準','大']],['buzz','觸覺回饋',['關','開']],
+ ['aim','輔助瞄準',['軟鎖','鎖敵','自由']],['pick66','自動選敵',['距離最近','氣血最低','面向優先']],['aid66','鎖定輔助',['關','開']],['mark72','鎖定標記大小',['小','標準','大']],['markCol72','鎖定標記顏色',['暗金','霜白','朱砂','青碧']],['markFade72','鎖定標記透明度',['不透明','半透','淡化']],['soft227','收力取材',['關','開']],['shake','鏡頭震動',['關','輕','完整']],['hud','血條大小',['小','標準','大']],['buzz','觸覺回饋',['關','開']],
  ['mapR71','小地圖範圍',['近','標準','遠']],['mapUp71','小地圖方向',['固定北方','跟角色轉']],
  ['stam71','身旁體力條',['關','開']],['mana75','身旁靈力條',['關','體力對側弧條','頭頂血條下','極簡 · 消耗或不足才亮']],['stamSide71','體力條左右',['左側','右側']],['stamGap71','體力條遠近',['貼近','標準','靠外']],['stamSize71','體力條大小',['小','標準','大']],['stamFade71','體力條透明度',['不透明','半透','淡化']],
  ['manaSide75','靈力條左右',['體力條對側','左側','右側']],['manaGap75','靈力條遠近',['同體力條','貼近','標準','靠外']],['manaSize75','靈力條大小',['同體力條','小','標準','大']],['manaFade75','靈力條透明度',['同體力條','不透明','半透','淡化']],['stamFoe71','切磋顯示對手體力靈力',['關','開']]
 ]
 function touchPage(){
  page=32
- let h=btn('自由布陣 · 2 至 6 指 ／ 裝置測試','edit23()',wide)+btn('瞄準與滑招手感 · 練習區','sensPage63()',wide)+btn('御令輪盤 · 順序與位置','orderPage72()',wide)+'<p>重擊：「輕點重擊 · 長按蓄力」輕點立刻出手，按住蓄力、放開打出；「點按自動蓄滿」點一下就蓄到頂；「只出普通重擊」最快，不蓄力。蓄力中閃避可以放棄這一擊，多耗體力。長劍第三段打中後馬上按重擊，會接追擊式【斷雲】。智慧鏡頭：被圍攻或遇上妖王時自動拉遠一點；選「自由縮放」（或自己用雙指縮放）就完全照你的距離。角色靠搖桿移動，推滿也不耗體力；遁步鍵點一下是遁步，按住是疾跑（不會先遁一次），跑得快但耗體力、停止回氣，放開就恢復；想一按就遁、或另外要一顆疾跑鍵，在自由布陣把「立即遁步」「疾跑」顯示出來。「拖曳瞄準」可指定方向，放開發招。「按下即放」省去等待抬指的時間，單人戰鬥依瞄準模式出招。自由模式依最後移動方向出招，鎖敵模式始終指向對手。</p>'
+ let h=btn('自由布陣 · 2 至 6 指 ／ 裝置測試','edit23()',wide)+btn('瞄準與滑招手感 · 練習區','sensPage63()',wide)+btn('御令輪盤 · 順序與位置','orderPage72()',wide)+'<p>收力取材：開著時，重擊、術法和打過頭的一下不下死手，會留妖獸一口氣，要再補一下普攻；皮毛骨角比較保得住。</p><p>重擊：「輕點重擊 · 長按蓄力」輕點立刻出手，按住蓄力、放開打出；「點按自動蓄滿」點一下就蓄到頂；「只出普通重擊」最快，不蓄力。蓄力中閃避可以放棄這一擊，多耗體力。長劍第三段打中後馬上按重擊，會接追擊式【斷雲】。智慧鏡頭：被圍攻或遇上妖王時自動拉遠一點；選「自由縮放」（或自己用雙指縮放）就完全照你的距離。角色靠搖桿移動，推滿也不耗體力；遁步鍵點一下是遁步，按住是疾跑（不會先遁一次），跑得快但耗體力、停止回氣，放開就恢復；想一按就遁、或另外要一顆疾跑鍵，在自由布陣把「立即遁步」「疾跑」顯示出來。「拖曳瞄準」可指定方向，放開發招。「按下即放」省去等待抬指的時間，單人戰鬥依瞄準模式出招。自由模式依最後移動方向出招，鎖敵模式始終指向對手。</p>'
  h+='<details><summary>空戰、飛劍與多指操作</summary><p>點御劍起落，上下拖調高度。遁步可在失衡下墜時受身。高度超過 80、距離小於 498 可俯衝。看到敵人升空，可開御令選禁空。走出紅圈、卸勢或閃避都可反制。</p><p>按御令或長按法寶開輪盤，按住往指令滑、放開就施展，滑回原處取消。飛行與三劍會同時耗靈，回靈前先落地召回。點劍訣或絕學後可拖曳選方向與落點，沿提示拖到螢幕邊緣取消。按鍵靠頂時改從底端取消。備招在傳功堂指定，共用同類冷卻。</p><p>六指方案建議左拇指移動，左食指卸勢，左中指升降，右拇指瞄準，右食指普攻，右中指控制法寶。多指同時輸入仍需遵守收招與冷卻。</p></details>'
- h+=touchOptions.map(([key,title,options])=>(key==='stam71'?'<div class="touchRow"><b>體力、靈力條預覽</b><div class="arc86"><canvas id="arc86" width="440" height="300" role="img" aria-label="人物兩側的體力條與靈力條"></canvas>'+btn('兩條恢復預設','Object.assign(s.touch,ARC86);save();touchPage()')+'</div></div>':'')+'<div class="touchRow"><b>'+title+'</b><div class="controlOptions">'+options.map((n,i)=>btn(n,"changeTouch('"+key+"',"+i+")",s.touch[key]===i?'chosen':'')).join('')+'</div></div>').join('')
+ h+=touchOptions.map(([key,title,options])=>(key==='stam71'?'<div class="touchRow"><b>體力、靈力條預覽</b><div class="arc86"><canvas id="arc86" width="440" height="300" role="img" aria-label="人物兩側的體力條與靈力條"></canvas>'+btn('兩條恢復預設','Object.assign(s.touch,ARC86);save();touchPage()')+'</div></div>':'')+'<div class="touchRow"><b>'+title+'</b><div class="controlOptions">'+options.map((n,i)=>btn(n,"changeTouch('"+key+"',"+i+")",(s.touch[key]??0)===i?'chosen':'')).join('')+'</div></div>').join('')
  h+='<small>自由布陣會優先使用各鍵的設定。選「原版」回到此頁的左右手與大小設定。點「收起面板」騰出全屏。拖動按鍵可貼近螢幕邊緣，點「展開面板」再保存。</small>'
  show('手勢與按鍵',h+(fight?btn('返回戰鬥','resume()',wide):'')+btn('返回設定','openPage(12)',fight?'btn wide':wide))
  arcPreview86($('arc86'))
@@ -22225,7 +22260,7 @@ function nudge26(a,b){
  if(d<r&&d>.01){a.x=b.x+dx/d*r;a.y=b.y+dy/d*r}
 }
 // 屍身留到這一局結束：東西被拿光（自己、盟友或別的修士）只標「已搜刮」，不會憑空消失
-function corpse80(f,body=[]){const b=bodyOf26(f);wildRun26().loot.push(f.corpse63={k:'bag26',n:1,name:f.name+'的屍身',x:b.x,y:b.y,got:!body.length,corpse:true,items:[],body,beast26:true,fell99:fellOf99(f),...(f.kind==='common'&&CARRY84.beasts.includes(f.name)?{id84:wildRun26().foes.indexOf(f)}:{})})}
+function corpse80(f,body=[]){const b=bodyOf26(f);wildRun26().loot.push(f.corpse63={k:'bag26',n:1,name:f.name+'的屍身',x:b.x,y:b.y,got:!body.length,corpse:true,items:[],body,beast26:true,fell99:fellOf99(f),...(f.tell227&&{tell227:f.tell227}),...(f.kind==='common'&&CARRY84.beasts.includes(f.name)?{id84:wildRun26().foes.indexOf(f)}:{})})}
 // 屍身外觀跟著剩下的材料走（第三十五節 三），不另存狀態：0 完整、1 皮鱗肉都取走剩骨架、2 骨也取走剩碎骨。只有列了獸骨的四足獸換骨架（beast_bones.glb），蜂、蟾、石像、蛟龍等專屬殘骸；取空了先塌下一截
 const has96=(o,re)=>o.body.some(v=>re.test(MAT80[v.k]?.ch))
 const bony96=f=>!!f.corpse63?.beast26&&!f.corpse63.away84&&!!grove48?.ready&&(BEAST80.beasts[f.name.replace(/^.* · /,'')]||[]).some(([id])=>id==='bone')
@@ -22241,13 +22276,13 @@ function foeDown26(f){
  if(ally&&!ally.dead&&f.helped>=f.body.max*.5){ally.c.bag.push({k:'cores',n});battleNotice(ally.name+' 出力過半，按約收走妖丹')} // 血魂契約：妖丹按出力分
  else if(n)body.push({k:'cores',n,part26:1})
  if(f.kind==='boss')body.push({k:'king33',n:1,part26:1})
- body.push(...strip80(f.name,{elite:1,boss:3}[f.kind]||0))
+ body.push(...strip227(f,strip80(f.name,{elite:1,boss:3}[f.kind]||0)))
  if(f.kind==='boss'&&Math.random()<ZHUJI33.drop*luck26())body.push({k:'zhuji33',n:1,part26:0})
  f.body.down=1
  corpse80(f,body)
  if(f.kind==='boss'){W26.bossAt=G.time;witness26(true)}
  if(f.kind==='boss'){impactPause=1.1;shake=12;G.title26={text:'斬殺'+f.name,sub:'此境強者，伏誅劍下',until:G.time+2.4}}
- else battleNotice('斬殺 '+f.name+'，屍身倒在原地'+(fresh?' · 圖鑑新錄':''))
+ else battleNotice('斬殺 '+f.name+'，屍身倒在原地'+(f.tell227?'：'+f.tell227:'')+(fresh?' · 圖鑑新錄':''))
 }
 // 情境鍵：站在傳送陣上是「離開」；靠近靈草靈礦是「採集」；靠近丹藥妖丹是「拾取」
 function wildAction26(){
@@ -23776,7 +23811,7 @@ function cultBrawl26(f,dt,near){
  const won=Math.random()<mine/(mine+theirs);leave156(f,null,{beast:1,out:won?'beast':'maul'})
  if(won){
   // 東西都留在屍身上，走過去一疊一疊取（npcCut83）；取完之前誰先到誰拿
-  for(const g of pack){g.dead=true;g.by=f.name;corpse80(g,[{k:'cores',n:g.kind==='boss'?3:g.kind==='elite'?2:1,part26:1},...strip80(g.name,{elite:1,boss:3}[g.kind]||0)])}
+  for(const g of pack){g.dead=true;g.by=f.name;corpse80(g,[{k:'cores',n:g.kind==='boss'?3:g.kind==='elite'?2:1,part26:1},...strip227(g,strip80(g.name,{elite:1,boss:3}[g.kind]||0),far227(f,mine/theirs))])}
   const far=o=>Math.hypot(o.x-b.x,o.y-b.y);c.goal=pack.map(g=>g.corpse63).sort((o,q)=>far(o)-far(q))[0];c.goal.claim=f
   b.h=Math.max(1,b.h-soak66(G,b,b.max*(.1+Math.random()*.3)))
   if(pack.some(g=>g.kind==='boss')){G.title26={text:'妖王隕落',sub:f.name+' 斬了 '+pack[0].name.replace('妖王 · ',''),until:G.time+2.6};shake=6}
@@ -24680,7 +24715,7 @@ function fellOf99(f){
 function clue99(o){
  if(o.corpse)know112(o.name.replace('的屍身','')) // 看見屍身就知道人不在了
  const odd=o.beast26&&VARY99.beasts[(o.name||'').replace(/的屍身$/,'')],why=odd?'<p class="spd26 cause99">'+odd.cause+'。</p>':o.beast26?cause159(o):''
- return why+wound99(o)+note117(o)
+ return why+clue227(o)+wound99(o)+note117(o)
 }
 function wound99(o){
  if(o.torn175)return '<p class="spd26 clue99">屍身被野獸撕咬過，傷口已經驗不出來了</p>'
@@ -24839,6 +24874,61 @@ function grabLoot26(range){
  W26.lastTake={x:o.x,y:o.y,t:G.time};effect(G,'cast',o.x,o.y,0,.4);sound('loot');battleNotice('御物術 · 隔空攝來 '+got.join('、'))
  packDraw26();return true
 }
+
+// 怎麼打倒的，決定屍身完不完整（LINE_A 第 94 節；製作人 8150312947 第 2 項）。玩家與修士同一套，不看境界差
+// 只在屍身建立那一刻算一次，之後照原本的取材；不改傷害、命中、戰鬥亂數（擲骰用 hash130：同一隻、同一刻、同一處永遠同一個結果，不動 Math.random 的次序）
+// 每一種打法都有壞處，也都有只有它做得到的好處：火燒掉皮羽，也把精血逼到一處；重兵砸碎爪牙，也把筋整條震鬆；利刃只留一個口子，皮鱗成色好
+// 有壞處的那兩種，好處出現的機會由毀掉的那件值多少算出來（amends 倍），所以不管哪一種妖獸，長久下來都不會比原本少。只有「過量」是純損失：最後一下遠遠超過牠剩下的命
+// 局內 body.end227＝{t 哪一類, over, soft}（跟著快照，可缺省）；屍身 o.tell227＝看得出來的那句話；設定 s.touch.soft227（可缺省）＝1 收力
+const CARCASS227={on:true,
+ kinds:{利:[0,2,4,5,6,10,13],重:[1,12,14]},     // 兵器編號（balance.js weapon）；其餘拳、扇、傘、拂塵、簫是鈍勁或音勁
+ burn:.35,crack:.3,                          // 火燒壞一份皮羽、重兵砸碎一件爪牙的機會
+ clean:{利:.3,鈍:.12,術:.12},                  // 皮鱗完好、成色高一級的機會
+ amends:1.15,                                // 補回來的是毀掉的幾倍（長久平均）
+ over:.45,maul:.5,                           // 最後一下超過剩下的命、多出來的達氣血上限幾成算過量；過量毀掉一件的機會
+ far:2.6,                                    // 遠處的修士：本事是獸群幾倍以上，出手常常過了頭
+ soft:{hurt:.4,clean:2}                      // 收力：毀掉的機會剩幾成、完好的機會幾倍
+}
+const TELL227={burn:'皮毛燒焦了一塊',blood:'熱氣把精血逼到了一處',crack:'爪牙碎了一件',sinew:'筋被整條震鬆，抽得出來',clean:'皮上只有一個口子，幾乎沒壞',maul:'打得太狠，屍身毀了一塊'}
+const kind227=(w,el)=>el==='火'?'火':el?'術':Object.keys(CARCASS227.kinds).find(k=>CARCASS227.kinds[k].includes(w))||'鈍'
+// 收力（設定 → 手勢與按鍵）：重擊、術法、過量的一下不下死手，留牠一口氣，要再補一下普攻。回傳這一下真正的傷害
+function soft227(g,p,a,source,dmg,strong,proof){
+ if(!CARCASS227.on||source!==0||s.touch.soft227!==1||!a||a.style===undefined||!p.kind||p.h<=1||dmg<p.h||!(strong||proof||dmg-p.h>=p.max*CARCASS227.over))return dmg
+ p.held227=1;return p.h-1
+}
+// 最後一下（rules.js 的 hurt）。over＝多出來的傷害
+function end227(p,a,source,w,proof,over){
+ if(!p.kind||!a||a.style===undefined)return
+ const art=proof&&typeof proof.id==='number'?proof.id:null
+ p.end227={t:kind227(w,proof?.el26||BAL.school26.el[art]||(art!=null?'無':'')),over:!p.held227&&over>=p.max*CARCASS227.over?1:0,soft:source===0&&s.touch.soft227===1?1:0}
+}
+// 沒有逐招演的：遠處的修士照他的兵器與本事算，謹慎的會收力
+const far227=(f,ratio)=>({t:kind227(f.body.style,''),over:ratio>=CARCASS227.far&&f.habit!=='謹慎'?1:0,soft:f.habit==='謹慎'?1:0})
+// L＝strip80 給的材料。回傳 [材料, 那句話]；不改原來的陣列
+function carcass227(L,name,E,seed){
+ const C=CARCASS227;if(!C.on||!E||!L.length)return [L,'']
+ const out=L.map(v=>({...v})),r=k=>hash130('屍身'+name+seed+k),soft=E.soft?C.soft:{hurt:1,clean:1},is=(v,re)=>re.test(MAT80[v.k]?.ch),val=v=>MAT80[v.k].v,say=[]
+ const best=re=>out.filter(v=>MAT80[v.k]&&is(v,re)&&!coarse80(v)).sort((a,b)=>val(b)-val(a))[0],drop=v=>{if(--v.n<1)out.splice(out.indexOf(v),1)}
+ const add=(id,q)=>{const k='mt_'+id+q,v=out.find(v=>v.k===k);if(v)v.n++;else out.push({k,n:1,part26:MAT80[k].part})}
+ const flesh=out.some(v=>MAT80[v.k]&&is(v,/[肉骨筋]/)),grade=v=>MAT80[v.k].q
+ // 毀掉一份、換來另一樣：機會照兩邊值多少算
+ const trade=(v,p,id,bad,good)=>{const q=Math.min(3,grade(v)),lost=val(v);p*=soft.hurt;if(r('壞')<p){drop(v);say.push(TELL227[bad])}if(r('好')<Math.min(1,p*C.amends*lost/MAT80['mt_'+id+q].v)){add(id,q);say.push(TELL227[good])}}
+ const skin=best(/[皮羽]/),hard=best(/[角牙爪掌]/),hide=best(/[皮鱗羽]/)
+ if(E.over&&r('過')<C.maul){const M=out.filter(v=>MAT80[v.k]&&!coarse80(v));if(M.length){drop(M[floor(r('哪')*M.length)]);say.push(TELL227.maul)}}
+ else if(E.t==='火'){if(skin&&flesh&&!/凰/.test(name))trade(skin,C.burn,'blood','burn','blood')}
+ else if(E.t==='重'){if(hard&&flesh)trade(hard,C.crack,'sinew','crack','sinew')}
+ else if(hide&&r('好')<(C.clean[E.t]||0)*soft.clean){
+  const m=MAT80[hide.k];drop(hide);if(m.q<2)add(m.id,m.q+1);else{add(m.id,m.q);add(m.id,m.q)} // 已經是珍稀以上：多取得下一份
+  say.push(TELL227.clean)
+ }
+ return [out,say.join('，')]
+}
+const seed227=(x,y)=>Math.round(x)+'.'+Math.round(y)+'.'+Math.round(G.time*10)
+// 秘境的妖獸：你或在場的修士打倒的看 end227；遠處的由 E 給
+function strip227(f,L,E){const b=bodyOf26(f),[M,t]=carcass227(L,f.name,E||b.end227,seed227(b.x,b.y));f.tell227=t;return M}
+// 斬妖歷練（world.js）：在場上打倒的那一隻
+function hunt227(d){const p=G?.p?.[1];if(!p?.end227)return '';const [M,t]=carcass227(d.mats,d.name,p.end227,seed227(p.x,p.y));d.mats=M.map(({k,n})=>({k,n}));return t}
+const clue227=o=>o.tell227?'<p class="spd26 clue99">'+o.tell227+(o.tell227===TELL227.maul&&s.touch.soft227!==1?'。想留住完整的屍身，可在「手勢與按鍵」打開收力取材':'')+'</p>':''
 
 // 聽風坪坊市：八個攤位可交易，攤主在攤後招呼，客人在攤位間走動、可搭話
 const stallSpot26=k=>({e:k%2?-1:1,z:17.5+floor(k/2)*4.5}) // 首排讓出靈泉水渠
@@ -26904,7 +26994,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1229 · d4a3a29' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1229 · 5bac730' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -26966,13 +27056,15 @@ function titleGo26(){
  const over=title26?.isConnected;title26?.remove();sceneDrop26();if(over&&ready84){step84('進入主城');settle84()}
  if(!fate26())setTimeout(()=>fateOpen26(),300);else resume73()
 }
-function titleLoad26(i){if(i===slot26)return titleGo26();localStorage.setItem('cloudDao1.slot',i);sessionStorage.setItem('title26','go');location.reload()}
+const slotGo26=(i,how)=>{try{sessionStorage.setItem('title26',how);localStorage.setItem('cloudDao1.slot',i);return true}catch{toast('瀏覽器空間不足，沒有換過去；存檔都沒有動')}}
+function titleLoad26(i){if(i===slot26)return titleGo26();if(slotGo26(i,'go'))location.reload()}
 function titleNew26(i){
+ if(later226(()=>titleNew26(i)))return
  const o=slotInfo26(i)
  if(o&&!confirm('存檔 '+(i+1)+' 的「'+o.name+'」會在新角色確認後被覆蓋，確定嗎？（之前可先到設定頁匯出存檔字串）'))return
- sessionStorage.setItem('new61',slot26) // 舊存檔留到新角色確認那一刻才覆蓋
- save();storage=false
- localStorage.setItem('cloudDao1.slot',i);sessionStorage.setItem('title26','new');location.reload()
+ save();if(!slotGo26(i,'new'))return
+ try{sessionStorage.setItem('new61',slot26)}catch{} // 舊存檔留到新角色確認那一刻才覆蓋
+ storage=false;location.reload()
 }
 // 開遊戲：剛換欄或新建就直接進；否則先看開頭畫面
 setTimeout(()=>{
@@ -27247,6 +27339,8 @@ const SHEN38={cost:35,cd:15,len:7,lenSame:9, // lenSame＝神通屬性與主修�
  shield:.25,regen:[.02,.03],slow:.6,ward:{r:260,push:90,cd:1},haste:1.3,guard:.77,
  fire:{r:150,tick:1,power:.25,boost:1.15},thunder:{speed:.83,r:300,power:.35,jumps:2,stun:.3,backCd:1.8,thick:1.5,colors:{藍:0x9fdcff,紫:0x9a6bff,紅:0xff3a3a,黑:0x3a1450}},wind:{dodge:.1},ice:{stacks:3,freeze:1.5},
  blade:{power:.5,sunder:.4}}
+// 神通的傷害＝煉氣一層攻擊的幾成（同招式威力，對 100 點氣血）。境界、兵器、護體都由 hurt 的 computeHit 算一次；這裡再乘 p.a 就重複了
+const shenPower38=k=>BAL.base.attack*k
 function shenEl38(){
  const els=typeof yiEls26==='function'?yiEls26():[],el=els.includes(s.yi26?.el)?s.yi26.el:els[0]
  return FATE26.els[el]||'無'
@@ -27276,7 +27370,7 @@ function shen38(){
   q.at38=null
   if(!q?.h||dist(p,q)>SHEN38.r)continue
   const d=dist(p,q)||1;q.x+=(q.x-p.x)/d*SHEN38.push;q.y+=(q.y-p.y)/d*SHEN38.push
-  strike38(q,p.a*SHEN38.power)
+  strike38(q,shenPower38(SHEN38.power))
  }
  effect(G,'remedy',p.x,p.y,0,1.4,{text:'神通 · '+name});sound?.('chime')
 }
@@ -27294,10 +27388,10 @@ function thunder38(from,a,back){
  try{
   const t=SHEN38.thunder,tint=tint38()
   const near=back?[]:foes38().filter(q=>q!==from&&q.h&&dist(q,from)<t.r).slice(0,t.jumps)
-  for(const q of near){effect(G,'lightning',q.x,q.y,0,.35,{tint});strike38(q,a.a*t.power)}
+  for(const q of near){effect(G,'lightning',q.x,q.y,0,.35,{tint});strike38(q,shenPower38(t.power))}
   if(!near.length){effect(G,'lightning',from.x,from.y,0,.45,{tint,thick:back?1:t.thick})
    if(!back&&typeof shake!=='undefined'&&typeof impactPause!=='undefined'){shake=Math.max(shake,5);stop54(.06)} // 單挑落雷：粗 1.5 倍＋微震＋頓幀
-   strike38(from,a.a*t.power*(back?1:t.jumps));if(back)unbalance(from,t.stun)}
+   strike38(from,shenPower38(t.power)*(back?1:t.jumps));if(back)unbalance(from,t.stun)}
  }finally{chain38=false}
 }
 // rules.js hurt 每一擊（p 挨打、a 出手）：玩家護體的減傷、反制、增傷
@@ -27335,10 +27429,10 @@ function shenStep38(g,dt){
  }
  if(on&&el==='火'&&g.time-p.tick38>=SHEN38.fire.tick){p.tick38+=SHEN38.fire.tick
   effect(g,'burst',p.x,p.y,0,.4,{art:7})
-  for(const q of foes38())if(q.h&&dist(p,q)<SHEN38.fire.r){strike38(q,p.a*SHEN38.fire.power);q.burner=0;q.burn=Math.max(q.burn||0,1.5)}}
+  for(const q of foes38())if(q.h&&dist(p,q)<SHEN38.fire.r){strike38(q,shenPower38(SHEN38.fire.power));q.burner=0;q.burn=Math.max(q.burn||0,1.5)}}
  if(on&&el==='金'&&p.slash>(p.slash38||0)&&!p.cast){ // 每次普攻向前一道金色月牙銳氣：穿透、無視部分防禦，任何兵器都合理
   const q=g.p[opponent(g,0)],a=Math.atan2(q.y-p.y,q.x-p.x)
-  g.bolts.push({x:p.x,y:p.y,vx:Math.cos(a)*900,vy:Math.sin(a)*900,life:.9,n:p.a*SHEN38.blade.power,team:0,pierce:true,sunder38:SHEN38.blade.sunder,crescent38:true})
+  g.bolts.push({x:p.x,y:p.y,vx:Math.cos(a)*900,vy:Math.sin(a)*900,life:.9,n:shenPower38(SHEN38.blade.power),team:0,pierce:true,sunder38:SHEN38.blade.sunder,crescent38:true})
  }
  p.slash38=p.slash||0
  if(on&&el==='風'&&p.dash>(p.dash38||0)+.01)p.dash+=SHEN38.wind.dodge // 新一次閃避：無敵時間拉長
@@ -35403,6 +35497,273 @@ function rumor155(a,j){
  return '<br><small>'+pron41({name:a.name},L?{won:'前些時候把'+o+'逼退過一回',fled:'前些時候從'+o+'手下走脫',kill:'聽說'+o+'是死在他手上的'}[L.k]:'聽說他'+RUMOR155[kind155(fact155(a.name,j,a.deeds155))])+'</small>'
 }
 
+// 同一份存檔同一時間只有一頁能寫（WD-GUARD131-SAME-MS-01；設計見 LINE_A 第 92 節）
+// 一、輪流：Web Locks 的一把鎖管全部存檔欄，拿著鎖的那一頁才寫得進主檔。別頁要寫就請它讓，讓之前一定已經寫完；切到背景、關頁也讓，不會被睡著的分頁占住
+// 二、不丟：還沒輪到、或已經起了衝突，這一頁的進度先收進自己的一格（存檔欄.side.頁編號），別頁不會碰，舊版網頁看不懂也不管它。關了頁，下次開啟從「設定」換回、匯出或清掉
+// 三、瀏覽器沒有這把鎖：最早開的那一頁才寫主檔，其他頁停寫、只收進自己的一格，畫面會說。每頁每秒報一次到（cloudDao1.live.頁編號）；自己太久沒報到就先停寫、重新排。寫主檔前仍先收一份
+// 四、寫到一半當掉：有新進度先記時間、再寫主檔；換帳號先立字據（wjCloud.turn），下一個輪到的人看到字據還在，就整批還原
+const TURN226={name:'cloudDao1',settle:400,sure:1000,long:6000,after:1000,live:1000,lease:5000,dead:10000} // 幾毫秒：上一頁沒說一聲就不見了（當掉）時，等它最後寫的送到、最多等多久、多久還沒輪到就說一聲、寫完多久再核對；沒有鎖時：多久報到一次（剛開的頁也先等這麼久）、自己多久沒報到就停寫、別人多久沒報到算不在了
+let lock226=!!(navigator.locks&&window.BroadcastChannel),mine226=false,line226=false,asked226=false,give226=null,opening226=true,todo226=[],due226=false
+const id226=Date.now().toString(36)+crypto.getRandomValues(new Uint32Array(1))[0].toString(36),side226key=key+'.side.'+id226,bc226=lock226?new BroadcastChannel(TURN226.name+'.turn'):null // 頁編號不用 Math.random：不動到遊戲的亂數順序
+// 每一輪有編號（越後面越大）。交代是廣播，忙時會晚到：只記「收到過交代」，前面某一輪晚到的會被當成上一輪的，就拿舊的往下寫
+// 所以輪到的那頁在第一次寫之前，先握一把名字帶編號的小鎖，同時搶掉前面那把：任何時候最多只有最後輪到的那一把。鎖由瀏覽器管，不走廣播，下一頁查得到上一輪是幾號，聽到那一號的交代才動手
+// 上一頁關了、當掉了，小鎖跟著不見，分不出最後是幾號：一律等到上限
+let no226=0,heard226=0,gave226=false,said226=null // 這一頁最近輪到的編號、聽過最後面的、上次輪到以後聽過交代沒有、放掉小鎖
+const NO226=TURN226.name+'.no.',free226=()=>{said226?.();said226=null}
+const prev226=async()=>{try{return (await navigator.locks.query()).held.map(l=>l.name).filter(n=>n.startsWith(NO226))}catch{return null}} // 空的＝上一頁關了；null＝這個瀏覽器查不到
+const told226=P=>P?P.length>0&&P.every(n=>heard226>=+n.slice(NO226.length)):gave226 // 上一輪的交代聽到了沒有
+const lead226=(n,P)=>new Promise(ok=>{
+ navigator.locks.request(NO226+n,()=>{ok();free226();return new Promise(f=>said226=f)}).catch(ok)
+ for(const x of P||[])navigator.locks.request(x,{steal:true},()=>{}).catch(()=>{})
+})
+const nap226=ms=>new Promise(f=>setTimeout(f,ms)),here226=()=>{try{return localStorage.getItem(key)}catch{return null}}
+if(bc226)bc226.onmessage=({data:m})=>{
+ if(m.want){asked226=true;if(mine226)yield226()}
+ else if(m.now){for(const x of m.now)take226(...x);heard226=Math.max(heard226,m.no);if(m.no>no226)gave226=true}
+ else if(m.wrote)take226(...m.wrote)
+}
+// 別頁剛寫的，這頁不會馬上讀得到（量過：隔 2、5 毫秒每次都讀到舊的，33 毫秒也碰過），拿到鎖也一樣。所以讓出去的那頁把「現在該是什麼」一起交給下一頁：各欄主檔、歸誰寫、收著的那份、各欄時間（wjCloud）
+// 忙的時候，讀到的會是還在路上的中間值，廣播也會晚到、亂序。所以每次寫入都帶遞增的版次 n：交代、聽到的比自己知道的舊，就不採信；讀到的若是已知的舊版次，就是還在路上
+// ver226：鍵 → {v 最新的原文, n 版次（0＝只是開頁時讀到的，不拿去交代）, old 更早各版的指紋, ok 輪到以後已經讀到過最新那份}
+// ok 以後又變了，就是沒重新整理的舊網頁寫的：照讀到的比對，衝突照舊抓
+const mark226=v=>{let h=v===null?1:7;if(v!==null)for(let i=0;i<v.length;i++)h=Math.imul(h,31)+v.charCodeAt(i)|0;return h}
+const ver226={},olds226=(v,...L)=>{const S=new Set(L.flat());S.delete(mark226(v));return [...S].slice(-600)}
+function take226(k,v,n,old=[]){ // 別頁說的
+ const r=ver226[k];if(!r)return void(ver226[k]={v,n,old:olds226(v,old),ok:false})
+ if(n>r.n)ver226[k]={v,n,old:olds226(v,r.old,mark226(r.v),old),ok:false}
+ else r.old=olds226(r.v,old,mark226(v),r.old)
+}
+function note226(k,v){const r=ver226[k],n=Math.max((r?.n||0)+1,Date.now());ver226[k]={v,n,old:olds226(v,r?[...r.old,mark226(r.v)]:[]),ok:true};return n} // 這一頁寫的、查實的
+const say226=(k,v=localStorage.getItem(k))=>{if(lock226)try{bc226.postMessage({wrote:[k,v,note226(k,v)]})}catch{}}
+const watch226=()=>[CLOUD52.keep,...[...Array(TITLE26.slots).keys()].flatMap(i=>['','.tab','.other'].map(x=>slotKey26(i)+x))]
+function two226(k){ // 現在該是什麼。兩個＝還沒讀到最新那份：讀到的確知是舊版，就只認最新的；讀到沒聽過的，兩個都可能是真的，都要算
+ const v=localStorage.getItem(k),r=ver226[k];if(!lock226||!r)return [v]
+ if(v===r.v)r.ok=true
+ else if(!r.ok&&r.n)return [r.old.includes(mark226(v))?r.v:v,r.v]
+ else if(mine226)r.n?note226(k,v):r.v=v
+ return [v]
+}
+const last226=k=>two226(k).at(-1),sure226=()=>watch226().every(k=>two226(k).length<2)
+// 讓出去：只在兩件工作之間發生，不會寫到一半
+function yield226(){
+ if(!lock226)return rest226()
+ if(!mine226||!give226)return
+ const now=watch226().filter(k=>{two226(k);return ver226[k]?.n}).map(k=>[k,ver226[k].v,ver226[k].n,ver226[k].old]) // 只交代寫過、聽過、查實的，不拿剛讀到的充數
+ mine226=asked226=false;try{bc226.postMessage({now,no:no226})}catch{}
+ const f=give226;give226=null;f()
+}
+function start226(){ // 輪到了
+ mine226=true;line226=opening226=false
+ try{mend226();again226half()}catch(e){return stop226(e)}
+ if(torn226)return location.reload() // 字據已經清掉，只會重新整理這一次
+ if(bad131==='stuck'){bad131='';guard131.close();flagDraw131()}
+ const L=todo226,due=due226;todo226=[];due226=false;for(const f of L)f(true);if(due)save()
+}
+const slow226=()=>toast('另一個分頁還占著這份存檔。這一頁的進度已另外收好，請把那個分頁關掉',6000)
+for(const k of watch226())try{ver226[k]??={v:localStorage.getItem(k),n:0,old:[],ok:false}}catch{}
+async function line226up(){
+ if(stuck226)return
+ if(!lock226)return solo226()
+ if(mine226||line226)return
+ line226=true
+ const slow=setTimeout(()=>{if(line226&&due226)slow226()},TURN226.long)
+ const got=async wait=>{
+  const prev=await prev226()
+  if(wait){ // 上一頁剛寫的，可能還沒傳到這一頁
+   for(let t=0;!told226(prev)&&t<TURN226.settle;t+=20)await nap226(20)
+   const late=()=>watch226().some(k=>ver226[k]?.n&&localStorage.getItem(k)!==ver226[k].v)
+   for(let t=0;late()&&t<TURN226.sure;t+=20)await nap226(20) // 等不到也往下走，two226 分得出哪些還在路上
+  }
+  no226=heard226=Math.max(Date.now(),heard226+1,...(prev||[]).map(n=>+n.slice(NO226.length)+1));gave226=false;await lead226(no226,prev)
+  return new Promise(done=>{give226=done;clearTimeout(slow);start226();setTimeout(()=>{if(asked226||document.hidden)yield226()})})
+ }
+ try{
+  if(opening226){ // 平常只開一頁：馬上就有
+   if(await navigator.locks.request(TURN226.name,{ifAvailable:true},l=>l?got():false)!==false)return
+   opening226=false;if(due226)try{side226()}catch(e){fail131(e)} // 空間滿了不是鎖不能用：不可掉到下面去走沒有鎖的做法
+  }
+  bc226.postMessage({want:1})
+  await navigator.locks.request(TURN226.name,()=>got(true))
+ }catch(e){ // 這個環境不給用（例如沙盒頁）：走沒有鎖的做法
+  console.warn('存檔鎖不能用',e);clearTimeout(slow);lock226=line226=false;solo226()
+ }
+}
+// 沒有鎖：最早報到的那一頁才寫。看得見的頁才算；切到背景、關頁就除名
+const LIVE226='cloudDao1.live.',live226=LIVE226+id226
+let born226=0,last226at=0,tick226=0
+function solo226(){
+ if(stuck226||document.hidden||tick226)return
+ opening226=false;tick226=setInterval(beat226,TURN226.live);beat226()
+}
+function rest226(){clearInterval(tick226);tick226=born226=0;mine226=false;try{localStorage.removeItem(live226)}catch{}}
+function beat226(){
+ const now=Date.now(),T=TURN226;if(!tick226)return
+ if(!born226||now<last226at||now-last226at>T.lease){born226=now;mine226=false} // 剛開，或停太久（卡住、睡著）：別頁可能已經接手，重新排
+ last226at=now
+ try{localStorage.setItem(live226,born226+' '+now)}catch(e){if(e.name==='SecurityError'&&!mine226)start226();else mine226=false;return} // 整個不給存，就沒有共用的東西要搶；空間滿、報不了到，不能寫
+ const first=Object.keys(localStorage).some(k=>{
+  if(!k.startsWith(LIVE226)||k===live226)return false
+  const [b,t]=(localStorage.getItem(k)||'').split(' ').map(Number);if(!(Math.abs(now-t)<T.dead)){localStorage.removeItem(k);return false}
+  return b<born226||b===born226&&k<live226
+ })
+ if(first){mine226=false;if(due226&&now-born226>T.long&&!beat226.said){beat226.said=1;slow226()}return}
+ if(!mine226&&now-born226>=T.live)start226()
+}
+// 換帳號換到一半就當掉：照字據把原來那個人的整批放回去（cloud52.js 的 switch52 在動手前已整批收好）。輪到了還看得到字據，就是立的人不在了
+const TURN52='wjCloud.turn'
+let torn226=false;try{torn226=!!localStorage.getItem(TURN52);if(torn226)storage=false}catch{} // 這一頁讀進來的可能是換到一半的：還原後重新整理，之前不寫
+// 一連串寫入 [[鍵, 要寫的（null＝刪掉）, 為了哪一欄]…]：每一步寫完讀回來核對；哪一步不成就照原路倒著放回去（走過的每一步都放得下，回頭也放得下）
+// 有「為了哪一欄」的是另收的備份：那一欄沒放回去，備份就不刪。全部寫好回空的；不然回 {e 原因, was 原來的, left 還沒放回去的欄, undo 再放一次}。畫面怎麼說一律照 left，不自己猜
+const FULL226=e=>/quota/i.test(e?.name) // 空間滿了（連線逾時也是 DOMException，要分開）
+function all226(L){
+ const ls=localStorage,was={},done=[],put=(k,v)=>{v===null?ls.removeItem(k):ls.setItem(k,v);if(ls.getItem(k)!==v)throw Error('瀏覽器不讓寫入');if(ver226[k])say226(k,v)}
+ const undo=()=>{
+  for(const [k,v,of] of [...done].reverse()){
+   if(was[k]===v||ls.getItem(k)!==v||of in was&&ls.getItem(of)!==was[of])continue // 沒寫成、或別頁後來又寫過的不碰
+   try{put(k,was[k])}catch{} // 放不回去的由下面核對出來
+  }
+  return done.filter(([k,v,of])=>!of&&was[k]!==v&&ls.getItem(k)===v).map(x=>x[0])
+ }
+ try{for(const x of L){was[x[0]]=ls.getItem(x[0]);done.push(x);put(x[0],x[1])}}catch(e){return {e,was,undo,left:undo()}}
+}
+// 逐欄看：時間沒動過的放回原來那份；動過的就是之後又玩過（退回看不懂字據的舊版），現在這份留著，收好的那份放進「設定」讓玩家選。認不出來歷的也另外收，不丟
+// 全部做完才清字據。中途寫不下就放回去；連放回去都不行時，放好的那幾欄記在 part226，字據和收好的都還在，再試一次會接著做
+let part226=[]
+function mend226(){
+ const ls=localStorage,raw=ls.getItem(TURN52);part226=[];if(raw===null)return
+ const read=k=>{try{return JSON.parse(ls.getItem(k))}catch{return null}},T=read(TURN52),d=ls.getItem(CLOUD52.keep)===null?{}:read(CLOUD52.keep),now=d?.who?.id||'guest'
+ if(typeof T?.from!=='string'||typeof T.to!=='string'||!d)throw Error('中斷時留下的紀錄讀不懂')
+ const side=[],main=[],gone=now===T.from?[]:[...Array(TITLE26.slots).keys()].map(i=>[slotKey26(i)+'.last',null,'']) // 帳號已經換好：只剩前一個人的備份還沒清
+ if(now===T.from&&now!==T.to){
+  const B=read(CLOUD52.keep+'.'+T.from),N=read(CLOUD52.keep+'.'+T.to);if(!B?.slots||typeof B.slots!=='object')throw Error('找不到原來那個帳號收好的存檔')
+  for(let i=0;i<TITLE26.slots;i++){
+   const k=slotKey26(i),calm=(d.at?.[i]||0)===(T.at?.[i]||0),keep=(raw,n)=>side.push([k+'.side.mend'+n+'.'+Date.now(),JSON.stringify({who:T.from,at:Date.now(),raw}),k+n])
+   for(const [x,L,M] of [['',B.slots,N?.slots],['.other',B.other,N?.other]]){
+    const cur=ls.getItem(k+x),old=L?.[i]??null;if(cur===old)continue
+    if(!calm){if(old!==null)keep(old,x);continue}
+    if(cur!==null&&cur!==M?.[i])keep(cur,x)
+    main.push([k+x,old])
+   }
+  }
+ }
+ const more=([k,v])=>(v||'').length-(ls.getItem(k)||'').length // 先寫會變短的、再寫會變長的：空間快滿時才寫得下
+ const r=all226([...side,...main.map(x=>[more(x),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),...gone,[TURN52,null,'']])
+ if(r){part226=r.left;throw r.e}
+}
+// 做到一半、也放不回去：不重新整理、不寫主檔，字據和收好的那份都留著，說明原因與每一欄現在是哪一份，讓玩家重試或匯出
+// half226＝匯入、換成另一份做到一半的那一次（all226 回的，加 what）；空的就是換帳號
+let stuck226='',half226=null
+function stop226(e){
+ console.warn('存檔寫到一半停住',e);stuck226=e instanceof DOMException?'瀏覽器的儲存空間滿了':e.message;mine226=false;bad131='stuck'
+ if(lock226){const f=give226;give226=null;f?.()}else rest226()
+ guardOpen131()
+}
+function halt226(r,what){half226=r;r.what=what;stop226(r.e)}
+function again226half(){ // 又輪到這一頁：接著放回去
+ const r=half226;if(!r)return
+ r.left=r.undo();if(r.left.length)throw r.e
+ half226=null;storage=true;toast('原來的存檔都放回去了',5000)
+}
+function stuckTry226(){
+ stuck226='';claim226().then(ok=>{if(!ok&&bad131==='stuck'&&guard131.open)guardDraw131('stuck',stuck226?'還是不行（'+clock131(Date.now())+'）。':'另一個分頁還占著，請先把它關掉。')})
+}
+const json226=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+const stuckWho226=()=>json226(TURN52)?.from||who226()
+const col226=k=>{const [,i='.s0',x]=k.match(/^cloudDao1(\.s\d)?(\.other)?$/)||[];return '存檔 '+(+i.slice(2)+1)+(x?' 收著的另一份':'')},cols226=L=>'<b>'+L.map(col226).join('、')+'</b>'
+// 三種：0 現在存檔欄裡的、1 換帳號前收好的、2 這次動手以前的
+function stuckSlots226(kind){
+ const slots={},L=kind===1?json226(CLOUD52.keep+'.'+stuckWho226())?.slots:null
+ for(let i=0;i<TITLE26.slots;i++){const k=slotKey26(i),d=read131(kind===1?L?.[i]:kind===2&&k in half226.was?half226.was[k]:localStorage.getItem(k));if(d)slots[i]=d}
+ return slots
+}
+function stuckCode226(kind){
+ const slots=stuckSlots226(kind),at=Object.keys(slots)[0];if(at===undefined)return say131('這裡沒有讀得懂的存檔。')
+ copy131(CODE26+btoa(unescape(encodeURIComponent(JSON.stringify({at:+at,slots})))))
+}
+// 現在哪幾欄還不是原來帳號那份（當場讀回來比）
+function left226(){
+ const B=json226(CLOUD52.keep+'.'+stuckWho226());if(!B?.slots)return []
+ return [...Array(TITLE26.slots).keys()].flatMap(i=>[['',B.slots],['.other',B.other]].filter(([x,L])=>localStorage.getItem(slotKey26(i)+x)!==(L?.[i]??null)).map(([x])=>slotKey26(i)+x))
+}
+function stuckDraw226(b){
+ const has=k=>Object.keys(stuckSlots226(k)).length,why='<b>'+text131(stuck226)+'</b>',stop='這裡先停止存檔，免得蓋掉任何一份。',try1=b('再試一次','stuckTry226()','btn prime'),now=t=>has(0)?b(t,'stuckCode226(0)'):''
+ if(half226)return '<h3>'+half226.what+'只做了一部分</h3><p>做到一半寫不進去，也還放不回去：'+why+'。'+stop+'</p><p>已經換掉的：'+cols226(half226.left)+'。其他的都還是原來的。</p><p>換掉的那幾欄，原來的進度收在那一欄的「設定」裡，現在也匯得出來。</p>'+
+  try1+(has(2)?b('匯出原來的存檔','stuckCode226(2)'):'')+now('匯出現在的存檔')+'<p>空間滿了，就先清出一些再試，會把原來的放回去。</p>'
+ const T=json226(TURN52),who=json226(CLOUD52.keep)?.who?.id||'guest'
+ if(T&&T.to===who&&T.to!==T.from)return '<h3>換帳號的紀錄清不掉</h3><p>帳號已經換好，存檔沒有動；只是換帳號時留下的紀錄清不掉：'+why+'。'+stop+'</p>'+try1+now('匯出現在的存檔')
+ const left=left226()
+ return '<h3>換帳號沒有換完</h3><p>上次換帳號換到一半就中斷了，現在還放不回原來的存檔：'+why+'。'+stop+'</p><p>'+(part226.length?'這次只放回了一部分：'+cols226(part226)+'。':'這次沒有放回任何一份。')+(left.length?'現在還不是原來那份的：'+cols226(left)+'。':has(1)?'每一份都已經是原來的，只是紀錄清不掉。':'')+(has(1)?'原來的整批另外收著，匯出得到。':'')+'</p>'+
+  try1+now('匯出現在的存檔')+(has(1)?b('匯出收好的那一份','stuckCode226(1)'):'')+
+  '<p>空間滿了，就先清出一些再試。一直不行：把兩份都匯出存好，清掉這個網站的資料，再到設定頁匯入。</p>'
+}
+// 要玩家按確認：視窗開著時這一頁整個停住，先讓別頁寫；按了再重新輪到。回 true＝按了確定、也輪到了，呼叫的人要重看磁碟
+async function ask226(text){
+ yield226();await nap226(0);const ok=confirm(text);await nap226(50)
+ if(!ok){line226up();return false}
+ if(await claim226()&&sure226())return true
+ toast('另一個分頁還占著這份存檔，請先把它關掉',5000);return false
+}
+// 等到輪到這一頁；回 false＝一直輪不到。之後到下一個 await 為止都不會被別頁插進來
+function claim226(ms=8000){
+ if(stuck226)return Promise.resolve(false)
+ if(mine226)return Promise.resolve(true)
+ return new Promise(f=>{todo226.push(f);line226up();setTimeout(()=>f(false),ms)})
+}
+// 按鈕類：還沒輪到就等輪到再做一次。回 true＝先別往下做
+function later226(f){
+ if(mine226)return false
+ claim226().then(ok=>ok?f():toast('另一個分頁還占著這份存檔，請先把它關掉',5000));return true
+}
+// save() 要寫主檔前問：回 true 就寫
+function turn226(next){
+ if(!lock226)beat226() // 寫之前再看一次輪不輪得到自己
+ if(mine226){if(!lock226)try{side226(next)}catch{}due226=false;return true} // 沒有鎖又收不下，主檔照寫
+ due226=true;if(!opening226)side226(next) // 開頁那幾毫秒還不知道有沒有別頁，先不收
+ line226up();return false
+}
+let sided226='' // 這一格現在的原文
+const who226=()=>cloud52.who?.id||'guest'
+// 收進自己的一格。寫不進去就丟錯，呼叫的人要說出來
+function side226(raw=spare226()){
+ if(raw===sided226&&localStorage.getItem(side226key))return
+ localStorage.setItem(side226key,JSON.stringify({who:who226(),at:Date.now(),raw}));sided226=raw
+}
+function unside226(){if(sided226){localStorage.removeItem(side226key);sided226=''}}
+// 寫好主檔以後
+function wrote226(){
+ say226(key,seen131)
+ if(lock226)return unside226()
+ const mark=sided226;setTimeout(()=>{if(sided226===mark&&here226()===seen131&&bad131!=='clash')unside226()},TURN226.after)
+}
+// 起了衝突：不必等玩家選，先收好。回 false＝收不下；'none'＝這一頁沒有自己的新進度，別頁就是接著這一頁存的那份往下玩，不必收
+function hold226(){
+ try{
+  const raw=spare226(),was=gist52(seen131);if(!sided226&&gist52(raw)===was&&gist52(localStorage.getItem(key+'.last'))===was)return 'none'
+  side226(raw);return true
+ }catch{return false}
+}
+let shown226 // 視窗上寫的是哪一種；之後又有新進度、或空間滿了，就重畫
+const again226=()=>{if(hold226()!==shown226&&guard131.open)guardDraw131()}
+const read226=k=>{try{const d=JSON.parse(localStorage.getItem(k));return d&&d.who===who226()&&read131(d.raw)?d:null}catch{return null}}
+// 換成那一份時，現在這份先收在新的一格，回傳那格的鍵，收不下回空的（原來那格的分頁可能還開著，會把自己那格清掉）
+function swap226(raw){const n=side226key+'.'+Date.now(),v=JSON.stringify({who:who226(),at:Date.now(),raw});try{localStorage.setItem(n,v);return localStorage.getItem(n)===v?n:''}catch{return ''}}
+// 別頁留下的（不列這一頁自己的）：和主檔只差氣血、靈力、帳本時刻的不算進度，清掉
+function sides226(){
+ const L=[],disk=gist52(here226())
+ for(const k of Object.keys(localStorage)){
+  if(!k.startsWith(key+'.side.')||k===side226key)continue
+  const d=read226(k);if(!d)continue
+  if(gist52(d.raw)===disk)try{localStorage.removeItem(k)}catch{}else L.push([k,d])
+ }
+ return L.sort((a,b)=>b[1].at-a[1].at)
+}
+line226up()
+document.addEventListener('visibilitychange',()=>{document.hidden?yield226():line226up()})
+addEventListener('pagehide',()=>{yield226();free226()})
+addEventListener('pageshow',e=>{if(e.persisted)line226up()})
+for(const n of ['pointerdown','keydown','focus'])addEventListener(n,()=>{if(!mine226)line226up()},true) // 玩家在哪一頁動手，就先輪到哪一頁
+setTimeout(()=>{try{if(sides226().length&&!fresh61())toast('有一份沒存進主檔的進度，收在「設定」裡',7000)}catch{}},3000)
+
 // 存檔防護（Issue #2 製作人裁定第二組第 12 項；設計見 LINE_B 第 51 節）。只做五點：
 // 一、不讓舊分頁蓋掉新存檔：save() 寫入前先看磁碟上是不是自己上次讀到、寫下的原文，不是就停寫。舊版網頁開著的分頁寫的也認得出來
 // 二、兩份都留、由玩家選：沒選的那份原文收在「存檔欄.other」，設定頁可以換回來或匯出
@@ -35419,34 +35780,36 @@ const GUARD131={
 const guard131=document.createElement('dialog'),flag131=document.createElement('button')
 guard131.id='guard131';flag131.id='flag131';flag131.type='button';flag131.hidden=true;flag131.onclick=()=>guardOpen131()
 document.body.append(flag131,guard131)
-guard131.addEventListener('cancel',e=>{e.preventDefault();if(bad131!=='clash')guard131.close()})
+guard131.addEventListener('cancel',e=>{e.preventDefault();if(bad131!=='clash'&&bad131!=='stuck')guard131.close()})
 for(const k of ['keydown','keyup'])guard131.addEventListener(k,e=>e.stopPropagation()) // 視窗開著時，遊戲的快捷鍵不跟著動
 let timer131=0,ok131=0,fail131at=0
 // 「存檔欄.tab」記現在歸哪個分頁寫，只在玩家選定時改。通知（storage 事件）會慢一步，所以寫入前當場核對，落選的分頁不會再搶著存一次
 let tab131=null;try{tab131=localStorage.getItem(key+'.tab')}catch{}
-const stale131=()=>storage&&(localStorage.getItem(key)!==seen131||localStorage.getItem(key+'.tab')!==tab131||seen131===null&&moved131()) // 這一欄還沒寫過時看不出換了人，要另外問
-const own131=()=>{const t=Date.now()+'.'+Math.random();try{localStorage.setItem(key+'.tab',t);tab131=t}catch{}}
+const stale131=()=>storage&&(two226(key).some(v=>v!==seen131)||two226(key+'.tab').some(v=>v!==tab131)||seen131===null&&moved131()) // 這一欄還沒寫過時看不出換了人，要另外問
+const own131=()=>{const t=Date.now()+'.'+Math.random();try{localStorage.setItem(key+'.tab',t);tab131=t;say226(key+'.tab',t)}catch{}}
 const other131key=()=>key+'.other'
 // 另一個分頁登入、登出過：磁碟上這一欄已經是別人的，不能把這一頁寫進去
-const moved131=()=>{try{return JSON.parse(localStorage.getItem(CLOUD52.keep))?.who?.id!==cloud52.who?.id}catch{return false}}
+const moved131=()=>{try{return two226(CLOUD52.keep).some(v=>JSON.parse(v)?.who?.id!==cloud52.who?.id)}catch{return false}}
 // 別的分頁只是坐著回氣血、靈力，或離線帳本的時刻往前走：不是新進度，不問，這一頁跟上磁碟那份再寫自己的（LINE_A 第 81 節）。
+// 別頁剛寫的還在路上時有兩個可能的值（turn226.js 的 two226）：兩個都只差這些才跟上，有一個不同、讀不懂，就照舊停寫
+// 接著的基準取 L 的最後一個（別頁說的、版次較新的那份）：拿還在路上的舊值當基準，等新的到了，別頁回的同一段會再算一次
 // 拿「磁碟現在的」比「自己上次讀到、寫下的」，其他任何一欄不同、換了人寫、讀不懂，都照舊停寫。氣血靈力兩邊少掉的都算，回復的取多的那邊（回的是同一段時間，不相加）；帳本取較晚的時刻，同一段時間不領兩次
 let calm131at=0 // 上次收下別的分頁回的氣血靈力（main.html 每秒那一拍看它）
 function calm131(){
  try{
-  const raw=localStorage.getItem(key);if(!raw||!seen131||!mark172||localStorage.getItem(key+'.tab')!==tab131||moved131())return false
-  const a=readSlot(raw),b=JSON.parse(seen131),same=d=>JSON.stringify({...d,hp:0,mp:0,idle172:0}),m=a.idle172
-  if(same(a)!==same(b)||![a.hp,a.mp,b.hp,b.mp,m?.t,m?.h].every(Number.isFinite))return false
+  const L=two226(key),raw=L.at(-1);if(!raw||!seen131||!mark172||two226(key+'.tab').some(v=>v!==tab131)||moved131())return false
+  const D=L.map(readSlot),a=D.at(-1),b=JSON.parse(seen131),same=d=>JSON.stringify({...d,hp:0,mp:0,idle172:0}),fit=d=>[d.hp,d.mp,d.idle172?.t,d.idle172?.h].every(Number.isFinite)
+  if(D.some(d=>same(d)!==same(b))||!D.every(fit)||![b.hp,b.mp].every(Number.isFinite))return false
   for(const [k,low,top] of [['hp',Math.min(1,s.hp,a.hp),hp()],['mp',0,mp()]]){const x=a[k]-b[k],y=s[k]-b[k];if(x>0)calm131at=Date.now();s[k]=Math.max(low,Math.min(top,b[k]+Math.min(0,x)+Math.min(0,y)+Math.max(0,x,y)))}
-  mark172.t=Math.max(mark172.t,m.t);mark172.h=Math.max(mark172.h,m.h)
+  mark172.t=Math.max(mark172.t,...D.map(d=>d.idle172.t));mark172.h=Math.max(mark172.h,...D.map(d=>d.idle172.h)) // 磁碟那份可能是舊版網頁剛寫的、比話裡的還晚：每一份都看，領過的時刻不倒退
   seen131=lastWrite=raw;if(body172)body172=JSON.stringify({...a,idle172:undefined});return true // 內文也跟著換成磁碟那份：這一頁扣的剛好抵掉那一頁回的，也看得出要寫。空的是非寫不可（剛起身），照留
  }catch{return false}
 }
 function clash131(){
- if(bad131==='clash')return true
+ if(bad131==='clash'||stuck226)return true
  if(!stale131())return false
  if(calm131())return false
- bad131='clash';guardOpen131();return true
+ bad131='clash';hold226();guardOpen131();return true
 }
 function fail131(e){
  if(bad131!=='full'){
@@ -35454,6 +35817,7 @@ function fail131(e){
   toast(broken226()?'尚未存檔：這一頁有一筆內容存不成，正在重試':'尚未存檔：瀏覽器寫不進去，正在重試',5000)
   if(!fight&&!run)guardOpen131()
  }
+ if(broken226())try{side226()}catch{} // 空間還有：先略過那一筆另外收好，關掉頁面也能從「設定」找回
  timer131||=setInterval(()=>{if(bad131==='full')save()},GUARD131.retry)
  flagDraw131()
 }
@@ -35494,12 +35858,14 @@ function guardDraw131(kind=bad131,say=''){
  const b=(t,f,c='btn')=>'<button type="button" class="'+c+'" onclick="'+f+'">'+t+'</button>',foot='<p class="say131" role="status">'+say+'</p>'
  let h=''
  if(kind==='clash'){
+  const keep226=shown226=hold226()
   let raw=null;try{raw=localStorage.getItem(key)}catch{}
   const d=read131(raw),kept=read131(other131get()),gone=moved131()
-  h='<h3>這個存檔在別處也有新進度</h3><p>多半是同一個存檔開了兩個分頁。兩份都還在，這一頁先停止存檔，免得蓋掉另一份。</p>'
+  h='<h3>這個存檔在別處也有新進度</h3><p>多半是同一個存檔開了兩個分頁。兩份都還在，這一頁先停止存檔，免得蓋掉另一份。'+(keep226==='none'?'這一頁沒有還沒存的進度。':keep226?'這一頁的進度已經另外收好，現在關掉也能從「設定」找回。':'<b>瀏覽器空間不足，這一頁的進度還沒收好，先不要關掉，請先匯出。</b>')+'</p>'
   if(gone)h+='<p>另一個分頁換了帳號，這一欄已經不是原來那位的，不能把這一頁存進去。要留下這一頁的進度，先匯出，再重新載入。</p><div class="pair131">'+card131('這一頁',s)+'</div>'+b('匯出這一頁','guardCode131()')+b('重新載入','guardLeave131()','btn prime')
   else h+='<div class="pair131">'+card131('這一頁',s,b('用這一頁的','guardMine131()','btn prime'))+card131('另一個分頁',d,d?b('用另一頁的','guardOther131()','btn prime'):'這一欄已經被清空')+'</div><p>沒選的那份會收在「設定」裡，隨時能換回來。選好後，請把另一個分頁關掉。</p>'+(kept?'<p>「設定」裡原本收著的另一份（'+text131(kept.dao26||kept.name)+'，修為 '+Math.floor(kept.xp||0)+'）會被換掉，還要的話先匯出。</p>'+b('匯出收著的那份','guardCode131(1)'):'')+b('匯出這一頁','guardCode131()')
- }else if(kind==='ok')h='<h3>存檔已恢復</h3><p>剛才重新寫入，並且讀回來逐字核對無誤（'+clock131(ok131)+'）。</p><p>秘境與買賣可以繼續了。</p>'+b('知道了','guard131.close()','btn prime')
+ }else if(kind==='stuck')h=stuckDraw226(b)
+ else if(kind==='ok')h='<h3>存檔已恢復</h3><p>剛才重新寫入，並且讀回來逐字核對無誤（'+clock131(ok131)+'）。</p><p>秘境與買賣可以繼續了。</p>'+b('知道了','guard131.close()','btn prime')
  else{
   const bad=broken226(),kept=!bad&&other131get()
   h='<h3>尚未存檔</h3><p>'+(bad?'這一頁有一筆內容存不成，不是空間不足。匯出的那份會略過那一筆，其餘都在。':'瀏覽器寫不進去，多半是儲存空間滿了。')+(saved72?'最後一次成功的存檔（'+clock131(saved72)+'）':'上一次成功的存檔')+'還好好留著；之後的進度只在這一頁，先不要關掉。</p><p>每幾秒會自動再試。恢復以前，不能進新的秘境，大筆買賣、煉製與破境也先停下。</p>'+
@@ -35509,62 +35875,77 @@ function guardDraw131(kind=bad131,say=''){
 }
 const say131=t=>{const e=guard131.querySelector('.say131');if(e)e.textContent=t}
 function guardRetry131(){save();if(bad131==='full')guardDraw131('full','還是寫不進去（'+clock131(Date.now())+'）。')}
-function guardFree131(){
- if(!confirm('清掉「設定」裡收著的另一份進度？清掉就換不回來，還要的話先取消、到設定頁匯出。'))return
- localStorage.removeItem(other131key());guardRetry131()
+async function guardFree131(){
+ if(!await ask226('清掉「設定」裡收著的另一份進度？清掉就換不回來，還要的話先取消、到設定頁匯出。'))return
+ try{localStorage.removeItem(other131key());say226(other131key())}catch{return say131('瀏覽器不讓清掉，這一份還在。')}
+ guardRetry131()
 }
 // 匯出：直接用記憶體裡的這一份，不必寫得進磁碟
 function guardCode131(which){
  let raw=which?other131get():spare226();if(!raw)return
+ copy131(pack131(raw))
+}
+function copy131(code){
  let e=guard131.querySelector('textarea');if(!e){e=document.createElement('textarea');e.readOnly=true;guard131.append(e)}
- e.value=pack131(raw);e.select()
+ e.value=code;e.select()
  const no=()=>say131('請長按文字框，全選後手動複製。')
  navigator.clipboard?.writeText(e.value).then(()=>say131('已複製。到設定頁「匯入存檔字串」貼上就能接回來。'),no)??no()
 }
 // 收起一份原文；寫不進去就回報，呼叫的人什麼都先不動
-function keep131(i,raw){const k=slotKey26(i)+'.other';try{localStorage.setItem(k,raw);return localStorage.getItem(k)===raw}catch{return false}}
+function keep131(i,raw){const k=slotKey26(i)+'.other';try{localStorage.setItem(k,raw);say226(k);return localStorage.getItem(k)===raw}catch{return false}}
 const room131='空間不足，收不下另一份，兩份都還在原處。請先匯出一份、清出空間再選。'
 function guardMine131(){
+ if(later226(guardMine131))return
  if(moved131())return guardDraw131()
- const disk=localStorage.getItem(key)
+ const disk=last226(key)
  if(disk&&disk!==seen131&&!keep131(slot26,disk))return say131(room131) // 磁碟上就是自己寫的那份（只是被接手）：沒有第二份要收
  own131();if(tab131!==localStorage.getItem(key+'.tab'))return say131(room131)
- seen131=disk;bad131='full';save() // 照寫入失敗的路走：寫成功、讀回核對過才解除
+ seen131=localStorage.getItem(key);note226(key,seen131);bad131='full';save() // 照寫入失敗的路走：寫成功、讀回核對過才解除
  if(bad131==='full')guardDraw131()
 }
 function guardOther131(){
+ if(later226(guardOther131))return
  if(moved131())return guardDraw131()
  if(fight)holdLife103()
  if(!read131(localStorage.getItem(key)))return guardDraw131()
  if(!keep131(slot26,spare226()))return say131(room131)
+ try{unside226()}catch{} // 清不掉只是多留一份
  own131()
  guardLeave131()
 }
 function guardLeave131(){storage=false;bad131='';reload52()}
-// 設定頁：收著的另一份
+// 設定頁：收著的另一份，與別頁沒來得及存進主檔的（turn226.js；k＝那一格的鍵，沒給就是「.other」）
+const kept131=k=>k?read226(k)?.raw:other131get()
 function other131(){
- const d=read131(other131get());if(!d)return ''
- return '<h3>收著的另一份進度</h3><div class="pair131">'+card131('存檔衝突時沒選的那份',d)+'</div>'+btn('換成這一份','otherSwap131()','btn')+btn('匯出這一份','otherCode131()','btn')+btn('清掉這一份','otherDrop131()','btn')
+ const d=read131(other131get()),one=(title,d,k='',more)=>'<div class="pair131">'+card131(title,d,more)+'</div>'+btn('換成這一份',"otherSwap131('"+k+"')",'btn')+btn('匯出這一份',"otherCode131('"+k+"')",'btn')+btn('清掉這一份',"otherDrop131('"+k+"')",'btn')
+ const L=(d?[one('存檔衝突時沒選的那份',d)]:[]).concat(sides226().map(([k,v])=>one('另一個分頁沒存進來的進度',read131(v.raw),k,'<p>'+new Date(v.at).toLocaleString()+'</p>')))
+ return (L.length?'<h3>收著的另一份進度</h3>'+L.join(''):'')+(lock226?'':'<p>這個瀏覽器擋不住兩個分頁同時存檔，請只開一個分頁玩。真的撞上時，沒存進來的那份會收在這裡。</p>')
 }
-function otherSwap131(){
- const raw=other131get();if(!raw||fight||run)return
- if(!confirm('換成收著的那一份？現在這份會改收在這裡，之後還能換回來。'))return
+async function otherSwap131(k){
+ const raw=kept131(k);if(!raw||fight||run)return
+ if(!await ask226('換成收著的那一份？現在這份會改收在這裡，之後還能換回來。')||fight||run)return
+ if(kept131(k)!==raw)return toast('這一份剛剛變了，請再選一次')
  save();if(bad131)return guardOpen131()
- const now=localStorage.getItem(key);storage=false
- try{localStorage.setItem(key+'.last',now);localStorage.setItem(key,raw)
-  if(!keep131(slot26,now)){localStorage.setItem(key,now);throw 0}
-  touch52(slot26);reload52()
- }catch{storage=true;toast('空間不足，沒有換成；現在這份照舊')}
+ const now=localStorage.getItem(key),n=swap226(now),no='空間不足，沒有換成；現在這份照舊' // 先把現在這份另外收好，才動主檔：哪一步當掉，兩份都還在
+ if(!n)return toast(no)
+ storage=false
+ let r;try{touch52(slot26)}catch(e){r={e,left:[]}}
+ r||=all226([[key+'.last',now,key],[key,raw],...k?[]:[[other131key(),now,key]]]) // 主檔先、另一份後：反過來的話，中間當掉就少了要換上的那份
+ if(r?.left.length)try{localStorage.removeItem(key+'.last');r.left=r.undo()}catch{} // 同一份還收在 n，先讓出備份的空間再放一次
+ if(r?.left.length)return halt226(r,'換成另一份')
+ try{if(!r&&k)localStorage.removeItem(k);else localStorage.removeItem(n);say226(other131key());if(r)localStorage.setItem(key+'.last',now)}catch{} // 只是收拾：主檔已經整份換好，或原封不動，收不掉頂多多留一份
+ if(r){storage=true;return toast(no)}
+ reload52()
 }
-function otherCode131(){
- show('匯出另一份進度','<p>這是收著的那一份，複製後可以在「匯入存檔字串」貼上，會取代貼上時所在的存檔欄。</p><textarea id="code26" readonly style="width:100%;height:140px;font-size:12px">'+pack131(other131get()||'')+'</textarea>'+btn('複製','copyCode26()',wide)+go('返回設定',12,'btn wide'))
+function otherCode131(k){
+ show('匯出另一份進度','<p>這是收著的那一份，複製後可以在「匯入存檔字串」貼上，會取代貼上時所在的存檔欄。</p><textarea id="code26" readonly style="width:100%;height:140px;font-size:12px">'+pack131(kept131(k)||'')+'</textarea>'+btn('複製','copyCode26()',wide)+go('返回設定',12,'btn wide'))
 }
-function otherDrop131(){if(confirm('清掉收著的這一份？清掉就換不回來。')){localStorage.removeItem(other131key());push52();openPage(12)}}
+async function otherDrop131(k){if(await ask226('清掉收著的這一份？清掉就換不回來。')){try{localStorage.removeItem(k||other131key());k||say226(other131key())}catch{return toast('瀏覽器不讓清掉，這一份還在')}push52();openPage(12)}}
 // 別的分頁一寫入就知道，不必等自己下次存檔；切回這一頁時再核對一次
 const look131=()=>{if(storage&&real64===null&&!fresh61())try{if(clash131()&&!guard131.open)guardOpen131()}catch{}}
 addEventListener('storage',e=>{if(e.key===key||e.key===key+'.tab'||e.key===null)look131()})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)look131()})
-addEventListener('beforeunload',e=>{if(bad131==='full')e.preventDefault()}) // 還沒存進去就要關頁：請瀏覽器先問一聲
+addEventListener('beforeunload',e=>{if(bad131==='full'||bad131==='clash'&&!hold226())e.preventDefault()}) // 還沒存進去就要關頁：請瀏覽器先問一聲
 if(saveWarning&&originalSave)setTimeout(()=>toast(saveWarning,6000),1500)
 // 第四點：把清單上的函式包一層。試招不動真存檔，不擋
 const hold131=()=>!!bad131&&real64===null
@@ -38112,7 +38493,7 @@ function settle203(realm,M,out,t,me){
  M.now=null
  if(E.why==='full'){F.out='join';pass(A,Z)}
  else{
-  if(out==='a'){M.L[x]=Z;M.L[y]=A;const B=s.past159?.[realm];if(B&&typeof B==='object'){const p=B[E.a],q=B[E.b];if(q)B[E.a]=q;else delete B[E.a];if(p)B[E.b]=p;else delete B[E.b]}} // 牠們記得的事跟著牠們走
+  if(out==='a'){M.L[x]=Z;M.L[y]=A;const B=s.past159?.[realm];if(B&&typeof B==='object'){const p=B[E.a],q=B[E.b];if(q)B[E.a]=q;else delete B[E.a];if(p)B[E.b]=p;else delete B[E.b]}swap174(realm,E.a,E.b)} // 牠們記得的事、少了幾隻，都跟著牠們走
   if(E.why!=='bare'&&roll203(realm,M.n,6)<HERD203.join&&pass(...(out==='a'?[Z,A]:[A,Z])))F.joined=1
  }
  if(me){F.me=me;const h=me==='a'?A:Z;h[2]=t}
@@ -42194,7 +42575,7 @@ function open172(d){
  const {idle172:m,...rest}=d,ok=m&&[m.t,m.h].every(v=>Number.isFinite(v)&&v>0)&&m.sum===sum172(JSON.stringify(rest),rest)
  return ok?m:null
 }
-// 內容裡有寫不成的東西（互相指成圈）：略過那一筆，其餘照寫。只給匯出，或你在兩頁之間選了另一頁時收起來用，不寫進主檔
+// 內容裡有寫不成的東西（互相指成圈）：略過那一筆，其餘照寫。只給匯出與另外收著用，不寫進主檔
 function loose226(x){
  const up=[]
  return JSON.stringify(x,function(k,v){
@@ -42326,64 +42707,143 @@ const GUIDE172=()=>['離線閉關：在蒲團入定後直接關掉遊戲，或�
  '備丹：洞府「閉關」選一種丹與最多幾顆，每 '+IDLE172.pill+' 小時化一顆；剩下的修為化不完一整顆就不服，繼續吐納。',
  '時間看這台裝置的時鐘。時鐘往回調，已算過的那段不會再算；同一個存檔開兩個分頁或兩台裝置，只留你選的那一份。']
 
-// 山林生態原型（LINE_A 第 74 節；問道代答 8136214583 Q1、8137492840 Q6）。on 是 false：關著時和沒有這個檔案逐步相同，也不寫存檔。先做沉星谷一地
-// 每一株草、每一處礦、每一只匣都有編號（哪一類＋長在哪裡，擺設本來就每次一樣）。被採走之後照世界時間、依品種與地方長回來；妖王死了巢空著，過一陣子才有新的一頭來佔
+// 沉星谷的東西採了會少、過些日子長回來（LINE_A 第 74、93 節；製作人 8150312947 第 3 項改 A：分類恢復）。製作人 8164051170 決定開放試行。關著時和沒有這個檔案逐步相同，也不寫存檔
+// 每一株草、每一處礦、每一只匣都有編號（哪一類＋長在哪裡，擺設本來就每次一樣）。被採走之後照世界時間、依品種與地方長回來
 // 修士和你用同一份：你在谷裡時他們採走的當場記；你不在時照每一類的機會被路過的人採走，由編號與時刻算出來，不用另存，同一刻看幾次都一樣
-// 開著時才寫 s.eco174（可缺省）＝{vale:{at:{編號:採走的時刻}, king:妖王死的時刻}}，時刻同 clock112（渡口一日 60）。採走當下就記，所以重進、換頁、撤退、讀檔、接回半途那一局都不會補滿
-const ECO174={on:false,realms:['vale'],
- kinds:{ // 幾息長回來、沒人在場時一日裡被路過修士採走的機會
-  草:{grow:600,men:.015},止血:{grow:300,men:.015},藥圃:{grow:1200,men:.015},礦:{grow:1200,men:.01},遺落:{grow:900,men:.01}, // 遺落＝別人掉的丹藥
-  匣:{grow:2400,men:.005},珍:{grow:3600,men:.003}},      // 匣＝前人遺物，要等一輪輪星潮把埋著的翻上來；珍＝星河蘭這類
+// 開著時才寫 s.eco174（可缺省）＝{vale:{at:{編號:採走的時刻}, king:妖王死的時刻, pack:{第幾群:[少了幾隻尋常的, 幾隻大獸, 哪一刻起算, 死絕過嗎]}, vein:[第幾處, 剩幾批, 哪一刻起算]}}
+// 時刻同 clock112（渡口一日 60 息）。採走、斬殺當下就記，所以重進、換頁、撤退、讀檔、接回半途那一局都不會補滿
+const ECO174={on:true,realms:['vale'],
+ kinds:{ // 幾息長回來（每一處快慢不同，見 vary）、沒人在場時一日裡被路過修士採走的機會
+  草:{grow:120,men:.06},止血:{grow:90,men:.06},          // 普通靈草：兩三日
+  礦:{grow:180,men:.03},                                 // 普通礦石：分三批，一日鬆出一批
+  遺落:{grow:240,men:.03},                               // 別人掉的丹藥
+  藥圃:{grow:900,men:.015},                              // 稀有靈草：十來日
+  匣:{grow:360,men:.01},珍:{grow:1800,men:0}},           // 匣＝前人遺物，要等星潮把埋著的翻上來；珍＝星河蘭，看天時，見 bloom
+ vary:[.7,.7],                                           // 每一處的快慢：幾倍起、浮動多少
+ lots:3,                                                 // 普通礦石一處分幾批
+ sure:.4,day:60,                                         // 保底：採過的普通靈草、止血草，隔滿一日至少有幾成已經長回來
  wet:[1.5,.7],rocky:1.4,                                 // 離水幾倍半徑內算濕地、長得快幾成；遺跡亂石間長得慢（只管草木）
- lair:1800,                                              // 妖王死後巢空多久
+ bloom:{cycle:1800,open:1080,men:.1},                    // 星河蘭：三十日一輪星潮，頭十八日開花；一輪裡被人先摘走的機會。龍眠臺沒有妖王就沒有龍涎養它，不開
+ vein:{n:4,gem:8,time:5,men:1200,next:2400,at:[[-11.5,1.5],[8.5,-10],[2.6,8.8],[-6.5,-11],[11.6,8.2],[-11.8,8.6]]}, // 星紋礦脈：一處四批、一趟只敲得下一批，採完就絕，過四十日才在別處露頭；路過修士每二十日也敲走一批
+ herd:{young:60,far:120,big:180},                        // 妖獸：巢裡還有活的，一日添一隻；死絕了要等別處遷來，頭一隻慢；大獸三日一隻
+ lair:600,                                               // 妖王死後巢空多久
  span:3e4                                                // 往回最多算到多久以前（五百日）；早於它的採收紀錄本來就清掉了（9000）
 }
 const here174=()=>ECO174.on&&real64===null&&!fight?.tower100&&!fight?.trial64&&ECO174.realms.includes(realm47)
-const kind174=o=>o.item26||o.corpse||o.uniq?'':o.k==='stanch36'?'止血':o.k==='treasure'?'珍':o.k==='herb'?'草':o.k==='gem'&&o.gather?'礦':o.k==='pot'||o.k==='mana'?'遺落':o.k==='vault'?o.look==='herb'?'藥圃':'匣':''
+const kind174=o=>o.item26||o.corpse||o.uniq||o.vein174?'':o.k==='stanch36'?'止血':o.k==='treasure'?'珍':o.k==='herb'?'草':o.k==='gem'&&o.gather?'礦':o.k==='pot'||o.k==='mana'?'遺落':o.k==='vault'?o.look==='herb'?'藥圃':'匣':''
 const id174=o=>kind174(o)+Math.round(o.x)+'.'+Math.round(o.y)
-const bookEco174=realm=>{const R=s.eco174;if(R!==undefined&&(!R||typeof R!=='object'||Array.isArray(R)))delete s.eco174;const L=s.eco174?.[realm];return L&&typeof L==='object'&&!Array.isArray(L)?L:{}}
-const grow174=(o,F=FLORA26)=>{const C=ECO174,k=kind174(o),in174=(L,m)=>L.some(z=>Math.hypot(o.x-z.x,o.y-z.y)<z.r*m);return C.kinds[k].grow*(['草','止血','藥圃'].includes(k)?in174(F.ponds,C.wet[0])?C.wet[1]:in174(F.ruins,1)?C.rocky:1:1)}
-// 太久以前的不必一輪輪算回去（很舊的存檔、時刻異常會卡住進場）：最多從前一個 span 的開頭算起，同一刻問幾次仍相同；記在很久以後的是壞值，當沒記過
-// 這一處此刻長好了沒有：從最後一次被採算起，長好之後遲早又被路過的人採走，一輪一輪算到現在
-function up174(o,last,t,F){
- const g=grow174(o,F),q=ECO174.kinds[kind174(o)].men,id=id174(o)+(s.life112?.seed||0);const B=Math.max(0,floor(t/ECO174.span)-1)*ECO174.span;let a=Number.isFinite(last)&&last>=B&&last<=t+9e3?Math.min(last,t):B-Math.ceil(g*(1+hash130(id+(B||''))*2))
- if(!Number.isFinite(t))return true
- for(;;){const up=a+g;if(up>t)return false;a=up+60*(1+floor(Math.log(1-hash130(id+'.'+Math.round(up)))/Math.log(1-q)));if(a>t)return true}
+const plain174=v=>v&&typeof v==='object'&&!Array.isArray(v),seed174=()=>s.life112?.seed||0
+const bookEco174=realm=>{const R=s.eco174;if(R!==undefined&&!plain174(R))delete s.eco174;const L=s.eco174?.[realm];return plain174(L)?L:{}}
+// ── 草木礦石 ──
+function grow174(o,F=FLORA26){
+ const C=ECO174,k=kind174(o),near=(L,m)=>L.some(z=>Math.hypot(o.x-z.x,o.y-z.y)<z.r*m),g=C.kinds[k].grow;if(k==='礦'||k==='珍')return g
+ return Math.round(g*(C.vary[0]+C.vary[1]*hash130('快慢'+id174(o)))*(['草','止血','藥圃'].includes(k)?near(F.ponds,C.wet[0])?C.wet[1]:near(F.ruins,1)?C.rocky:1:1))
 }
+// 最後一次被採是什麼時候：從記下的那次算起，長好之後遲早又被路過的人採走，一輪一輪算到現在
+// 太久以前的不必一輪輪算回去（很舊的存檔、時刻異常會卡住進場）：最多從前一個 span 的開頭算起，同一刻問幾次仍相同；記在很久以後的是壞值，當沒記過
+function last174(o,last,t,F){
+ const g=grow174(o,F),q=ECO174.kinds[kind174(o)].men,id=id174(o)+seed174(),B=Math.max(0,floor(t/ECO174.span)-1)*ECO174.span
+ let a=Number.isFinite(last)&&last>=B&&last<=t+9e3?Math.min(last,t):B-Math.ceil(g*(1+hash130(id+(B||''))*2))
+ if(!Number.isFinite(t))return -Infinity
+ for(;;){const up=a+g,next=up+60*(1+floor(Math.log(1-hash130(id+'.'+Math.round(up)))/Math.log(1-q)));if(up>t||next>t)return a;a=next}
+}
+// 星河蘭哪一刻開：回傳不晚於 t＝正開著
+function bloom174(last,t,king){
+ const C=ECO174.bloom,ph=floor(hash130('星潮'+seed174())*C.cycle),turn=v=>floor((v+ph)/C.cycle),empty=Number.isFinite(king)&&t>=king?king+ECO174.lair:-Infinity
+ for(let c=turn(t);;c++){const a=c*C.cycle-ph,z=a+C.open;if(z<=t||z<=empty||Number.isFinite(last)&&last<=t+9e3&&turn(last)>=c||hash130('摘'+seed174()+'.'+c)<C.men)continue;return Math.max(a,empty)}
+}
+// 這一處什麼時候採得到：回傳不晚於 t＝現在就有
+const due174=(o,last,t,F,king)=>{if(!Number.isFinite(t))return -Infinity;const k=kind174(o);return k==='珍'?bloom174(last,t,king):last174(o,last,t,F)+(k==='礦'?ECO174.kinds.礦.grow/ECO174.lots:grow174(o,F))}
+const up174=(o,last,t,F,king)=>due174(o,last,t,F,king)<=t||!Number.isFinite(t)
+// 記著的每一處現在怎麼樣。進谷與谷口提示都問這一個，說的和看到的才一樣
+const LOOK174={草:{k:'herb'},止血:{k:'stanch36'},藥圃:{k:'vault',look:'herb'},礦:{k:'gem',gather:1},遺落:{k:'pot'},匣:{k:'vault'},珍:{k:'treasure'}}
+function all174(B,t,F=FLORA26){
+ const at=plain174(B.at)?B.at:{},L=[]
+ for(const id in at){
+  const m=/^(\D+?)(-?\d+)\.(-?\d+)$/.exec(id),k=m&&Object.hasOwn(LOOK174,m[1])&&LOOK174[m[1]],last=at[id];if(!k||!Number.isFinite(last)||last>t+9e3)continue
+  const o={...k,x:+m[2],y:+m[3]};L.push({id,k:m[1],last,due:due174(o,last,t,F,B.king)})
+ }
+ const herb=L.filter(r=>r.k==='草'||r.k==='止血').sort((a,b)=>a.due-b.due||(a.id<b.id?-1:1)),old=herb.filter(r=>t-r.last>=ECO174.day)
+ old.slice(0,Math.ceil(old.length*ECO174.sure)).forEach(r=>r.due=Math.min(r.due,t))
+ // 都還沒滿一日：先長回來的那幾成，最晚也是滿一日
+ if(!old.length)herb.slice(0,Math.ceil(herb.length*ECO174.sure)).forEach(r=>r.due=Math.min(r.due,Math.max(...herb.map(v=>v.last))+ECO174.day))
+ return L
+}
+// ── 妖獸：少了的慢慢補回來 ──
+const big174=f=>f.kind==='elite'&&!VARY99.beasts[f.name] // 變異的那隻本來是尋常的
+function den174(f){return f.kind!=='cult'&&f.kind!=='boss'&&!!WILD26.packs[f.pack]}
+function herd174(P,t){
+ const C=ECO174.herd;if(!Array.isArray(P)||!P.slice(0,3).every(Number.isFinite)||P[2]>t+9e3)return [0,0,t,0]
+ const d=t-P[2],first=P[3]?C.far:C.young,n=(v,a,b)=>Math.max(0,limit(floor(v),0,9)-(d<a?0:1+floor((d-a)/b)))
+ return [n(P[0],first,C.young),n(P[1],first-C.young+C.big,C.big),P[2],P[3]?1:0]
+}
+// ── 星紋礦脈：一處就那麼多，採絕了換地方 ──
+function vein174(V,t){
+ const C=ECO174.vein,N=C.at.length,all=C.n*C.men+C.next;let i,n,a
+ if(Array.isArray(V)&&Number.isInteger(V[0])&&V[0]>=0&&V[0]<N&&Number.isInteger(V[1])&&V[1]>=0&&V[1]<=C.n&&Number.isFinite(V[2])&&V[2]<=t+9e3)[i,n,a]=V;else{V=null;i=floor(hash130('礦脈'+seed174())*N);n=C.n;a=-floor(hash130('脈齡'+seed174())*all)}
+ const born=a+n*C.men+C.next // 下一處露頭的時刻
+ if(t>=born){const c=floor((t-born)/all);i=(i+1+c)%N;n=C.n;a=born+c*all;V=null}
+ const k=Math.min(n,Math.max(0,floor((t-a)/C.men))),left=n-k
+ return left?{i,n:left,at:a+k*C.men,ready:!V||k>0||t-a>=ECO174.day}:{i,n:0,next:a+n*C.men+C.next}
+}
+const side174=([x,z])=>(z>4?'南':z<-7?'北':'')+(x>0?'東':'西')
 // 進谷時：還沒長回來的只剩根，妖王的巢空著
 function enter174(W26){
  if(!here174())return
- const B=bookEco174(realm47),t=clock112();W26.eco174={}
- for(const o of W26.loot)if(kind174(o)){o.id174=id174(o);if(!up174(o,B.at?.[o.id174],t))o.got=o.gone174=true}
- if(Number.isFinite(B.king)&&t-B.king<ECO174.lair&&t>=B.king){W26.foes=W26.foes.filter(f=>f.kind!=='boss');W26.eco174.empty=1}
+ const B=bookEco174(realm47),t=clock112(),C=ECO174,vale=realm47==='vale',known=new Map(all174(B,t).map(r=>[r.id,r]));W26.eco174={}
+ for(const o of W26.loot)if(kind174(o)){
+  const id=o.id174=id174(o),r=known.get(id),due=r?r.due:due174(o,undefined,t,FLORA26,B.king)
+  if(due>t){o.got=o.gone174=true;o.due174=due}
+  else if(kind174(o)==='礦'){const k=limit(floor((t-last174(o,r?.last,t))/(C.kinds.礦.grow/C.lots)),1,C.lots);if(k<C.lots)o.n=Math.max(1,Math.round(o.n*k/C.lots))}
+ }
+ if(Number.isFinite(B.king)&&t-B.king<C.lair&&t>=B.king){W26.foes=W26.foes.filter(f=>f.kind!=='boss');W26.eco174.empty=1}
+ if(plain174(B.pack)){const less={},all=W26.foes;W26.foes=W26.foes.filter(f=>{if(!den174(f))return true;const L=less[f.pack]??=herd174(B.pack[f.pack],t),k=+big174(f);if(L[k]>0){L[k]--;return false}return true});if(!W26.foes.length)W26.foes=all.slice(0,1)} // 全谷殺光了也總有一隻躲過的（場上不能一隻都沒有）
+ if(vale){const v=vein174(B.vein,t);if(v.n){const p=V47(...C.vein.at[v.i]);W26.loot.push({k:'gem',n:C.vein.gem,name:'星紋礦脈',time:C.vein.time,gather:true,...p,got:!v.ready,vein174:v.n,...(v.ready?{}:{gone174:true})})}}
 }
-// 誰採走都一樣，當下就記
+// 誰採走、誰斬的都一樣，當下就記
 function step174(){
  const W26=wildRun26();if(!W26.eco174)return
- let B;const now=clock112()+floor(G.time),mine=()=>B??=((s.eco174??={})[realm47]??={at:{}})
- for(const o of W26.loot)if(o.id174&&o.got&&!o.gone174){o.gone174=true;(mine().at??={})[o.id174]=now}
+ let B;const now=clock112()+floor(G.time),mine=()=>{if(B)return B;bookEco174(realm47);const R=s.eco174??={};if(!plain174(R[realm47]))R[realm47]={};return B=R[realm47]}
+ for(const o of W26.loot)if(o.got&&!o.gone174){
+  if(o.id174){o.gone174=true;const B=mine();if(!plain174(B.at))B.at={};B.at[o.id174]=now;o.due174=now+(o.id174[0]==='礦'?ECO174.day:grow174(o))}
+  else if(o.vein174){o.gone174=true;const v=vein174(mine().vein,now);o.vein174=Math.max(0,v.n-1);mine().vein=[v.i,o.vein174,now]}
+ }
+ for(const f of W26.foes)if(f.dead&&!f.gone174&&den174(f)){
+  f.gone174=true;const B=mine();if(!plain174(B.pack))B.pack={}
+  const P=herd174(B.pack[f.pack],now);P[+big174(f)]++;P[2]=now;P[3]=+!W26.foes.some(g=>g.pack===f.pack&&den174(g)&&!g.dead);B.pack[f.pack]=P
+ }
  if(!W26.eco174.dead&&W26.foes.some(f=>f.kind==='boss'&&f.dead)){W26.eco174.dead=1;mine().king=now}
  if(B?.at)for(const k in B.at)if(now-B.at[k]>9e3)delete B.at[k] // 早就長回來的不留；最多就是這塊地的件數
 }
-// 看得到的線索：走近採過的地方，根還在
+// 兩處的獸群對調（herd203.js）：少了幾隻跟著牠們走
+function swap174(realm,a,b){const P=s.eco174?.[realm]?.pack;if(!plain174(P))return;const p=P[a],q=P[b];if(q)P[a]=q;else delete P[a];if(p)P[b]=p;else delete P[b]}
+const days174=v=>Math.max(1,Math.ceil(v/60)) // 幾日
+// 看得到的線索：走近採過的地方，根還在，看得出大約還要幾日
+const TOLD174={草:'採過的草根',止血:'採過的草根',藥圃:'採過的藥圃',礦:'敲過的礦石',匣:'開過的空匣',珍:'只剩蘭葉，花期未到'}
 function draw174(){
  const W26=wildRun26(),p=G.p[0];if(!W26.eco174)return
- for(const o of W26.loot)if(o.gone174&&Math.hypot(o.x-p.x,o.y-p.y)<260){const k=kind174(o),v=project(o.x,o.y,20);if(v.z>=48)label(k==='礦'?'挖過的礦脈':k==='匣'?'開過的空匣':k==='遺落'?'':'採過的草根',v.x,v.y,13,'#a7a596')}
+ let now;for(const o of W26.loot)if(o.gone174&&Math.hypot(o.x-p.x,o.y-p.y)<260){
+  const k=o.vein174!==undefined?'':kind174(o),v=project(o.x,o.y,20);if(v.z<48||k&&!TOLD174[k])continue
+  now??=clock112()+floor(G.time)
+  label(k?TOLD174[k]+(o.due174>now?' · 約 '+days174(o.due174-now)+' 日':''):o.vein174?'星紋礦脈 · 還剩 '+o.vein174+' 批，明日才鬆動':'星紋礦脈 · 採絕了',v.x,v.y,13,'#a7a596')
+ }
 }
-// 谷口往下看得到的（rift.js 的 riftGate 叫）：採過的地方還有幾處空著、最快幾日後長回來、龍眠臺空不空。只說採過的那些，沒採過的不透露；只讀，不寫存檔。關著時是空字串
-const LOOK174={草:{k:'herb'},止血:{k:'stanch36'},藥圃:{k:'vault',look:'herb'},礦:{k:'gem',gather:1},遺落:{k:'pot'},匣:{k:'vault'},珍:{k:'treasure'}}
+// 谷口往下看得到的（rift.js 的 riftGate 叫）：採過的還有幾處空著、幾日長回來、少了多少妖獸、礦脈與蘭花。只說你去過才知道的；只讀，不寫存檔。關著時是空字串
 function gate174(){
  if(!ECO174.on)return ''
- const R=s.eco174?.vale,B=R&&typeof R==='object'&&!Array.isArray(R)?R:{},at=B.at&&typeof B.at==='object'?B.at:{},t=clock112(),F=SET47.find(([o])=>o===FLORA26)[1];let all=0,bare=0,soon=Infinity
- for(const id in at){
-  const m=/^(\D+?)(-?\d+)\.(-?\d+)$/.exec(id),k=m&&LOOK174[m[1]],last=at[id];if(!k||!Number.isFinite(last)||last>t+9e3)continue
-  const o={...k,x:+m[2],y:+m[3]};all++
-  if(up174(o,last,t,F))continue
-  bare++;const left=last+grow174(o,F)-t;if(left>0)soon=Math.min(soon,left)
- }
+ const R=s.eco174?.vale,B=plain174(R)?R:{},t=clock112(),L=all174(B,t,SET47.find(([o])=>o===FLORA26)[1]).filter(r=>r.k!=='珍'),bare=L.filter(r=>r.due>t),herd=plain174(B.pack)?B.pack:{},say=[]
+ let few=0,full=0;for(const i in herd){const P=herd174(herd[i],t),n=P[0]+P[1];if(!n)continue;few+=n;for(let d=60;d<=3600;d+=60){const Q=herd174(herd[i],t+d);if(!(Q[0]+Q[1])){full=Math.max(full,d);break}}}
  const empty=Number.isFinite(B.king)&&t>=B.king&&t-B.king<ECO174.lair
- if(!bare&&!empty)return all?'<p class="note26">從谷口望下去，採過的地方都已長回來了。</p>':''
- return '<p class="note26">從谷口望下去，'+(bare?'採過的 '+all+' 處，還有 '+bare+' 處只剩草根與空坑'+(soon<Infinity?'，最快約 '+Math.ceil(soon/60)+' 日後才長得回來':'')+'。':'')+(empty?'龍眠臺上空著，還沒有新的妖王來佔。':'')+(bare>all*.6?'這時下去，多半空手。':'')+'</p>'
+ if(empty&&few>=SET47[0][1].packs.flatMap(v=>v.m).filter(v=>v!=='王').length)few-- // 全谷殺光時總有一隻躲過（enter174）
+ if(L.length)say.push(bare.length?'採過的 '+L.length+' 處，還有 '+bare.length+' 處只剩草根與空坑，最快約 '+days174(Math.min(...bare.map(r=>r.due))-t)+' 日後長回一些，全部約 '+days174(Math.max(...bare.map(r=>r.due))-t)+' 日':'採過的地方都已長回來了')
+ if(few)say.push('妖獸比平常少 '+few+' 隻，約 '+days174(full)+' 日補滿')
+ if(empty)say.push('龍眠臺上空著，約 '+days174(B.king+ECO174.lair-t)+' 日才有新的妖王來佔')
+ if(Array.isArray(B.vein)){const v=vein174(B.vein,t);say.push(v.n?'星紋礦脈在'+side174(ECO174.vein.at[v.i])+'面，還剩 '+v.n+' 批'+(v.ready?'':'，明日才鬆動'):'星紋礦脈採絕了，約 '+days174(v.next-t)+' 日後才會在別處露頭')}
+ if(L.length||few||empty){const d=bloom174(B.at?.[Object.keys(plain174(B.at)?B.at:{}).find(k=>k[0]==='珍')],t,B.king)-t;say.push(d>0?'星河蘭約 '+days174(d)+' 日後開':'星河蘭正當花期')}
+ if(!say.length)return ''
+ if(bare.length>L.length*.6)say.push('這時下去，多半空手；等上一日，普通靈草至少長回四成')
+ if(bare.length||few)say.push('等的時候可去上古秘境、斬妖歷練，或回靈圃收成')
+ return '<p class="note26" style="color:#cfc6b4!important;line-height:1.7">從谷口望下去（渡口一日是 60 息）：<br>'+say.map(v=>'· '+v).join('<br>')+'</p>'
 }
 
 // 血腥引獸（LINE_A 第 75 節）。第一版：上古秘境、沉星谷
