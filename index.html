@@ -438,6 +438,7 @@ h2 i:last-child{transform:scaleX(-1)}
  #shell #field #strong{font-size:22px}
 }
 #shell.compact #panel.scene2{width:1050px}
+#shell #panel.scene2:has(.bag241),#shell.compact #panel.scene2:has(.bag241){width:1160px}
 #shell #panel.scene2 .wearLine .relic{width:48px}
 #shell #panel.scene2 .wearLine .takeOff{white-space:nowrap;letter-spacing:0;padding:7px 5px}
 #shell #panel.scene2 .wearLine>div{gap:7px}
@@ -641,6 +642,18 @@ h2 i:last-child{transform:scaleX(-1)}
 .plate26 .seal30,.plate26 .art30,.plate26>svg,.plate26>i{width:100%;height:100%;display:block}
 .card26 h4{margin:4px 0;text-align:center;font-size:22px}.card26>small{display:block;text-align:center;color:#c9b98f}
 .card26 p{font-size:16px;line-height:1.5;margin:8px 0}.worth26{color:#ffd98a}.acts26{display:flex;flex-wrap:wrap;gap:6px}.acts26 .btn,.acts26 button{flex:1 1 auto}
+.bag26.bag241{grid-template-columns:304px 1fr 286px}
+.worn241{padding:8px;border:1px solid #9e7b4366;border-radius:8px;background:#141619e6;text-align:center}
+.worn241>b{display:block;font-weight:normal;font-size:18px;color:#e8d4a0}.worn241>small{display:block;color:#c9b98f}
+.worn241>div{display:grid;grid-template-columns:82px 1fr 82px;gap:4px;align-items:center;margin:6px 0}.worn241>div>div:not(#fig241){display:flex;flex-direction:column;gap:26px;padding-bottom:22px}
+#fig241{height:300px;overflow:hidden}#fig241 canvas{display:block;height:100%;width:100%;object-fit:cover}#fig241 .face72{display:block;width:100%;aspect-ratio:1;margin-top:70px}
+.part241 em{position:absolute;left:-6px;right:-6px;top:100%;margin-top:3px;font-style:normal;font-size:16px;line-height:18px;color:#d9c79c;white-space:nowrap}
+#shell.compact .worn241>b{font-size:20px}#shell.compact .part241 em{font-size:20px;line-height:22px}#shell.compact .bslot26 :is(.tl,.tr,.bl),#shell.compact .bslot26>b{font-size:20px}#shell.compact .bslot26:has(>b) .bl{bottom:27px}
+.part241[aria-label$=空著]{border-style:dashed;opacity:.75}
+.bslot26>.hud26,.plate26>.hud26{width:100%;height:100%;object-fit:contain;display:block}
+.arm241{display:block;width:44px;height:44px;flex:none}.arm241 .hud26{width:100%;height:100%;object-fit:contain}
+.fit241{box-shadow:0 0 0 3px #ffe6a8,0 0 16px #ffd27a!important}
+.ghost241{position:fixed;z-index:99999;pointer-events:none;transform:translate(-50%,-50%);opacity:.9;filter:drop-shadow(0 4px 8px #000)}.ghost241>*{width:100%;height:100%;display:block}
 .btap26{display:block;text-align:center;margin-top:6px;color:#9fbfb5}.none26{color:#c9c2b0}
 .purse26{display:flex;gap:10px;margin-top:12px;padding:10px;border-top:1px solid #c9a96a66;background:#0a1d20cc;border-radius:6px}
 .purse26>span{flex:1;display:flex;align-items:center;gap:8px;font-size:18px}.purse26 .art30{width:34px;height:34px;display:block}.purse26 b{color:#e8d6a6;font-weight:normal}.purse26 .btn,.purse26 button{margin-left:auto;padding:4px 10px;font-size:15px;min-height:0}
@@ -2060,7 +2073,7 @@ const gemOwn71=()=>gemSum71(s.purse71)+gemBags71()
   d=gemDraw71(s.purse71,-d) // 先花錢囊，再開隨身儲物袋
   for(const b of W.bags){if(d<=0)break;if(b.lots)d=gemDraw71(b.lots,d);const m=Math.min(d,b.contents?.gem||0);if(m>0){b.contents.gem-=m;d-=m}}
  }})
- Object.defineProperty(s,'toJSON',{value(){return {...s,gem:gemSum71(s.purse71),trip72:trip72()}}}) // 只存 trip72() 給的那一局；s 上若有殘留的舊快照不跟著存
+ Object.defineProperty(s,'toJSON',{value(){return {...s,gem:gemSum71(s.purse71),trip72:trip72(),...s.valley?.duels?.length?{valley:pack226d(s.valley)}:{}}}}) // 只存 trip72() 給的那一局；s 上若有殘留的舊快照不跟著存
 }
 // ── 花靈石只走這裡：先花這一趟撿到的（秘境行囊、山行行囊與掛袋），再花家裡帶來的；不夠就一塊都不動 ──
 const gemLoot71=()=>fight?.wild26?[fight.wild26.bag]:run?[run.pack,...run.pack.filter(o=>o.items).map(o=>o.items)]:[]
@@ -2821,7 +2834,7 @@ function pill(){if(!s.elixir||full())return;s.elixir--;sound('gulp');gain(Math.c
 const cost=j=>4+2*s.skills[j] // 靈石
 function skill(j){if(pay('gem',cost(j))){s.skills[j]++;refresh('功法精進')}}
 
-function equip(j){let x=s.bag.splice(j,1)[0];if(s.gear[x.t])s.bag.unshift(s.gear[x.t]);s.gear[x.t]=x;refresh('已裝備'+x.name)}
+function equip(j){let x=s.bag.splice(j,1)[0];if(s.gear[x.t])s.bag.unshift(s.gear[x.t]);s.gear[x.t]=x;pick26='w'+x.t;refresh('已裝備'+x.name)}
 function sell(x){return (x.r+1)*12+floor(x.v/4)}
 function sale(j){if(!s.bag[j]||s.bag[j].lock72)return;s.gem+=stones26(sell(s.bag.splice(j,1)[0]));refresh('已售出')}
 // 碎靈砂不夠時自動破開靈石找零（1 靈石＝100 碎靈砂）
@@ -2862,7 +2875,7 @@ function loot(l,min){let x=makeRelic(l,min);s.bag.unshift(x);return x}
 
 function toast(str,ms=2300){let t=$('toast');(panel.open?panel:$('shell')).append(t);t.textContent=str;clearTimeout(timer);timer=setTimeout(()=>t.textContent='',ms)}
 function note(str,cat='修行'){s.log.push([cat,str]);if(s.log.length>80)s.log.shift()}
-function tone(f=530){if(muted||!window.AudioContext)return;ac??=new AudioContext();let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.055;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.8);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.8)}
+function tone(f=530){if(muted||!window.AudioContext)return;ac??=new AudioContext();let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.055*loud240();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.8);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.8)}
 function bar(n,max,cl=''){return '<div class="bar '+cl+'"><i style="width:'+n/max*100+'%"></i><b>'+n+' / '+max+'</b></div>'}
 function quests(){return [['吐納天地靈氣',s.seconds,10,0],['突破至煉氣二層',s.lv,1,13],['擊敗山中妖獸',s.kills,1,7],['煉製一爐丹藥',s.crafted,1,4],['切磋或鬥法取勝',s.duels+(s.study?.sparWins||0),1,8],['拜入宗門',+!!s.sect,1,5],['收服靈狐',s.pet,1,9],...realms.slice(1).map((r,i)=>[r==='仙界'?'飛升仙界':'踏入'+r+'境',s.lv,(i+1)*9,0])][s.q]}
 function hud(){
@@ -2922,7 +2935,7 @@ page=i;let h='',q=quests(),st=stage()
 switch(i){
 case 1:
 h=row(face72(),(s.dao26?s.dao26+'（'+s.name+'）':s.name)+'　'+realm(),sects[s.sect]+'　斬妖 '+s.kills+'　奪寶 '+s.duels,go('改名',12))+
-'<div class="between"><span>氣血 '+s.hp+'/'+hp()+'</span>靈力 '+s.mp+'/'+mp()+'</div><p>攻擊 '+atk()+'　防禦 '+def()+'　修煉 +'+rate()+' / 秒</p>'+(s.brew50?'<p>'+brewSay50()+'</p>':'')+'<h3>隨身裝備</h3>'+s.gear.map((x,j)=>row(icon(j),x?itemName(x):slots[j],x?stat(x):'尚未裝備',go('更換',2))).join('')+go('查看境界之路',16,wide);break
+'<div class="between"><span>氣血 '+s.hp+'/'+hp()+'</span>靈力 '+s.mp+'/'+mp()+'</div><p>攻擊 '+atk()+'　防禦 '+def()+'　修煉 +'+rate()+' / 秒</p>'+(s.brew50?'<p>'+brewSay50()+'</p>':'')+'<h3>隨身裝備</h3>'+[s.stance||0,off57()].map((i,j)=>i<0?'':row('<i class="arm241">'+bindWeapon41(i)+'</i>',forms6[i].name,['主兵器','副兵器'][j],go('更換',2))).join('')+s.gear.map((x,j)=>row(icon(j),x?itemName(x):slots[j],x?stat(x):'尚未裝備',go('更換',2))).join('')+go('查看境界之路',16,wide);break
 case 3:
 h='<p>可用靈石　'+s.gem+'　｜　功法最高三十重</p>'+['太虛吐納訣','流雲劍法','金剛護體功'].map((x,j)=>row(svg(3),x+' · '+s.skills[j]+' 重',['每秒修為 +1','攻擊 +3','防禦 +2'][j],btn(s.skills[j]>=30?'圓滿':'研習 '+cost(j),'skill('+j+')',prime,s.skills[j]>=30))).join('');break
 case 4:h=alchemyPage();break
@@ -2954,6 +2967,9 @@ if(i===9)h+=page190()
 if(i===7)h=btn('沉星谷 · 搜打撤','riftGate()',wide)+h
 if(i===7)h+=go('探索上古秘境',19,wide)
 if(i===12)h=btn('切換全螢幕','fullscreen()',wide)+btn('手勢與按鍵 · 左手與瞄準','touchPage()','btn wide')+controlsPage()+h
+// 戰鬥、秘境裡開的是同一頁、同一份設定，只少了會換掉整份進度的那幾項
+if(i===12&&(fight||run))h='<p>和洞府裡是同一份設定，改了當場算數，出去也照舊。'+(fight?'外頭停在你按暫停的那一刻，回去接著打。':'')+'</p>'+(fight?btn('返回戰鬥','resume()',prime):'')+btn('手勢與按鍵 · 鎖定、鏡頭遠近、血條','touchPage()',wide)+btn('調整鍵位 · 布陣','edit23()',wide)+btn('切換全螢幕','fullscreen()','btn wide')+controlsPage()+
+ '<p><small>這裡不能改的：姓名、道號、匯出與匯入存檔（會動到整份進度，裡頭的事還沒了結）；主城時辰（回城才看得到）。出去以後在「設定」裡都有。沒有哪一項要重新載入才生效。</small></p>'+(fight?btn('返回暫停選單','pauseGame()','btn wide'):btn('回到谷中','closePanel()','btn wide'))
 show(pages[i],h)}
 function refresh(msg){s.hp=Math.min(hp(),s.hp);s.mp=Math.min(mp(),s.mp);hud();openPage(page);if(msg){toast(msg);tone()}}
 function rename(){let n=$('nick').value.trim();if(!/^[\p{L}0-9]{1,6}$/u.test(n))return toast('請輸入一至六個文字或數字');if(fight||wait73)return toast('秘境裡的事還沒了結，出來再改');if(taken170(n))return toast('江湖上已經有人叫'+n+'了');tick112();rename170(n);refresh('姓名已更改')}
@@ -2993,7 +3009,7 @@ function saveCode26(){
  save()
  const slots={}
  for(let i=0;i<TITLE26.slots;i++){const v=i===slot26?s:slotInfo26(i)&&JSON.parse(localStorage.getItem(slotKey26(i)));if(v)slots[i]=v}
- const code=CODE26+btoa(unescape(encodeURIComponent(JSON.stringify({at:slot26,slots}))))
+ const code=CODE26+btoa(unescape(encodeURIComponent((broken226()?loose226:JSON.stringify)({at:slot26,slots}))))
  show('匯出存檔字串','<p>三個存檔欄的完整進度（含鍵位）都在下面，共 '+Object.keys(slots).length+' 份。複製後到新網址的「設定 → 匯入存檔字串」貼上，就能接著玩。</p><textarea id="code26" readonly style="width:100%;height:140px;font-size:12px">'+code+'</textarea>'+btn('複製','copyCode26()',wide)+go('返回設定',12,'btn wide'))
 }
 function copyCode26(){
@@ -5203,7 +5219,7 @@ function toggleFreeCD26(){s.freeCD26=!s.freeCD26;save();battleNotice(s.freeCD26?
 function pauseGame(){
  if(G.lesson){if(!G.lesson.halt&&!G.lesson.done)toggleLesson();return}
  if(fight.net)return leaveArena()
- paused=true;field.inert=true;resetKeys();show('戰鬥暫停',frameReport24()+btn('調整鍵位 · 布陣','edit23()',wide)+(fight.trial64?btn('試招設定','trialPage64()',prime)+btn('重置敵人','again64()',wide)+btn('重置自身','self64()',wide):'')+(guideKey69()?btn('玩法說明','guideOpen69()','btn wide'):'')+(fight.wild26?btn('識人錄','folkOpen43()','btn wide')+btn('這一趟的訊息','tellOpen232()','btn wide'):'')+(fight.spar?.practice?btn(s.freeCD26?'免冷卻·開':'免冷卻·關',"toggleFreeCD26();pauseGame()",wide):'')+(court27.ready?btn('儲物袋 · 試穿','robe28.open()',wide):'')+'<p>搖桿或 WASD 移動。點普攻連招；長按普攻選敵，往敵人拖、放開鎖定，拖到小圈放開解鎖（可在「手勢與按鍵」改成連打）。追身視角拖空白處可轉向和俯仰，切換視角可回正。萬劍輕點追敵，短拖近放、長拖遠放。'+(s.touch.quick?'劍訣按下即放':'拖曳劍訣瞄準')+'，長按符籙切換。金圈代表已接收下一招。紅圈落下前閃避。</p><p>J 普攻連招　Q '+formsBook[study.slots[0]][0]+'　E 卸勢　K 長按蓄力　F '+formsBook[study.slots[1]][0]+'<br>空白鍵 閃避　C 奇術　B 法寶　R 回春　T 回靈　Z 符籙　V 視角　Esc 暫停'+(G.sky?'　U 起落 · I／O 升降 · P 俯衝 · L 禁空 · N 神通 · 1 追擊／2 護主／3 召回／4 佈陣／5 三劍 · 手把右桿按下起落，十字左右升降':'')+'<br>手把左桿移動、右桿瞄準，X 普攻、Y 蓄力、A 閃避、B 卸勢，肩鍵與扳機出招，方向鍵用藥／符。</p>'+(G.flying&&renderer&&ridges24(G).length?btn('俯瞰地形 · 寒潭與峽口','survey24()',wide):'')+btn('手勢與按鍵','touchPage()','btn wide')+btn('診斷記錄','diagPage70()','btn wide')+btn('繼續戰鬥','resume()',wide)+(fight.spar?btn('切磋收手','finishSpar(null)','btn wide'):run?btn(run.fled?'遁符已耗盡':'使用遁符 · 退回谷口','riftRetreat()','btn wide',run.fled):btn(fight.trial64?'結束試招':'撤離戰場','leaveArena()','btn wide')))
+ paused=true;field.inert=true;resetKeys();show('戰鬥暫停',frameReport24()+btn('設定 · 鍵位、鎖定、鏡頭、音量、畫質','openPage(12)',wide)+btn('調整鍵位 · 布陣','edit23()',wide)+(fight.trial64?btn('試招設定','trialPage64()',prime)+btn('重置敵人','again64()',wide)+btn('重置自身','self64()',wide):'')+(guideKey69()?btn('玩法說明','guideOpen69()','btn wide'):'')+(fight.wild26?btn('識人錄','folkOpen43()','btn wide')+btn('這一趟的訊息','tellOpen232()','btn wide'):'')+(fight.spar?.practice?btn(s.freeCD26?'免冷卻·開':'免冷卻·關',"toggleFreeCD26();pauseGame()",wide):'')+(court27.ready?btn('儲物袋 · 試穿','robe28.open()',wide):'')+'<p>搖桿或 WASD 移動。點普攻連招；長按普攻選敵，往敵人拖、放開鎖定，拖到小圈放開解鎖（可在「手勢與按鍵」改成連打）。追身視角拖空白處可轉向和俯仰，切換視角可回正。萬劍輕點追敵，短拖近放、長拖遠放。'+(s.touch.quick?'劍訣按下即放':'拖曳劍訣瞄準')+'，長按符籙切換。金圈代表已接收下一招。紅圈落下前閃避。</p><p>J 普攻連招　Q '+formsBook[study.slots[0]][0]+'　E 卸勢　K 長按蓄力　F '+formsBook[study.slots[1]][0]+'<br>空白鍵 閃避　C 奇術　B 法寶　R 回春　T 回靈　Z 符籙　V 視角　Esc 暫停'+(G.sky?'　U 起落 · I／O 升降 · P 俯衝 · L 禁空 · N 神通 · 1 追擊／2 護主／3 召回／4 佈陣／5 三劍 · 手把右桿按下起落，十字左右升降':'')+'<br>手把左桿移動、右桿瞄準，X 普攻、Y 蓄力、A 閃避、B 卸勢，肩鍵與扳機出招，方向鍵用藥／符。</p>'+(G.flying&&renderer&&ridges24(G).length?btn('俯瞰地形 · 寒潭與峽口','survey24()',wide):'')+btn('手勢與按鍵','touchPage()','btn wide')+btn('診斷記錄','diagPage70()','btn wide')+btn('繼續戰鬥','resume()',wide)+(fight.spar?btn('切磋收手','finishSpar(null)','btn wide'):run?btn(run.fled?'遁符已耗盡':'使用遁符 · 退回谷口','riftRetreat()','btn wide',run.fled):btn(fight.trial64?'結束試招':'撤離戰場','leaveArena()','btn wide')))
 }
 function stopField(){
  if(tablet25&&s.detail===3&&gfxLevel<5&&!capped25){trial25=null;applyDetail(5)} // iPad 高畫質：戰鬥中太慢才暫降，離場就還原
@@ -5773,9 +5789,11 @@ function displayNote25(){
 function setControls(k,v){
  if(k==='preset25'){
   s.fpsMode=v===1?0:2;s.detail=v===0?0:3 // 0 高幀平衡、1 細節優先 60、2 滿血：原生高畫質＋120
- }else s[k]=v
+ }else if(k==='vol240'){if(muted!==(v===3))music();if(v<3){s.vol240=v;enableAudio();out240?.gain.setTargetAtTime(loud240(),ac.currentTime,.015);tone()}}
+ else s[k]=v
  if(['detail','fpsMode','preset25'].includes(k)){
   chooseDetail();queueLayout()
+  if(fight&&paused){top63=gfxLevel;again63=5;fresh230();requestAnimationFrame(()=>{if(fight&&paused)draw(0)})} // 換畫布會清空：暫停中補畫一張，不走時間
  }
  const offset=panel.scrollTop
  save();openPage(12);panel.scrollTop=offset
@@ -5788,7 +5806,8 @@ function controlsPage(){
  '<h3>三維畫質</h3>'+choose('detail',['自動調節','流暢優先','清晰優先','原生高畫質','均衡畫質'],s.detail||0)+
  '<small>'+(s.detail===3?''+(phone53?'接近螢幕像素，最多 200 萬像素（再高手機會記憶體不足閃退），太慢時會暫時降低。':'按螢幕像素繪製，最多 575 萬像素。'+(tablet25?'太慢時會暫時降低。':''))+'發熱或掉幀時可改用高幀平衡。':s.detail?'固定場景解析度。若畫面不流暢，建議切回自動調節。':'自動調整場景解析度，保留獨立的文字與招式畫質。')+'實際幀率受瀏覽器、裝置與省電模式限制。暫停戰鬥可查看量測結果。</small>'+
  choose('counter25',['隱藏幀率','顯示即時 FPS','開發診斷'],s.counter25||0)+(fight||run?'':btn('診斷與效能測試','diagPage70()','btn wide'))+'</section>'+
- '<h3>主城時辰</h3>'+choose('dusk26',['自動（隨日數）','晨','昏','夜'],s.dusk26||0)+
+ '<h3>音量</h3>'+choose('vol240',['大','中','小','靜音'],muted?3:s.vol240||0)+
+ (fight||run?'':'<h3>主城時辰</h3>'+choose('dusk26',['自動（隨日數）','晨','昏','夜'],s.dusk26||0))+
  '<h3>移動搖桿</h3>'+choose('fixedPad',['隨指起步','固定圓心'],s.fixedPad||0)+
  '<small>隨指模式從拇指落點起步；按在盤面外側不拖，也會往那邊走。輕推慢行，推滿奔跑，放開即停。</small><h3>搖桿靈敏度</h3>'+
  choose('sensitivity',['細緻','適中','靈敏'],s.sensitivity??1)
@@ -6736,6 +6755,8 @@ async function poll(epoch,mode){
  setTimeout(()=>poll(epoch,mode),fight?.net?35:470)
 }
 
+let out240
+const loud240=()=>[1,.55,.25][s.vol240]??1 // 音量：大、中、小（全部聲音的最後一關）；靜音沿用原本那個開關
 let master,noiseBank,echo,rest115,inner115 // rest115 平常的聲音都過這一關，有人在心裡說話時壓低；inner115 說話與心跳，不受壓低（voice115.js）
 function enableAudio(){
  if(muted||!window.AudioContext)return
@@ -6743,7 +6764,7 @@ function enableAudio(){
  if(ac.state==='suspended')ac.resume()
  if(master)return
  const compressor=ac.createDynamicsCompressor()
- compressor.connect(ac.destination)
+ out240=ac.createGain();out240.gain.value=loud240();compressor.connect(out240);out240.connect(ac.destination)
  master=ac.createGain();master.gain.value=.58;rest115=ac.createGain();master.connect(rest115);rest115.connect(compressor);inner115=ac.createGain();inner115.gain.value=.5;inner115.connect(compressor)
  echo=ac.createDelay();echo.delayTime.value=.162
  const feedback=ac.createGain();feedback.gain.value=.17
@@ -14801,9 +14822,9 @@ function groundHeight(z,x=0){
  return Math.abs(x)<2.6&&Math.abs(z+18)<3.4?.213*6.8*cs((z+18)*pi/6.8):0 // 落花橋：同 stone_bridge.glb 拱高
 }
 function walkable(x,z){
- if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>(z>12.5?18:30.5)||z>33||z< -39)return false
+ if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>(z>12.5?18:30.5)&&!inside242(x,z)||z>33||z< -39)return false
  if(Math.abs(z+18)<3.39&&Math.abs(x)>2.18&&!(x>FERRY226.pier[0]&&x<FERRY226.pier[1]&&z>FERRY226.pier[2]))return false // 橋與渡口棧橋（ferry226.js）
- if(Math.abs(z-canal26.z)<canal26.w+.15&&Math.abs(x)>1.3)return false
+ if(Math.abs(z-canal26.z)<canal26.w+.15&&Math.abs(x)>1.3&&!(x>18&&inside242(x,z)))return false
  return obstacles.every(([a,b,w,h])=>Math.abs(a-x)>w||Math.abs(b-z)>h)
 }
 function buildVillage(){
@@ -16537,7 +16558,7 @@ function travel(ms){
  let dir=speed>.2?Math.atan2(dx,dz):heroRig.root.rotation.y
  const was26=nearest;nearest=null
  let nDist=2.85
- for(let d of [...npcs.values(),...sites,...shoppers26]){
+ for(let d of [...npcs.values(),...sites,...shoppers26,...(hot242?people242.filter(d=>!d.hid):[])]){
   let distance=Math.hypot(player.x-d.x,player.z-d.z)
   if(distance<nDist&&clearSegment(player,d)){nDist=distance;nearest=d}
   if(d.site||d.chat)continue
@@ -16567,7 +16588,7 @@ function travel(ms){
   d.r.motion28?.sample(lag,{h:1,time:t+d.j*1.7})
  }
  if(was26&&nearest!==was26){const w=Math.hypot(player.x-was26.x,player.z-was26.z);if(w<3.2&&(!nearest||w<nDist+.5)&&clearSegment(player,was26))nearest=was26}
- bazaarStep26(t,dt,player);street226(t,dt,player)
+ bazaarStep26(t,dt,player);street226(t,dt,player);step242(t,dt,player)
  streetTick190(t,dt,player)
  nightMarket26(player,dt)
  const seat234=step234(t,dt,player);if(seat234)dir=seat234[2]
@@ -16594,7 +16615,7 @@ function travel(ms){
  }
  $('interact').hidden=!nearest
  if(nearest)setLabel('interact',(nearest.verb||(nearest.site?'前往':'交談'))+' · '+nearest.name+(mobileGPU?'':'  F'))
- setLabel('where',player.x>5&&player.z<-4.3&&player.z>-18?'渡口':player.x<-4.9&&player.z>-4&&player.z<6.5?'西巷':player.z>13?'聽風坪':player.z<-21?'松風嶺':player.z<-14?'落花橋':player.z<-4?'雲津渡':'長安街')
+ setLabel('where',player.x>5&&player.z<-4.3&&player.z>-18?'渡口':player.x<-4.9&&player.z>-4&&player.z<6.5?'西巷':player.x>19&&player.z>13?'東市':player.z>13?'聽風坪':player.z<-21?'松風嶺':player.z<-14?'落花橋':player.z<-4?'雲津渡':'長安街')
  streetPetals(dt,t,player.z);hero51.value.set(player.x,player.y+1.1,player.z).applyMatrix4(lens.matrixWorldInverse)
  renderer.render(town3,lens)
 }
@@ -16855,7 +16876,7 @@ function streetMap(){
  ink+='<text x="175" y="124" text-anchor="end" fill="#fff7d3">落花橋</text><text x="228" y="38" text-anchor="middle">松風嶺</text><text x="228" y="366" text-anchor="middle">聽風坪</text><text x="422" y="34">北</text><path d="M432 40L422 74L432 69L442 74Z" fill="#853623"/>'
  const p=heroRig?.root.position||{x:0,z:6}
  ink+='<g transform="'+at(p.x,p.z)+' rotate('+(-travelYaw*180/pi)+')"><circle r="15" fill="#f2e2b6" stroke="#88321c" stroke-width="2"/><path d="M0 -22L-10 10L0 4L10 10Z" fill="#bc4427"/></g></svg>'
- let pins=all.map((d,i)=>'<button title="'+d.name+'" aria-label="前往'+d.name+'" onclick="followMap('+i+')" class="mapPin '+(d.site?'shop':'')+'" style="left:'+((228+d.x*12)/456*100)+'%;top:'+((243+d.z*6.9)/498*100)+'%">'+(d.site?['林','丹','閣','劍','府','武','藥','火'][i]||d.name[0]:d.name[0])+'</button>').join('')
+ let pins=all.map((d,i)=>d.id>=2420&&d.id!==2430?'':'<button title="'+d.name+'" aria-label="前往'+d.name+'" onclick="followMap('+i+')" class="mapPin '+(d.site?'shop':'')+'" style="left:'+((228+Math.min(d.x,17.6)*12)/456*100)+'%;top:'+((243+d.z*6.9)/498*100)+'%">'+(d.id===2430?'市':d.site?['林','丹','閣','劍','府','武','藥','火'][i]||d.name[0]:d.name[0])+'</button>').join('')
  const link=(d,i)=>btn('<b>'+d.name+'</b><small>'+(d.site?['歷練','丹方','坊市','論劍','修煉','合圍','辨藥','地火'][i]||d.verb:levelText(d.n.lv))+'</small>','followMap('+i+')','btn')
  let list='<h3>渡口過客</h3><div class="grid">'+people.map((d,i)=>link(d,sites.length+i)).join('')+'</div><h3>沿途去處</h3><div class="grid">'+sites.map(link).join('')+'</div>'
  show('雲津渡 · 輿圖','<div class="villageGuide"><div id="inkMap">'+ink+pins+'</div><div>'+list+'<p>朱紅箭頭是你的位置。點選人名或地點標示方向，推搖桿前往。</p>'+btn('回正視角','returnStreet()','btn wide')+'</div></div>')
@@ -17061,7 +17082,7 @@ function packView(from=-1){
  h+=run.pack.map((x,j)=>isPouch(x)?'':row(findIcon(x),lotTitle(x),'佔 '+loadSize(x)+' 格 · '+itemLore(x),fieldAction(x,j,from)+(x.k==='bag'||x.worn?'':btn(run.safe?'替換':'封存','sealItem('+j+','+from+')',prime)))).join('')
  h+='<div class="grid">'+run.pack.map((x,j)=>isPouch(x)?'':btn('放下 '+(itemTitles[x.k]||x.data.name),'dropItem('+j+','+from+')')).join('')+'</div>'
  h+=from>=0?btn('繼續搜取','checkNode('+from+')',wide):btn('回到谷中','closePanel()',wide)
- h+=btn('放棄本次探索','abandonRift()','btn wide blood')
+ h+=btn('設定','openPage(12)','btn wide')+btn('放棄本次探索','abandonRift()','btn wide blood')
  riftPanel('隨行儲物袋',h)
 }
 function sealItem(j,from){
@@ -18703,9 +18724,44 @@ function npcBody(n,x){
  const p=humanBody(x,n.lv,n.style,n.goods.find(o=>o.k==='gear')?.data,n.agent%7)
  remains29.apply(p,n);p.skill26=skill26(riftSkill26[n.agent]??.5,n.lv);p.hidden26=n.hidden26??=Math.random()<(hiddenRift26[n.agent]??.05);npcArm57(p);p.max=n.max;p.h=n.health;p.cd[4]=n.remedy||0;bindNPC(p,n);empower(p);return temper155(p,n) // 行當給兵器熟練，臨陣的眼力看他自己的經歷（deeds155.js）
 }
+// 對打中的兩人會互相指著（破綻是誰開的、連段打在誰身上），照樣存就成了圈，整份存檔寫不進去（WD-SAVE-HILLDUEL-CYCLE-01）。
+// 存檔時不寫會繞回去的那一處，另記 same226：[這一處, 原來指著的那一處]；同一招共用的憑證也記，讀回後第一步接成同一個。舊版不認得 same226，當成換了對手，連段重算
+// 記名單的（蒸霧裡站過誰、飛劍穿過誰）存不成，另記 list226；水霧放在 env226，舊版讀不到就當沒有霧，不會當掉
+// at226＝記的時候打到第幾秒：舊版接著打過再存，這些註記會原樣留著卻已過期（同一格換成別的招了），秒數對不上就整份不用
+function pack226d(v){
+ return {...v,duels:v.duels.map(d=>{
+  const P=d.g?.p;if(!Array.isArray(P)||d.same226)return d
+  const at=new Map(P.map((p,i)=>[p,['p',i]])),same=[],list=[]
+  const flat=(x,path,up,note)=>{
+   if(!x||typeof x!=='object')return x
+   if(x instanceof Map||x instanceof Set)return void(note&&list.push([path,x instanceof Map?'m':'s',[...x].map(v=>[v].flat().map(y=>P.includes(y)?{p226:P.indexOf(y)}:y))]))
+   const was=at.get(x)
+   if(was&&was.join()!==path.join()){if(note)same.push([path,was]);if(P.includes(x)||up.includes(x))return;note=false}
+   else if(up.includes(x))return
+   if(note)at.set(x,path)
+   const go=(y,k)=>flat(y,[...path,k],[...up,x],note)
+   return Array.isArray(x)?x.map(go):Object.fromEntries(Object.entries(x).map(([k,y])=>[k,go(y,k)]))
+  }
+  const {env140,...g}=flat(d.g,[],[],true)
+  return {...d,g,env226:env140,list226:list,same226:same,at226:d.g.time}
+ })}
+}
+const live226d=new WeakSet
+function wire226d(d){
+ live226d.add(d)
+ const g=d.g,at=L=>L.reduce((o,k)=>o?.[k],g),put=(L,v)=>{const o=at(L.slice(0,-1));if(L.length&&o&&typeof o==='object')o[L.at(-1)]=v},list=v=>Array.isArray(v)?v.filter(x=>Array.isArray(x?.[0])):[]
+ if(d.at226!==g.time){delete d.same226;delete d.list226;delete d.env226}
+ if(d.env226&&!g.env140)g.env140=d.env226
+ for(const [to,from] of list(d.same226)){const v=Array.isArray(from)&&at(from);if(v&&typeof v==='object')put(to,v)}
+ for(const [to,kind,L] of list(d.list226))if(Array.isArray(L)){const v=L.filter(Array.isArray).map(x=>x.map(y=>y?.p226===undefined?y:g.p[y.p226]));put(to,kind==='m'?new Map(v):new Set(v.map(x=>x[0])))}
+ for(const m of g.env140?.mists||[])if(!(m.wet instanceof Map))m.wet=new Map // 以前存的只剩空殼
+ for(const b of g.bolts||[])if(b.hit38&&!(b.hit38 instanceof Set))delete b.hit38
+ delete d.same226;delete d.list226;delete d.env226;delete d.at226
+}
 function stepDuel(d,dt){
  const [a,b]=d.ids.map(i=>run.nodes[i])
  if(!d.g.p.every(p=>p.kind))d.g=match(npcBody(a,554),npcBody(b,726))
+ if(!live226d.has(d))wire226d(d)
  const g=d.g
  openSkies(g)
  bindNPC(g.p[0],a);bindNPC(g.p[1],b)
@@ -18863,7 +18919,7 @@ function hillPack(from=-1,j=0){
  }else h+='<p>行囊尚空。金色標記是可搜取的物資，青色為撤離陣。</p>'
  h+='<p>氣血 '+s.hp+' / '+hp()+'　靈力 '+s.mp+' / '+mp()+'　'+forms6[s.stance||0].name+'　落敗全掉落</p>'
  h+=contractLine()
- h+='<div class="grid">'+btn('棄行離山','abandonRift()','btn blood')+btn(from>=0?'繼續搜取':'返回山中',from>=0?'checkNode('+from+')':'closePanel()',prime)+'</div>'
+ h+=btn('設定','openPage(12)','btn wide')+'<div class="grid">'+btn('棄行離山','abandonRift()','btn blood')+btn(from>=0?'繼續搜取':'返回山中',from>=0?'checkNode('+from+')':'closePanel()',prime)+'</div>'
  h+='<h3>山中見聞</h3>'+hills.records.slice(0,4).map(t=>'<small>'+t+'</small>').join('')
  riftPanel('隨行儲物袋',h)
 }
@@ -18988,7 +19044,7 @@ function storeRelic(i,vault){
 function removeGear(i){
  if(run||fight||!s.gear[i])return
  if(s.bag.length>=30)return toast('儲物袋已滿，請先寄存一件裝備')
- s.bag.unshift(s.gear[i]);s.gear[i]=null
+ s.bag.unshift(s.gear[i]);s.gear[i]=null;pick26='b0'
  gearFilter=-1;refresh('已收回儲物袋')
 }
 function gearPage(vault){
@@ -19017,9 +19073,9 @@ function bagItems26(t){
  const L=[],gear=t===0||t===6,pills=t===1||t===6,mats=t===4||t===6,loot=t===2||t===6
  const add=o=>L.push(o)
  if(gear){
-  s.gear.forEach((x,i)=>x&&add({id:'w'+i,o:{k:'gear',data:x},q:x.r,tl:['劍','衣','佩'][x.t],tr:'佩',bl:['凡','法','寶','靈'][x.r],name:itemName(x),grade:gradeName(x)+' · '+slots[x.t]+' · 佩戴中',lore:stat(x),act:btn('卸下','removeGear('+i+')')}))
+  s.arms63.forEach(i=>forms6[i]&&i!==(s.stance||0)&&i!==off57()&&add({id:'a'+i,drag:1,...arm241card(i,'不佔行囊格'),act:btn('拿在主手','arm241('+i+',0)',prime)+btn('帶在副手','arm241('+i+',1)')}))
   relicBag26(0).forEach(add)
-  s.bag.map((x,i)=>({x,i})).sort((a,b)=>b.x.r-a.x.r||b.x.v-a.x.v).forEach(({x,i})=>add({id:'b'+i,o:{k:'gear',data:x},q:x.r,tr:x.lock72?'鎖':'',tl:['劍','衣','佩'][x.t],bl:['凡','法','寶','靈'][x.r],name:itemName(x),grade:gradeName(x)+' · '+slots[x.t],
+  s.bag.map((x,i)=>({x,i})).sort((a,b)=>b.x.r-a.x.r||b.x.v-a.x.v).forEach(({x,i})=>add({id:'b'+i,drag:1,o:{k:'gear',data:x},q:x.r,tr:x.lock72?'鎖':'',tl:['劍','衣','佩'][x.t],bl:['凡','法','寶','靈'][x.r],name:itemName(x),grade:gradeName(x)+' · '+slots[x.t],
    lore:comparison(x)+(x.history?.length?'<br>流轉 · '+x.history.slice(-3).join(' → '):''),value:'變賣估值 '+stones26(sell(x))+' 靈石',
    act:btn('佩戴','equip('+i+')',prime)+btn('存入洞府','storeRelic('+i+',0)')+lockBtn72(x.lock72,"'bag',"+i)+(x.lock72?'':btn('變賣 '+stones26(sell(x))+' 靈石','askSale('+i+')'))}))
  }
@@ -19053,6 +19109,81 @@ function bagItems26(t){
  }
  return L
 }
+// ── 身上（LINE_B 第 121 節）：左邊是人與現在真的有的五個部位，右邊是行囊。身上的東西只在左邊，不在右邊再擺一份 ──
+// 兵器沒有單件的物品，記的是「有哪幾把」（s.arms63），主手 s.stance、副手 s.off57；法劍、法衣、玉佩是 s.gear 的三格
+const arm241card=(i,where)=>({art:bindWeapon41(i),q:1,tl:'兵',name:forms6[i].name,grade:'兵器 · '+where,lore:forms6[i].text+'<br>熟練 · '+BAL.mastery26.names[weaponTier26(study.weapon26[i]||0)]})
+function worn241(){
+ const m=s.stance||0,o=off57(),none=(id,part,lore)=>({id,part,q:0,empty:true,name:part+' · 空著',grade:'還沒有裝備',lore,act:''})
+ return [
+  {id:'hm',part:'主兵器',drag:1,...arm241card(m,'已裝備在主手'),act:btn('翻閱','weaponBook26('+m+')')+btn('配招','bindOpen41()')+(o<0?'':btn('主副對調','arm241('+o+',0)'))},
+  o<0?none('ho','副兵器','專精一把時熟練得快。想帶第二把，把行囊裡的兵器拖過來，或點它再按「帶在副手」；沒有第二把可到坊市買。'):{id:'ho',part:'副兵器',drag:1,...arm241card(o,'已裝備在副手'),act:btn('換到主手','arm241('+o+',0)')+btn('收回行囊','arm241(-1,1)')},
+  ...[0,1,2].map(t=>{const x=s.gear[t],what=['隨身催動的法劍，加攻擊；出手用的是主兵器','穿在身上，加氣血上限','佩在腰間，加靈力上限'][t],n=s.bag.filter(v=>v.t===t).length
+   return x?{id:'w'+t,part:slots[t],drag:1,o:{k:'gear',data:x},q:x.r,bl:['凡','法','寶','靈'][x.r],name:itemName(x),grade:gradeName(x)+' · '+slots[t]+' · 已裝備',lore:stat(x)+'<br>'+what+'。',act:btn('卸下','removeGear('+t+')')}
+    :none('w'+t,slots[t],what+'。'+(n?'行囊裡有 '+n+' 件，拖過來，或點它再按「佩戴」。':'行囊裡還沒有。'))})]
+}
+// 主副手換兵器：只改「哪一把在哪隻手」，不增不減
+function arm241(i,hand){
+ if(run||fight||i>=0&&!own63(i))return
+ const m=s.stance||0,o=off57();if(i<0&&(!hand||o<0))return
+ if(hand&&i===m||!hand&&i===o){if(o<0)return toast('主手不能空著，先換上別的兵器');s.stance=o;s.off57=m}
+ else if(hand)s.off57=i
+ else s.stance=i
+ pick26=hand?i<0?'a'+o:'ho':'hm';save();hud();sound('ting');stash(tab)
+}
+// 拖曳：認的是那一件東西本身，不是第幾格；放下時不在原處就什麼都不做
+let drag241=null
+const grab241=id=>id[0]==='b'?{x:s.bag[+id.slice(1)]}:id[0]==='a'?{arm:+id.slice(1)}:id[0]==='w'?{x:s.gear[+id[1]],on:true}:{arm:id==='hm'?s.stance||0:off57(),hand:id}
+const held241=g=>!!g.x||g.arm>=0 // 空的部位沒有東西可以拿
+const fits241=(g,to)=>to==='bag'?!!g.on||g.hand==='ho':g.x?!g.on&&to==='w'+g.x.t:to[0]==='h'&&g.hand!==to
+function drop241(g,to){
+ if(run||fight||!to||!held241(g))return
+ if(!fits241(g,to)){if(g.hand===to||to==='bag'&&!g.hand||g.on&&to==='w'+g.x.t)return;return toast(g.hand&&to==='bag'?'主手不能空著，先換上別的兵器':'放不進這個部位')}
+ if(g.x){const j=(g.on?s.gear:s.bag).indexOf(g.x);if(j>=0)g.on?removeGear(j):equip(j)}
+ else to==='bag'?arm241(-1,1):arm241(g.arm,+(to==='ho'))
+}
+const end241=()=>{drag241?.ghost?.remove();drag241=null;panel.querySelectorAll('.fit241').forEach(e=>e.classList.remove('fit241'))}
+panel.addEventListener('pointerdown',e=>{const c=e.target.closest?.('[data-d241]');if(!c||page!==2||e.button||drag241)return;const g=grab241(c.dataset.d241);if(held241(g))drag241={id:e.pointerId,c,x:e.clientX,y:e.clientY,g}})
+window.addEventListener('pointermove',e=>{
+ const d=drag241;if(d?.id!==e.pointerId)return
+ if(!d.ghost){
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<9)return
+  const r=d.c.getBoundingClientRect();try{d.c.setPointerCapture(e.pointerId)}catch{}
+  d.ghost=document.createElement('div');d.ghost.className='ghost241';d.ghost.style.cssText='width:'+r.width+'px;height:'+r.height+'px';d.ghost.innerHTML=d.c.querySelector('.art30,img,svg,i')?.outerHTML||'';document.body.append(d.ghost)
+  panel.querySelectorAll('[data-to241]').forEach(t=>t.classList.toggle('fit241',fits241(d.g,t.dataset.to241)))
+ }
+ d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px'
+})
+window.addEventListener('pointerup',e=>{
+ const d=drag241;if(d?.id!==e.pointerId)return
+ const moved=!!d.ghost,to=moved&&document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-to241]')?.dataset.to241;end241();if(!moved)return
+ const eat=v=>{v.stopPropagation();v.preventDefault()};window.addEventListener('click',eat,true);setTimeout(()=>window.removeEventListener('click',eat,true),50) // 拖完放手那一下不算點擊
+ drop241(d.g,to)
+})
+window.addEventListener('pointercancel',e=>{if(drag241?.id===e.pointerId)end241()})
+// 左邊的人：拿主城裡的你照一張，手上是現在的主兵器；換了兵器、樣貌才重照。畫不出來就放畫像
+const fig241=document.createElement('canvas');fig241.width=236;fig241.height=420;let shot241=''
+function figure241(){
+ const at=$('fig241'),r=typeof heroRig==='undefined'?null:heroRig;if(!at)return
+ if(!renderer||!r?.external){at.innerHTML=face72();return}
+ at.replaceChildren(fig241);const key=[s.stance||0,r.g61,JSON.stringify(s.fate26?.look||0),home.inside].join();if(key===shot241)return
+ let scene=r.root;while(scene.parent)scene=scene.parent
+ const w=fig241.width,h=fig241.height,rt=new T.WebGLRenderTarget(w,h),cam=new T.PerspectiveCamera(30,w/h,.05,9),p=r.root.getWorldPosition(new T.Vector3()),a=r.root.rotation.y-.6,px=new Uint8Array(w*h*4)
+ const was=[renderer.getRenderTarget(),scene.background,renderer.getClearAlpha(),renderer.shadowMap.needsUpdate,scene.fog],mask=[],seen=[[r.blade,r.blade?.visible],[r.pair,r.pair?.visible],[r.swarm,r.swarm?.visible]].filter(v=>v[0])
+ cam.position.set(p.x+4.3*Math.sin(a),p.y+1.15,p.z+4.3*Math.cos(a));cam.lookAt(p.x,p.y+.93,p.z);cam.layers.set(6)
+ try{
+  equipShape(r,s.stance||0);for(const o of [r.blade,r.pair,r.swarm])if(o)o.visible=true
+  const allow=o=>{mask.push([o,o.layers.mask]);o.layers.enable(6)};r.root.traverse(o=>{if(o.isMesh&&o!==r.root.userData.contact)allow(o)});scene.traverseVisible(o=>{if(o.isLight)allow(o)})
+  scene.background=scene.fog=null;renderer.setClearAlpha(0);renderer.shadowMap.needsUpdate=false;renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,cam);renderer.readRenderTargetPixels(rt,0,0,w,h,px)
+ }finally{
+  for(const [o,m] of mask)o.layers.mask=m
+  for(const [o,v] of seen)o.visible=v
+  for(const o of [r.pair,r.swarm])if(o&&!seen.some(v=>v[0]===o))o.visible=false
+  renderer.setRenderTarget(was[0]);scene.background=was[1];renderer.setClearAlpha(was[2]);renderer.shadowMap.needsUpdate=was[3];scene.fog=was[4];rt.dispose()
+ }
+ const g=fig241.getContext('2d'),im=g.createImageData(w,h),lut=Uint8Array.from({length:256},(_,i)=>255*Math.pow(i/255,1/2.2)) // 畫到貼圖上的是線性的亮度，換成螢幕的
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const f=((h-1-y)*w+x)*4,t=(y*w+x)*4;for(let k=0;k<3;k++)im.data[t+k]=lut[px[f+k]];im.data[t+3]=px[f+3]}
+ g.putImageData(im,0,0);shot241=key
+}
 function bagPick26(id){pick26=id;const y=panel.scrollTop;stash(tab);panel.scrollTop=y}
 function stash(t=tab){
  if(run)return packView()
@@ -19065,15 +19196,15 @@ function stash(t=tab){
  if(lie&&t!==2)h+=btn('尚未拾取 · '+W.field29.name+'的遺物 '+lie+' 件　›','pick26=null;stash(3)','btn wide')
  if(W.left&&t!==2)h+=btn('尚未搜取 · '+W.left.name+'的儲物袋　›','inspectBag(-1)','btn wide')
  if(t===1)h+='<div class="vitals">氣血 '+s.hp+' / '+hp()+'　靈力 '+s.mp+' / '+mp()+'　行路可選一瓶，鬥法固定雙瓶，調息需脫戰</div>'
- const L=t===7?relicBook26():t===8?tomeBook99():bagItems26(t),cur=L.find(o=>o.id===pick26)||L.find(o=>o.tr!=='佩')||L[0]
- const cell=o=>'<button type="button" class="bslot26'+(o===cur?' on':'')+'" style="--q:'+tier26[o.q||0]+'" onclick="bagPick26(\''+o.id+'\')">'+(o.art||findIcon(o.o,false))+
+ const L=t===7?relicBook26():t===8?tomeBook99():bagItems26(t),on=t<7?worn241():[],cur=[...on,...L].find(o=>o.id===pick26)||L[0]||on[0]
+ const cell=o=>'<button type="button" class="bslot26'+(o===cur?' on':'')+(o.part?' part241':'')+'"'+(o.drag?' data-d241="'+o.id+'"':'')+(o.part?' data-to241="'+o.id+'" aria-label="'+o.part+'　'+(o.empty?'空著':o.o?.data?.name||o.name)+'"':'')+' style="--q:'+tier26[o.q||0]+(o.drag?';touch-action:'+(o.part?'none':portrait?'pan-x':'pan-y'):'')+'" onclick="bagPick26(\''+o.id+'\')">'+(o.empty?'':o.art||findIcon(o.o,false))+(o.part?'<em>'+o.part+'</em>':'')+
   (o.tl?'<i class="tl">'+o.tl+'</i>':'')+(o.tr?'<i class="tr">'+o.tr+'</i>':'')+(o.bl?'<i class="bl">'+o.bl+'</i>':'')+(o.n!=null?'<b>×'+o.n+'</b>':'')+'</button>'
- const card=cur?'<div class="plate26" style="--q:'+tier26[cur.q||0]+'">'+(cur.art||findIcon(cur.o))+'</div><h4>'+cur.name+'</h4><small>'+cur.grade+(cur.n!=null?'　·　共 '+cur.n+' 件':'')+'</small><p>'+cur.lore+'</p>'+(cur.value?'<p class="worth26">'+cur.value+'</p>':'')+'<div class="acts26">'+cur.act+'</div>'+(cur.art?'':'<small class="btap26">點圖可展開鑑賞</small>')
+ const card=cur?'<div class="plate26" style="--q:'+tier26[cur.q||0]+'">'+(cur.empty?'':cur.art||findIcon(cur.o))+'</div><h4>'+cur.name+'</h4><small>'+cur.grade+(cur.n!=null?'　·　共 '+cur.n+' 件':'')+'</small><p>'+cur.lore+'</p>'+(cur.value?'<p class="worth26">'+cur.value+'</p>':'')+'<div class="acts26">'+cur.act+'</div>'+(cur.art||cur.empty?'':'<small class="btap26">點圖可展開鑑賞</small>')
   :'<p class="none26">'+(t===5?'裝備、丹藥、靈材、整只儲物袋都能存進洞府，不受秘境影響。':t===2?'尚無戰利品。擊敗修士後選「整袋帶走」，回城後在這裡開袋。':'這一格空空如也。')+'</p>'+(t===0?go('前往坊市',6,prime):'')
- h+='<div class="bag26"><div class="bgrid26">'+(L.map(cell).join('')||'')+'</div><div class="card26">'+card+'</div></div>'
+ h+='<div class="bag26'+(on.length?' bag241':'')+'">'+(on.length?'<section class="worn241"><b>身上 · 已裝備</b><div><div>'+on.slice(0,3).map(cell).join('')+'</div><div id="fig241" aria-hidden="true"></div><div>'+on.slice(3).map(cell).join('')+'</div></div><small>'+realm()+'　攻擊 '+atk()+'　防禦 '+def()+'</small></section>':'')+'<div class="bgrid26" data-to241="bag">'+(L.map(cell).join('')||'')+'</div><div class="card26">'+card+'</div></div>'
  if(t===0||t===4||t===6)h+=btn('出售雜物 · 先看清單','junkPage72()','btn wide')
  h+='<div class="purse26">'+[['gold',s.gold,go('功法',3)],['gem',s.gem,btn('整理','gemPage71()')],['jade',s.jade,btn('擴充行囊','riftSec26=true;riftGate()')]].map(([k,n,a])=>'<span>'+findIcon({k,n},false)+'<b>'+itemTitles[k]+'</b>'+n+a+'</span>').join('')+'</div>'
- show('儲物袋',h);if(turn)panel.scrollTop=0
+ show('裝備 · 儲物袋',h);figure241();if(turn)panel.scrollTop=0
 }
 
 // Only the contents of a successful extraction count. Kept loot isn't consumed.
@@ -19175,7 +19306,7 @@ function kitFooter(from){
 }
 function kitView(from=-1){
  if(!run||fight)return
- let h=kitTabs(from,1)+'<div class="vitals">氣血 '+s.hp+'/'+hp()+'　靈力 '+s.mp+'/'+mp()+'　攻擊 '+atk()+'　防禦 '+def()+'　神識 '+senseSeen()+'</div>'
+ let h=kitTabs(from,1)+'<div class="vitals">氣血 '+s.hp+'/'+hp()+'　靈力 '+s.mp+'/'+mp()+'　攻擊 '+atk()+'　防禦 '+def()+'　神識 '+senseSeen()+'<br>主兵器 '+forms6[s.stance||0].name+(off57()<0?'':'　副兵器 '+forms6[off57()].name)+'</div>'
  h+='<div class="wearLine">'+slots.map((slot,k)=>{
   const x=activeGear(k)
   return '<div>'+icon(k)+'<span>'+(x?itemName(x):slot+' · 空位')+'<small>'+(x?stat(x):gearTypes[k])+'</small></span></div>'
@@ -20599,7 +20730,7 @@ function touchPage(){
  h+='<details><summary>空戰、飛劍與多指操作</summary><p>點御劍起落，上下拖調高度。遁步可在失衡下墜時受身。高度超過 80、距離小於 498 可俯衝。看到敵人升空，可開御令選禁空。走出紅圈、卸勢或閃避都可反制。</p><p>按御令或長按法寶開輪盤，按住往指令滑、放開就施展，滑回原處取消。飛行與三劍會同時耗靈，回靈前先落地召回。點劍訣或絕學後可拖曳選方向與落點，沿提示拖到螢幕邊緣取消。按鍵靠頂時改從底端取消。備招在傳功堂指定，共用同類冷卻。</p><p>六指方案建議左拇指移動，左食指卸勢，左中指升降，右拇指瞄準，右食指普攻，右中指控制法寶。多指同時輸入仍需遵守收招與冷卻。</p></details>'
  h+=touchOptions.map(([key,title,options])=>(key==='stam71'?'<div class="touchRow"><b>體力、靈力條預覽</b><div class="arc86"><canvas id="arc86" width="440" height="300" role="img" aria-label="人物兩側的體力條與靈力條"></canvas>'+btn('兩條恢復預設','Object.assign(s.touch,ARC86);save();touchPage()')+'</div></div>':'')+'<div class="touchRow"><b>'+title+'</b><div class="controlOptions">'+options.map((n,i)=>btn(n,"changeTouch('"+key+"',"+i+")",s.touch[key]===i?'chosen':'')).join('')+'</div></div>').join('')
  h+='<small>自由布陣會優先使用各鍵的設定。選「原版」回到此頁的左右手與大小設定。點「收起面板」騰出全屏。拖動按鍵可貼近螢幕邊緣，點「展開面板」再保存。</small>'
- show('手勢與按鍵',h+btn(fight?'返回戰鬥':'返回設定',fight?'resume()':'openPage(12)',wide))
+ show('手勢與按鍵',h+(fight?btn('返回戰鬥','resume()',wide):'')+btn('返回設定','openPage(12)',fight?'btn wide':wide))
  arcPreview86($('arc86'))
 }
 function changeTouch(k,i){
@@ -22131,6 +22262,12 @@ function wildAction26(){
  for(const v of W26.loot){const r=Math.hypot(v.x-p.x,v.y-p.y);if(!v.got&&(!v.hidden||v.seen)&&r<d){if(scraps80(v)){left=v;continue}d=r;o=v}}
  if(!o){const t=act117a()||near130()||!W26.medi36&&near156()||mediAction36();if(t)return t;o=left}
  if(!o)return (W26.loot.some(v=>v.got&&v.corpse&&!v.away84&&Math.hypot(v.x-p.x,v.y-p.y)<WILD26.pick)?{text:'已搜刮',off:true}:null)
+ return loot229(o)
+}
+// 腳邊這一件現在能不能動、怎麼動：情境鍵寫的字，和按下那一刻的重驗，都問這一份。動不得就帶 off 或回 null
+function loot229(o){
+ const W26=wildRun26(),p=G.p[0]
+ if(o.got||o.hidden&&!o.seen||!W26.loot.includes(o)||Math.hypot(o.x-p.x,o.y-p.y)>=WILD26.pick)return null
  const name=(o.name||itemTitles[o.k])+(o.n>1?' ×'+o.n:'')
  if(!ripe26(o))return o.ripe144!==undefined?act144(o):{text:name+' · 靈潮時成熟',off:true}
  if(o.k==='wall26'&&yiWallOff26(o))return yiWallOff26(o)
@@ -22143,17 +22280,26 @@ function talkNow229(){
  return talkAction26()
 }
 // 按下時認畫面上寫的那一個：剛好走動換了對象，那一個還搆得著就照做，搆不著就不動作，不會做成別件事
-function same229(a,b){const K=o=>Object.keys(o).filter(k=>k!=='text'&&k!=='off').sort().join();return a.o===b.o&&K(a)===K(b)}
-function talkPress229(f){
+// 同一件事＝做的事相同，而且對象是同一個（哪一具屍身、哪一處痕跡、哪一座陣），不只看欄名
+const id229=(a,k)=>k==='job126'?a[k].k+a[k].i:a[k] // 守陣的活計每次現算一份新的，認活計與第幾處
+function same229(a,b){const K=o=>Object.keys(o).filter(k=>k!=='text'&&k!=='off').sort(),L=K(a);return L.join()===K(b).join()&&L.every(k=>id229(a,k)===id229(b,k))}
+// 眼前輪到別的了：只拿原來那一個再問一次同一份判定，照樣做得了、而且還是同一件事才算
+function still229(v){
+ const W26=wildRun26();if(v.off||fight.tower100||fight.trial64||act205()||W26.chan||W26.gather)return null
+ const a=v.o?loot229(v.o):v.rite130?near130(v.rite130):v.mark156?near156(v.mark156):null
+ return a&&!a.off&&same229(a,v)?a:null
+}
+function talkPress229(f,help=talk229.help229){
  if(!fight?.wild26||paused||G.finish)return
  const a=talkNow229(),p=G.p[0];if(!a)return
+ if(f&&!!help!==(f===fallen119()))return // 寫著「救」時他已經起來了，或寫著傳音時他剛倒下
  if(!f||f===a.talk)return talkOpen26(a.talk)
  if(f.body&&!f.dead&&wildRun26().foes.includes(f)&&Math.hypot(f.body.x-p.x,f.body.y-p.y)<TALK26.range)talkOpen26(f)
 }
 function wildAct26(shown){
  if(!fight?.wild26||paused||G.finish)return
  const W26=wildRun26(),p=G.p[0];let a=wildAction26()
- if(shown&&a&&!same229(a,shown)){const o=shown.o;if(shown.off||!o||o.got||!W26.loot.includes(o)||Math.hypot(o.x-p.x,o.y-p.y)>=WILD26.pick)return;a=shown}
+ if(shown&&a&&!same229(a,shown)){a=still229(shown)}
  if(!a||a.off)return
  if(a.back205)return home205(soul205()?'元嬰歸竅':undefined)
  if(exitAct26(a))return
@@ -22426,7 +22572,7 @@ function drawWild26(){
  burnBtn26.hidden=packBtn26.hidden=!!G.finish||borrow64()
  const a=G.finish?null:wildAction26(),text=a?a.text:''
  act26.now229=a;act26.hidden=!a;if(act26.textContent!==text)act26.textContent=text;act26.classList.toggle('off',!!a?.off)
- const k=talkNow229(),word=k?k.text:'';talk229.now229=k?.talk;if(talk229.textContent!==word)talk229.textContent=word;talk229.hidden=!k
+ const k=talkNow229(),word=k?k.text:'';talk229.now229=k?.talk;talk229.help229=!!k?.help;if(talk229.textContent!==word)talk229.textContent=word;talk229.hidden=!k
 }
 function wildSub26(){
  if(fight.tower100)return towerHud100()
@@ -22581,7 +22727,7 @@ function stanch36(o){
 }
 function mediAction36(){
  const W26=wildRun26(),p=G.p[0]
- if(W26.medi36)return {text:'收功',medi:true}
+ if(W26.medi36)return {text:'收功',medi:W26.medi36}
  const mark=marked101();if(anyEngaged26()||p.h>=p.max&&!mark)return null
  return {text:mark?'打坐煉化':'打坐調息',medi:true}
 }
@@ -24234,7 +24380,7 @@ function ambushCheck26(f){
 }
 // 情境鍵：身邊的修士可以傳音
 function talkAction26(){
- const h=fallen119();if(h)return {text:'救 · '+h.name,talk:h}
+ const h=fallen119();if(h)return {text:'救 · '+h.name,talk:h,help:true}
  const p=G.p[0];let f=null,d=TALK26.range
  for(const g of wildRun26().foes){if(g.kind!=='cult'||g.dead)continue;const r=Math.hypot(g.body.x-p.x,g.body.y-p.y);if(r<d){d=r;f=g}}
  return f?{text:(f.foe43?'宿怨 · ':'傳音 · ')+f.name,talk:f}:null
@@ -24591,7 +24737,7 @@ function packDraw26(auto){
   '<span class="purse26">'+(typeof hudImg26==='function'?'<img class="hud26" src="'+hudImg26('bag')+'" alt="">':'')+'靈石 '+gems26()+'<small>＋隨身 '+s.gem+'</small></span><span class="close26" role="button" aria-label="關閉" onpointerdown="qkClose26()">✕</span></div>',
   '<div class="grid26 mine26">'+list.map(([v,j])=>cell(v,j)).join('')+'<span class="cell26 void26"></span>'.repeat(Math.max(0,cap-n))+'</div>'+
   (W26.vale?safeRow47():'')+(peek?'<h6 class="peek26">'+W26.bag[W26.peek26].name+' 裡裝著<small>出秘境後拆封</small></h6><div class="grid26 mine26">'+peek.map((v,i)=>cell(v,W26.peek26,i)).join('')+'</div>':'')+
-  '<small class="tip26">'+(mobileGPU?'點一下看詳情，可丟棄放回地上；對方的格子點一下就拿、長按看詳情。':'指著看詳情；右鍵或點開詳情的「丟棄」放回地上。')+'活著撤離才帶得走，燃血破界會散落一半</small>')
+  '<small class="tip26">已裝備　主兵器 '+forms6[G.p[0].style].name+(G.p[0].off57>=0?'、副兵器 '+forms6[G.p[0].off57].name:'')+[0,1,2].map(activeGear).map(x=>x?'、'+x.name:'').join('')+'。'+(mobileGPU?'點一下看詳情，可丟棄放回地上；對方的格子點一下就拿、長按看詳情。':'指著看詳情；右鍵或點開詳情的「丟棄」放回地上。')+'活著撤離才帶得走，燃血破界會散落一半</small>')
 }
 function packPeek26(j){const W26=wildRun26();W26.peek26=W26.peek26===j?null:j;tipHide26();sound('rustle');packDraw26()}
 // 丟棄：放回腳邊地上，別人也撿得走
@@ -24776,6 +24922,7 @@ function bazaarStep26(t,dt,p){
  }
 }
 function chatter26(d){
+ if(d.say242)return chat242(d)
  d.face=3;d.line=(d.line+1+floor(random()*3))%CHAT26.length
  toast(d.name+'：「'+CHAT26[d.line]+'」');sound('step')
 }
@@ -24982,7 +25129,7 @@ function tribStep26(T,dt){
 // ── 遊方貨郎：情境鍵與買賣面板 ──
 function eventAction26(){
  const E=wildRun26()?.ev,p=G.p[0]
- if(E?.shop&&Math.hypot(E.shop.x-p.x,E.shop.y-p.y)<110)return {text:'與遊方貨郎交易',shop:true}
+ if(E?.shop&&Math.hypot(E.shop.x-p.x,E.shop.y-p.y)<110)return {text:'與遊方貨郎交易',shop:E.shop}
  return null
 }
 const bagCount26=k=>wildRun26().bag.reduce((v,o)=>v+(o.k===k?o.n:0),0)
@@ -26757,7 +26904,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1229 · 6a0e31c' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1229 · d4a3a29' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -28207,7 +28354,7 @@ const TRIAL64={
   ['黑風巨熊','elite',10,'熊'],['嗜血狼王','elite',8,'嗜'],['妖王 · 蒼牙狼王','boss',0],['妖王 · 青鱗妖蛟','boss',4],['血煞蒼狼','elite',0],['雷紋蒼狼','elite',0],['裂岩巨熊','elite',10],['獨耳老狼','elite',0]],
  skill:[['初學',.2],['熟手',.5],['專精',.9]],acts:['站著不動','挨打才還手','正常交手'],mad:3, // 被打後還手幾秒
  opts:{mana:'無限靈力',stam:'無限體力',cd:'無冷卻',safe:'不受傷',stat:'傷害統計',box:'前後搖與判定'},
- keep:['touch','layouts','detail','fpsMode','overhead','counter25','muted','freeCD26'] // 試招中改的操作與畫面設定留下來
+ keep:['touch','layouts','detail','fpsMode','overhead','counter25','muted','vol240','freeCD26'] // 試招中改的操作與畫面設定留下來
 }
 const c64={arm:s.stance||0,look:null,off:-1,art:4,step:0,relic:1,charm:0,tier:5,yi:0,el:-1,heart:null,war:null,realm:0,layer:4,foe:0,foeRealm:0,foeLayer:4,foeArm:-1,skill:1,n:1,act:0,opt:{stat:true}}
 c64.realm=c64.foeRealm=Math.min(realms.length-2,Math.floor(s.lv/9))
@@ -30461,8 +30608,8 @@ function end130(W26){ // 走出秘境：記到死者身上，之後來問的人�
  if(real64===null)for(const f of W26.foes)if(!f.dead)home130(f)
  if(real64===null)for(const o of W26.loot||[]){const n=o.clue130&&o.name.replace(/的屍身$/,''),d=n&&fell149(n);if(d&&'by' in d){const {seen,by,...c}=o.clue130;d.clue130=c}} // 你不認得的死者也一樣：當場有沒有人看見，照當場的算
 }
-const body130=()=>{if(!ok130()||anyEngaged26())return null;const p=G.p[0];return wildRun26().loot.find(o=>o.corpse&&!o.beast26&&!o.away84&&Math.hypot(o.x-p.x,o.y-p.y)<WILD26.pick)||null}
-const near130=()=>{const o=body130();return o?.got?{text:'處置 '+o.name,rite130:o}:null} // 搜空了的：情境鍵改成處置
+const body130=only=>{if(!ok130()||anyEngaged26())return null;const p=G.p[0];return wildRun26().loot.find(o=>(!only||o===only)&&o.corpse&&!o.beast26&&!o.away84&&Math.hypot(o.x-p.x,o.y-p.y)<WILD26.pick)||null}
+const near130=only=>{const o=body130(only);return o?.got?{text:'處置 '+o.name,rite130:o}:null} // 搜空了的：情境鍵改成處置
 const link130=o=>o.corpse&&!o.beast26&&ok130()?'<p class="spd26"><span class="take26" data-tap="open130">處置屍身</span></p>':'' // 還沒搜完的：搜身面板裡
 function open130(o=wildRun26()?.search?.o){
  if(!o?.corpse||o.beast26||o.away84||!ok130())return
@@ -32355,7 +32502,7 @@ function look167(f){
  const M=real64===null&&!f.thief110&&s.life112?.bid167,v=M&&M.news.filter(v=>v.who===f.name&&clock112()-v.t<BID167.keep).at(-1)
  return v&&[...own143(f).body,...f.c.bag].some(x=>x.own150&&name167(x)===v.what)?[pron41(f,fill167(SAY167.look,{p:v.p,v:v.what}))]:[]
 }
-const GUIDE167=()=>[...GUIDE168(),...GUIDE169(),...GUIDE174(),...GUIDE180(),...GUIDE220(),...GUIDE225(),...GUIDE178(),...GUIDE183(),...GUIDE185(),...GUIDE211(),...GUIDE212(),'隔一陣子，拍賣場會開一次錘（雲遊四海 → 拍賣場）。賣東西的、舉牌的都是山裡見得到的修士，東西是他們身上真有的，出得起多少看他們的身家。你不來，東西一樣會賣掉。','看神色猜他還跟不跟得起：性子沉的臉上看不出來，築基以後的神識、照心古鏡看得出氣息。你可以跟一口、一口抬高嚇退膽小的、激傲慢好鬥的人多花錢，也可以做個人情。激了沉得住氣的人，東西多半砸在你手上。','拍到的東西，他下一趟真的帶在身上；沒標到又心術不正的人，會跟著得主進山，得主是你也一樣。開錘以前，你也可以託掌櫃寄賣一件。']
+const GUIDE167=()=>[...GUIDE168(),...GUIDE169(),...GUIDE174(),...GUIDE242(),...GUIDE180(),...GUIDE220(),...GUIDE225(),...GUIDE178(),...GUIDE183(),...GUIDE185(),...GUIDE211(),...GUIDE212(),'隔一陣子，拍賣場會開一次錘（雲遊四海 → 拍賣場）。賣東西的、舉牌的都是山裡見得到的修士，東西是他們身上真有的，出得起多少看他們的身家。你不來，東西一樣會賣掉。','看神色猜他還跟不跟得起：性子沉的臉上看不出來，築基以後的神識、照心古鏡看得出氣息。你可以跟一口、一口抬高嚇退膽小的、激傲慢好鬥的人多花錢，也可以做個人情。激了沉得住氣的人，東西多半砸在你手上。','拍到的東西，他下一趟真的帶在身上；沒標到又心術不正的人，會跟著得主進山，得主是你也一樣。開錘以前，你也可以託掌櫃寄賣一件。']
 
 // 懸賞與護送（LINE_B 第 74 節，第一版）：酒樓木牌上掛的是名冊上真有的人託的事，酬勞從他自己的身家出。你不接，別的修士也會接，會辦成、會空手、會受傷、會半路搶主顧；事成了，託的人也可能賴帳
 // 三種事：find 尋物（交東西給他）、ward 護送（帶他進秘境取一件東西再出來）、hunt 討公道（找到那個人）。掌櫃作保，先押幾成；押得少的，不是手頭緊，就是沒打算付清
@@ -33057,9 +33204,11 @@ function post174(L,t,at,id){
  keep167(x,E);M.L.push(J)
 }
 // 別的修士來看：照掛的價錢成交，東西和靈石真的換手
+// 到了那一刻來看的是誰（東市的街上也問這一條，market242.js）
+function buyer174(L,J,t){const A=idle174(L,t).filter(n=>n!==J.who&&(J.k==='want'||cash167(purse167(L,n,t))*TRADE174.purse>=J.p));return A[floor(roll174(L,J.id,floor(t))*A.length)]||''}
 function look174npc(L,J,t){
- const M=L.trade174,T=TRADE174,A=idle174(L,t).filter(n=>n!==J.who&&(J.k==='want'||cash167(purse167(L,n,t))*T.purse>=J.p));if(!A.length){J.see=t+T.miss;return}
- const x=A[floor(roll174(L,J.id,floor(t))*A.length)],E=purse167(L,x,t),F=purse167(L,J.who,t)
+ const M=L.trade174,T=TRADE174,x=buyer174(L,J,t);if(!x){J.see=t+T.miss;return}
+ const E=purse167(L,x,t),F=purse167(L,J.who,t)
  if(J.k==='sell'){pay167(E,J.p);put150(E,[J.v]);F.r+=J.p}else{E.a+=valueOfLot(J.v);E.r+=J.p;put150(F,[J.v])} // 送貨來的：東西是山裡帶出來的，抵他往後的進帳
  keep167(x,E);keep167(J.who,F);if(J.k==='want'&&type174(J.v)==='med')heal168(J.who,t);warm174(M,J.at,J.v,J.k==='sell'?1:-1,t);off174(M,J);say174(M,J,x,t)
 }
@@ -35302,7 +35451,7 @@ function clash131(){
 function fail131(e){
  if(bad131!=='full'){
   bad131='full';fail131at=Date.now();console.warn('存檔失敗',e)
-  toast('尚未存檔：瀏覽器寫不進去，正在重試',5000)
+  toast(broken226()?'尚未存檔：這一頁有一筆內容存不成，正在重試':'尚未存檔：瀏覽器寫不進去，正在重試',5000)
   if(!fight&&!run)guardOpen131()
  }
  timer131||=setInterval(()=>{if(bad131==='full')save()},GUARD131.retry)
@@ -35352,8 +35501,8 @@ function guardDraw131(kind=bad131,say=''){
   else h+='<div class="pair131">'+card131('這一頁',s,b('用這一頁的','guardMine131()','btn prime'))+card131('另一個分頁',d,d?b('用另一頁的','guardOther131()','btn prime'):'這一欄已經被清空')+'</div><p>沒選的那份會收在「設定」裡，隨時能換回來。選好後，請把另一個分頁關掉。</p>'+(kept?'<p>「設定」裡原本收著的另一份（'+text131(kept.dao26||kept.name)+'，修為 '+Math.floor(kept.xp||0)+'）會被換掉，還要的話先匯出。</p>'+b('匯出收著的那份','guardCode131(1)'):'')+b('匯出這一頁','guardCode131()')
  }else if(kind==='ok')h='<h3>存檔已恢復</h3><p>剛才重新寫入，並且讀回來逐字核對無誤（'+clock131(ok131)+'）。</p><p>秘境與買賣可以繼續了。</p>'+b('知道了','guard131.close()','btn prime')
  else{
-  const kept=other131get()
-  h='<h3>尚未存檔</h3><p>瀏覽器寫不進去，多半是儲存空間滿了。'+(saved72?'最後一次成功的存檔（'+clock131(saved72)+'）':'上一次成功的存檔')+'還好好留著；之後的進度只在這一頁，先不要關掉。</p><p>每幾秒會自動再試。恢復以前，不能進新的秘境，大筆買賣、煉製與破境也先停下。</p>'+
+  const bad=broken226(),kept=!bad&&other131get()
+  h='<h3>尚未存檔</h3><p>'+(bad?'這一頁有一筆內容存不成，不是空間不足。匯出的那份會略過那一筆，其餘都在。':'瀏覽器寫不進去，多半是儲存空間滿了。')+(saved72?'最後一次成功的存檔（'+clock131(saved72)+'）':'上一次成功的存檔')+'還好好留著；之後的進度只在這一頁，先不要關掉。</p><p>每幾秒會自動再試。恢復以前，不能進新的秘境，大筆買賣、煉製與破境也先停下。</p>'+
    b('立即重試','guardRetry131()','btn prime')+b('匯出這一頁的進度','guardCode131()')+(kept?b('清掉收著的另一份，騰出空間','guardFree131()'):'')+b('先回去','guard131.close()')
  }
  guard131.innerHTML=h+foot
@@ -35366,7 +35515,7 @@ function guardFree131(){
 }
 // 匯出：直接用記憶體裡的這一份，不必寫得進磁碟
 function guardCode131(which){
- let raw=which?other131get():pack172();if(!raw)return
+ let raw=which?other131get():spare226();if(!raw)return
  let e=guard131.querySelector('textarea');if(!e){e=document.createElement('textarea');e.readOnly=true;guard131.append(e)}
  e.value=pack131(raw);e.select()
  const no=()=>say131('請長按文字框，全選後手動複製。')
@@ -35387,7 +35536,7 @@ function guardOther131(){
  if(moved131())return guardDraw131()
  if(fight)holdLife103()
  if(!read131(localStorage.getItem(key)))return guardDraw131()
- if(!keep131(slot26,pack172()))return say131(room131)
+ if(!keep131(slot26,spare226()))return say131(room131)
  own131()
  guardLeave131()
 }
@@ -41763,9 +41912,9 @@ function follow156(f,dt,near){
 const age156=m=>{const t=G.time-m.t;return t<TRACE156.fresh?0:t<TRACE156.old?1:2}
 const feet156=m=>age156(m)<2?m.foot:[] // 還看得清的腳印：你和修士讀的是同一份
 const dir156=m=>{const p=feet156(m).at(-1);return p?dir26(p[0]-m.x,p[1]-m.y):''}
-function near156(){
+function near156(only){
  const p=G.p[0];if(anyEngaged26())return null
- const m=marks156().filter(m=>!m.read&&Math.hypot(m.x-p.x,m.y-p.y)<TRACE156.near).sort((a,b)=>b.t-a.t)[0]
+ const m=marks156().filter(m=>(!only||m===only)&&!m.read&&Math.hypot(m.x-p.x,m.y-p.y)<TRACE156.near).sort((a,b)=>b.t-a.t)[0]
  return m?{text:'查看 打鬥的痕跡',mark156:m}:null
 }
 function lines156(m){
@@ -42044,6 +42193,22 @@ function open172(d){
  if(!d)return null
  const {idle172:m,...rest}=d,ok=m&&[m.t,m.h].every(v=>Number.isFinite(v)&&v>0)&&m.sum===sum172(JSON.stringify(rest),rest)
  return ok?m:null
+}
+// 內容裡有寫不成的東西（互相指成圈）：略過那一筆，其餘照寫。只給匯出，或你在兩頁之間選了另一頁時收起來用，不寫進主檔
+function loose226(x){
+ const up=[]
+ return JSON.stringify(x,function(k,v){
+  if(typeof v==='bigint')return
+  if(!v||typeof v!=='object')return v
+  while(up.length&&up.at(-1)!==this)up.pop()
+  if(up.includes(v))return
+  up.push(v);return v
+ })
+}
+const broken226=()=>{try{JSON.stringify(s);return false}catch{return true}}
+function spare226(){ // 平常就是 pack172()
+ if(!broken226())return pack172()
+ const live=s;try{s=JSON.parse(loose226(s));return pack172()}finally{s=live}
 }
 // 內文沒變就不重寫（只有時刻往前走不算新進度）。寫成功後 save 才把 made172 記成 body172
 function pack172(){
@@ -44178,7 +44343,7 @@ function buildSquare(world){
    blossom(cherry,e*7.5,z+4,1.15);C.push({x:e*7.5,z:z+4,a:z+e,w:6.6});obstacles.push([e*7.5,z+4,.59,.59])
    streetLamp26(g,e*8.2,z,e>0?0:pi);obstacles.push([e*8.2,z,.2,.2])
   }
-  for(let j=0;j<5;j++)bamboo(g,e*(19.6+random()*1.6),16+random()*16,.9)
+  for(let j=0;j<5;j++)bamboo(g,e>0?19.75+random()*.3:e*(19.6+random()*1.6),16+random()*16,.9)
   STALL26.forEach((_,k)=>{if(k%2!==(e>0?0:1))return;const {z}=stallSpot26(k);art226(stall26(g,e*11,z,-e*pi/2,k),'market_stall',2.4,nightLamps26);obstacles.push([e*11,z,1.05,1.2])})
  }
  landArt59(cherry,'cherry_tree',C);world.userData.square59=C
@@ -44196,6 +44361,7 @@ function visitPlace(id){
  if(id===34)return academy(2)
  if(id===35)return garden()
  if(id===36)return fireHall()
+ if(id>=2420)return go242(id)
  if(id>=2260)return go226(id)
  openPage(id)
 }
@@ -45014,7 +45180,7 @@ function land226(x,z){
  return y
 }
 // 新房、城牆、路口會壓到的舊樹不種
-const taken226=(x,z)=>FERRY226.houses.some(([a,b,,k])=>Math.abs(x-a)<4.6*k+.7&&Math.abs(z-b)<4.4*k+.7)||x<-4.6&&x>-31&&Math.abs(z-FERRY226.lane)<2.1||Math.abs(x-FERRY226.wall)<1.3&&z>-15&&z<13||x>11.7&&x<18&&z<-4&&z>-17.5||x>17&&x<31&&Math.abs(z+4)<1.6
+const taken226=(x,z)=>taken242(x,z)||FERRY226.houses.some(([a,b,,k])=>Math.abs(x-a)<4.6*k+.7&&Math.abs(z-b)<4.4*k+.7)||x<-4.6&&x>-31&&Math.abs(z-FERRY226.lane)<2.1||Math.abs(x-FERRY226.wall)<1.3&&z>-15&&z<13||x>11.7&&x<18&&z<-4&&z>-17.5||x>17&&x<31&&Math.abs(z+4)<1.6
 
 // ── 模型：同一種只畫一批，遠近兩種細緻度；影子一律用遠景網格 ──
 let town226=null
@@ -45068,6 +45234,7 @@ function mask226(){
  pave(10.4,-9.4,6.4,4.6);dirt(11.5,-9.4,8.2,5.1,2.4);dirt(24,-4,9,1.1,1.8);dirt(29.2,-3,1.2,9,2.2) // 渡口、往東岸的土路
  pave(-9.6,FERRY226.lane,5.6,1.5);pave(-7.4,3.3,2.5,2.6);dirt(-12,FERRY226.lane,8,2.1,1.6);dirt(-31,FERRY226.lane,12,1.3,1.6) // 西巷，出城的路一直往山裡去
  for(const z of [-29,-24.5])dirt(0,z,17,1.2,2)
+ pave(24.6,24.6,3.4,8.8);pave(19.5,25,3,1.7);dirt(24.6,24.6,6,9.8,1.8);dirt(24.6,9,1.4,4.6,1.8);dirt(27,6.4,3,1.2,1.6) // 東市（market242.js）、過木板橋回渡口的路
  for(const [x,z,w,h] of obstacles){
   if(w>2){dirt(x,z,w+.8,h+.8,1.4);pave(x,z,w+.35,h+.35,.5);dark(x,z,w-.1,h-.1,1.5)}
   else if(w>.9)dark(x,z,w-.1,h-.1,.7,150);else if(w>.45){if(!(Math.abs(x)<4.7||z>16))dirt(x,z,.7,.7,1.2);dark(x,z,.22,.22,.9,170)}else dark(x,z,w*.7,h*.7,.45,150)
@@ -45237,10 +45404,10 @@ function wall226(g,x,z0,z1){
  for(let i=z0+2.4;i<z1-.5;i+=3.4)for(const e of [-1,1])cube(g,'#867d6d',x+e*.44,1.4,i,.14,2.1,.42)
 }
 // 招牌：全部字寫在一張圖上
-const SIGN226=['渡口','茶寮','貨棧','西門','丹藥','靈草','礦材','法器','妖丹','收貨','歇市','垂釣'];let signMat226=null
-function signUv226(geo,k){const u=k%6/6,v=1-(k/6|0)*.5;geo.attributes.uv.setXY(0,u,v);geo.attributes.uv.setXY(1,u+1/6,v);geo.attributes.uv.setXY(2,u,v-.5);geo.attributes.uv.setXY(3,u+1/6,v-.5);geo.attributes.uv.needsUpdate=true}
+const SIGN226=['渡口','茶寮','貨棧','西門','丹藥','靈草','礦材','法器','妖丹','收貨','歇市','垂釣','拍賣','鐵鋪','飯鋪','東市'];let signMat226=null
+function signUv226(geo,k){const u=k%6/6,h=1/3,v=1-(k/6|0)*h;geo.attributes.uv.setXY(0,u,v);geo.attributes.uv.setXY(1,u+1/6,v);geo.attributes.uv.setXY(2,u,v-h);geo.attributes.uv.setXY(3,u+1/6,v-h);geo.attributes.uv.needsUpdate=true}
 function sign226(par,x,y,z,yaw,k,h=1.5){
- signMat226??=inkSurface(768,512,(c)=>SIGN226.forEach((t,i)=>{
+ signMat226??=inkSurface(768,768,(c)=>SIGN226.forEach((t,i)=>{
   const x=i%6*128,y=(i/6|0)*256;c.fillStyle=['#1f4347','#5e2a1f','#4a3320'][i%3];c.fillRect(x,y,128,256);c.strokeStyle='#cda868';c.lineWidth=5;c.strokeRect(x+8,y+8,112,240)
   c.font='bold 82px "BiauKai","Noto Serif CJK TC",serif';c.textAlign='center';c.fillStyle='#ffe2a4';[...t].forEach((a,j)=>c.fillText(a,x+64,y+108+j*98))
  }));signMat226.side=T.FrontSide
@@ -45257,7 +45424,7 @@ const GOODS226={
  mat:g=>{for(let i=0;i<9;i++){const m=solid(g,stoneForm,['#6f7f86','#8c6f52','#7d8f7a'][i%3],-.55+i%3*.5,.14+.2*(i/6|0),(i/3|0)%2*.42,.22,.17,.2);m.rotation.set(i,i*2,0)}},
  gear:g=>{for(const e of [-.6,.6]){beam(g,dark226,[e,0,-.1],[e,1.15,.15],.04)}for(const y of [.45,.95])cube(g,dark226,0,y,.02+y*.1,1.3,.06,.08);for(let i=0;i<4;i++){beam(g,'#b9c2c4',[-.45+i*.3,.12,.22],[-.45+i*.3,.98,.17],.022,.035);cube(g,'#a8853f',-.45+i*.3,.98,.17,.17,.05,.06);beam(g,'#4c2f28',[-.45+i*.3,1,.17],[-.45+i*.3,1.2,.15],.025)}},
  core:g=>{cube(g,'#4a3020',0,.2,.1,1.2,.4,.6);for(let i=0;i<6;i++){tube(g,'#7c2f28',-.42+i%3*.42,.43,(i/3|0)*.28-.02,.13,.1,.06);ball(g,['#c47a3a','#5a9a8a','#9a4a6a'][i%3],-.42+i%3*.42,.52,(i/3|0)*.28-.02,.085)}}}
-const stalls226=[]
+const stallsF226=[],stalls226=stallsF226
 // world＝跟著整城合批的（模型沒載入時的程式房屋）；g＝自己合批的街景
 // 街區自己的地面、水、草木、貨樣：開頭畫面蓋著時先不畫，標題出來後的空檔一塊一塊編譯好；玩家提早進城就當場全開
 const late226=[]
@@ -45314,19 +45481,19 @@ function town226Build(world,g){
   stalls226.push({i,yaw,board:[sign226(signs,sx,1.35,sz,yaw,10,1),sign226(signs,sx,1.35,sz,yaw+pi,10,1)],goods:[gx,gz],man:[vx,vz],buy:[bx,bz],J:null,site:stallSites226[i]})
   beam(p,dark226,[sx,0,sz],[sx,1.95,sz],.04);Object.assign(stallSites226[i],{x:bx,z:bz})
  })
- pack226(p,g);g.remove(p)
+ build242(world,p,signs,g);pack226(p,g);g.remove(p)
  // 貨樣：每類一個批次，擺幾攤畫幾份
  for(const k in GOODS226){const t=new T.Group();GOODS226[k](t);t.updateMatrixWorld(true);const L=[];t.traverse(m=>{if(m.isMesh)L.push(m)});packParts(t,L);const m=goods226[k]=new T.InstancedMesh(t.children.at(-1).geometry,new T.MeshLambertMaterial({vertexColors:true}),4);m.count=0;m.frustumCulled=false;g.add(m)}
  tufts226(g)
 }
-const goods226={}
+const goodsF226={},goods226=goodsF226
 // 草叢與蘆葦：三角葉片，路邊、牆腳、水邊密，開闊處疏
 function tufts226(g){
  const pos=[],col=[],nor=[],blade=(x,z,a,h,w,lean,c0,c1)=>{const dx=cs(a)*w,dz=sn(a)*w;pos.push(x-dx,-.04,z-dz,x+dx,-.04,z+dz,x-dz*lean/w,h,z+dx*lean/w);for(const c of [c0,c0,c1]){col.push(...c);nor.push(0,1,0)}}
  let q=8226;const R=()=>((q=(Math.imul(q,1664525)+1013904223)>>>0)/4294967296)
  for(let i=0;i<15;i++)blade((R()-.5)*.5,(R()-.5)*.5,R()*tau,.16+R()*.26,.028+R()*.02,(R()-.5)*.24,[.1,.14,.05],i%3?[.36,.42,.15]:[.5,.47,.2])
  const geo=new T.BufferGeometry();for(const [k,v] of [['position',pos],['color',col],['normal',nor]])geo.setAttribute(k,new T.Float32BufferAttribute(v,3))
- const spots=[],free=(x,z)=>Math.abs(x)>5.3&&!(z>15.2&&z<34&&Math.abs(x)<19)&&!(x>4&&x<18.5&&z<-4.3&&z>-14.3)&&!(x<0&&Math.abs(z-FERRY226.lane)<2)&&!(x<-4.8&&x>-10.2&&z>.6&&z<6.2)&&Math.abs(z-canal26.z)>1.4&&obstacles.every(([a,b,w,h])=>w<.9||Math.abs(a-x)>w+.45||Math.abs(b-z)>h+.55)
+ const spots=[],free=(x,z)=>Math.abs(x)>5.3&&!(z>15.2&&z<34&&Math.abs(x)<19)&&!(x>4&&x<18.5&&z<-4.3&&z>-14.3)&&!(x>18.5&&z>15.4&&z<34.5||x>22.4&&x<27&&z>2&&z<17)&&!(x<0&&Math.abs(z-FERRY226.lane)<2)&&!(x<-4.8&&x>-10.2&&z>.6&&z<6.2)&&Math.abs(z-canal26.z)>1.4&&obstacles.every(([a,b,w,h])=>w<.9||Math.abs(a-x)>w+.45||Math.abs(b-z)>h+.55)
  for(let i=0;i<4000&&spots.length<(economical&&!mobileGPU?250:620);i++){
   const near=i%4,x=near===0?(R()<.5?-1:1)*(5.4+R()*3):near===1?shore226(0)-5+R()*6:R()*62-31,z=near===2?-18+(R()<.5?-1:1)*(3.7+R()*1.1):near===3&&R()<.3?14.6+(R()<.5?-1:1)*(1.45+R()*.6):R()*76-40
   if(Math.abs(z+18)<3.6||x>shore226(z)-.6||!free(x,z))continue;const reed=near===2||near===1&&x>shore226(z)-2.5;spots.push([x,land226(x,z),z,R()*tau,(reed?1.5:.8)+R()*.6,reed?1.5+R():.9+R()*.5,R()])
@@ -45346,11 +45513,11 @@ function go226(id){
  if(id===2261)return tea178();if(id===2262)return sit234();if(id===2263)return openPage(7)
  const J=stalls226[id-2264]?.J
  if(J&&M)return J.at===M.at?talk174(J.id):far226(J,M)
- return !M?openPage(6):id>=2264&&M.at==='hill'?far226(null,M):market174()
+ return !M?openPage(6):id>=2264&&M.at!=='ferry'?far226(null,M):market174()
 }
 // 牌掛在這裡，你的貨擔卻停在別處：看得到、談不成。明說在哪裡，不替你花腳程錢
-function far226(J,M){
- page=6;const at=TRADE174.place;show('渡口攤位',(J?'<p>'+J.who+(J.k==='sell'?'在賣'+thing174(J.v)+'，開價 ':'在收'+thing174(J.v)+'，出價 ')+cash174(J.p)+'。</p>':'<p>攤子空著，今天沒有人來。</p>')+'<p class="say26">你的貨擔停在'+at[M.at].name+'，在這裡談不成買賣。要談'+(J?'這一筆':'')+'，先到貨棧把貨擔挑到'+at[J?J.at:'ferry'].name+'。</p>'+btn('去貨棧看怎麼走','market174()','btn wide')+btn('先不談','closePanel()','btn wide'))
+function far226(J,M,here='ferry'){
+ page=6;const at=TRADE174.place;show(here==='town'?'東市攤位':'渡口攤位',(J?'<p>'+J.who+(J.k==='sell'?'在賣'+thing174(J.v)+'，開價 ':'在收'+thing174(J.v)+'，出價 ')+cash174(J.p)+'。</p>':'<p>攤子空著，今天沒有人來。</p>')+'<p class="say26">你的貨擔停在'+at[M.at].name+'，在這裡談不成買賣。要談'+(J?'這一筆':'')+'，先到貨棧把貨擔挑到'+at[here].name+'。</p>'+btn('去貨棧看怎麼走','market174()','btn wide')+btn('先不談','closePanel()','btn wide'))
 }
 const men226=[]
 // 看不見或離得遠的人少算幾次動作：回傳這次要補的時間，0＝這一幀先不動
@@ -45364,17 +45531,17 @@ function lazy226(r,dt){
 }
 let next226=0,sold226=new Set()
 // 成交的消息要認得出是哪一塊牌（news.id）；舊存檔沒有記編號，就不說，不拿同一個人的舊成交來猜
-// 攤上擺什麼：你的貨擔停在城裡就看那一處的牌，停在黑風坊就看渡口的；沒有牌就歇市
-function stock226(p){
- const M=book174(),at=M?.at==='town'?'town':'ferry',L=(M?.L||[]).filter(J=>J.at===at&&!left167(J.who)).slice(0,4),count={};for(const k in goods226)count[k]=0
+// 攤上擺什麼：渡口擺渡口的牌，東市（market242.js）擺聽風坪的；沒有牌就歇市。還沒有人認得你、貨棧沒開張以前，東市前三攤是賣日用雜貨的
+function stock226(p,stalls226=stallsF226,goods226=goodsF226,at='ferry'){
+ const M=book174(),L=(M?.L||[]).filter(J=>J.at===at&&!left167(J.who)).slice(0,stalls226.length),count={};for(const k in goods226)count[k]=0
  const free=L.filter(J=>!stalls226.some(t=>t.J?.id===J.id)),o=new T.Object3D()
  for(const t of stalls226){
   const was=t.J;if(was&&!L.some(J=>J.id===was.id)){t.J=null;const n=M?.news.find(v=>v.id===was.id&&v.k===was.k&&v.at===was.at);if(n&&!sold226.has(was.id)){sold226.add(was.id);gone226(t,n,p)}}
-  t.J=t.J?L.find(J=>J.id===t.J.id):free.shift()||null
-  const J=t.J,type=J?type174(J.v):'',k=J?J.k==='want'?9:{med:4,herb:5,mat:6,gear:7,core:8}[type]:10
+  t.J=t.J?L.find(J=>J.id===t.J.id):free.shift()||null;t.plain=at==='town'&&!M&&t.i<3
+  const J=t.J,type=J?type174(J.v):'',k=J?J.k==='want'?9:{med:4,herb:5,mat:6,gear:7,core:8}[type]:t.plain?[5,4,7][t.i]:10
   if(t.sign!==k){t.sign=k;for(const b of t.board)signUv226(b.geometry,k)}
-  if(J&&J.k==='sell'){const m=goods226[type];o.position.set(t.goods[0],0,t.goods[1]);o.rotation.y=t.yaw;o.updateMatrix();m.setMatrixAt(count[type]++,o.matrix)}
-  const name=J?J.who+(J.k==='sell'?'的攤':'收貨'):'空攤';t.site.verb=J?J.k==='sell'?'看貨':'問價':'看看'
+  if(J&&J.k==='sell'||t.plain){const type=J?type174(J.v):['herb','med','gear'][t.i],m=goods226[type];o.position.set(t.goods[0],0,t.goods[1]);o.rotation.y=t.yaw;o.updateMatrix();m.setMatrixAt(count[type]++,o.matrix)}
+  const name=J?J.who+(J.k==='sell'?'的攤':'收貨'):t.plain?'東市雜貨攤':'空攤';t.site.verb=J?J.k==='sell'?'看貨':'問價':t.plain?'交易':'看看'
   if(t.site.name!==name){t.site.name=name;if(t.site.label)t.site.label.textContent='◇ '+name}
   t.lady=J?pron41({name:J.who},'他')==='她':null
  }
@@ -45416,6 +45583,165 @@ const clear226=(w,k)=>1.44+k*Math.tan(tilt)>(w>2?7.5*w/3.6:3.2)
   const [a,b]=[...T2.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(view226.gap)zoom226(view226.gap/Math.max(20,d));view226.gap=d;e.stopImmediatePropagation()
  },true)
  for(const k of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(k,e=>{T2.delete(e.pointerId);view226.gap=0},true)}
+
+// 聽風坪東市（LINE_B 第 122 節，第一版）：聽風坪東邊的巷子走進去，一條短街，五個攤、三間鋪子；過木板橋順著土路就到渡口
+// 攤上擺的是貨棧「聽風坪」掛著的牌（trade174.js），鋪子接原有的拍賣場、鍛器臺、灶房。街上走的人是名冊上今天沒有別的事的人；不寫存檔、不改價錢、不改誰會買走
+const MARKET242={at:[24.4,24.5],near:36,rig:19,sign:27,shows:mobileGPU?6:10,lane:[23.75,24.85],
+ stalls:[[21.7,17.7,pi/2],[21.7,20.7,pi/2],[21.7,28.3,pi/2],[21.7,31.3,pi/2],[24.9,32.5,pi]],
+ // 鋪子：z、站在門口的地方、點了去哪、招牌第幾個字、門口擺什麼
+ shops:[{z:19.3,name:'東市拍賣行',verb:'進去',sign:12,goods:['gear','core'],go:()=>openPage(21)},{z:24.9,name:'東市鐵鋪',verb:'進去',sign:13,goods:['gear','mat'],go:()=>forge108()},{z:30.5,name:'東市飯鋪',at:29.2,verb:'進去',sign:14,goods:['med','herb'],go:()=>meal184(1)}],
+ shopX:28.65,door:25.75,size:.6,bridge:[23.2,25.8,12.9,16.3],walk:[3,5,3],talk:[6,4]}
+const SAY242={
+ sell:{med:['丹藥，自己煉的。聞一聞再走。','傷藥還有。進山的看一看。'],herb:['靈草，根上還有泥。','今早才挑下山的草，莫壓著了。'],core:['妖丹在這裡，匣子可以開。','看丹不收錢，摸了要買。'],mat:['獸皮、獸筋，自己收拾的。','皮子曬過三日了，沒有味道。'],gear:['器物一件，識貨的來。','刃口你自己看，不騙人。']},
+ want:['收{g}，靈石現付。','有{g}的留步，價錢好說。'],plain:['日用雜貨，隨便看。','頭一回來東市？慢慢逛。'],
+ look:['拿起{v}看了又看，沒有放下。「這件……」','「這{v}，還有別人問過嗎？」','蹲在攤前，把{v}翻過來看底下。'],
+ took:['「剛買的。」他把{v}往懷裡攏了攏。','「{v}？賣完了，最後一件在我這裡。」'],
+ hurt:['「傷還沒有好，出來找藥。」他走得很慢。','「進山前沒有備夠藥。你可別學我。」'],
+ rate:['「{at}那邊{c}。」他壓低聲音。','「跑{at}的人說，那裡{c}。」'],
+ habit:{謹慎:'「人多的地方，袋子要抱在前面。」',貪婪:'「這條街上，沒有我不知道的價錢。」',記仇:'「那個攤我不去。他自己知道為什麼。」',偽君子:'「道友先請，道友先請。」他說著，自己先走了過去。',仁厚:'「慢慢看，這裡的人不催客。」',好戰:'「鐵鋪那把刀，刃口開得不錯。」',陰狠:'他看了看你的袋子，又看了看你，沒有說話。',惜命:'「天黑以前我就回去。」'},
+ folk:['「飯鋪今天有湯，聞到了沒有？」','「我只是看看，不買。」','「拍賣行門口站了好一會兒了，還沒有喊價。」'],
+ haul:['「讓一讓，剛下船的貨。」','「渡口還有兩箱，挑完就收工。」'],back:['「空擔子，不擋你。」','「再走一趟，肩膀就不是我的了。」']}
+const people242=[],stalls242=[],goods242={},rigs242=new Map();let mock242=null,lamps242=null,signs242=null,day242='',next242=0,bub242=null,hot242=false
+const inside242=(x,z)=>x>18&&x<30.5&&z>16.2||x>MARKET242.bridge[0]&&x<MARKET242.bridge[1]&&z>12.4&&z<16.5
+const taken242=(x,z)=>x>22&&x<27&&z>2&&z<14.5
+const sites242=[...MARKET242.stalls.map(([x,z,yaw],i)=>({x:x+1.75*sn(yaw),z:z+1.75*cs(yaw),id:2420+i,name:'東市空攤',verb:'看看',site:true})),...MARKET242.shops.map((o,i)=>({x:MARKET242.door,z:o.at??o.z,id:2430+i,name:o.name,verb:o.verb,site:true}))]
+sites.push(...sites242)
+function go242(id){
+ if(fight||run)return
+ if(id>=2430)return MARKET242.shops[id-2430]?.go()
+ const M=book174(),t=stalls242[id-2420],J=t?.J;if(!M)return openPage(6)
+ return J?M.at==='town'?talk174(J.id):far226(J,M,'town'):M.at==='town'?market174():far226(null,M,'town')
+}
+// ── 街：地面在 ferry226.js 的遮罩裡，這裡是房子、攤、橋、燈、布棚；石木合成一批 ──
+function build242(world,p,all,g){
+ const F=MARKET242,k=F.size,signs=signs242=group(g)
+ F.shops.forEach((o,i)=>{
+  house(world,F.shopX,o.z,-1,i===1?1:2,k,'market_building');obstacles.push([F.shopX,o.z,4.05*k,4.35*k]);plinth226(p,F.shopX,o.z,8.1*k+.4,8.7*k+.12,-1)
+  post226(p,signs,26.1,o.z-2.35,-pi/2,o.sign,1.25)
+  cube(p,i%2?'#8c675b':'#3f5f63',26.2,2.62,o.z,.8,.05,2.3).rotation.z=.2;for(const e of [-1.08,1.08])tube(p,dark226,25.85,1.25,o.z+e,.035,.045,2.5)
+  o.goods.forEach((n,j)=>{const t=group(p,26.15,0,o.z+(j?1.65:-1.35));t.rotation.y=-pi/2;t.scale.setScalar(.72);GOODS226[n](t)})
+ })
+ F.stalls.forEach(([x,z,yaw],i)=>{
+  const st=group(world,x,0,z);st.rotation.y=yaw;cube(st,dark226,0,.45,.3,2.1,.9,.6);cube(st,['#8a3a2a','#2f5f4a','#6a5230'][i%3],0,2.2,0,2.4,.08,1.6);for(const e of [-1,1])tube(st,dark226,e,1.1,.6,.05,.05,2.2);art226(st,'market_stall',2.3)
+  obstacles.push(i<4?[x,z,.85,1.25]:[x,z,1.25,.85])
+  const at=(a,b)=>[x+a*cs(yaw)+b*sn(yaw),z-a*sn(yaw)+b*cs(yaw)],[sx,sz]=at(1.3,.8),[vx,vz]=at(0,-.72),[bx,bz]=at(0,1.75)
+  stalls242.push({i,yaw,board:[sign226(signs,sx,1.35,sz,yaw,10,1),sign226(signs,sx,1.35,sz,yaw+pi,10,1)],goods:at(-.75,1.02),man:[vx,vz],buy:[bx,bz],J:null,site:sites242[i]})
+  beam(p,dark226,[sx,0,sz],[sx,1.95,sz],.04)
+ })
+ // 木板橋：接渡口那條土路
+ const [a,b,c,d]=F.bridge,m=(a+b)/2;for(let z=c+.1,i=0;z<d;z+=.27,i++)cube(p,['#857562','#786a59','#8f7f6a'][i%3],m,.0,z,b-a+(i%4===0?.12:0),.08,.25)
+ for(const x of [a,b]){for(const z of [c+.2,m-m+canal26.z,d-.2])tube(p,dark226,x,.35,z,.06,.08,1.3);beam(p,'#8b7450',[x,.85,c+.2],[x,.85,d-.2],.04);obstacles.push([x,(c+d)/2,.1,(d-c)/2])}
+ // 街邊雜物、橫過街的布條
+ for(const [x,z,y,q,r] of [[21.2,23.0,0,.9,.2],[21.1,26.9,0,1,.5],[21.15,26.9,.55,.7,.1],[26.4,27.7,0,.75,.3],[22.2,33.2,0,1,.4]])crate226(p,x,z,y,q,r)
+ for(const [x,z] of [[20.5,23.1],[26.45,22.1],[28.0,33.6]])barrel226(p,x,z);for(const [x,z] of [[20.6,26.8],[26.4,21.8],[26.5,33.2]])jar226(p,x,z,1.1)
+ obstacles.push([20.9,23.05,.75,.3],[20.9,26.9,.75,.3]);post226(p,signs,20.2,23.45,0,15,1.4);post226(p,signs,26.3,12.3,-pi/2,15,1.4)
+ const L=[];for(const z of [18.4,22.6,27.2,31.0]){for(let i=0;i<8;i++){const u=i/8,v=(i+1)/8,y=w=>3.75-1.6*w*(1-w);beam(p,'#4b2e21',[21.4+5*u,y(u),z],[21.4+5*v,y(v),z],.018);if(i%2)L.push([21.4+5*u,y(u)-.3,z])}}
+ for(const [x,z,yaw] of [[22.75,19.2,pi],[22.75,29.8,pi],[26.0,16.9,0],[27,10,0]]){streetLamp26(world,x,z,yaw);obstacles.push([x,z,.18,.18])}
+ // 街上掛的小燈籠：一批畫完，夜裡自己亮，不另加光源
+ lamps242=new T.InstancedMesh(new T.SphereGeometry(.17,8,6),new T.MeshBasicMaterial({color:0xe0582a}),L.length);const o=new T.Object3D();L.forEach((v,i)=>{o.position.set(...v);o.scale.set(1,1.3,1);o.updateMatrix();lamps242.setMatrixAt(i,o.matrix)});lamps242.computeBoundingSphere();lamps242.name='燈242';g.add(lamps242)
+ for(const key in GOODS226){const t=new T.Group();GOODS226[key](t);t.updateMatrixWorld(true);const S=[];t.traverse(m=>{if(m.isMesh)S.push(m)});packParts(t,S);const m=goods242[key]=new T.InstancedMesh(t.children.at(-1).geometry,new T.MeshLambertMaterial({vertexColors:true}),5);m.count=0;m.boundingSphere=new T.Sphere(new V(23.5,0,25),11);g.add(m)}
+ // 遠處的人：一個人不到兩百面，全街一批
+ const pr=[[.02,0],[.27,0],[.2,.62],[.17,.98],[.235,1.3],[.08,1.42],[.105,1.5],[.1,1.66],[.02,1.74]].map(v=>new T.Vector2(...v)),geo=new T.LatheGeometry(pr,8),col=[];for(let i=0;i<geo.attributes.position.count;i++){const y=geo.attributes.position.getY(i);col.push(...(y>1.6?[.09,.08,.1]:y>1.4?[.8,.6,.48]:[1,1,1]))}
+ geo.setAttribute('color',new T.Float32BufferAttribute(col,3));mock242=new T.InstancedMesh(geo,new T.MeshLambertMaterial({vertexColors:true}),16);mock242.setColorAt(0,new T.Color());mock242.count=0;mock242.boundingSphere=new T.Sphere(new V(24.4,1,22),16);mock242.name='遠人242';g.add(mock242)
+}
+// ── 今天誰在街上：先是正要買、剛買到的人，再是名冊上沒有別的事的人；同一天每次來都是同一批 ──
+const seed242=(n,k=0)=>hash130(root182()+n+'市'+W.days+'·'+k)
+function cast242(){
+ const M=book174(),t=M?clock112():0,L=s.life112,night=dusk26.now??(s.dusk26?s.dusk26-1:W.days%3),most=MARKET242.walk[night],J=M?M.L.filter(J=>J.at==='town'&&!left167(J.who)):[],out=[],used=new Set(M?M.L.map(J=>J.who):[]),free=n=>live168(n)&&!left167(n)&&free112(L,n,t,t+1)&&!W.visitors.some(v=>folk[v.j]===n)
+ const add=(n,o)=>{if(!n||used.has(n)||n===s.name||out.length>=most)return;used.add(n);out.push({name:n,...o})}
+ if(M){
+  for(const v of M.news)if(v.at==='town'&&v.k==='sell'&&t-v.t<LIFE112.day&&free(v.by))add(v.by,{why:'took',v:v.what})
+  for(const q of J)if(q.k==='sell'&&Math.min(q.see,q.end)===q.see&&q.see-t<=LIFE112.day){const n=buyer174(L,q,q.see);if(n&&free(n))add(n,{why:'look',J:q.id,v:thing174(q.v)})}
+  for(const n of idle174(L,t).filter(free).sort((a,b)=>seed242(a)-seed242(b)))add(n,{why:s.folk43[n]?.hurt112>t?'hurt':'walk'})
+ }else for(const n of ['逛市集的散修','挑菜的老人','等船的客人'])add(n,{why:'walk',folk:true})
+ if(night<2)out.push({name:'挑夫',why:'haul',folk:true})
+ return out
+}
+function stops242(d){ // 接下來去哪：攤、鋪子、從巷子或木板橋離開一陣子
+ const F=MARKET242,r=seed242(d.name,++d.n);if(d.why==='haul')return d.n%2?{x:F.door+.2,z:F.shops[0].z,yaw:pi/2,stay:9,hide:true,load:false}:{x:24.5,z:4.5,yaw:pi,stay:14,hide:true,load:true}
+ const T=stalls242.filter(t=>t.J||t.plain),own=T.find(t=>t.J?.id===d.J)||(d.why==='hurt'&&d.n<2?T.find(t=>t.J?.k==='sell'&&type174(t.J.v)==='med'):null)
+ const at=(t,q)=>({x:t.buy[0]+(q-.5)*(t.i<4?0:1.6),z:t.buy[1]+(q-.5)*(t.i<4?1.6:0),yaw:t.yaw+pi,stay:5+q*8,t})
+ if(own&&(d.why==='look'?r<.8:true))return {...at(own,seed242(d.name,99)),stay:own.J?.id===d.J?30:14}
+ const k=Math.floor(r*10);if(k<6&&T.length)return at(T[k%T.length],r*7%1)
+ if(k<9){const o=F.shops[k%3];return {x:F.door+.2,z:(o.at??o.z)+(r*7%1-.5)*.8,yaw:pi/2,stay:8+r*8,hide:true}}
+ return r*77%1<.5?{x:17.4,z:25,yaw:-pi/2,stay:12,hide:true}:{x:24.5,z:4.5,yaw:pi,stay:12,hide:true}
+}
+function path242(d,to){const x=MARKET242.lane[to.z>d.z?1:0],P=[],out=v=>v.z<16.5||v.x<20;if(d.x<20)P.push([x,25]);else if(Math.abs(d.x-x)>.3)P.push([x,d.z<16.5?16.8:d.z]);if(!out(to)&&Math.abs(to.z-(P.at(-1)?.[1]??d.z))>.4)P.push([x,to.z]);if(out(to))P.push([to.x<20?x:24.5,to.x<20?25:17]);P.push([to.x,to.z]);d.path=P;d.to=to}
+function recast242(){
+ const key=[W.days,dusk26.now,s.life112?.trade174?.n,s.life112?.trade174?.news.at(-1)?.t,book174()?.L.length].join();if(key===day242)return;day242=key
+ const old=new Map(people242.map(d=>[d.name,d]));people242.length=0
+ cast242().forEach((c,j)=>{
+  let d=old.get(c.name);if(d&&d.why===c.why&&d.J===c.J)return people242.push(d)
+  d={...(d||{x:0,z:0,n:0,line:0,face:0,chat:true,say242:true,look:0}),...c,j,wait:0};const to=stops242(d)
+  // 你走進來之前他們就在走了：頭一次直接放在半路或攤前
+  if(!d.to){d.x=to.x;d.z=to.z;d.to=to;d.path=[];d.wait=to.stay*seed242(d.name,50);if(to.hide&&d.why!=='haul'){d.x=MARKET242.lane[j%2];d.z=18+j*2.7;path242(d,to)}}else path242(d,to)
+  d.hid=!d.path.length&&!!to.hide;d.look=to.yaw;people242.push(d)
+ })
+}
+function walk242(d,dt,p){
+ d.sp=0;let far=Math.hypot(p.x-d.x,p.z-d.z)
+ if(d.face>0){d.face-=dt;d.yaw=Math.atan2(p.x-d.x,p.z-d.z);return}
+ if(d.path.length){
+  const [x,z]=d.path[0],a=x-d.x,b=z-d.z,m=Math.hypot(a,b);if(m<.12){d.path.shift();if(!d.path.length){d.wait=d.to.stay;d.hid=!!d.to.hide;d.yaw=d.to.yaw}return}
+  const [ux,uz]=aside26(d,a/m,b/m,p),f=(d.why==='hurt'?.62:.98)+.14*(d.j%3),nx=d.x+ux*Math.min(m,f*dt),nz=d.z+uz*Math.min(m,f*dt)
+  if(far<.75&&(p.x-d.x)*ux+(p.z-d.z)*uz>0)return // 你擋在前面，他等一等
+  const ok=walkable(nx,nz);d.x=ok?nx:d.x+a/m*f*dt;d.z=ok?nz:d.z+b/m*f*dt;d.sp=f;d.yaw=Math.atan2(ux,uz);return
+ }
+ d.yaw=d.to.yaw;if((d.wait-=dt)<=0){if(d.hid&&far<1.2)return;if(d.to.load!==undefined)d.load=d.to.load;d.hid=false;path242(d,stops242(d))}
+}
+// 同一個人每次都是同一身打扮；走近了才做，一次只做一個
+const tone242=n=>folkTones31[Math.floor(hash130('衣'+n)*folkTones31.length)]
+function rig242(n){
+ let r=rigs242.get(n);if(r)return r
+ if(rigs242.size>=14){const k=[...rigs242.keys()].find(k=>!rigs242.get(k).root.visible);if(k){rigs242.get(k).root.removeFromParent();rigs242.delete(k)}}
+ const lady=she41({name:n}),i=Math.floor(hash130('貌'+n)*6);r=human(town3,lady?[5,8][i%2]:[2,4,10][i%3],'market_npc',lady?2:1);shadow(r.root);court27.dressTown(r,tone242(n));r.root.visible=false;rigs242.set(n,r);return r
+}
+function box242(r){const g=group(r.root,0,1.16,-.34),L=[];crate226(g,0,0,0,.85);g.updateMatrixWorld(true);g.traverse(m=>{if(m.isMesh)L.push(m)});const inv=new T.Matrix4().copy(g.matrixWorld).invert();packParts(g,L);void inv;return g}
+let build242at=0
+function step242(t,dt,p){
+ if(!mock242)return
+ const F=MARKET242,far=Math.hypot(p.x-F.at[0],p.z-F.at[1]),was=hot242;const door=p.x>13&&p.z>3;hot242=far<F.near&&(door||Math.abs(p.z-25)<9);hush242(t,p,far);const read=door&&far<F.sign;if(signs242.visible!==read)signs242.visible=signs242.matrixWorldAutoUpdate=read
+ if(!hot242){if(was){for(const r of rigs242.values())r.root.visible=r.root.matrixWorldAutoUpdate=false;mock242.count=0;for(const k in goods242)goods242[k].visible=false}return}
+ if(!was)for(const k in goods242)goods242[k].visible=true
+ if(t>=next242||!was){next242=t+.5;stock226(p,stalls242,goods242,'town');if(dusk26.now!==night26?.phase){dusk26.now=night26?.phase;lamps242.material.color.set([0xa63a20,0xe0602c,0xff8a48][dusk26.now??0])}recast242()}
+ const A=[],dim=[1,.72,.4][night26?.phase??0]
+ for(const q of stalls242)if(q.J||q.plain)A.push({name:q.J?q.J.who:'東市小攤'+q.i,x:q.man[0],z:q.man[1],yaw:Math.hypot(p.x-q.man[0],p.z-q.man[1])<4.5?Math.atan2(p.x-q.man[0],p.z-q.man[1]):q.yaw,sp:0,j:q.i+20})
+ for(const d of people242){walk242(d,dt,p);if(!d.hid)A.push(d)}
+ for(const a of A)a.d=Math.hypot(p.x-a.x,p.z-a.z);A.sort((a,b)=>a.d-b.d)
+ for(const r of rigs242.values())r.on242=false
+ const o=mock242.o??=new T.Object3D(),c=mock242.c??=new T.Color();let n=0,made=false
+ A.forEach((a,i)=>{
+  let r=door&&i<F.shows&&a.d<F.rig?rigs242.get(a.name):null
+  if(!r&&door&&i<F.shows&&a.d<F.rig&&!made&&t>=build242at){r=rig242(a.name);made=true;build242at=t+.2}
+  if(r){
+   r.on242=true;r.root.position.set(a.x,0,a.z);const lag=lazy226(r,dt)
+   if(a.why==='haul'){r.box242??=box242(r);r.box242.visible=!!a.load}
+   if(lag){pose(r,t+a.j,lag,a.sp,a.yaw,null,a.face>0);r.blade.visible=false;r.motion28?.sample(lag,{h:1,time:t+a.j*1.7})}
+  }else if(n<16){o.position.set(a.x,0,a.z);o.rotation.y=a.yaw;o.updateMatrix();mock242.setMatrixAt(n,o.matrix);mock242.setColorAt(n++,c.set(tone242(a.name).Mantle).multiplyScalar(dim))}
+ })
+ for(const r of rigs242.values())if(!r.on242)r.root.visible=r.root.matrixWorldAutoUpdate=false
+ if(n||mock242.count){mock242.count=n;mock242.instanceMatrix.needsUpdate=true;mock242.instanceColor.needsUpdate=true}
+}
+// ── 街上的聲音：走近才聽得見，一次一個人開口；說的行情、誰買走什麼都是真的 ──
+const pick242=(A,k)=>A[k%A.length]
+function talk242(d){
+ const k=d.line++,M=book174(),fix=v=>pron41({name:d.name},v)
+ if(d.why==='haul')return pick242(d.load?SAY242.haul:SAY242.back,k);if(d.folk||!M)return pick242(SAY242.folk,k+d.j)
+ if(d.why==='look'&&k%2===0&&job174(d.J))return fix(pick242(SAY242.look,k/2+d.j).replace('{v}',d.v));if(d.why==='took'&&k%2===0)return fix(pick242(SAY242.took,k/2).replace('{v}',d.v));if(d.why==='hurt'&&k%2===0)return fix(pick242(SAY242.hurt,k/2))
+ if(k%3===2)return fix(SAY242.habit[mind167(d.name).habit]||SAY242.folk[1])
+ const P=Object.keys(TRADE174.place).filter(a=>a!=='town'),at=P[(k+d.j)%P.length];return fix(pick242(SAY242.rate,k+d.j).replace('{at}',TRADE174.place[at].name).replace('{c}',word174(at)))
+}
+function chat242(d){d.face=3.5;toast(d.name+'：'+talk242(d),4200);sound('step')}
+function hush242(t,p,far){
+ const b=bub242;if(b){const v=b.of,q=screenPoint(v.x,2.15,v.z),on=t<b.end&&!panel.open&&q.on&&q.x>330&&q.x<1040&&q.y>130&&q.y<590&&!v.hid&&far<30;b.el.hidden=!on;if(on){b.el.style.left=q.x+'px';b.el.style.top=q.y+'px'}if(t>=b.end)b.el.hidden=true}
+ if(far>24||panel.open||t<(b?.next??0))return
+ const el=b?.el||townLabels.appendChild(Object.assign(document.createElement('div'),{className:'bub242'}))
+ const V=[...stalls242.filter(q=>q.J||q.plain).map(q=>({x:q.man[0],z:q.man[1],q})),...people242.filter(d=>!d.hid&&d.face<=0)].filter(v=>v!==b?.of&&v.q!==b?.q&&Math.hypot(v.x-p.x,v.z-p.z)<9);bub242={el,of:b?.of??p,q:null,end:0,next:t+1.5};el.hidden=true;if(!V.length)return
+ const v=V[Math.floor(Math.random()*V.length)],q=v.q,say=q?q.J?q.J.k==='sell'?pick242(SAY242.sell[type174(q.J.v)]||SAY242.plain,Math.floor(t)):pick242(SAY242.want,Math.floor(t)).replace('{g}',SAY174.kind[type174(q.J.v)]):pick242(SAY242.plain,Math.floor(t)):talk242(v)
+ el.textContent=q?'「'+say+'」':say;const long=2.6+el.textContent.length*.09;bub242={el,of:v,q:q||null,end:t+long,next:t+long+MARKET242.talk[0]*.4+Math.random()*MARKET242.talk[1]}
+}
+{const c=document.createElement('style');c.textContent='.bub242{position:absolute;transform:translate(-50%,-100%);max-width:270px;width:max-content;padding:6px 12px;border-radius:9px;background:#120f0bd9;border:1px solid #b9965866;color:#f4e6c6;font-size:17px;line-height:1.45;pointer-events:none;z-index:1}.bub242[hidden]{display:none}#shell.phone60 .bub242{font-size:max(19px,calc(9px*var(--u)));max-width:340px}';document.head.append(c)}
+const GUIDE242=()=>['聽風坪往東的巷子進去是東市：攤上擺的是聽風坪貨棧掛著的牌，走到攤前就能談。鋪子是拍賣場、鍛器臺和灶房。過了木板橋，順著土路走就到渡口。','街上的人各有各的事。有人蹲在一個攤前不走，那件東西多半過不了今天。閒談裡提到別處缺什麼、堆著什麼，都是真的。']
 
 document.querySelectorAll("#routes button").forEach((b,i)=>b.insertAdjacentHTML("afterbegin",svg([2,7,3,8][i])))
 mountScreen()
