@@ -967,7 +967,6 @@ html,body{overflow:hidden;overscroll-behavior:none;height:100%;width:100%;-webki
 #shell #field #lockKey{top:163px;width:95px;height:66px;background:#0c272dee}
 #shell #field #bot{left:217px;top:168px;bottom:auto;width:120px}
 #shell.mirror #field #pad{left:auto;right:52px}
-#shell.mirror #field #bot{left:auto;right:217px;top:168px}
 #shell .loadout{color:#e3c992;display:flex;gap:10px;align-items:center;justify-content:center;text-align:center;padding:7px;background:#091f24}
 #shell #panel.scene31 .caseTabs{display:flex;gap:5px;flex-wrap:wrap}
 #shell #panel.scene31 .caseTabs button{flex:auto;min-width:0;font-size:20px;white-space:nowrap;padding:6px 10px}
@@ -1434,11 +1433,15 @@ html #shell #field.trial28 :is(#k4,#manaKey,#charmKey){
 img.hud26{width:84%;height:84%;object-fit:contain;mix-blend-mode:screen;pointer-events:none}
 i.t26{position:absolute;left:50%;transform:translateX(-50%);top:5%;font:600 12px/1 "Noto Serif CJK TC",serif;font-style:normal;color:#ffd9a0;text-shadow:0 1px 2px #000}
 /* 秘境：燃血破界移到補給列左端（暗紅血氣），行囊收到右上「追身」下方；兩者都可在「布陣」自由搬移、縮放 */
-#shell #field button#burn26{left:342px;top:614px;width:84px;height:84px;padding:0;border-radius:22%;border:0;background:rgba(18,6,6,.86);
+#shell #field button#burn26{left:358px;top:622px;width:84px;height:84px;padding:0;border-radius:22%;border:0;background:rgba(18,6,6,.86);
  box-shadow:inset 0 0 0 1px #c0443a,inset 0 0 0 4px rgba(18,6,6,.9),inset 0 0 0 5px #c0443a55,0 0 14px #c0302a66;color:#ffcbbd;font:600 15px/1.25 "Noto Serif CJK TC",serif;white-space:normal;display:grid;place-items:center}
 #field #packBtn26 img.hud26{filter:brightness(1.6) saturate(1.2)}
 #shell #field button#packBtn26{left:auto;right:36px;top:152px;width:64px;height:64px;padding:0;border-radius:50%;border:0;background:rgba(10,14,18,.82);box-shadow:0 0 0 1px #b8974f99,inset 0 0 12px #000c;display:grid;place-items:center}
 #shell #field button.reflow:is(#burn26,#packBtn26){right:auto}
+/* 左手出招：招式鍵換到左邊，這三顆跟著換邊。「自動」不換：換過去會蓋住小地圖 */
+#shell.mirror #field button#burn26:not(.reflow){left:auto;right:358px}
+#shell.mirror #field button#packBtn26:not(.reflow){right:auto;left:36px}
+#shell.mirror #field button#robe28:not(.reflow){left:auto;right:32px}
 #shell #field button#yuBtn26{position:absolute;left:470px;top:196px;width:70px;height:70px;border-radius:50%;padding:0;border:2px solid #ffd98acc;background:radial-gradient(circle,#2a2008e8 0,#1a1406e0 70%);color:#ffe9b8;font:700 15px "Noto Serif CJK TC",serif;white-space:nowrap;box-shadow:0 0 14px #ffd98a55;z-index:5}
 #shell #field button#offKey57{position:absolute;padding:0}#shell #field button#offKey57[hidden]{display:none!important}
 #field #offKey57>span:last-child{font:500 11px/1 "Noto Serif CJK TC",serif;color:#e6d6ae}
@@ -5605,6 +5608,7 @@ function frame(t){
     p.manual=!bot247;p.bot34=bot247;combatItems(G,u)
     const act54=acting54(p)
     control(G,0,u,step)
+    if(!bot247)refuse329(p,u.tap)
     if(typeof yiStep26==='function'&&!fight.spar)yiStep26(G)
     if(typeof shenStep38==='function'&&!fight.spar)shenStep38(G,step)
     if(typeof reverseHud29==='function')reverseHud29(G)
@@ -6351,8 +6355,7 @@ function toggleCamera(){
 $('battleView').addEventListener('pointerup',e=>{if(!e.isPrimary&&document.elementFromPoint(e.clientX,e.clientY)===e.currentTarget)views302()})
 // 貼身：慢慢轉到對手斜後方。和俯瞰背後一樣照戰鬥的固定步轉（stepYaw302）
 function chase302(p,q,dt){
- const range=dist(p,q),R=steer302,still=!(p.walk>0&&p.walk!==R.step);R.step=p.walk
- if(still&&!snap26&&!lock302())return // 站著：只跟自己鎖住的對手，自動選的怎麼繞、怎麼換都不轉（8.162）；和俯瞰同一條（battle302）
+ const range=dist(p,q);gait302(p);steer302.v=0 // 只有鎖定或回正才到這裡（low302）；走路的轉速不留到解鎖之後
  if(!(G.wild26&&!engaged26()&&!snap26)&&(snap26||!freeView26&&!Array.from(pointers23.values()).some(t=>t.id==="k5")&&range>46&&!p.dash&&!Object.values(finger).includes(1))){
   const delta=Math.atan2(q.y-p.y,q.x-p.x)-yaw-limit(.26+133/Math.max(140,range),.36,1.08),gap=Math.atan2(sn(delta),cs(delta))
   const maxTurn=snap26?dt*9:dt*(range<105?1.76:3.6)
@@ -12797,6 +12800,15 @@ const artAssets27=(()=>{
 // 這一層疊在動作檔之後：手的位置與兵器指向照下表擺，手臂用兩段反解，前搖／擊中／收招跟著戰鬥的 charge、slash 走，不改任何判定時間。
 // 座標是角色自己的：右手在 −x、y 向上、+z 朝前，單位公尺（身高 1.88）。R＝右手位置，W＝兵器指向，L＝左手位置，g＝左手握在兵器的哪裡（離右手幾公尺）
 // tw 上身轉（＋朝左）、pt 上身前傾、lg 弓步深淺
+// 操作跟手的動作樣板（8.165，Issue #2 8245528996）：起手一按就動、命中後順著帶過去不頓、連著按不回待機。只改姿勢的快慢，傷害、命中時刻、每招長度都不讀這裡；玩家與修士同一套
+// rise：起手走到哪（0～1 → 0～1）；body：上身與腳先動，只有重劍和劍分開。link：0 沿用原本的。關掉 on 就和沒有時一樣
+const out329=t=>t*(2-t),fast329=t=>1-(1-t)**3
+const FEEL329={on:true,0:{rise:out329},1:{rise:out329,body:fast329,link:true},6:{rise:fast329,link:true}}
+// 按下先擺預備勢：手指按著普攻鍵、還沒放開（輕點、滑招、長按還分不出來）時，重劍沉肩壓腕、匕首收肘、長劍劍尖略抬。只是回饋，不是起手：戰局不讀它、沒有聲音刀光；放開就退，命中前退完
+// hand：手往哪挪（公尺，x 朝左、y 向上、z 朝前）；tilt：兵器前後擺（＋低頭）；lean：上身前傾；turn：上身轉（＋朝左）；out：出手時多快退完（要比這把的前搖快）
+FEEL329.ready={0:{hand:[-.06,.1,-.16],tilt:-.6,lean:.14,turn:-.35,out:36},1:{hand:[0,-.24,-.12],tilt:.24,lean:.34,turn:-.2,out:24},6:{hand:[-.1,-.04,-.34],tilt:-.05,lean:.24,turn:-.6,out:60}}
+const feel329=style=>FEEL329.on?FEEL329[style]:null
+const link329=style=>ARMS63[style]?.link||feel329(style)?.link // 還要接著出手時不回待機
 const J63=(R,W,o={})=>({R,W,...o})
 const ARMS63={
  0:{link:true,moves:[ // link：還要接著出手時不回待機，收勢順著帶進下一式起手（只改姿勢；其他兵器看過實機再開）
@@ -12953,7 +12965,7 @@ const arms63=(()=>{
  // 起手從眼前這一刻的劍出發：動作檔裡的手與劍，再混進還沒退完的姿勢層。站著起手的第一式也走 turn88 的弧（指向從頭就全由這裡管，跟動作檔混會翻面），不在一兩幀內甩到定位才等
  function held88(x){
   const h=bone(x,'RightHand'),k=x.socket63??=x.model.getObjectByName('Weapon_R'),st=x.arms63,o=x.root63,m=x.arm||1;if(!h||!k||!st||!o)return null
-  const own=ARMS63[st.style]?.link&&st.pose?.W;if(own&&st.w>.98)return st.pose // 剛易武：上一把的姿勢不算
+  const own=link329(st.style)&&st.pose?.W;if(own&&st.w>.98)return st.pose // 剛易武：上一把的姿勢不算
   o.updateMatrixWorld(true);o.worldToLocal(h.getWorldPosition(H));if(x.arm){H.x/=m;H.y=1.42+(H.y-1.42-x.rise)/m;H.z/=m}
   k.getWorldQuaternion(Q2).premultiply(o.getWorldQuaternion(Q1).invert());const g={R:H.toArray(),W:Z.set(0,0,1).applyQuaternion(Q2).toArray()}
   if(own&&st.w>=.05){const b=turn88(g,st.pose,st.w);st.w=1;return st.pose={...st.pose,...b,L:null,e:st.pose.e}}
@@ -12961,11 +12973,12 @@ const arms63=(()=>{
  }
  // 前搖佔 0～.45（擊中那一刻＝charge 歸零），之後是擊中→收招；蓄力按住時停在舉起的姿勢
  function phase(x,p,plain){ // plain＝全身動作檔（moves98.js）在播：起手自己混，不用這裡的弧
-  if(p.slash>(x.last63||0)+.01){x.wind63=p.charge||0;x.rest63=0;x.from88=!plain&&kit72(p)?.link?held88(x):null}
+  const F=!plain&&!p.heavy&&feel329(p.style),rest=p.slash-(p.charge||0) // 樣板的幾把：前搖與收招多長直接照戰鬥數字，畫面晚看到幾步也不從頭算（和 time98 同一件事；低更新率會少動一幀）
+  if(p.slash>(x.last63||0)+.01){x.rest329=0;x.wind63=p.charge||0;if(F&&p.charge>0)x.wind63=Math.max(p.charge,p.length-rest);x.rest63=0;x.from88=!plain&&link329(p.style)?held88(x):null}
   x.last63=p.slash
   if(p.charge===undefined)return 1-p.slash/(p.length||.55)
-  if(p.charge>0){x.wind63=Math.max(x.wind63,p.charge);return p.heavy&&p.hold?Math.min(.28,.45*(1-p.charge/x.wind63)):.45*(1-p.charge/x.wind63)}
-  x.rest63||=p.slash
+  if(p.charge>0){x.rest329=F?rest:0;x.wind63=Math.max(x.wind63,p.charge);return p.heavy&&p.hold?Math.min(.28,.45*(1-p.charge/x.wind63)):.45*(1-p.charge/x.wind63)}
+  x.rest63||=x.rest329||p.slash
   return .45+.55*(1-p.slash/x.rest63)
  }
  // 全身動作檔用的 u：前搖與收招的長度從戰鬥數字直接算，不從「第一次看到」的那一幀算，高低幀率同一時刻才是同一個 u
@@ -12985,19 +12998,20 @@ const arms63=(()=>{
  function pick(K,x,p,run){
   if(p.guard>0||p.parry>0)return K.guard
   const a=act67(p),m=a?a.m:move(p),rest=run>.25?K.run:K.idle
-  if(!K.link)x.end88=null // 易武換成別把，不帶著長劍的收勢
+  const link=link329(p.style);if(!link)x.end88=null // 易武換成別把，不帶著長劍的收勢
   if(!m){
-   if(K.link&&p.more88&&x.end88&&G.time-x.at88<.3)return x.end88 // 下一式已按下、還沒出得了手：留在收勢（追不上人時最多 .3 秒）
+   if(link&&p.more88&&x.end88&&G.time-x.at88<.3)return x.end88 // 下一式已按下、還沒出得了手：留在收勢（追不上人時最多 .3 秒）
    x.end88=null;return p.slash>0?null:rest
   }
-  const u=a?a.u:duel304.turn(x,p,phase(x,p))
+  const u=a?a.u:duel304.turn(x,p,phase(x,p)),F=a?null:feel329(p.style)
   x.turn67=K.spin&&round76(p)&&!a?ease(Math.min(1,Math.max(0,(u-.3)/.42)))*Math.PI*2:0
-  const rise=p.heavy&&!a?t=>t*(2-t):ease // 重擊一按就看得到舉起來，不慢慢加速；到位的時刻不變
-  if(u<.28&&x.from88)return turn88(x.from88,m[0],rise(Math.min(1,u/.23))) // 比擊出早一點到位，擊中那一刻才跟單發一樣準
-  if(u<.28)return rest?blend63(rest,m[0],rise(u/.28)):m[0]
+  const rise=p.heavy&&!a?t=>t*(2-t):F?.rise||ease // 重擊一按就看得到舉起來，不慢慢加速；到位的時刻不變
+  const body=(g,b,t)=>{if(F?.body&&!p.heavy)for(const k of ['tw','pt','lg'])g[k]=mix(b[k]||0,m[0][k]||0,F.body(t));return g} // 重劍：身體先沉，劍後起
+  if(u<.28&&x.from88)return body(turn88(x.from88,m[0],rise(Math.min(1,u/.23))),x.from88,Math.min(1,u/.23)) // 比擊出早一點到位，擊中那一刻才跟單發一樣準
+  if(u<.28)return rest?body(blend63(rest,m[0],rise(u/.28)),rest,u/.28):m[0]
   if(u<.45)return blend63(m[0],m[1],Math.pow((u-.28)/.17,1.6)) // 傷害判定那一刻正好打到底
-  if(u<.7)return blend63(m[1],m[2],ease((u-.45)/.25))
-  if(K.link){ // 下一式是普攻就先往它的起手帶三成；重擊有好幾種起手，只留在收勢
+  if(u<.7)return blend63(m[1],m[2],(F?out329:ease)((u-.45)/.25)) // 樣板的幾把：斬出去是越來越快，過了命中順著慢下來，不從零重新開始
+  if(link){ // 下一式是普攻就先往它的起手帶三成；重擊有好幾種起手，只留在收勢
    const next=p.more88&&p.queue!==64&&K.moves[(p.combo||0)%K.moves.length]
    x.at88=G?.time;return x.end88=next?turn88(m[2],next[0],.3*ease((u-.7)/.3)):m[2]
   }
@@ -13055,7 +13069,7 @@ const arms63=(()=>{
   const g=moves98.goal(z,z.u,z.k),st=x.arms63??={w:0},root=st.root??=q(),s=r.root.scale.x||1,arm=x.arm||1,flat=p=>[p.x/arm,x.arm?1.42+(p.y-1.42-x.rise)/arm:p.y,p.z/arm]
   x.turn67=0;x.from88=null;st.style=r.held;st.w=1;st.flip=0;st.l=null
   st.pose={R:flat(g.R),W:g.W.toArray(),e:g.e.toArray(),L:g.two?null:flat(g.L),g:g.two?g.g:undefined,tw:0,pt:0,lg:0} // 播完由姿勢表接手，從這裡走
-  if(ARMS63[r.held].link&&z.u>.7){x.end88=st.pose;x.at88=G?.time}else x.end88=null
+  if(link329(r.held)&&z.u>.7){x.end88=st.pose;x.at88=G?.time}else x.end88=null
   r.root.updateMatrixWorld(true);r.root.getWorldQuaternion(root)
   const to=n=>st[n]??=v(),dir=to('d').copy(g.W);reach(x,'Right',r.root.localToWorld(to('r').copy(g.R)),1,root);aimHand(x,dir.applyQuaternion(root),1)
   if(r.arm66?.W?.edge)roll66(r,x,st,r.arm66.W.edge,g.e.toArray(),1,root,1)
@@ -13105,6 +13119,26 @@ const arms63=(()=>{
    }else reach(x,'Left',world(st.l),w,root)
   }
  }
+ // 預備勢疊在畫好的姿勢上：兩手與兵器整組一起挪，握法不變
+ const V329=[v(),v(),v()],N329=[q(),q(),q(),q()]
+ function ready329(r,p,dt){
+  const x=r.external;if(!x?.model||typeof G==='undefined'||!G||!p||p!==G.p[0])return
+  const F=FEEL329.on&&r.held===p.style&&FEEL329.ready?.[p.style],a=attack26,now=G.time,work=busy63(p)||p.slash>0||p.charge>0||p.recover>0||p.guard>0||p.parry>0||p.act67;if(work)x.work329=now
+  const on=F&&a&&!a.done&&fight&&!paused&&!work&&!(now-x.work329<.3&&now>=x.work329) // 剛出完招就再點：直接接下一招，不在空隙裡擺一下又縮回
+  if(on)x.set329=F;else if(!x.ready329)return
+  x.ready329||=0;ease302(x,'ready329',on?1:0,on?60:p.slash>0?x.set329.out:23,99,Math.min(dt,.1)) // 有慣性的進退：不頓、不抖
+  const w=x.ready329;if(w<.004&&!on){x.ready329=x.ready329v=0;x.quiet329=false;return}x.quiet329=!(p.slash>0) // 還沒出手：這段移動不拖刀光（forge40.js）
+  const S0=x.set329,hw=x.play98?0:w, // 動作檔接手時已經從眼前的手接過去，手留在它擺的地方，只退上身
+   right=bone(x,'RightHand'),left=bone(x,'LeftHand'),[h,l,o]=V329,[root,turn,hq,lq]=N329;if(!right||!left)return
+  r.root.updateMatrixWorld(true);r.root.getWorldQuaternion(root)
+  const see=()=>{right.getWorldPosition(h);left.getWorldPosition(l);right.getWorldQuaternion(hq);left.getWorldQuaternion(lq)};if(!hw)see()
+  twist(bone(x,'Spine'),X63.y,S0.turn*w,root);twist(bone(x,'Spine'),X63.x,S0.lean*w,root);twist(bone(x,'Neck'),X63.y,-S0.turn*.8*w,root);twist(bone(x,'Neck'),X63.x,-S0.lean*.6*w,root) // 眼睛仍看著對手
+  if(hw)see()
+  turn.setFromAxisAngle(o.copy(X63.x).applyQuaternion(root),S0.tilt*hw);l.sub(h).applyQuaternion(turn)
+  h.add(o.fromArray(S0.hand).multiplyScalar(hw*(r.root.scale.x||1)).applyQuaternion(root));l.add(h)
+  reach(x,'Right',h,1,root);reach(x,'Left',l,1,root)
+  for(const [b,k] of [[right,hq],[left,lq]]){b.parent.getWorldQuaternion(Q1).invert();b.quaternion.copy(Q1.multiply(turn).multiply(k));b.updateMatrixWorld(true)}
+ }
  // 會變形的兵器：摺扇平時收攏、出招與格擋展開；靈傘平時收、格擋與重擊撐開並旋轉
  const shade63=p=>!!p?.canopy26&&p.canopy26>G.time // 天羅華蓋
  function shape(r,p,dt){
@@ -13118,7 +13152,7 @@ const arms63=(()=>{
   })
  }
  const X63={x:new T.Vector3(1,0,0),y:new T.Vector3(0,1,0),z:new T.Vector3(0,0,1)}
- return {proc,layer,busy:busy63,time:time98,reach,aim:aimHand}
+ return {proc,layer,busy:busy63,time:time98,reach,aim:aimHand,ready:ready329}
 })()
 
 // 打鬥看得懂（總表 7.99、3.1、3.4、7.111、7.109、7.110；LINE_A 第 121 節）：只加演出。傷害、命中時序、易武代價、輸入、對手的決策都不讀這裡，也不改 G 裡任何數字。
@@ -13202,10 +13236,10 @@ const duel304=(()=>{
   S.was304=!!p.chant&&S.sign==='chant';if(S.tail>0)S.tail-=dt
   const on=(S.casting||S.tail>0)&&!(p.hit>0||p.stun>0||p.dash>0||p.guard>0||p.down)&&!(p.slash>0&&p.live>0)&&!(DUEL304.loose&&p.charge>0) // 術還沒收就起手：手立刻鬆開結印，劍先動（heavylag 驗「起手看不見」）
   if(!on&&!busy)S.tail=0
-  S.castW=(S.castW||0)+((on?1:0)-(S.castW||0))*(1-Math.exp(-dt*(on?26:DUEL304.loose&&p.charge>0?60:11)));const w=S.castW;if(w<.02){S.sign=null;return}
+  S.castW=(S.castW||0)+((on?1:0)-(S.castW||0))*(1-Math.exp(-dt*(on?FEEL329.on&&S.sign==='point'?60:26:DUEL304.loose&&p.charge>0?60:11)));const w=S.castW;if(w<.02){S.sign=null;return}
   const t=G.time-S.castAt,style=r.held,free=style===2||style===3,long=LONG.includes(style)
   if(S.sign==='point'){ // 劍指在唇前一收，再送出去；持劍的手向後撐開
-   const go=span(t,.03,.14);bend(r,'Spine','y',-.3*go*w);bend(r,'Spine','x',.1*go*w);hand(r,'Left',lerp([.04,1.5,.3],[-.02,1.47,.78],go),w);point(r,'Left',lerp([-.1,1,.2],[-.03,.06,1],go),w);fingers(r.external,'Left',w)
+   const go=FEEL329.on?out329(limit(t/.1,0,1)):span(t,.03,.14);bend(r,'Spine','y',-.3*go*w);bend(r,'Spine','x',.1*go*w);hand(r,'Left',lerp([.04,1.5,.3],[-.02,1.47,.78],go),w);point(r,'Left',lerp([-.1,1,.2],[-.03,.06,1],go),w);fingers(r.external,'Left',w)
    if(!free){hand(r,'Right',long?[-.42,1.15,-.02]:[-.52,1.28,-.12],w);blade(r,long?[-.1,.97,-.15]:[-.55,.55,-.6],w)}
    return
   }
@@ -13238,7 +13272,7 @@ const duel304=(()=>{
  function act(r,p,dt){
   const x=r.external;if(!DUEL304.on||!p||p.charge===undefined||!x?.model?.parent||typeof G==='undefined'||!G||p.kind&&p.style===undefined)return
   const S=of(p);S.rig=r
-  if(p.sipping||p.cast>0||p.storm>0||p.chant||p.stun>0||S.sip>0||S.fall||S.sipW>.02||S.castW>.02||S.reelW>.02||S.tail>0||G.time-S.sweep<.5||G.time-S.shove<.4){ // 站著、走著、尋常揮砍的人什麼都不多算
+  if(p.sipping||p.cast>0||p.storm>0||p.chant||S.casting||p.stun>0||S.sip>0||S.fall||S.sipW>.02||S.castW>.02||S.reelW>.02||S.tail>0||G.time-S.sweep<.5||G.time-S.shove<.4){ // 站著、走著、尋常揮砍的人什麼都不多算
   r.root.updateMatrixWorld(true);r.root.getWorldQuaternion(ROOT)
   drink(r,p,S,dt);cast(r,p,S,dt);reel(r,p,S,dt);ward(r,p,S,dt)}
   // 重擊的寒光：蓄著不放時不閃，真的要落下才閃
@@ -13427,14 +13461,15 @@ const moves98=(()=>{
   if(!z||!free||duel304.gone(p)){if(x.play98?.u<.7)x.out98=.4;x.play98=null;if(x.fade98)release(x,.18);return null}
   z.u=duel304.turn(x,p,late(x,p,arms63.time(x,p)))
   if(x.play98!==z){ // 起手，或被打斷後又接回來：記下眼前的樣子，從這裡混過去
-   z.from=grab(r,x);z.k=0
+   z.from=grab(r,x);z.k=z.in329=0
    const heft=j=>{const a=x.mixer.clipAction(z.m.clips[j]);return a.isScheduled()?a.getEffectiveWeight():0},i=heft(0)>heft(1)?1:0,act=z.act=x.mixer.clipAction(z.m.clips[i])
    const L=new Map;for(const a of new Set([...x.actions.values(),...x.acts98??=new Set]))if(a!==act&&a.isScheduled()&&a.getEffectiveWeight()>.001)L.set(a,a.getEffectiveWeight())
    const sum=[...L.values()].reduce((a,b)=>a+b,0)||1;z.rest=[...L].map(([a,w])=>[a,w/sum])
    act.reset().setLoop(T.LoopOnce,1);act.clampWhenFinished=true;act.play();act.timeScale=0
    x.fade98=z.rest.map(a=>a[0]);x.acts98.add(x.current=act);x.play98=z
   }
-  z.k=Math.min(1,z.k+Math.min(dt,.1)/MOVES98.fade);z.act.time=z.u;z.act.setEffectiveWeight(z.k)
+  z.in329=Math.min(1,z.in329+Math.min(dt,.1)/MOVES98.fade);z.k=feel329(r.held)&&!p.heavy?out329(z.in329):z.in329 // 樣板：混進來先快後慢，一按就離開待機；多久混完不變
+  z.act.time=z.u;z.act.setEffectiveWeight(z.k)
   for(const [a,w] of z.rest)if(z.k<1)a.setEffectiveWeight(w*(1-z.k));else a.stop()
   if(z.k>=1&&z.rest.length)z.rest=x.fade98=[]
   return z.act
@@ -13848,7 +13883,8 @@ const art26=(()=>{
   mixer.update(Math.min(dt,.1))
   for(const [b,q] of ext.pure73)q.copy(b.quaternion)
   moves98.hold(r,dt)
-  const sit=sat97(r,p),hurry=run>.1||p?.hit>0||p?.dash>0||p?.slash>0||p?.charge>0||p?.cast>0;if(sit||ext.sit97)ext.arms63&&(ext.arms63.w=0);else {arms63.layer(r,p,dt,run);duel304.act(r,p,dt)}
+  const sit=sat97(r,p),hurry=run>.1||p?.hit>0||p?.dash>0||p?.slash>0||p?.charge>0||p?.cast>0;if(sit||ext.sit97)ext.arms63&&(ext.arms63.w=0);else {arms63.layer(r,p,dt,run);duel304.act(r,p,dt);arms63.ready(r,p,dt)}
+  if(typeof gait340!=='undefined')gait340.step(r,p,dt,run,speed) // C 線走跑停轉：排在兵器與接招的姿勢之後、倒地之前
   fall63(r,p?.down||0);sit97(r,p,dt,sit,hurry);if(!sit&&!ext.sit97)pet190pose(r,dt);bow233pose(r,p);if(r.rod234)rod234pose(r);if(r.look286||r.hurt286)pose286(r)
  }
  return {bend:bend63,aim:aim97,fall:fall63,load:()=>[cache.size-loading,cache.size],player,dye61,drop61,createCultivatorCharacter,building,animate,attach,seal,ware}
@@ -16260,6 +16296,7 @@ function reaim99(){
  if(t?.last)ultPoint99(t)
 }
 function battleRender(dt){
+ sweep40()
  const p=G.p[netIndex],q=G.p[opponent(G,netIndex)]
  renderWild26(dt);beastFx51();flip205(false) // 元嬰離體時，主角的身子畫在原地
  for(let i=0;i<G.p.length;i++){
@@ -16268,7 +16305,7 @@ function battleRender(dt){
   if(!model.root.visible)continue
   let old=battleLast[i]||a
   let dx=a.x-old.x,dz=a.y-old.y
-  let speed=Math.min(5,Math.hypot(dx,dz)*battleScale/Math.max(.01,dt))
+  let speed=Math.min(5,Math.hypot(dx,dz)*battleScale/Math.max(.001,dt))
   const face=Math.atan2(b.x-a.x,b.y-a.y),free=speed>.35&&!a.slash&&!a.charge&&!a.guard&&!a.storm&&!a.windup
   let dir=free?Math.atan2(dx,dz):face,back=false,twist=0
   // 對峙步法：敵人在附近時，腳步最多斜 63°，上身扭回朝敵；往後走用倒退步
@@ -16313,7 +16350,7 @@ function battleRender(dt){
    model.update(G.time,speed/5,a)
   }else pose(model,G.time,dt,a.lift?0:speed,dir,v286?.b||a)
   model.motion28?.sample(dt,a);qi63.tick(model,a,b,dt,true,!G.wild26||!i||wildSees63(a))
-  if(i===netIndex)bladeFx40(model,a,dt)
+  if(i===netIndex)bladeFx40(model,a,dt);else if(!model.update)swing40(model,a,dt)
   if(!G.sky&&model.blade&&speed>1&&i===netIndex&&!a.slash&&!a.storm){
    let footstep=floor(model.phase/pi)
    if(model.lastStep!==footstep)sound('step')
@@ -17069,12 +17106,30 @@ function bladeFx40(r,p,dt){
   S.arc.visible=S.arc2.visible=thunder
   if(zap){S.arc.regen(S.span,.1);S.arc2.regen(S.span,.1)}
  }
- const tr=r.trails66??=[trail40()];
- if(r.last66!==R){r.last66=R;for(const t of tr)t.last.setScalar(NaN),t.age=9} // 剛換兵器：不從上一把的位置拉一道過來
- if(W.trail)while(tr.length<R.mounts.length)tr.push(trail40())
- r.fx40.trail=tr[0]
- for(let i=0;i<tr.length;i++){const m=W.trail&&R.mounts[i];if(m&&r.blade.visible&&!(MOVES98.on&&!i&&moves98.trail(r,m,W.trail,el>=0?col:0xcfefff,dt)))trailStep40(tr[i],m,W.trail,el>=0?col:0xcfefff,dt);else{tr[i].m.visible=false;tr[i].age=9}} // 換兵器、收起來：上一把的尾巴立刻收掉
+ r.trails66??=[trail40()];swing40(r,p,dt);f.trail=r.trails66[0] // 主角一定先建：傘、拂塵、玉笛沒有光扇，第一把就拿它也要有這一片，開場先畫一次的 warmFx53 會讀
 }
+// 揮刀的光扇（8.167）：真的在出招才畫，玩家與修士同一條規則；跑步、轉身、站著不拖。只播畫面，不讀寫判定。收招後照原本 .15 秒淡掉
+const swings40=new Set()
+const swinging40=p=>!!p&&!p.down&&(p.slash>0||p.charge>0||p.live>0||!!p.act67&&G.time-p.act67.at<p.act67.len)
+// 看不見的人不可因光扇露餡：藏身、隱匿、蒸霧裡、黑霧外，立刻收掉（和護罩、說話同一條規則）
+function veiled40(p){return !!p&&p!==G.p[netIndex]&&!!(p.hidden||p.concealed||dim140(p)||p.hide51>G.time||G.wild26&&!wildSees63(p))}
+function swing40(r,p,dt){
+ const R=r.arm66,W=R?.W;if(!R||!W.trail&&!r.trails66)return
+ const veil=veiled40(p),on=W.trail&&r.blade.visible&&!veil&&swinging40(p)&&!r.external?.quiet329
+ if(!on&&!r.trails66&&r!==arenaHero)return // 沒出過招的修士不為他建網格
+ const tr=r.trails66??=[trail40()],shut=t=>{t.last.setScalar(NaN);t.age=9;t.m.visible=false;t.z=null},end=()=>{tr.forEach(shut);if(r.trail98)shut(r.trail98)} // trail98＝長劍第一式專用的那條（moves98.js），一定要一起收，不然停在原地亮著
+ if(r.last66!==R){r.last66=R;end()} // 剛換兵器：不從上一把的位置拉一道過來
+ if(W.trail)while(tr.length<R.mounts.length)tr.push(trail40())
+ if(!on&&!tr.some(t=>t.m.visible)&&!r.trail98?.m.visible)return void end()
+ const el=p&&p.imbue26>=0&&(p.m>=1||p.dao26>=3)?EL40[p.imbue26]:0xcfefff,keep=W.trail&&r.blade.visible&&!veil&&!r.external?.quiet329
+ if(!keep)return end() // 換兵器、收起來、看不見：上一把的尾巴立刻收掉
+ for(let i=0;i<tr.length;i++){const m=R.mounts[i]
+  if(m&&!(MOVES98.on&&!i&&moves98.trail(r,m,W.trail,el,dt)))trailStep40(tr[i],m,W.trail,el,dt,on?7:Infinity);else shut(tr[i])
+ }
+ for(const t of r.trail98?[...tr,r.trail98]:tr)if(t.m.visible){t.seen40=true;swings40.add(t)}
+}
+// 人不畫了（倒下、走遠、換場）：尾巴不留在原地。每幀開頭叫一次，上一幀沒更新過的收掉
+function sweep40(){for(const t of swings40)if(t.seen40)t.seen40=false;else{t.m.visible=false;t.age=9;swings40.delete(t)}}
 function trail40(n=12){
  const pos=new Float32Array(n*6),alpha=new Float32Array(n*2),idx=[]
  for(let i=0;i<n-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
@@ -21638,7 +21693,9 @@ function positionKeys(){
   style.width=style.height=d*size+'px';style.left=(left?1280-cx-extra:cx+extra)-d*size/2+'px'
   style.top=cy-d*size/2+'px';style.bottom=style.right='auto'
  }
- eyeKey.style.top=opt.size===2?'88px':'' // 大按鍵時絕學鍵會頂到觀景眼，往上讓開
+ // 大按鍵或往上擺時，絕學、奇術、法寶會頂上來：觀景眼、自動、神識、行囊往上讓（後三顆只有左手時在同一邊）
+ const big=opt.size===2,up=opt.place===2,rise=(id,on,y,x='')=>{const k=$(id)?.style;if(k){k.top=on?y:'';if(x)k.left=on?x:''}}
+ rise('eyeKey',big||left&&up&&opt.size,'88px');rise('bot',left&&big,'100px','262px');rise('sense26',left&&big&&up,'160px');rise('packBtn26',left&&big&&up,'104px')
  {const g=$('guide69');if(g)g.style.top=opt.size===2?'60px':''} // 觀景眼讓上來，說明鍵再往上讓
  lockKey.style.left=left?'auto':'32px';lockKey.style.right=left?'32px':'auto'
  lockKey.textContent=G?.attackLock?'解鎖':['軟鎖','鎖敵','自由'][opt.aim]
@@ -21815,18 +21872,26 @@ function walk302(now,head,moving,dt,snap){
 // 瞄準設成「鎖敵」不算：那只是出招朝向對手，對手仍會自動換
 function lock302(){return !!G.attackLock}
 function low302(){return renderer&&top302()||!snap26&&!lock302()?battle302:chase302} // 這一步照哪一支轉
+// 這一步有沒有在走、往哪走。被打僵的時候 walk 停在原來的數，不算在走
+// 連線每次輪詢都換一整份新的 G，兩次輪詢之間又一字不動，伺服器的人也沒有 bearing：所以認「這一場」不認 G，換了快照才比一次，方向看人從哪裡走到哪裡
+function gait302(p){
+ const R=steer302,net=!!fight?.net,own=net?fight:G
+ if(R.g!==own)Object.assign(R,{g:own,v:0,step:p.walk,anchor:null,go:false,seen:G,head:null,x:p.x,y:p.y})
+ if(net&&R.seen===G)return R.go
+ R.go=p.walk>0&&p.walk!==R.step;R.step=p.walk
+ if(net){if(R.go&&!(p.dash>0)&&Math.hypot(p.x-R.x,p.y-R.y)>.5)R.head=Math.atan2(p.y-R.y,p.x-R.x);R.seen=G;R.x=p.x;R.y=p.y}
+ return R.go
+}
 function battle302(p,q,dt){
- const R=steer302,hold=orbit26||freeView26&&!snap26||[...pointers23.values()].some(t=>t.id==='k5')||live66()||p.dash>0||Object.values(finger).includes(1)
- if(R.g!==G)Object.assign(R,{g:G,v:0,step:p.walk,anchor:null})
+ const R=steer302,moving=gait302(p),hold=orbit26||freeView26&&!snap26||[...pointers23.values()].some(t=>t.id==='k5')||live66()||p.dash>0||Object.values(finger).includes(1)
  const foe=q&&(q.h>0||G.finish)&&(!G.wild26||engaged26())
- const moving=p.walk>0&&p.walk!==R.step;R.step=p.walk // 被打僵的時候 walk 停在原來的數，不算在走
  if(hold&&!snap26){R.v=0;return}
  if(foe&&(snap26||lock302())){
   const r=dist(p,q),to=Math.atan2(q.y-p.y,q.x-p.x)+(CAM302.side[s.touch.cam302]+own302('side302'))*Math.PI/180
   yaw=r<46&&!snap26?turn302(yaw,null,dt,0,1,0):turn302(yaw,to,dt,r<130?CAM302.close:CAM302.fight,3,.05,snap26)
   if(snap26&&Math.abs(wrap302(to-yaw))<.03)snap26=freeView26=false
  }else{
-  const head=p.bearing??null;yaw=walk302(yaw,head,moving,dt,snap26)
+  const head=(fight?.net?R.head:p.bearing)??null;yaw=walk302(yaw,head,moving,dt,snap26)
   if(snap26&&(head===null||Math.abs(wrap302(head-yaw))<.03))snap26=freeView26=false
  }
 }
@@ -23478,7 +23543,7 @@ function renderWild26(frame){
   if(f.kind==='cult'){
    if(skip310(m,i))return
    const moving=speed>.35&&!b.slash&&!b.charge,to=f.engaged?p:face117a(f),dir=moving?Math.atan2(b.x-last.x,b.y-last.y):to?Math.atan2(to.x-b.x,to.y-b.y):m.root.rotation.y,v286=draw286(m,f,moving,dir,dt)
-   pose(m,G.time,dt,speed,v286.dir,v286.b);qi63.tick(m,b,p,dt,false)
+   pose(m,G.time,dt,speed,v286.dir,v286.b);swing40(m,b,dt);qi63.tick(m,b,p,dt,false)
   }else if(f.engaged){
    const want=b.face51!=null?pi/2-b.face51:speed>.35&&!b.windup?Math.atan2(b.x-last.x,b.y-last.y):Math.atan2(p.x-b.x,p.y-b.y),diff=want-m.root.rotation.y
    m.root.rotation.y+=Math.atan2(sn(diff),cs(diff))*(1-Math.exp(-frame*13)) // 和主目標一樣照時間轉，不照幀數
@@ -26111,7 +26176,7 @@ function back323(down){ // Back 鈕開御令輪盤：開之前就按著的照走
 // ── 自動收掉：暫停、失焦、換場、結束 ──
 {const f=resetKeys;resetKeys=()=>{f();took323.clear();down323.clear();look323='';set323(false)}}
 {const f=apply23;apply23=()=>{f();if(fight)peek323.hidden=!!fight.net||!!G?.lesson||!PEEK323.on}}
-{const f=positionKeys;positionKeys=()=>{f();moved323=true;const L=$('peek323')?.classList;L?.toggle('low323',s.touch.size===2);L?.toggle('up323',s.touch.place===2)}}
+{const f=positionKeys;positionKeys=()=>{f();moved323=true;const L=$('peek323')?.classList;L?.toggle('low323',s.touch.size===2&&!s.touch.left);L?.toggle('up323',s.touch.place===2)}}
 {const f=combatLabels;combatLabels=p=>{f(p);if(on323){if(!can323())set323(false);else draw323()}}}
 
 // 儲物袋：格位、佩袋位、拖曳、隨身物品（第五十節外的實機重開：Issue #2 留言 8196106205 第一節）
@@ -28896,7 +28961,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1231 · 2dfaa7f' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1231 · 6aea5de' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -29522,6 +29587,7 @@ function huntOmen99(id){
  const h=huntRoll99(L);return h.met||!VARY99.beasts[h.n]?'':h.n
 }
 function hunt99(id,way){ // way＝走哪條路（lair111）；沒給就照上回的
+ if(!lairAsk111(id,way))return // 還沒選路：回選路的頁，氣血、靈力、記錄都不動
  lairNext111(id,way);start(id,0);const own=lairPend111
  try{
  if(!VARY99.on||!varies99(foes[id]).length||!fight||fight.type)return
@@ -41254,20 +41320,31 @@ function lairNow111(id){
 }
 const lairWary111=(N,way,id)=>id===4?abyssWary114(N,way):id===2?N.who?N.who+'剛引走一口地火，凰受了驚'+(way==='crater'?'，浴火草草收場，新羽很快就硬':'，已經盤旋在天上'):'':N.shy?'放走的幼狼認得你的氣味，狼群有了防備':N.who?N.who+'剛來獵過，牠已受驚':N.land==='owed'?'':N.last===way?'你上回走的就是這條路，牠記得':''
 function lairGo111(id){LAIR111.on&&LAIR111.places[id]?lairPage111(id):hunt99(id)}
-function lairPage111(id){
+function lairPage111(id,ask=false){ // ask＝沒選路就來的：標出不先扣東西的那條
  if(fight||run)return
- const D=LAIR111.places[id],N=lairNow111(id),ice=D.key==='ice',fire=D.key==='fire',abyss=D.key==='abyss',omen=huntOmen99(id);page=7
+ const D=LAIR111.places[id],N=lairNow111(id),ice=D.key==='ice',fire=D.key==='fire',abyss=D.key==='abyss',omen=huntOmen99(id),free=ask&&lairFree111(D);page=7
  const see=abyss?abyssSee114(N):fire?[N.wind?'山風很緊，火口吐出的熱氣一下就吹散。':'沒有風，火口的熱氣直直往上，久久不散。',N.who?pron41({name:N.who},'岩上有新鑿的引火槽，'+N.who+'剛來取過地火，那一口已經冷了。'):'焦岩上落著一根舊羽，還燙手。',N.ash?ASH111[N.ash][1]:'']:[ice?(N.wind?'湖上風雪交加，十步外聽不清腳步。':'湖面無風，踩一步，老遠都聽得見。'):(N.wind?'風從你背後往林子裡吹，牠聞得到你。':'風迎面吹來，牠聞不到你。'),
   N.who?pron41({name:N.who},(ice?'雪地上，':'泥徑上，')+N.who+'的腳印朝裡去，又出來。他獵走一頭，剩下的都受了驚。'):ice?'冰窟邊的魚骨還帶著血，爪印只有一種。':'溪口的爪印很新，竹身齊肩高處有蹭落的狼毛。',
   N.shy?'竹林邊多了些小爪印，跟著你的足跡走。':'']
  show(D.name,'<small>'+D.owner+'的地盤。'+D.use+'。</small><p>'+(N.land?LAND113[id][N.land]:'')+see.filter(Boolean).join('')+(omen?'獵人傳聞：'+VARY99.beasts[omen].omen+'。':'')+'</p>'+
-  Object.entries(D.ways).map(([k,W])=>{const w=lairWary111(N,k,id);return row('',W.name,W.good+'。<br>'+(k==='noon'&&N.empty?'日頭正高，竹叢也藏不住你。巢已經空了，牠只在舊處歇著':W.cost)+'。'+(w?'<br><span class="blood">'+w+(abyss?k==='wine'?'，牠不會來飲':'，牠已經盤在天上':fire||k==='noon'&&ice||k==='night'?'':'，伏不到牠')+'。</span>':''),btn('進山',"hunt99("+id+",'"+k+"')",prime))}).join('')+
+  Object.entries(D.ways).map(([k,W])=>{const w=lairWary111(N,k,id);return row('',W.name,(k===free?'<b class="free111 gold">這條路進去，不先扣靈力、體力。</b><br>':'')+W.good+'。<br>'+(k==='noon'&&N.empty?'日頭正高，竹叢也藏不住你。巢已經空了，牠只在舊處歇著':W.cost)+'。'+(w?'<br><span class="blood">'+w+(abyss?k==='wine'?'，牠不會來飲':'，牠已經盤在天上':fire||k==='noon'&&ice||k==='night'?'':'，伏不到牠')+'。</span>':''),btn('進山',"hunt99("+id+",'"+k+"')",prime))}).join('')+
   '<p><small>'+(abyss?'潮有退有漲：潮頭來時站上礁石，或躲到礁石背浪的那一面。雷只找最高的：飛得比牠高、站在礁石上，雷就找你；鐵樁把近處的雷吸過去，腳下有水，雷傳得遠。龍乘潮撲來收不住，會一頭撞上礁石。':fire?'火口沿著地脈一口接一口噴：冒白煙就快噴了，別站在上面。火傷不了凰，氣浪卻掀得翻牠；重擊能砸塌火口，火會往下一口竄。熱氣裡御空不耗靈力，牠也靠這個飛起來。':ice?'跑、遁步、出手，牠在冰下都聽得見；慢慢走沒有聲音。重擊會敲裂冰面，再一下就破，人和虎都會掉下去。':'竹叢裡站定不出聲，牠便找不到你；跑、遁步、出手，竹子會響。牠撲進竹叢會被纏住，重擊能把竹叢劈倒。')+'</small></p>'+btn('返回歷練','openPage(7)','btn wide'))
 }
 // start() 之前先說好要去哪裡、走哪條路；start() 擺好人之後來取（變異妖獸換上場後再擺一次）
+// 走哪條路只認自己選過的（問道 8263005564）：指名的，不然上回在這個地方走的，而且現在還在。都沒有就回空字串，不替人選
+const lairWay111=(id,way)=>{const D=LAIR111.places[id];return [way,s.lair111?.last?.[id]].find(k=>typeof k==='string'&&Object.hasOwn(D.ways,k))||''}
+// 可以提示的入口：資料裡第一條不先扣靈力、體力的路。只標出來，不自動走
+const lairFree111=D=>Object.keys(D.ways).find(k=>!D.ways[k].mana&&!D.ways[k].stamina)||''
+// 能不能直接上山。還沒選過路就翻到選路的頁，由人按「進山」；一條路都沒有就原地說明
+function lairAsk111(id,way){
+ const D=LAIR111.on&&LAIR111.places[id];if(foes[id]&&(!D||lairWay111(id,way)))return true
+ if(!foes[id]||!Object.keys(D.ways).length)toast('眼下沒有路進得去，先不上山')
+ else if(!fight&&!run){lairPage111(id,true);toast('先挑一條路，再進山')}
+ return false
+}
 function lairNext111(id,way,boss=''){ // boss＝妖王，走哪一種進法（king113.js）
  lairPend111=null;const D=LAIR111.places[id];if(!LAIR111.on||!D)return
- const N=lairNow111(id);if(!boss&&!D.ways[way])way=D.ways[N.last]?N.last:'dawn'
+ const N=lairNow111(id);if(!boss)way=lairWay111(id,way)
  const K=kingNow113(id);lairPend111={id,way:boss?'':way,boss:!!boss,king:boss,wise:!!boss&&kingWise113(K,boss),raw:N.land==='raw',owed:N.land==='owed',seed:N.seed,wind:N.wind,wary:!boss&&!!lairWary111(N,way,id),ash:N.ash,root:(id===2||id===4)&&yiEls26().some(i=>FATE26.els[i]===(id===2?'火':'雷')),pups:way==='noon'&&!N.empty&&!id}
 }
 function lairStart111(g){
@@ -41286,7 +41363,7 @@ const ASH111={blast:['被山的氣浪掀翻','灰燼還溫。牠上一世死在�
 const TELL111={fire:{ebb:['山正吸著氣。趁地火退下去，快'],vein:['腳下的火光往哪裡流，下一口就在哪裡'],crater:['牠在火裡換羽，一時飛不起來']},
 bamboo:{dawn:['你伏在竹叢裡。別跑別出手，等牠來喝水','牠繞開溪口，直接找上你'],night:['竹子在晃。看清是哪一叢再動'],noon:['牠在巢邊歇著。慢慢走過去，別跑','巢邊的狼早就醒了']},
  ice:{dawn:['你伏在雪堆後。別跑別出手，等牠來抓魚','冰窟邊沒有動靜，牠從另一頭來了'],night:['冰底下有東西在敲。慢慢走開，讓牠撲空'],noon:['冰薄，一記重擊就破。別站在裂紋上']}}
-const lairTell111=L=>{const T=TELL111[L.key][L.way];setTimeout(()=>{if(G?.lair111?.way===L.way)battleNotice(L.key==='fire'&&L.wary?'那口地火剛被引走，凰受了驚':L.ash&&L.way!=='crater'?ASH111[L.ash][2]:L.wary&&T[1]||T[0])},300)}
+const lairTell111=L=>{const T=TELL111[L.key]?.[L.way];if(T)setTimeout(()=>{if(G?.lair111?.way===L.way)battleNotice(L.key==='fire'&&L.wary?'那口地火剛被引走，凰受了驚':L.ash&&L.way!=='crater'?ASH111[L.ash][2]:L.wary&&T[1]||T[0])},300)}
 function lairBoss111(id,way){if(!KING113.ways[way])way=kingNow113(id).M.way||'den';lairNext111(id,'',way);start(id,1);lairPend111=null}
 // 斬了護崽的狼：先記成「放著不管」（狼群會有防備），當場選了別的才改；選到一半關掉也算數
 function lairEnd111(){
@@ -43189,7 +43266,7 @@ function wardDraw126(){
   W.men.forEach((m,i)=>{
    const v=S.men[i],k=1-Math.exp(-dt*18),dx=(m.x-v.x)*k,dy=(m.y-v.y)*k,speed=Math.min(5,Math.hypot(dx,dy)*battleScale/dt),to=m.aim?.body.h>0?m.aim.body:null;v.x+=dx;v.y+=dy
    v.dir=speed>.35?Math.atan2(dx,dy):to?Math.atan2(to.x-v.x,to.y-v.y):v.dir;v.r.root.visible=!m.gone;v.r.root.position.set(atX(v.x),0,atZ(v.y))
-   if(!m.gone)pose(v.r,G.time,dt,speed,v.dir,{...still,style:0,x:m.x,y:m.y,h:m.down?0:1,down:m.down?1:0,slash:m.slash})
+   if(!m.gone){const b={...still,style:0,x:m.x,y:m.y,h:m.down?0:1,down:m.down?1:0,slash:m.slash};pose(v.r,G.time,dt,speed,v.dir,b);swing40(v.r,b,dt)}
   })
  }
  const mark=(o,text,k,high,col,ring=true)=>{if(ring)circle3(o,o.r,col+'aa',2,col+'18');const v=project(o.x,o.y,high);if(v.z<48)return;label(text,v.x,v.y-8,15,k>.35?'#f3ead0':'#ffb09a');box(v.x-30,v.y,60,5,'#0009');box(v.x-30,v.y,60*k,5,k>.35?col:'#ff7a5a')}
@@ -44028,7 +44105,7 @@ function raidDraw148(){ // 掛在 lairDraw111 開頭
   R.men.forEach((m,i)=>{
    const v=S.men[i],b=m.b,on=!m.s||m.s==='down'||m.s==='lost'||m.s==='flee'&&G.time-m.quit<3;v.r.root.visible=on;if(!on)return
    const k=1-Math.exp(-dt*18),dx=(b.x-v.x)*k,dy=(b.y-v.y)*k,sp=Math.min(6,Math.hypot(dx,dy)*battleScale/dt);v.x+=dx;v.y+=dy
-   v.dir=sp>.35?Math.atan2(dx,dy):Math.atan2(q.x-v.x,q.y-v.y);v.r.root.position.set(atX(v.x),0,atZ(v.y));pose(v.r,G.time,dt,sp,v.dir,m.s==='down'||m.s==='lost'?{...b,h:0,down:1}:b)
+   v.dir=sp>.35?Math.atan2(dx,dy):Math.atan2(q.x-v.x,q.y-v.y);v.r.root.position.set(atX(v.x),0,atZ(v.y));pose(v.r,G.time,dt,sp,v.dir,m.s==='down'||m.s==='lost'?{...b,h:0,down:1}:b);swing40(v.r,m.s?null:b,dt)
   })
  }
  for(const m of R.men){
@@ -48568,6 +48645,26 @@ function slideTick63(p){
  if(t.end){if(G.time>t.end||G.time<t.at){slide63=null;slideEl63.hidden=true}return}
  if(pulse63(p,t.act)>t.was+.001){slideShow63(t.name,'done');t.end=G.time+.7;return}
  if(G.time-t.at>.95){slideShow63(t.name+' · '+(blocked63(p,t.act)||'尚未收招'),'fail');t.end=G.time+1.1}
+}
+// ── 點了卻沒出手，說原因（8.165 乙，Issue #2 8245528996）── 只認真的點下去那一次（按住不放、連打不算）。遊戲自己還記著這一下（預約、緩衝）就不說，等它過期仍沒出手才說；
+// 滑招有自己的提示，不重複；重擊失衡、體力不足、封脈、太遠，原本就有字，也不再說一次。同一個原因 1 秒內只說一次。只改畫面上的字，戰局的任何數字都不讀不寫
+const REFUSE329={on:true,gap:1},say329={g:null,list:[],was:{},last:'',at:-9}
+const kept329=(p,a)=>a===2?p.spellWait>0:a===32?p.stormWait>0:a===128?p.supportWait>0:a===4?p.blockWait>0:p.queue===a
+const clock329=(p,a)=>a===1||a===64?(!!p.heavy===(a===64)?p.slash:0):a===2?p.cd[1]:a===32?p.ult:a===128?p.supportCd:a===4?p.cd[2]:p.cd[3]
+function why329(p,a){return p.sipping?'服藥中':p.chant?'唸咒中':p.stun>0?'失衡中':a===1?(p.style===2&&p.m<flyCost62(p,false)?'靈力不足':p.recover>0||p.charge>0||p.live>0||p.cast>0?'尚未收招':''):blocked63(p,a)||(p.recover>0||p.charge>0||p.live>0||p.cast>0?'尚未收招':'')}
+// 每個固定步、出手判定之後叫一次；tap＝這一步真的點下去的鍵
+function refuse329(p,tap){
+ const R=say329,A=[1,64,8,4,2,32,128];if(R.g!==G)Object.assign(R,{g:G,list:[],was:{},last:'',at:-9})
+ if(!REFUSE329.on||fight.net||!p.arts||p.down||!(p.h>0)||G.finish||live66())return void(R.list.length=0) // 正在長按選敵：同一塊字留給「選敵」，剛才那一下不再說
+ let fired=0;for(const a of A){const v=clock329(p,a)||0;if(v>(R.was[a]||0)+.001)fired|=a;R.was[a]=v}
+ for(const a of A)if(tap&a){R.list=R.list.filter(o=>o.a!==a&&!(a&73&&o.a&73));R.list.push({a,why:why329(p,a)})} // 普攻、重擊、遁步共用一格預約，後點的取代先點的
+ R.list=R.list.filter(o=>{
+  if(fired)return !(fired&o.a)&&kept329(p,o.a) // 這一下出手了；或別的招先出、把它清掉了，都不算被拒絕
+  if(kept329(p,o.a))return true
+  const why=why329(p,o.a)||o.why,own=slide63&&slide63.act===o.a||p.tiredSaid26>G.time||p.farSaid26>G.time||o.a===64&&p.stun>0
+  if(!why||own||why===R.last&&G.time-R.at<REFUSE329.gap||slide63&&!slide63.end)return false
+  slideShow63((o.a===1?'普攻':slideName63(o.a,p))+' · '+why,'fail');R.last=why;R.at=G.time;slide63={end:G.time+1.1};return false
+ })
 }
 // ── 設定頁：滑桿與練習區 ──
 function sensPage63(){
