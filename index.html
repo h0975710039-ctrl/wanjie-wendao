@@ -6315,7 +6315,7 @@ function actor(p,i){
 // 玩家選「自由縮放」就完全照他的距離。x、z 是往移動方向多看的一點（公尺），遁步、被擊退時不動
 const LENS74={per:.07,crowd:.21,boss:.14,near:560,wait:2.5,rate:1.4,ahead:.9},lens74={k:1,to:1,at:0,x:0,z:0,g:null}
 function smartLens74(dt){
- const L=lens74,p=G.p[netIndex];if(L.g!==G)Object.assign(L,{k:1,to:1,at:0,x:0,z:0,g:G})
+ const L=lens74,p=G.p[netIndex];if(L.g!==G)Object.assign(L,{k:1,kv:0,to:1,at:0,x:0,z:0,g:G})
  const on=s.touch.smart74&&s.touch.view74!==3&&!fight.net&&!G.lesson
  let want=1,ahead=0
  if(on){
@@ -6324,7 +6324,7 @@ function smartLens74(dt){
   if(G.wild26&&p.walk>0&&p.bearing!=null)ahead=LENS74.ahead
  }
  if(want>=L.to){L.to=want;L.at=G.time}else if(!on||G.time-L.at>LENS74.wait)L.to=want
- L.k+=(L.to-L.k)*(1-Math.exp(-dt*LENS74.rate))
+ ease302(L,'k',L.to,LENS74.rate*2,1,dt) // 慢慢起步，敵人忽然出現時不猛拉
  if(p.dash>0||p.stun>0)return
  const u=1-Math.exp(-dt*1.8);L.x+=(ahead*cs(p.bearing||0)-L.x)*u;L.z+=(ahead*sn(p.bearing||0)-L.z)*u
 }
@@ -6351,7 +6351,8 @@ function toggleCamera(){
 $('battleView').addEventListener('pointerup',e=>{if(!e.isPrimary&&document.elementFromPoint(e.clientX,e.clientY)===e.currentTarget)views302()})
 // 貼身：慢慢轉到對手斜後方。和俯瞰背後一樣照戰鬥的固定步轉（stepYaw302）
 function chase302(p,q,dt){
- const range=dist(p,q)
+ const range=dist(p,q),R=steer302,still=!(p.walk>0&&p.walk!==R.step);R.step=p.walk
+ if(still&&!snap26&&!lock302())return // 站著：只跟自己鎖住的對手，自動選的怎麼繞、怎麼換都不轉（8.162）；和俯瞰同一條（battle302）
  if(!(G.wild26&&!engaged26()&&!snap26)&&(snap26||!freeView26&&!Array.from(pointers23.values()).some(t=>t.id==="k5")&&range>46&&!p.dash&&!Object.values(finger).includes(1))){
   const delta=Math.atan2(q.y-p.y,q.x-p.x)-yaw-limit(.26+133/Math.max(140,range),.36,1.08),gap=Math.atan2(sn(delta),cs(delta))
   const maxTurn=snap26?dt*9:dt*(range<105?1.76:3.6)
@@ -6382,7 +6383,7 @@ function draw(dt){
  // Slow the turn when crossing an opponent, or when the view is already aligned.
  // 手動轉視角放開 1.8 秒後自動回到角色背後；點觀景眼立即回正
  if(freeView26&&!orbit26&&performance.now()>freeUntil26)freeView26=false
- if(!beat302.on){if(renderer&&top302())battle302(p,q,dt);else if(!overhead)chase302(p,q,dt)} // 戰鬥中照固定步轉（stepYaw302）；行禮、收尾、論劍才在這裡轉
+ if(!beat302.on&&(renderer&&top302()||!overhead))low302()(p,q,dt) // 戰鬥中照固定步轉（stepYaw302）；行禮、收尾、論劍才在這裡轉
  smartLens74(dt)
  const far74=zoom26*lens74.k
  let spin=p.storm?sn(p.storm*pi/1.48):0,ang=yaw-(overhead?0:.16)*spin
@@ -15407,7 +15408,9 @@ if(!renderer)for(const e of document.querySelectorAll('img[data-src]'))e.src=e.d
 if(renderer){
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
  renderer.shadowMap.enabled=true
- {const draw=renderer.render.bind(renderer);renderer.render=(scene,cam)=>{if(gpu.isContextLost())return;const t=performance.now();if(phone53)shed72(scene);cam.updateMatrixWorld();lodStep59(scene,cam);gate230();draw(scene,cam);work25+=performance.now()-t;see315(scene)}}
+ // 引擎用「第幾次畫」判斷骨架與成批樹石要不要重傳；補影子那一趟會先佔掉下一次的號碼，下一次就拿舊的畫（iPad 每 50 毫秒補一次：人物每隔幾幀停一拍、剛出現的山石擠在正中央一塊黑）。畫的時候改用不重複的號碼，畫完還原
+ let turn331=0
+ {const draw=renderer.render.bind(renderer);renderer.render=(scene,cam)=>{if(gpu.isContextLost())return;const t=performance.now();if(phone53)shed72(scene);cam.updateMatrixWorld();lodStep59(scene,cam);gate230();const f=renderer.info.render.frame;renderer.info.render.frame=turn331-=2;try{draw(scene,cam)}finally{renderer.info.render.frame=f+1}work25+=performance.now()-t;see315(scene)}}
  if(mobileGPU)renderer.debug.checkShaderErrors=false // 逐支查編譯結果會讓著色程式一支等一支，進場與第一次出招時卡住
  // 手機：陰影每 50 毫秒更新一次（約每秒 20 次），不再每幀重畫全部投影物件
  if(mobileGPU){renderer.shadowMap.autoUpdate=false;setInterval(()=>{if(!thin230()&&!pace302())renderer.shadowMap.needsUpdate=true},50)}
@@ -21771,14 +21774,14 @@ positionKeys()
 // 「固定朝向」照原本的俯瞰一字不改；「貼身」就是原本的追身。存檔：s.overhead 照舊（舊版只認它），s.touch.cam302 記俯瞰的哪一種，舊版讀到會當成固定俯瞰。
 const CAM302={
  on:true,
- mode:[['俯瞰背後','高處往下看，跟著你轉'],['俯瞰固定','高處往下看，方向不動'],['斜俯','低一點，看得遠'],['側斜','低一點，偏一邊看兩人'],['貼身','貼在背後']],
+ mode:[['俯瞰背後','高處往下看，跟著你轉'],['俯瞰固定','高處往下看，方向不動'],['斜俯','低一點，看得遠'],['側斜','低一點，鎖定時偏一邊'],['貼身','貼在背後']],
  el:[Math.atan(.81/.64)*180/Math.PI,0,38,42], // 俯角（度）；第一種就是原本俯瞰的 .81／.64
  side:[0,0,0,40],                      // 交手時偏向一邊多少度；走路時一律在背後
  up:[28,74],                           // 俯角調得到的範圍
  fight:2.2,close:1,walk:1.15,          // 每秒最多轉幾弧度：交手、貼身互繞、走路
+ pan:4,zoom:4.5,                       // 沒鎖定的敵人忽然出現、離開、換人時，構圖每秒最多挪幾公尺、拉遠幾公尺
  gap:1.9,                              // 擋在鏡頭與自己中間的樹冠、屋頂，讓開的範圍是原本的幾倍
- eave:3.2,                             // 街上：牌坊、屋簷比樹大得多，頭以下讓得更開，不然一進雲津渡下半個畫面都是瓦
- swap:.3                               // 沒鎖定時換了對手，等多久才跟著轉
+ eave:3.2                              // 街上：牌坊、屋簷比樹大得多，頭以下讓得更開，不然一進雲津渡下半個畫面都是瓦
 }
 s.touch.cam302??=0
 for(const k of ['tilt302','side302'])if(!Array.isArray(s.touch[k]))s.touch[k]=[0,0,0,0]
@@ -21793,7 +21796,7 @@ const flat302=()=>top302()&&!plain302()?Math.sin(el302()):.8         // 手指�
 // 原本俯瞰的「往後 back、往上 high」換成現在的俯角，離焦點的距離不變
 function reach302(back,high){if(plain302())return [back,high];const r=Math.hypot(back,high),e=el302();return [r*Math.cos(e),r*Math.sin(e)]}
 // ── 轉多快 ── 角速度自己也有慣性，起步與停下都不突然；snap＝按觀景眼立刻回到背後
-const steer302={v:0,step:0,q:null,wait:0,g:null,anchor:null,free:0,quick:0}
+const steer302={v:0,step:0,g:null,anchor:null,free:0,quick:0}
 function turn302(now,to,dt,max,gain,dead,snap){
  const R=steer302;if(!(dt>0))return now
  const d=to===null?0:wrap302(to-now),g=snap?d:Math.sign(d)*Math.max(0,Math.abs(d)-dead)
@@ -21808,21 +21811,20 @@ function walk302(now,head,moving,dt,snap){
  const d=Math.abs(wrap302(head-now))
  return turn302(now,head,dt,CAM302.walk*limit((2.5-d)/.6,0,1),.8,.12)
 }
-// 戰鬥中每幀的朝向：有對手就待在背後看向對手，沒有就跟著走的方向。按著瞄準、遁步中不轉，手上的方向才不會跑掉。
-// 站著不動時只有自己鎖住的對手才跟；自動選的對手怎麼繞、怎麼換都不轉（8.121）。
+// 戰鬥中每幀的朝向：自己鎖住對手（或按回正）才看向他，不然一律跟著走的方向，和沒有敵人時相同。按著瞄準、遁步中不轉，手上的方向才不會跑掉。
+// 自動選的對手怎麼繞、怎麼換都不影響方向，只影響構圖與遠近（frame302）：站著 8.121，走動 8.163。貼身也走這裡，鎖住或回正才交給 chase302。
 // 瞄準設成「鎖敵」不算：那只是出招朝向對手，對手仍會自動換
 function lock302(){return !!G.attackLock}
+function low302(){return renderer&&top302()||!snap26&&!lock302()?battle302:chase302} // 這一步照哪一支轉
 function battle302(p,q,dt){
  const R=steer302,hold=orbit26||freeView26&&!snap26||[...pointers23.values()].some(t=>t.id==='k5')||live66()||p.dash>0||Object.values(finger).includes(1)
- if(R.g!==G)Object.assign(R,{g:G,v:0,step:p.walk,q,wait:0,anchor:null})
- if(q!==R.q){R.q=q;R.wait=G.attackLock||G.time<.5?0:CAM302.swap}else R.wait-=dt
+ if(R.g!==G)Object.assign(R,{g:G,v:0,step:p.walk,anchor:null})
  const foe=q&&(q.h>0||G.finish)&&(!G.wild26||engaged26())
  const moving=p.walk>0&&p.walk!==R.step;R.step=p.walk // 被打僵的時候 walk 停在原來的數，不算在走
  if(hold&&!snap26){R.v=0;return}
- if(!moving&&!snap26&&!(foe&&lock302())){R.v=0;return}
- if(foe){
+ if(foe&&(snap26||lock302())){
   const r=dist(p,q),to=Math.atan2(q.y-p.y,q.x-p.x)+(CAM302.side[s.touch.cam302]+own302('side302'))*Math.PI/180
-  yaw=r<46&&!snap26||R.wait>0?turn302(yaw,null,dt,0,1,0):turn302(yaw,to,dt,r<130?CAM302.close:CAM302.fight,3,G.attackLock?.05:.14,snap26)
+  yaw=r<46&&!snap26?turn302(yaw,null,dt,0,1,0):turn302(yaw,to,dt,r<130?CAM302.close:CAM302.fight,3,.05,snap26)
   if(snap26&&Math.abs(wrap302(to-yaw))<.03)snap26=freeView26=false
  }else{
   const head=p.bearing??null;yaw=walk302(yaw,head,moving,dt,snap26)
@@ -21834,7 +21836,7 @@ const beat302={on:false,g:null,was:0,now:0}
 function stepYaw302(dt){
  const P=beat302;if(!renderer||fixed302())return P.on=false
  if(P.g!==G)P.g=G
- P.on=true;P.was=yaw;(top302()?battle302:chase302)(G.p[0],G.p[opponent(G,0)],dt);P.now=yaw
+ P.on=true;P.was=yaw;low302()(G.p[0],G.p[opponent(G,0)],dt);P.now=yaw
 }
 // k＝離上一步多遠（0～1）。畫的時候把 yaw 換成補間的，畫完換回來；中途有人改了 yaw（拖視角）就不動
 function drawYaw302(k,paint){
@@ -21851,6 +21853,11 @@ function stickFace302(x,y,face){
 }
 // 螢幕右邊是地面的哪一邊：聲音左右用
 const pan302=f=>{const p=G.p[netIndex];return top302()&&Number.isFinite(f.x)?p.x-(f.x-p.x)*Math.sin(yaw)+(f.y-p.y)*Math.cos(yaw):f.x}
+// 構圖慢慢起步、慢慢停，速度有上限；照時間算，幀率不同走得一樣。S[k] 是現在的數，S[k+'v'] 是它的速度
+function ease302(S,k,to,w,max,dt){
+ const x=limit(S[k]-to,-2*max/w,2*max/w),v=S[k+'v']||0,e=Math.exp(-w*dt),m=(v+w*x)*dt
+ S[k]+=(x+m)*e-x;S[k+'v']=(v-w*m)*e
+}
 // ── 戰鬥取景 ── 和 duel.js 原本的俯瞰同一套大小，只是在鏡頭自己的前後左右裡量；朝北時算出來和原本一樣
 function frame302(p,q,a,b,far,ox,oz,jolt,dt){
  const R=v=>[atZ(v.y)*a-atX(v.x)*b,-atX(v.x)*a-atZ(v.y)*b],put=(u,w)=>[-u*b-w*a,u*a-w*b] // u 往右、w 往鏡頭
@@ -21868,7 +21875,7 @@ function frame302(p,q,a,b,far,ox,oz,jolt,dt){
  const S=G.framing302??={size},k=1-Math.exp(-dt*(fight.spar?.ink?4:7))
  // 主角的位置與「焦點離主角多遠」分開平滑：鏡頭轉的時候焦點跟著轉，不會先甩出去再追回來
  const [mu,mw]=R(p);if(!S.on)Object.assign(S,{on:1,u:u-mu,w:w-mw,x:atX(p.x),z:atZ(p.y)})
- S.u+=(u-mu-S.u)*k;S.w+=(w-mw-S.w)*k;S.size+=(size-S.size)*k;S.x+=(atX(p.x)-S.x)*k;S.z+=(atZ(p.y)-S.z)*k
+ const W=fight.spar?.ink?6:10;ease302(S,'u',u-mu,W,CAM302.pan,dt);ease302(S,'w',w-mw,W,CAM302.pan,dt);ease302(S,'size',size,W,CAM302.zoom,dt);S.x+=(atX(p.x)-S.x)*k;S.z+=(atZ(p.y)-S.z)*k
  const targetUp=G.sky?Math.max(...bodies.map(v=>v.lift||0))*battleScale*.56:0,up=S.up=blend(S.up??targetUp,targetUp,k)
  const [x,z]=put(S.u,S.w).map((v,i)=>v+(i?S.z:S.x)),[back,high]=reach302(S.size*.64*far,S.size*.81*far)
  lens.position.set(x+ox-back*a,high+up,z+oz-back*b);lens.lookAt(x+ox-jolt*b,.7+up,z+oz+jolt*a)
@@ -24763,7 +24770,7 @@ function cultThink26(f,dt,near){
  }
  if(c.state==='gather'){
   const o=c.goal
-  if(o.got||hold247(o)){c.state='roam';c.goal=null;return} // 你的手還在上面：他等你走開
+  if(!o||o.got||hold247(o)){c.state='roam';c.goal=null;return} // 手上沒有東西（舊版接手過的存檔）也一樣回去走動；你的手還在上面：他等你走開
   // 走過來時站在 40 以內；被引開就停手，得走回來重取。暈眩時手上這件重新算
   if(Math.hypot(o.x-b.x,o.y-b.y)>40+CUT80.step){c.state='roam';return}
   if(b.stun>0){c.t=0;return}
@@ -25964,13 +25971,13 @@ const PEEK323={on:true,key:'Slash',
  keys:{KeyQ:'k1',KeyF:'k5',KeyC:'support',KeyB:'relic',KeyR:'k4',KeyT:'manaKey',KeyZ:'charmKey',KeyN:'shenBtn38',KeyY:'yuBtn26',KeyM:'revBtn29',KeyL:'sealKey',KeyP:'diveKey',Digit1:'chaseKey',Digit2:'protectKey',Digit3:'recallKey',Digit4:'arrayKey',Digit5:'trioKey',Digit6:'daoKey',Backquote:'tacticKey'},
  pad:{2:'k1',32:'k5',128:'support',256:'relic',16:'k4',1024:'charmKey',512:'manaKey'}}
 const SKILL323=new Set([...Object.values(PEEK323.keys),'artOneKey','artTwoKey','artThreeKey','robeKey','jadeKey'])
-let on323=false,four323=false,told323=false,look323='',strip323=0,padBack323=false,padWas323=false
+let on323=false,four323=false,told323=false,look323='',strip323=0,moved323=true,padBack323=false,padWas323=false
 const took323=new Map(),down323=new Set() // 開著時按下的手指（→鍵）、鍵盤鍵
 let click323=null
 const can323=()=>PEEK323.on&&!!fight&&!fight.net&&!!G?.p[0]?.arts&&!G.lesson&&!G.finish&&!G.over&&!paused&&!panel.open
 function set323(v){
  v=!!v&&can323();if(v===on323)return
- on323=v;four323=false;look323=v?look323:'';field.classList.toggle('peeking323',v);peek323.classList.toggle('on',v);peek323.setAttribute('aria-pressed',v)
+ on323=v;four323=false;moved323=true;look323=v?look323:'';field.classList.toggle('peeking323',v);peek323.classList.toggle('on',v);peek323.setAttribute('aria-pressed',v)
  if(v){wheel23.hidden=true;buzz(8);if(!told323){told323=true;battleNotice('識招 · 按住技能鍵看說明，不會施放；再點一次「識」離開')}}
  draw323()
 }
@@ -26041,8 +26048,8 @@ function draw323(){
  const L=look323&&info323(look323),esc=t=>String(t).replace(/</g,'&lt;')
  const html=look323?'<b>'+esc(L?L[0]:'這一格還沒有配招')+'</b>'+(L||[]).slice(1).filter(Boolean).map(t=>'<p>'+esc(t)+'</p>').join(''):
   (four323?'<b>這四樣照常出手</b>':'<b>識招中</b><p>按住亮框的鍵看說明，不會施放。普攻這四樣照常出手</p>')+(four323?rows323().map(([a,b])=>'<p>'+a+'　'+esc(b)+'</p>').join(''):'')+'<button type="button">'+(four323?'收起':'普攻、重擊、卸勢、遁步')+'</button>'
- if(card323.dataset.html===html)return
- card323.dataset.html=html;card323.innerHTML=html;for(const k of ['','small323','small323 wide323'])if(card323.className=k,!spot323())break // 放不下就縮小一點、再不行就放寬
+ if(card323.dataset.html===html&&!moved323)return // 文字有變、或版面有變（重開、鍵位、轉向）才重新找位置，不每幀量
+ moved323=false;card323.dataset.html=html;card323.innerHTML=html;for(const k of ['','small323','small323 wide323'])if(card323.className=k,!spot323())break // 放不下就縮小一點、再不行就放寬
 }
 // 靠上、不碰任何看得見的鍵、搖桿與雙方血條的第一個空位；真的沒有就取碰得最少的
 function spot323(){
@@ -26101,7 +26108,7 @@ function back323(down){ // Back 鈕開御令輪盤：開之前就按著的照走
 // ── 自動收掉：暫停、失焦、換場、結束 ──
 {const f=resetKeys;resetKeys=()=>{f();took323.clear();down323.clear();look323='';set323(false)}}
 {const f=apply23;apply23=()=>{f();if(fight)peek323.hidden=!!fight.net||!!G?.lesson||!PEEK323.on}}
-{const f=positionKeys;positionKeys=()=>{f();const L=$('peek323')?.classList;L?.toggle('low323',s.touch.size===2);L?.toggle('up323',s.touch.place===2)}}
+{const f=positionKeys;positionKeys=()=>{f();moved323=true;const L=$('peek323')?.classList;L?.toggle('low323',s.touch.size===2);L?.toggle('up323',s.touch.place===2)}}
 {const f=combatLabels;combatLabels=p=>{f(p);if(on323){if(!can323())set323(false);else draw323()}}}
 
 // 儲物袋：格位、佩袋位、拖曳、隨身物品（第五十節外的實機重開：Issue #2 留言 8196106205 第一節）
@@ -28886,7 +28893,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='1231 · 89dcc36' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='1231 · 0000b04' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -30961,6 +30968,7 @@ function tellOpen232(){
  paused=true;field.inert=true;resetKeys();page=34;const L=game232===G?tells232:[],safe=t=>t.replace(/[&<>]/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[v])
  show('這一趟聽見、看見的','<div class="tells232">'+(L.slice().reverse().map(v=>'<p class="'+v.k+'"><small>'+timeText26(v.at)+'</small><span>'+safe(v.t)+(v.n>1?'<em>'+v.n+' 次</em>':'')+'</span></p>').join('')||'<p>還沒有。</p>')+'</div><small>最近 '+TELL232.keep+' 則，離開秘境就清掉。</small>'+btn('返回秘境','resume()',wide))
 }
+{const f=positionKeys;positionKeys=()=>{f();late232=0}} // 按鍵挪了位置：下一幀就重找空位，不用等到下一秒
 
 // 乙：約好的切磋與演武先行禮（LINE_B 第 112 節）。抱拳 →「道友，請」→ 三、二、一 → 開打
 // 只有從「切磋」「試招」「考核」那些鈕進來的才行禮（agree233）；野外、生死鬥、妖獸、巢口相爭都不經過這裡
@@ -37649,6 +37657,13 @@ function left226(){
 }
 function stuckDraw226(b){
  const has=k=>Object.keys(stuckSlots226(k)).length,why='<b>'+text131(stuck226)+'</b>',stop='這裡先停止存檔，免得蓋掉任何一份。',try1=b('再試一次','stuckTry226()','btn prime'),now=t=>has(0)?b(t,'stuckCode226(0)'):''
+ if(half226?.pair){
+  try{
+   const changed=Object.keys(half226.was).filter(k=>localStorage.getItem(k)!==half226.was[k])
+   if(changed.length)return '<h3>換成另一份只做了一部分</h3><p>已經換掉的：'+cols226(changed)+'。'+stop+'請先別關閉這一頁，確認其他分頁沒有新進度，再試一次。</p>'+try1
+  }catch{}
+  return '<h3>換成另一份中斷</h3><p>兩份進度還沒核對完成。'+stop+'請先別關閉這一頁，等瀏覽器允許讀寫後再試一次。若另一頁已有新進度，這裡不會蓋掉。</p>'+try1
+ }
  if(half226)return '<h3>'+half226.what+'只做了一部分</h3><p>做到一半寫不進去，也還放不回去：'+why+'。'+stop+'</p><p>已經換掉的：'+cols226(half226.left)+'。其他的都還是原來的。</p><p>換掉的那幾欄，原來的進度收在那一欄的「設定」裡，現在也匯得出來。</p>'+
   try1+(has(2)?b('匯出原來的存檔','stuckCode226(2)'):'')+now('匯出現在的存檔')+'<p>空間滿了，就先清出一些再試，會把原來的放回去。</p>'
  const T=json226(TURN52),who=json226(CLOUD52.keep)?.who?.id||'guest'
@@ -37714,9 +37729,10 @@ function hold226(){
 }
 let shown226 // 視窗上寫的是哪一種；之後又有新進度、或空間滿了，就重畫
 const again226=()=>{if(hold226()!==shown226&&guard131.open)guardDraw131()}
-const read226=(k,text)=>{try{const d=JSON.parse(text===undefined?localStorage.getItem(k):text);return d&&d.who===who226()&&read131(d.raw)?d:null}catch{return null}}
+const read226=(k,text)=>{try{const d=JSON.parse(text===undefined?localStorage.getItem(k):text);return d&&(d.pair==='main'||d.pair==='other'?d.pairOwner:d.who)===who226()&&read131(d.raw)?d:null}catch{return null}}
 // 換成那一份時，現在這份先收在新的一格，回傳那格的鍵，收不下回空的（原來那格的分頁可能還開著，會把自己那格清掉）
-function swap226(raw){const n=side226key+'.'+Date.now(),v=JSON.stringify({who:who226(),at:Date.now(),raw});try{localStorage.setItem(n,v);return localStorage.getItem(n)===v?n:''}catch{return ''}}
+// 交換保全另記主人，舊版不會認成可按氣血或帳本去重的普通側存。
+function swap226(raw,pair=false){const n=side226key+'.'+Date.now(),v=JSON.stringify({...pair?{pair:'main',pairOwner:who226()}:{who:who226()},at:Date.now(),raw});try{if(localStorage.getItem(n)!==null)return '';localStorage.setItem(n,v);return localStorage.getItem(n)===v?n:''}catch{return ''}}
 // 別頁留下的（不列這一頁自己的）：和主檔只差氣血、靈力、帳本時刻的不算進度，清掉
 // 某一格能不能清：寫它的那一頁要已經不在了（LINE_A 第 105 節）。mend、換下來的那幾格寫一次就不再動，不必看
 // 認得出的（有小鎖）：查過不在、而且隔了夠它最後寫的送到。認不出的（還沒重新整理的舊網頁、沒有鎖的瀏覽器）：要夠久沒動過，也沒在報到
@@ -37741,7 +37757,7 @@ function sides226(){
  for(const k of Object.keys(localStorage)){
   if(!k.startsWith(key+'.side.')||k===side226key||k===side256)continue
   const text=localStorage.getItem(k),d=read226(k,text);if(!d)continue // 讀一次：原文連封包一起交出去，畫的和記的才是同一份
-  if(gist52(d.raw)===disk)try{if(idle261(k))localStorage.removeItem(k)}catch{}else L.push([k,d,text])
+  if(!d.pair&&gist52(d.raw)===disk)try{if(idle261(k))localStorage.removeItem(k)}catch{}else L.push([k,d,text])
  }
  return L.sort((a,b)=>b[1].at-a[1].at)
 }
@@ -37929,8 +37945,47 @@ const kept131=k=>k?read226(k)?.raw:other131get()
 function other131(){
  roll261();const raw=other131get();see261('',raw)
  const d=read131(raw),one=(title,d,k='',more)=>'<div class="pair131">'+card131(title,d,more)+'</div>'+btn('換成這一份',"otherSwap131('"+k+"')",'btn')+btn('匯出這一份',"otherCode131('"+k+"')",'btn')+btn('清掉這一份',"otherDrop131('"+k+"')",'btn')
- const L=(d?[one('存檔衝突時沒選的那份',d)]:[]).concat(sides226().map(([k,v,text])=>see261(k,text)&&one(v.part?'另一個分頁沒存進來的'+PART256:'另一個分頁沒存進來的進度',read131(v.raw),k,'<p>'+new Date(v.at).toLocaleString()+'</p>')))
+ const L=(d?[one('存檔衝突時沒選的那份',d)]:[]).concat(sides226().map(([k,v,text])=>see261(k,text)&&one(v.pair?'交換保全 · '+(v.pair==='main'?'原主檔':'原另一份'):v.part?'另一個分頁沒存進來的'+PART256:'另一個分頁沒存進來的進度',read131(v.raw),k,'<p>'+new Date(v.at).toLocaleString()+'</p>')))
  return (L.length?'<h3>收著的另一份進度</h3>'+L.join(''):'')+(lock226?'':'<p>這個瀏覽器擋不住兩個分頁同時存檔，請只開一個分頁玩。真的撞上時，沒存進來的那份會收在這裡。</p>')
+}
+// 主檔和 .other 都是進度。交換之前各收一份，確認兩個位置都正確才可收掉；讀不明就停寫。
+function pair131(now,raw,n){
+ const main=key,other=other131key(),copy=n+'.swap',owner=who226(),saved=JSON.stringify({pair:'other',pairOwner:owner,at:Date.now(),raw})
+ const get=k=>localStorage.getItem(k),both=(a,b)=>get(main)===a&&get(other)===b
+ const put=(k,v)=>{localStorage.setItem(k,v);if(get(k)!==v)throw Error('瀏覽器不讓寫入');if(ver226[k])say226(k,v)}
+ let first,started=false
+ const clear=()=>{try{if(first&&get(n)===first)localStorage.removeItem(n);if(get(copy)===saved)localStorage.removeItem(copy)}catch{}}
+ const undo=()=>{
+  if(owner!==who226())return [main]
+  if(started){
+   // 原值或本次剛寫下的值才認得；若別頁另有進度，保留現狀和兩份副本。
+   const a=get(main),b=get(other)
+   if(![raw,now].includes(a)||![raw,now].includes(b))return [main]
+   if(b!==raw)put(other,raw)
+   if(get(other)!==raw||get(main)!==a)return [main]
+   if(a!==now)put(main,now)
+  }
+  if(!both(now,raw))return [main]
+  clear();return []
+ }
+ try{
+  first=get(n);const d=JSON.parse(first)
+  if(d?.pairOwner!==owner||d.pair!=='main'||d.raw!==now||get(copy)!==null||!both(now,raw))throw Error('存檔已變動')
+  put(copy,saved);touch52(slot26);put(main+'.last',now)
+  if(!both(now,raw)||get(n)!==first||get(copy)!==saved)throw Error('存檔已變動')
+  started=true;put(main,raw)
+  if(!both(raw,raw))throw Error('存檔已變動')
+  put(other,now)
+  if(!both(raw,now))throw Error('交換未完成')
+  clear()
+ }catch(e){
+  const r={e,undo,left:[main],pair:true,was:{[main]:now,[other]:raw}}
+  try{r.left=undo()}catch{
+   // 寫不下時，只能騰出已由保全槽完整保存的 .last。保全槽要等兩份原檔都讀回才收。
+   try{if(started&&first&&get(n)===first&&get(copy)===saved&&get(main+'.last')===now)localStorage.removeItem(main+'.last');r.left=undo()}catch{}
+  }
+  return r
+ }
 }
 async function otherSwap131(k){
  const raw=kept131(k);if(!raw||fight||run)return
@@ -37938,14 +37993,20 @@ async function otherSwap131(k){
  if(!await ask226((k&&read226(k)?.part?'這一份是'+PART256+'。':'')+'換成收著的那一份？現在這份會改收在這裡，之後還能換回來。')||fight||run)return
  if(kept131(k)!==raw)return toast('這一份剛剛變了，請再選一次')
  save();if(bad131)return guardOpen131()
- const now=localStorage.getItem(key),n=swap226(now),no='空間不足，沒有換成；現在這份照舊' // 先把現在這份另外收好，才動主檔：哪一步當掉，兩份都還在
+ const now=localStorage.getItem(key),n=swap226(now,!k),no='空間不足，沒有換成；現在這份照舊' // 先把現在這份另外收好，才動主檔：哪一步當掉，兩份都還在
  if(!n)return toast(no)
  storage=false
+ if(!k){
+  const pair=pair131(now,raw,n)
+  if(pair?.left.length)return halt226(pair,'換成另一份')
+  if(pair){storage=true;return toast(pair.e?.name==='QuotaExceededError'?no:'沒有換成；兩份存檔已核對，現在這份照舊')}
+  return reload52()
+ }
  let r;try{touch52(slot26)}catch(e){r={e,left:[]}}
- r||=all226([[key+'.last',now,key],[key,raw],...k?[]:[[other131key(),now,key]]]) // 主檔先、另一份後：反過來的話，中間當掉就少了要換上的那份
+ r||=all226([[key+'.last',now,key],[key,raw]]) // 主檔先、另一份後：反過來的話，中間當掉就少了要換上的那份
  if(r?.left.length)try{localStorage.removeItem(key+'.last');r.left=r.undo()}catch{} // 同一份還收在 n，先讓出備份的空間再放一次
  if(r?.left.length)return halt226(r,'換成另一份')
- try{if(r||!k)localStorage.removeItem(n);else if(idle261(k))localStorage.removeItem(k);say226(other131key());if(r)localStorage.setItem(key+'.last',now)}catch{} // 只是收拾：主檔已經整份換好，或原封不動，收不掉頂多多留一份
+ try{if(r)localStorage.removeItem(n);else if(idle261(k))localStorage.removeItem(k);say226(other131key());if(r)localStorage.setItem(key+'.last',now)}catch{} // 只是收拾：主檔已經整份換好，或原封不動，收不掉頂多多留一份
  if(r){storage=true;return toast(no)}
  reload52()
 }
@@ -37954,7 +38015,7 @@ function otherCode131(k){
  show('匯出另一份進度','<p>'+(part?'<b>這是'+PART256+'。</b>':'')+'這是收著的那一份，複製後可以在「匯入存檔字串」貼上，會取代貼上時所在的存檔欄。</p><textarea id="code26" readonly style="width:100%;height:140px;font-size:12px">'+pack131((kept131(k)||'')+(part?part256:''))+'</textarea>'+btn('複製','copyCode26()',wide)+go('返回設定',12,'btn wide'))
 }
 async function otherDrop131(k=''){
- const no=await drop261(k,'清掉收著的這一份？清掉就換不回來。')
+ const no=await drop261(k,k&&read226(k)?.pair?'清掉這份交換保全？請先匯出兩份再清掉，清掉就換不回來。':'清掉收著的這一份？清掉就換不回來。')
  if(no===null)return
  if(!no)push52()
  openPage(12);if(no)toast(no,5000)
