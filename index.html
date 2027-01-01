@@ -13415,25 +13415,30 @@ const duel304=(()=>{
  return {cut:f=>stopped.has(f),act,rock,shove,sway:p=>mark.get(p)?.J,event,draw,hits,glints,brews,drops,turn,gone,block,state:p=>mark.get(p),meet,of}
 })()
 
-// 走、跑、停、轉身自然過渡（總表 7.104 樣板：男修素體＋長劍；LINE_C 第 1 節）。骨架做完原本的動作之後才在上面疊一層，只讀人在哪、多快、朝哪。
+// 走、跑、停、轉身自然過渡（總表 7.104：男修素體，兵器見 arms；LINE_C 第 0 節）。骨架做完原本的動作之後才在上面疊一層，只讀人在哪、多快、朝哪。
 // 玩家與修士同一段程式、同一組數字。不改傷害、時序、速度、碰撞，不抽亂數。GAIT340.on 設 false＝和沒有這個檔一樣
 const GAIT340={on:true,
  // 踩地的時段（整圈＝1）與腳底從哪掃到哪（公尺，朝前為正），[左, 右]：逐格量動作檔得來，身高比例 1 的人；用的時候乘那個人的比例
  walk:[[.313,.708,.4,-.35],[.833,1.271,.57,-.29]],
  run:[[.292,.5,.3,-.44],[.785,1.045,.64,-.28]],
  back:[[.333,.792,-.22,.42],[.917,1.25,.1,.58]],
- rest:[[.199,.069],[-.266,.168]], // 站定時兩腳在身體的哪裡（橫、前）
+ wide:[.199,-.266],               // 站定時兩腳在身體的哪裡：橫的每把都一樣，前後看兵器（arms 的 rest）
  lean:.092,shift:.3,              // 每秒每公尺的加減速傾多少弧度；骨盆往反方向讓多少
- twist:26,                        // 肩追胯多快：越小越晚
- push:.12,brake:1.5,sag:.35,           // 蹬地的腳撐到落在身體後面多遠；急停多往後坐幾倍、膝蓋吃重多少
- hand:[-.36,.98,.16],blade:[-.3,-.42,.86],swing:.3, // 移動時持劍的手與劍指向哪裡，手臂留幾成擺動
+ push:.12,                        // 蹬地的腳撐到落在身體後面多遠
+ veer:16,                         // 急轉時懸空的腳換落點多快
+ // 分三級：twist 肩追胯多快（越小越晚）、snap 最後那一段收得多乾脆（一開始拖得多，到位不拖泥帶水）；brake、sag 急停多往後坐幾倍、膝蓋吃重多少；slow 收步慢幾倍。只有姿勢分輕重，按下那一格一樣就動
+ light:{twist:26,brake:1.5,sag:.35,slow:1},quick:{twist:26,snap:3,brake:1.5,sag:.35,slow:1},mid:{twist:14,snap:6,brake:1.6,sag:.4,slow:1.1},heavy:{twist:13,snap:8,brake:1.9,sag:.5,slow:1.25},
+ // 哪幾把有這一層：長劍、重劍、長槍、匕首、斧、重刀。沒列的照舊。rest＝站定時左、右腳在身體前面多遠（逐把量來，身高比例 1）
+ // tilt（兩手拿的才有）：身體前傾、後仰時，兵器跟著斜幾成、多快跟上。全跟的話，急停往後坐時重刀會插進地裡、長槍會翹到頭上；跟得慢＝兵器晚一拍才停。out：停步、起步時往右外側讓開幾公尺，不貼著頸子、大腿
+ arms:{0:{kind:'light',rest:[.069,.168]},1:{kind:'heavy',rest:[.105,.085],tilt:[.6,9],out:.05},5:{kind:'mid',rest:[.112,.069],tilt:[.1,14],out:.06},6:{kind:'quick',rest:[.132,.018]},12:{kind:'heavy',rest:[.112,.069],tilt:[.6,9],out:.04},14:{kind:'heavy',rest:[.119,.052],tilt:[.2,9],out:0}},
+ hand:[-.36,.98,.16],blade:[-.3,-.42,.86],swing:.3, // 只給長劍：移動時持劍的手與劍指向哪裡，手臂留幾成擺動。別把的手由 arms63.js 的持握姿勢管，兩手跟著上身一起轉，不脫手
  out:.05,into:.12                 // 出招讓開、做完接回，各幾秒
 }
 const gait340=(()=>{
  if(typeof T==='undefined')return {step(){},state:()=>null}
  const v=()=>new T.Vector3(),q=()=>new T.Quaternion(),mem=new WeakMap(),UP=new T.Vector3(0,1,0)
  const A=v(),B=v(),C=v(),D=v(),E=v(),X=v(),Q=q(),R=q(),K=q(),V={x:0,z:0},ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
- const NAMES=['Hips','Spine','Spine2','Neck','RightArm','RightForeArm','RightHand']
+ const NAMES=['Hips','Spine','Spine2','Neck','RightArm','RightForeArm','RightHand','LeftArm','LeftForeArm','LeftHand']
  // 讀算好的世界位置與朝向：three.js 內建的那兩個每讀一次就把上層整串重算，這裡自己在該更新的地方更新一次
  const PT=v(),PS=v(),at0=(o,p)=>p.setFromMatrixPosition(o.matrixWorld),rot0=(o,k)=>{o.matrixWorld.decompose(PT,k,PS);return k},fit=o=>o.updateWorldMatrix(false,false)
  // 在世界座標裡多轉 Q
@@ -13456,27 +13461,29 @@ const gait340=(()=>{
   for(const n of NAMES)if(!(b[n]=get(n)))return null
   if(legs.some(o=>!o.up||!o.knee||!o.foot||!o.toe))return null
   b.sword=m.getObjectByName('Weapon_R');if(!b.sword)return null
-  return {p,model:m,b,legs,w:0,x:0,z:0,yaw:0,vx:0,vz:0,lx:0,lz:0,lag:0,drop:0,bend:0,arm:0,still:0,ux:0,uz:0,clip:'',move:false,off:false,cold:true,
-   put:v(),pure:v(),wrote:false,feet:[0,1].map(()=>({on:false,ax:0,az:0,ox:0,oz:0,fx:0,fz:0,y:0,y0:0,c:0,up:0,hold:false,sink:0,flat:0,heel:0,dir:0,hy:0,rem:0,swung:false,keep:false,kept:false,odd:false,hx:0,hz:0,t:0,dur:0,toe:v(),ank:v(),want:v(),rot:q(),rise:0}))}
+  return {p,model:m,b,legs,w:0,x:0,z:0,yaw:0,vx:0,vz:0,lx:0,lz:0,cx:0,cz:0,lag:0,drop:0,bend:0,arm:0,daze:0,still:0,ux:0,uz:0,clip:'',move:false,off:false,cold:true,
+   put:v(),pure:v(),wrote:false,feet:[0,1].map(()=>({on:false,ax:0,az:0,ox:0,oz:0,fx:0,fz:0,y:0,y0:0,c:0,up:0,hold:false,sink:0,flat:0,heel:0,dir:0,hy:0,rem:0,lx:0,lz:0,swung:false,keep:false,kept:false,odd:false,hx:0,hz:0,t:0,dur:0,toe:v(),ank:v(),want:v(),rot:q(),rise:0}))}
  }
  const busy=p=>p.slash>0||p.charge>0||p.guard>0||p.parry>0||p.hit>0||p.dash>0||p.cast>0||p.storm>0||p.chant||p.stun>0||p.down>0||p.sipping||p.lift>0||p.act67||p.art67
  function step(r,p,dt,run,speed){
   const x=r.external;let S=mem.get(r)
   if(S&&S.wrote){if(S.b.Hips.position.equals(S.put))S.b.Hips.position.copy(S.pure);S.wrote=false} // 站姿停格時動作檔不重寫骨盆：先放回去，才不會一幀疊一幀
-  if(!GAIT340.on||!p||p.charge===undefined||r.held!==0||r.body73!=='player'){if(S)mem.delete(r);return}
+  if(!GAIT340.on||!p||p.charge===undefined||!GAIT340.arms[r.held]||r.body73!=='player'){if(S)mem.delete(r);return}
   if(!S||S.model!==x.model||S.p!==p){S=fresh(r,p);if(!S)return;mem.set(r,S)}
+  const W=GAIT340.arms[r.held],Y=GAIT340[W.kind]
+  S.daze=p.stun>0?.2:Math.max(0,S.daze-dt)
   const free=!busy(p)&&!x.play98&&!(x.sit97>0)&&!x.fell63&&Math.abs(r.root.position.y)<.01
   S.w=free?Math.min(1,S.w+dt/GAIT340.into):Math.max(0,S.w-dt/GAIT340.out)
   const P=r.root.position,yaw=r.root.rotation.y,dx=P.x-S.x,dz=P.z-S.z,far=Math.hypot(dx,dz)
   if(far>(dt>0?Math.max(.12,7*dt):.002))S.cold=true // 擊退、瞬移、換場、停頓中被搬走：腳立刻放開
-  if(S.w<=0||S.cold){S.x=P.x;S.z=P.z;S.yaw=yaw;S.vx=S.vz=S.lx=S.lz=S.lag=S.drop=0;for(const f of S.feet){f.on=f.swung=false;f.ox=f.oz=f.c=f.dur=0}S.clip='';if(S.w<=0){S.arm=0;S.cold=true;return}}
+  if(S.w<=0||S.cold){S.x=P.x;S.z=P.z;S.yaw=yaw;S.vx=S.vz=S.lx=S.lz=S.cx=S.cz=S.lag=S.drop=0;for(const f of S.feet){f.on=f.swung=false;f.ox=f.oz=f.c=f.dur=0}S.clip='';if(S.w<=0){S.arm=0;S.cold=true;return}}
   const cold=S.cold;S.cold=false;S.x=P.x;S.z=P.z
   // 身體：加速往前倒、煞停往後坐（兩段平滑的精確解，每秒幾格都一樣）
   if(dt>0){
    V.x=cold?0:dx/dt;V.z=cold?0:dz/dt;const e=Math.exp(-9*dt),g=Math.exp(-22*dt),k=GAIT340.lean*22/13
    const ux=V.x-S.vx,uz=V.z-S.vz;S.vx=V.x-ux*e;S.vz=V.z-uz*e
    S.lx=(S.lx-k*ux)*g+k*ux*e;S.lz=(S.lz-k*uz)*g+k*uz*e
-   const d=yaw-S.yaw;S.lag=Math.max(-.95,Math.min(.95,(S.lag+Math.atan2(Math.sin(d),Math.cos(d)))*Math.exp(-GAIT340.twist*dt)));S.yaw=yaw
+   const d=yaw-S.yaw;S.lag=Math.max(-.95,Math.min(.95,(S.lag+Math.atan2(Math.sin(d),Math.cos(d)))*Math.exp(-Y.twist*dt)));if(Y.snap)S.lag-=Math.sign(S.lag)*Math.min(Math.abs(S.lag),Y.snap/Y.twist*(1-Math.exp(-Y.twist*dt)));S.yaw=yaw
   }else{V.x=S.vx;V.z=S.vz}
   const b=S.b,w=S.w,fx=Math.sin(yaw),fz=Math.cos(yaw),act=x.current,clip=act?act.getClip():null,name=clip?clip.name.toLowerCase():'',L=GAIT340[name],pace=Math.hypot(V.x,V.z)
   if(dt>0)S.still=pace<.3?S.still+dt:0
@@ -13495,7 +13502,7 @@ const gait340=(()=>{
    const len=clip.duration/Math.max(.05,act.timeScale),ph=act.time/clip.duration,near=Math.exp(-45*dt)
    S.feet.forEach((f,i)=>{
     const [a,z,s0,s1]=L[i],big=x.model.scale.x,z0=s0*big,z1=s1*big,hold=z-a,n=((ph-a)%1+1)%1,sec=hold*len,go=z1-z0
-    const lx=(S.ux*sec+go*fx)/2,lz=(S.uz*sec+go*fz)/2 // 落地時該比動作檔偏多少：前後各分一半，中段剛好在原位
+    const jx=(S.ux*sec+go*fx)/2,jz=(S.uz*sec+go*fz)/2,near2=f.swung&&S.clip===name?Math.exp(-GAIT340.veer*dt):0,lx=f.lx=jx+(f.lx-jx)*near2,lz=f.lz=jz+(f.lz-jz)*near2 // 落地時該比動作檔偏多少：前後各分一半，中段剛好在原位。腳在半空時急轉，落點慢慢換過去，不在一格裡跳到另一邊
     f.sink*=Math.exp(-30*dt)
     if(!S.move&&f.dur){f.ox=f.want.x-f.toe.x;f.oz=f.want.z-f.toe.z;f.dur=0}
     // 剛起步或走換跑：踩著的那隻腳撐住，等身體過去了才離地（蹬地），不照動作檔的時段放
@@ -13517,23 +13524,23 @@ const gait340=(()=>{
      if(f.on||!f.swung||S.clip!==name){f.odd=f.on&&(f.kept||S.clip!==name);f.hx=f.ax;f.hz=f.az;f.hy=f.odd?f.y:0;f.on=false;f.swung=true;f.fx=f.odd?0:f.ox;f.fz=f.odd?0:f.oz;f.rem=rem}
      const s=ease(1-rem/f.rem);f.ox=f.fx+(lx-f.fx)*s;f.oz=f.fz+(lz-f.fz)*s
      if(f.odd){const m=ease((1-rem/f.rem)/.4);f.ox=(f.hx-f.toe.x)*(1-m)+f.ox*m;f.oz=(f.hz-f.toe.z)*(1-m)+f.oz*m} // 從原地抬起，不被轉向帶著掃
-     const k=rem*len<(name==='back'?.01:.035)?1:0,p1=1-rem/f.rem;f.c=k+(f.c-k)*near;f.up=.045*Math.min(1,p1*12,(1-p1)*6)*Math.max(0,1-Math.max(0,f.rise-.05)/.12) // 掠過地面時抬高一點，不貼著地拖
+     const k=name!=='back'&&rem*len<.035?1:0,p1=1-rem/f.rem;f.c=k+(f.c-k)*near;f.up=.045*Math.min(1,p1*12,(1-p1)*6)*Math.max(0,1-Math.max(0,f.rise-.05)/.12) // 掠過地面時抬高一點，不貼著地拖
     }
     f.y=f.on&&f.keep?f.sink-f.rise:f.up*(1-f.c)-(f.rise>0?Math.min(f.rise,.09)*f.c:f.rise)+(f.on?f.sink:0)
     if(!f.on&&f.odd)f.y=Math.max(-f.rise,f.y+f.hy*(1-ease((1-(1-n)/f.rem)/.3)))
    })
   }else{
-   const T2=GAIT340.rest,F=S.feet
+   const F=S.feet
    F.forEach((f,i)=>{
-    const [rx,rz]=T2[i];f.gx=P.x+rx*fz+rz*fx;f.gz=P.z-rx*fx+rz*fz
+    const rx=GAIT340.wide[i],rz=W.rest[i];f.gx=P.x+rx*fz+rz*fx;f.gz=P.z-rx*fx+rz*fz
     if(cold){f.on=true;f.ax=f.toe.x;f.az=f.toe.z;f.dur=0}
     else if(S.off){f.on=true;f.ax=f.toe.x+f.ox;f.az=f.toe.z+f.oz}
-    else if(S.move&&!f.on&&f.rise+f.y<.11&&f.rise+f.y<=F[1-i].rise+F[1-i].y){f.dur=.06;f.t=0;f.hold=true;f.fx=f.want.x;f.fz=f.want.z;f.y0=Math.max(0,f.rise+f.y)} // 剛停：快踩到的那隻腳就地踩住，撐著
-    else if(S.move&&!f.on){f.dur=.16;f.hold=false;f.t=0;f.fx=f.want.x;f.fz=f.want.z;f.y0=Math.max(0,f.rise+f.y)} // 剛停：懸著的那隻腳往前補一步
+    else if(S.move&&!f.on&&f.rise+f.y<.11&&f.rise+f.y<=F[1-i].rise+F[1-i].y){f.dur=.06*Y.slow;f.t=0;f.hold=true;f.fx=f.want.x;f.fz=f.want.z;f.y0=Math.max(0,f.rise+f.y)} // 剛停：快踩到的那隻腳就地踩住，撐著
+    else if(S.move&&!f.on){f.dur=.16*Y.slow;f.hold=false;f.t=0;f.fx=f.want.x;f.fz=f.want.z;f.y0=Math.max(0,f.rise+f.y)} // 剛停：懸著的那隻腳往前補一步
    })
    F.forEach((f,i)=>{
     const o=F[1-i]
-    if(f.on&&!f.dur&&(!o.dur||!o.hold&&o.t>.65*o.dur)&&Math.hypot(f.ax-f.gx,f.az-f.gz)>.05&&Math.hypot(f.ax-f.gx,f.az-f.gz)>=Math.hypot(o.ax-o.gx,o.az-o.gz)-1e-6){f.on=f.hold=false;f.dur=.12;f.t=0;f.fx=f.ax;f.fz=f.az;f.y0=0} // 離站姿太遠：一次動一隻腳，踏過去
+    if(f.on&&!f.dur&&(!o.dur||!o.hold&&o.t>.65*o.dur)&&Math.hypot(f.ax-f.gx,f.az-f.gz)>.05&&Math.hypot(f.ax-f.gx,f.az-f.gz)>=Math.hypot(o.ax-o.gx,o.az-o.gz)-1e-6){f.on=f.hold=false;f.dur=.12*Y.slow;f.t=0;f.fx=f.ax;f.fz=f.az;f.y0=0} // 離站姿太遠：一次動一隻腳，踏過去
     let up=0
     if(f.dur){f.t+=dt;const k=Math.min(1,f.t/f.dur),e=ease((k-.12)/.76);if(!f.hold){f.ax=f.fx+(f.gx-f.fx)*e;f.az=f.fz+(f.gz-f.fz)*e}else{f.ax=f.fx;f.az=f.fz}up=f.y0*(1-ease(k/.75))+(f.hold?0:.06*Math.min(1,k*5,(1-k)*5));if(k>=1){f.on=true;f.dur=0;up=0}}
     f.flat=1-(1-f.flat)*Math.exp(-22*dt);f.heel*=Math.exp(-22*dt);f.ox=f.ax-f.toe.x;f.oz=f.az-f.toe.z;f.y=up-f.rise;f.c=1;f.swung=false
@@ -13541,17 +13548,19 @@ const gait340=(()=>{
   }
   S.move=move;S.clip=name;S.off=!free
   // 骨盆與上身
-  const l=Math.hypot(S.lx,S.lz),k=l>.24?.24/l:1,rear=Math.max(0,-(S.lx*fx+S.lz*fz))*k*w,more=S.still>0?GAIT340.brake:1,lx=S.lx*k*w*more,lz=S.lz*k*w*more,lean=Math.hypot(lx,lz);S.pure.copy(b.Hips.position)
+  const l=Math.hypot(S.lx,S.lz),k=l>.24?.24/l:1,rear=Math.max(0,-(S.lx*fx+S.lz*fz))*k*w,more=S.still>0?Y.brake:1,lx=S.lx*k*w*more,lz=S.lz*k*w*more,lean=Math.hypot(lx,lz);S.pure.copy(b.Hips.position)
   if(lean>1e-4){A.set(lz,0,-lx).normalize();spin(b.Hips,A,lean*.4);b.Hips.updateWorldMatrix(false,false);b.Spine.updateWorldMatrix(false,false);spin(b.Spine,A,lean*.6)}
   const lag=S.lag*w;b.Spine.updateWorldMatrix(false,false);spin(b.Spine,UP,-lag*.5);b.Spine2.updateWorldMatrix(true,false);spin(b.Spine2,UP,-lag*.5);b.Neck.updateWorldMatrix(true,false);spin(b.Neck,UP,lag*.5)
   // 踩著的腳搆不到（照這個人的腿長算）就先沉骨盆；站著時膝蓋多留一點彎，出招第一格腿才不必一下折太多，再搆不到就放開；不拉腿
-  S.bend=Math.max(0,Math.min(1,S.bend+(S.still>0?dt/.3:-dt/.12)));const long=.985-.005*ease(S.bend) // 站定才慢慢多彎，不在停步那一格突然沉下去
-  let low=S.still>0?rear*GAIT340.sag:0
+  S.bend=Math.max(0,Math.min(1,S.bend+(S.still>0?dt/.3:-dt/.12)));const long=.985-.005*ease(S.bend),sit=(h,max)=>Math.sqrt(Math.max(.05,max*max-h*h)) // 站定才慢慢多彎，不在停步那一格突然沉下去
+  let low=S.still>0?rear*Y.sag:0
   S.legs.forEach((o,i)=>{
    const f=S.feet[i];if(!f.on)return
    fit(o.up);at0(o.up,A);A.x-=lx*GAIT340.shift;A.z-=lz*GAIT340.shift
-   const h=Math.hypot(f.ank.x+f.ox-A.x,f.ank.z+f.oz-A.z),max=long*(at0(o.knee,B).distanceTo(at0(o.up,C))+B.distanceTo(at0(o.foot,D)));if(h>.66&&move){f.on=false;f.swung=false;return}
-   low=Math.max(low,A.y-(f.ank.y+f.y)-Math.sqrt(Math.max(.05,max*max-h*h)))
+   const h=Math.hypot(f.ank.x+f.ox-A.x,f.ank.z+f.oz-A.z),leg=at0(o.knee,B).distanceTo(at0(o.up,C))+B.distanceTo(at0(o.foot,D)),top=A.y-(f.ank.y+f.y);if(h>.66&&move){f.on=false;f.swung=false;return}
+   // 站定後腳停在離站姿 5 公分內就不再挪：骨盆照站姿沉、先留足那 5 公分，不看腳停在哪，每次站定身體與手才都一樣
+   if(!move&&!f.dur&&Math.hypot(f.ax-f.gx,f.az-f.gz)<=.05){const g=Math.hypot(f.ank.x+f.gx-f.toe.x-A.x,f.ank.z+f.gz-f.toe.z-A.z);low=Math.max(low,top-sit(g,long*leg),top-sit(g+.05,.99*leg))}
+   else low=Math.max(low,top-sit(h,long*leg))
   })
   low=Math.min(.12,low);S.drop=low+(S.drop-low)*Math.exp(-dt*(low>S.drop?35:12))
   A.set(-lx*GAIT340.shift,-S.drop*w,-lz*GAIT340.shift);fit(b.Hips);M.copy(b.Hips.matrixWorld).multiply(N.compose(b.Hips.position,b.Hips.quaternion,b.Hips.scale).invert()).invert()
@@ -13561,14 +13570,26 @@ const gait340=(()=>{
    fit(o.up);fit(o.knee);fit(o.foot);reach(o.up,o.knee,o.foot,f.ank.set(f.ank.x+f.ox*w,f.ank.y+f.y*w,f.ank.z+f.oz*w))
    rot0(o.foot,R);o.foot.quaternion.multiply(K.copy(R).invert().multiply(f.rot)) // 腳掌朝向照動作檔
   })
-  // 長劍：移動時手收在身側、劍尖朝前下，不跟著手臂甩過頭
-  S.arm+=((move?1:0)-S.arm)*(1-Math.exp(-dt*(move?28:10)));const m=S.arm*w*(1-Math.min(1,Math.max(0,x.ready329||0)));if(m<.01)return // 按住攻擊鍵的預備勢（arms63.js）擺多少，這裡就讓多少
+  if(r.held){const near=S.still>0?1:0;S.arm+=(near-S.arm)*(1-Math.exp(-dt*(near?20:6)));if(!W.tilt)return // 收步、剛起步時才讓開，走遠了慢慢收回去
+   // 兩手拿的：兵器繞著右手轉回該有的斜度，左手跟著握點走，握法不變
+   const [much,fast]=W.tilt,e=1-Math.exp(-fast*dt);S.cx+=(lx-S.cx)*e;S.cz+=(lz-S.cz)*e;const tx=S.cx*much-lx,tz=S.cz*much-lz,a=Math.hypot(tx,tz),o=W.out*w*S.arm;if(a+o<1e-4)return
+   b.RightHand.updateWorldMatrix(true,false);b.LeftHand.updateWorldMatrix(true,false);at0(b.RightHand,G5);at0(b.LeftHand,H5);rot0(b.LeftHand,J)
+   if(a>1e-4)Q.setFromAxisAngle(A.set(tz,0,-tx).normalize(),a);else Q.identity()
+   rot0(b.RightHand,I5).premultiply(Q);J.premultiply(Q);H5.sub(G5).applyQuaternion(Q);G5.x-=o*fz;G5.z+=o*fx;H5.add(G5)
+   place(b.RightArm,b.RightForeArm,b.RightHand,G5,I5)
+   // 左手搆不到握點：沿著柄往右手滑，不離柄
+   fit(b.LeftArm);fit(b.LeftForeArm);fit(b.LeftHand);at0(b.LeftArm,A);at0(b.LeftForeArm,B);at0(b.LeftHand,C);const far=.985*(A.distanceTo(B)+B.distanceTo(C));E.set(0,0,1).applyQuaternion((b.sword.updateWorldMatrix(true,false),rot0(b.sword,R)));D.subVectors(H5,A);const c=D.lengthSq()-far*far
+   if(c>0){if(X.subVectors(G5,H5).dot(E)<0)E.negate();const q=D.dot(E),z=q*q-c;H5.addScaledVector(E,Math.min(Math.max(0,X.dot(E)-.12),Math.max(0,z>0?-q-Math.sqrt(z):-q)))}
+   place(b.LeftArm,b.LeftForeArm,b.LeftHand,H5,J);return
+  }
+  // 長劍：移動時手收在身側、劍尖朝前下，不跟著手臂甩過頭。停步後先握住 .45 秒，等動作檔淡到站姿再放：太早放，劍尖會跟著中間那段走路動作繞到左邊再繞回來
+  if(move||!(S.still>0&&S.still<.45))S.arm+=((move?1:0)-S.arm)*(1-Math.exp(-dt*(move?28:10)));const m=S.arm*w*(1-Math.min(1,Math.max(0,x.ready329||0)))*(1-Math.min(1,S.daze*10));if(m<.01)return // 按住攻擊鍵的預備勢（arms63.js）擺多少，這裡就讓多少；失衡剛過 .2 秒內先不收劍，拼刀彈開的姿勢（duel304.js，共 .4 秒）才做得完
   const u=yaw-Math.max(-.6,Math.min(.25,S.lag)),su=Math.sin(u),cu=Math.cos(u),at=(o,a)=>o.set(a[0]*cu+a[2]*su,a[1],-a[0]*su+a[2]*cu)
   at(G5,GAIT340.hand).add(P);b.RightHand.updateWorldMatrix(true,false);at0(b.RightHand,H5);G5.lerp(H5,GAIT340.swing);G5.lerp(H5,1-m)
   reach(b.RightArm,b.RightForeArm,b.RightHand,G5)
   at(A,GAIT340.blade).normalize();B.set(0,0,1).applyQuaternion((b.sword.updateWorldMatrix(true,false),rot0(b.sword,R)));Q.setFromUnitVectors(B,A);J.identity().slerp(Q,m);turn(b.RightHand,J)
  }
- const M=new T.Matrix4(),N=new T.Matrix4(),G5=v(),H5=v(),J=q()
+ const M=new T.Matrix4(),N=new T.Matrix4(),G5=v(),H5=v(),J=q(),I5=q(),place=(top,mid,end,at,rot)=>{fit(top);fit(mid);fit(end);reach(top,mid,end,at);rot0(end,R);end.quaternion.multiply(K.copy(R).invert().multiply(rot));fit(end)}
  return {step,state:r=>mem.get(r)}
 })()
 
@@ -29188,7 +29209,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='0101 · b9042a1' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='0101 · 42a46b0' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -35589,7 +35610,7 @@ function clean174(L){
 // ── 貨棧 ──
 {const c=document.createElement('style');c.textContent='#shell.compact #panel .act174 .btn{min-height:70px!important}#shell #panel .act174{margin:8px 0}';document.head.append(c)}
 const act174=h=>'<div class="grid act174">'+h+'</div>',he174=(n,t)=>pron41({name:n},t.replaceAll('{h}','他'))
-const see174=n=>s.lv>=LIFE112.see||mirrorSees72(s.folk43[n]?.lv??s.lv)
+const see174=n=>s.lv>=LIFE112.see||mirrorSees72(lv168(n))
 const bend174=J=>{const m=mind167(J.who);return m.trait==='傲慢'||m.habit==='好戰'?'proud':J.hur||m.trait==='膽小'||m.habit==='惜命'?'soft':roll174(s.life112,J.id,40)<.4?'soft':'firm'}
 const job174=id=>book174()?.L.find(J=>J.id===id&&!left167(J.who))
 const have174=v=>s.lock72?.[v.k]?0:Math.min(v.n,held72(v.k)) // 不夠數也收：有幾件算幾件
@@ -35618,20 +35639,24 @@ function go174(k){
 }
 function stay174(){if(fight||run||real64!==null||!book174())return;passDay();hud();market174()}
 function talk174(id,say=''){
- if(fight||run||real64!==null)return;tick112();const J=job174(id),M=book174();if(!J||J.at!==M.at)return market174('<p>那塊牌已經收走了。</p>');page=6;meet174(J)
- const n=J.who,sell=J.k==='sell',L=s.life112,t=clock112(),b=bend174(J),away=!!held112(L)[n]||!!J.sweep&&gone141(n),cut=J.no||next174p(J)===J.p,m=sell?J.v.n:have174(J.v),all=sell?J.p:r1(J.p*m/J.v.n),no=sell?!afford26(sand174(J.p)):!m,more=r1(all*TRADE174.kind)
- show(sell?'櫃邊 · 賣主':'櫃邊 · 收貨的人',row(face119(n,s.folk43[n]),n+'　'+rankOf26(lv168(n)),mind167(n).habit+'　'+known119({n,o:s.folk43[n]}))+row(findIcon(J.v),thing174(J.v),(sell?'要價 ':'出價 ')+cash174(J.p)+'<br>'+itemLore(J.v))+(away?'<p>他有事出門了，'+(sell?'東西':'靈石')+'交給掌櫃看著。照價買賣，不二價。</p>':(say||'<p class="say26">'+he174(n,J.sweep?SAY141.want:J.rush?SAY225[J.why]:SAY174[J.k][J.why])+'</p>')+
-  '<p>'+pron41({name:n},SAY174.clue[b][J.id%2])+(see174(n)?'<br><b>'+pron41({name:n},deep174(L,J,t))+'</b>':'')+'</p>')+
-  act174(btn((sell?'照價買下 · ':no||m===J.v.n?'照價賣他 · ':'先賣他 ×'+m+' · ')+cash174(no?J.p:all),'deal174('+id+')',prime,no)+btn(sell?'壓一壓價':'抬一抬價','press174('+id+')','btn',!!cut||away)+(J.hur&&!away?btn(sell?'多給 '+cash174(more):'少收 '+cash174(more),'deal174('+id+',1)','btn',sell?!afford26(sand174(J.p+more)):no):''))+
-  (no?'<p><small>'+(sell?'你的靈石不夠。':s.lock72?.[J.v.k]?'你把它鎖著，先在儲物袋解除。':'你手上沒有'+itemTitles[J.v.k]+'。')+'</small></p>':cut?'<p><small>價錢已經到底了。</small></p>':'')+btn('回貨棧','market174()','btn wide'));save()
+ if(fight||run||real64!==null)return;tick112();const J=job174(id),M=book174();if(!J||J.at!==M.at)return market174('<p>那塊牌已經收走了。</p>');page=6
+ const n=J.who,o=meet174(J),away=!o,was=s.folk43[n],sell=J.k==='sell',L=s.life112,t=clock112(),b=bend174(J),cut=J.no||next174p(J)===J.p,m=sell?J.v.n:have174(J.v),all=sell?J.p:r1(J.p*m/J.v.n),no=sell?!afford26(sand174(J.p)):!m,more=r1(all*TRADE174.kind)
+ show(sell?'櫃邊 · 賣主':'櫃邊 · 收貨的人',row(face119(n,was),n+rank174(n),look174(n,was))+row(findIcon(J.v),thing174(J.v),(sell?'要價 ':'出價 ')+cash174(J.p)+'<br>'+itemLore(J.v))+(away?'<p>'+he174(n,'{h}有事出門了，')+(sell?'東西':'靈石')+'交給掌櫃看著。照價買賣，不二價。</p>':(say||'<p class="say26">'+he174(n,J.sweep?SAY141.want:J.rush?SAY225[J.why]:SAY174[J.k][J.why])+'</p>')+'<p>'+pron41({name:n},SAY174.clue[b][J.id%2])+(see174(n)?'<br><b>'+pron41({name:n},deep174(L,J,t))+'</b>':'')+'</p>')+
+  act174(btn((sell?'照價買下 · ':he174(n,no||m===J.v.n?'照價賣{h} · ':'先賣{h} ×'+m+' · '))+cash174(no?J.p:all),'deal174('+id+')',prime,no)+btn(sell?'壓一壓價':'抬一抬價','press174('+id+')','btn',!!cut||away)+(J.hur&&!away?btn(sell?'多給 '+cash174(more):'少收 '+cash174(more),'deal174('+id+',1)','btn',sell?!afford26(sand174(J.p+more)):no):''))+
+  (no?'<p><small>'+(sell?'你的靈石不夠。':s.lock72?.[J.v.k]?'你把它鎖著，先在儲物袋解除。':'你手上沒有'+itemTitles[J.v.k]+'。')+'</small></p>':cut&&!away?'<p><small>價錢已經到'+(sell?'底':'頂')+'了。</small></p>':'')+btn('回貨棧','market174()','btn wide'));save()
 }
-const meet174=J=>s.folk43[J.who]?.habit?s.folk43[J.who]:enter136(J.who,'在'+TRADE174.place[J.at].name+'的貨棧見過一面',{...mind167(J.who),quirk:'',lv:lv168(J.who)},'站在櫃邊，手裡提著一只舊布袋')
+// 人在不在櫃邊：手上有事的、囤貨出門的，東西和靈石由掌櫃看著。人不在就沒有「見過一面」，回 null；成交照價，不記交情
+const away174=n=>!!held112()[n]||gone141(n)
+// 境界、性情要當面才看得出來（名冊上的境界天天在長，不是你上次見到的）；不在眼前的，只有牌上的名字和你自己記得的交情
+function rank174(n){return away174(n)?'':'　'+rankOf26(lv168(n))}
+function look174(n,o){return o?(away174(n)?'':mind167(n).habit+'　')+known119({n,o}):'生面孔'}
+const meet174=J=>away174(J.who)?null:s.folk43[J.who]?.habit?s.folk43[J.who]:enter136(J.who,'在'+TRADE174.place[J.at].name+'的貨棧見過一面',{...mind167(J.who),quirk:'',lv:lv168(J.who)},'站在櫃邊，手裡提著一只舊布袋')
 // 掛牌的價不跟著行情動，心裡的底會；底已經越過牌價時，牌價才是真的，不報那個成不了交的數
 const deep174=(L,J,t)=>{const sell=J.k==='sell',q=sell?low174(L,J,t):top174(L,J,t);return (sell?q>J.p:q<J.p)?SAY174.deep[J.rush?'rush2':J.k+'2']:SAY174.deep[J.k].replace('{p}',cash174(q))}
 const next174p=J=>{const L=s.life112,t=clock112(),T=TRADE174;return J.k==='sell'?Math.min(J.p,Math.max(low174(L,J,t),r1(J.p*(1-T.press)))):Math.max(J.p,Math.min(top174(L,J,t),r1(J.p*(1+T.press))))}
 // 壓價：急的、膽小的多半肯；傲氣的當場收牌。抬價時多出來的靈石，他得真的拿得出來
 function press174(id){
- if(fight||run||real64!==null)return;const J=job174(id),M=book174();if(!J||J.at!==M.at||J.no||held112()[J.who]||J.sweep&&gone141(J.who))return market174();const L=s.life112,t=clock112(),b=bend174(J),sell=J.k==='sell',o=meet174(J),at=TRADE174.place[J.at].name;J.no=1
+ if(fight||run||real64!==null)return;const J=job174(id),M=book174();if(!J||J.at!==M.at||J.no||away174(J.who))return market174();const L=s.life112,t=clock112(),b=bend174(J),sell=J.k==='sell',o=meet174(J),at=TRADE174.place[J.at].name;J.no=1
  if(b==='proud'){undo174(L,J,t);rel115(o,-3);sayLog43(o,J.who,'off174',at);sound('step');save();return market174('<p class="say26">'+pron41({name:J.who},SAY174[sell?'off':'offw'])+'</p>')}
  const p=next174p(J);let ok=b==='soft'&&p!==J.p
  if(ok&&!sell){const E=purse167(L,J.who,t),d=p-J.p;if(E.r>=d){E.r-=d;keep167(J.who,E)}else ok=false}
@@ -35639,13 +35664,14 @@ function press174(id){
  sound('step');save();talk174(id,'<p class="say26">'+pron41({name:J.who},SAY174[ok?'yes':'no'])+'</p>')
 }
 function deal174(id,kind=0){
- if(fight||run||real64!==null)return;tick112();const J=job174(id),M=book174();if(!J||J.at!==M.at)return market174('<p>那塊牌已經收走了。</p>');kind=kind&&J.hur&&!held112()[J.who]&&!(J.sweep&&gone141(J.who))?1:0
- const L=s.life112,t=clock112(),sell=J.k==='sell',o=meet174(J),m=sell?J.v.n:have174(J.v),all=sell?J.p:r1(J.p*m/J.v.n),d=kind?r1(all*TRADE174.kind):0,at=TRADE174.place[J.at].name,p=r1(sell?J.p+d:all-d),got={...J.v,n:m},E=purse167(L,J.who,t)
+ if(fight||run||real64!==null)return;tick112();const J=job174(id),M=book174();if(!J||J.at!==M.at)return market174('<p>那塊牌已經收走了。</p>');
+ const L=s.life112,t=clock112(),sell=J.k==='sell',o=meet174(J);kind=o&&kind&&J.hur?1:0
+ const m=sell?J.v.n:have174(J.v),all=sell?J.p:r1(J.p*m/J.v.n),d=kind?r1(all*TRADE174.kind):0,at=TRADE174.place[J.at].name,p=r1(sell?J.p+d:all-d),got={...J.v,n:m},E=purse167(L,J.who,t)
  if(sell){if(!pay('gold',sand174(p)))return;E.r+=p;keep167(J.who,E);homeLot(J.v)}
  else{if(!m)return toast('東西不夠');hold72(J.v.k,-m);E.r+=all-p;into141(M,J,got,t,p)||put150(E,[got]);keep167(J.who,E);earn26(sand174(p));if(type174(J.v)==='med')heal168(J.who,t)}
  M.you.even+=sand174(p)*(sell?-1:1);M.you.deal++;warm174(M,J.at,got,sell?1:-1,t);if(m<J.v.n){J.v.n-=m;J.p=r1(J.p-all)}else off174(M,J)
- if(kind)rel115(o,4);else if(o.rel>=0&&o.rel<12)rel115(o,1) // 做得成買賣就有一點面子，再往上要靠別的事
- sayLog43(o,J.who,kind?sell?'kind174':'give174':'deal174',at);hud();sound('coin');save();market174('<p class="say26">'+(kind?pron41({name:J.who},SAY174[sell?'gift':'giftw']):SAY174.deal)+'</p>')
+ if(kind)rel115(o,4);else if(o?.rel>=0&&o.rel<12)rel115(o,1) // 做得成買賣就有一點面子，再往上要靠別的事；掌櫃代收代付的不算
+ if(o)sayLog43(o,J.who,kind?sell?'kind174':'give174':'deal174',at);hud();sound('coin');save();market174('<p class="say26">'+(kind?pron41({name:J.who},SAY174[sell?'gift':'giftw']):SAY174.deal)+'</p>')
 }
 // ── 寄賣 ──
 const goods174=()=>[...s.bag.filter(x=>!x.lock72).map(x=>({v:{k:'gear',n:1,name:x.name,data:x},off:()=>s.bag.splice(s.bag.indexOf(x),1)})),
@@ -36224,8 +36250,8 @@ function carry225(){
 function hand225(){
  if(fight||run||real64!==null)return;tick112();const M=book174(),H=M?.hold;if(!H||H.to!==M.at||with180())return market174();const L=s.life112,t=clock112(),v=name220(H.k),w={v,x:H.x};delete M.hold
  const E=!left167(H.x)&&H.end>t&&purse167(L,H.x,t),k=!has225(H.k)?'gone':!E||cash167(E)<H.w?'late':'ok'
- if(k==='ok'){if(--s.relic26.bag[H.k]<1)delete s.relic26.bag[H.k];pay167(E,H.w);put150(E,[item220(H.k)]);keep167(H.x,E);earn26(sand174(H.w));M.you.even+=sand174(H.w);M.you.deal++;const o=meet174({who:H.x,at:M.at});if(o.rel>=0&&o.rel<12)rel115(o,1);sayLog43(o,H.x,'deal174',TRADE174.place[M.at].name)}
- hud();sound(k==='ok'?'coin':'step');save();market174('<p class="say26">'+pron41({name:H.x},fill180(SAY225[k],w))+'</p>')
+ if(k==='ok'){if(--s.relic26.bag[H.k]<1)delete s.relic26.bag[H.k];pay167(E,H.w);put150(E,[item220(H.k)]);keep167(H.x,E);earn26(sand174(H.w));M.you.even+=sand174(H.w);M.you.deal++;const o=meet174({who:H.x,at:M.at});if(o?.rel>=0&&o.rel<12)rel115(o,1);if(o)sayLog43(o,H.x,'deal174',TRADE174.place[M.at].name)}
+ hud();sound(k==='ok'?'coin':'step');save();market174('<p class="say26">'+(k==='ok'&&away174(H.x)?SAY174.deal:pron41({name:H.x},fill180(SAY225[k],w)))+'</p>')
 }
 // 別的修士：身上帶著稀罕東西，有的不走近路，自己揣著走官道，一日就到
 function solo225(L,C,t,must){if(!on225()||!must&&roll180(L,C.id,330)>=SOLO225.npc)return false;C.solo=1;C.g=[];C.on=1;C.arr=t+60;C.ev=0;return true}
@@ -36252,9 +36278,10 @@ const SAY141={
  top:'{at}櫃上的{c}空了一片，木牌都翻了過去。掌櫃說，是{x}買走的。',sent:'{at}櫃上的{c}空了一片，木牌都翻了過去。掌櫃說，是{x}託人來買走的。',
  here:{home:'抱著布包站在廊下，{d}後回去閉關',heal:'抱著布包坐在階上，{d}後回去養傷',hoard:'布包就擱在腳邊，看樣子不急著走'},
  why:{home:'「要回去閉關了。」{h}把布包抱緊了一點。「進去以後，少一顆都來不及出來買。」',heal:'「傷要養，一時半刻好不了。」{h}說得很慢。「多備一點，省得再走一趟。」',hoard:'「我看這{c}還要漲。」{h}笑了一下，把布包往腳邊挪了挪。「你要是有，我也收。」',
+  idle:'「我看這{c}還要漲。」{h}笑了一下，把布包往腳邊挪了挪。「眼下先不收，看看再說。」',
   lie:'「家裡有人要閉關。」{h}說得很順。布包紮得整整齊齊，一樣一樣分開，像是還要再賣出去的。'},
- gone:'人出去了，布包寄在櫃上，掌櫃替他看著',keep:'掌櫃把寄存的布包提出來給你看了一眼。「他有事出去了，留了話，貨照樣收。」',left:'掌櫃說，他之後還想找些{v}，不一定，看手頭。',leave:'把話留給掌櫃',kept:'掌櫃點點頭。「等他回來，我替你說一聲。」',wait:'你留的話還在掌櫃那裡，等{x}回來就轉達。',
- want:'「還差一點。」{h}看了看懷裡的布包。「你有多少，我都要。」',next:'「之後還想找些{v}。」{h}說。「不一定，看手頭。」',trip:'他收一件 {v}，還待{d}。去別處進貨，一來一回兩日，腳程錢 {y} 碎靈砂。',tight:'怕是趕不回來。',rival:'已有人答應去找，兩日內就有回音。',sale:'{at}　一件 {v}',none:'{at}　這幾日沒有人賣',full:'「夠了。」{h}搖搖頭。「多了也帶不動。」',
+ gone:'人出去了，布包寄在櫃上，掌櫃替他看著',keep:'掌櫃把寄存的布包提出來給你看了一眼。「他有事出去了，留了話，貨照樣收。」',keep0:'掌櫃把寄存的布包提出來給你看了一眼。「他有事出去了，東西先放我這裡。」',leave:'把話留給掌櫃',kept:'掌櫃點點頭。「等他回來，我替你說一聲。」',wait:'你留的話還在掌櫃那裡，等{x}回來就轉達。',
+ want:'「還差一點。」{h}看了看懷裡的布包。「你有多少，我都要。」',next:'「之後還想找些{v}。」{h}說。「不一定，看手頭。」',trip:'他收一件 {v}，牌子還掛{d}。去別處進貨，一來一回兩日，腳程錢 {y} 碎靈砂。',tight:'怕是趕不回來。',rival:'已有人答應去找，兩日內就有回音。',sale:'{at}　一件 {v}',none:'{at}　這幾日沒有人賣',full:'「夠了。」{h}搖搖頭。「多了也帶不動。」',
  tell:'{y}在{at}也等著要{c}。',go:'把話帶給{h}',
  yes:'{h}想了想，解開布包，分出{v}。「叫{y}拿去。」東西和靈石都交給掌櫃轉手。',part:'{y}還差{v}，牌照掛著。',tea:'{h}數了幾枚碎靈砂推過來。「替我找到買主，這是茶錢。」',
  no:'「我自己也等著用。」{h}沒有解開布包。',sour:'{h}的臉色沉了一下。「我買了多少，你同別人也這樣說？」',
@@ -36323,9 +36350,9 @@ function clean141(L){
 const now141=()=>{const N=book174()?.sweep?.now;return N&&!N.in&&!left167(N.who)?N:null},fill141=(t,N,o={})=>pron41({name:N.who},t.replaceAll('{x}',N.who).replaceAll('{h}','他').replaceAll('{c}',SAY174.kind[N.c]).replaceAll('{at}',o.at||TRADE174.place[N.at].name).replaceAll('{y}',o.y||'').replaceAll('{v}',o.v||'').replaceAll('{d}',days225(N.end-clock112())))
 const other141=(M,N)=>M.L.find(J=>J.k==='want'&&!J.sweep&&J.who!==N.who&&type174(J.v)===N.c&&has141(N,J.v)&&!left167(J.who)) // 還有誰在等的，正是他布包裡有的那一種
 function has141(N,v){return type174(v)==='gear'?0:N.got.reduce((a,g)=>a+(g.k===v.k?g.n:0),0)} // 布包裡有幾件這一種；器物件件不同，不拿來抵
-// 囤貨的一待好幾日，中間照名冊過自己的日子：上路、進山、進秘境、閉關時人不在貨棧，東西寄在櫃上。只管畫面怎麼寫，不動他何時買、何時賣（備關、養傷的本來就等到動身才走）
+// 囤貨的一待好幾日，中間照名冊過自己的日子：上路、進山、進秘境、閉關時人不在貨棧，東西寄在櫃上。只管畫面怎麼寫，不動他何時買、何時賣（備關、養傷的本來就等到動身才走，只有臨時被別的事絆住才不在）
 function gone141(n,L=s.life112,t=clock112()){
- const N=L.trade174?.sweep?.now;if(!N||N.in||N.who!==n||N.why!=='hoard'||!PEOPLE310.on)return false;if(held112(L)[n])return true
+ const N=L.trade174?.sweep?.now;if(!N||N.in||N.who!==n)return false;if(held112(L)[n])return true;if(N.why!=='hoard'||!PEOPLE310.on)return false
  const at=leg141(n,t)?.at;return at!=='town'&&!(at==='hill'&&N.at==='hill')
 }
 const leg141=(n,t)=>{const S=like310(n)&&!line136(n)?find310(n,t):old310(id310(n),t,n);return S&&spot310(S,t)} // 名冊上他此刻這一段
@@ -36333,13 +36360,13 @@ const leg141=(n,t)=>{const S=like310(n)&&!line136(n)?find310(n,t):old310(id310(n
 const back141=(L,N,t)=>{const z=held112(L)[N.who]?0:leg141(N.who,t)?.z;return Math.min(z>t?z:t+LIFE112.day,N.end)}
 // 掌櫃把話說給他聽，這時才照原本帶話的算法定肯不肯分。同一刻先後固定：牌先賣掉或收走，再聽到話，最後才取走布包
 function hear141(L,N,t){
- const M=L.trade174,{x,y}=N.note,X=M.L.find(J=>J.id===x&&J.who===y&&J.k==='want'&&!left167(y)),D=X&&split141(L,N,X,t),tea=D?swap141(L,N,X,D,t):0,o=s.folk43[N.who];delete N.note
- say174(M,{id:0,at:N.at,k:!X?'late':D?'note':'nay',who:N.who,v:D?D.g:N.got[0],p:tea},y,t);if(X)feel141(N,X,D,o,s.folk43[y])
+ const M=L.trade174,{x,y}=N.note,X=M.L.find(J=>J.id===x&&J.who===y&&J.k==='want'&&!left167(y)),D=X&&split141(L,N,X,t),tea=D?swap141(L,N,X,D,t):0,o=s.folk43[N.who];delete N.note // 聽到話的是他；等貨的人只收到貨，不知道是你說的
+ say174(M,{id:0,at:N.at,k:!X?'late':D?'note':'nay',who:N.who,v:D?D.g:N.got[0],p:tea},y,t);if(X)feel141(N,X,D,o)
 }
 const meet141=N=>s.folk43[N.who]?.habit?s.folk43[N.who]:enter136(N.who,'在'+TRADE174.place[N.at].name+'的貨棧見過一面',{...mind167(N.who),quirk:'',lv:lv168(N.who)},'懷裡抱著一只布包')
 function sweep141(at){
  const N=now141();if(!N)return '';if(N.at!==at)return card141(book174(),N)?'<p>'+fill141(SAY141.far,N)+'</p>':''
- return '<p class="say26">'+fill141(N.sent?SAY141.sent:SAY141.top,N)+'</p>'+row(face119(N.who,s.folk43[N.who]),N.who+'　'+rankOf26(lv168(N.who)),fill141(gone141(N.who)?SAY141.gone:SAY141.here[N.why],N),btn('問一句','ask141()'))
+ return '<p class="say26">'+fill141(N.sent?SAY141.sent:SAY141.top,N)+'</p>'+row(face119(N.who,s.folk43[N.who]),N.who+rank174(N.who),fill141(gone141(N.who)?SAY141.gone:SAY141.here[N.why],N),btn('問一句','ask141()'))
 }
 // 別處此刻賣多少：三處貨棧互相捎條子，和急單同一套消息；聽風坪另有攤位。只報現價，賺不賺你自己算
 function trip141(M,N,J){
@@ -36348,8 +36375,8 @@ function trip141(M,N,J){
 }
 function ask141(say=''){
  if(fight||run||real64!==null)return;tick112();const M=book174(),N=now141();if(!N||N.at!==M.at)return market174('<p>'+'那個抱布包的人已經走了。</p>');page=6;const out=gone141(N.who),o=out?s.folk43[N.who]:meet141(N),J=card141(M,N),X=N.told?null:other141(M,N),m=J&&have174(J.v)
- show(out?'櫃邊 · 寄存的布包':'廊下 · 抱布包的人',row(face119(N.who,o),N.who+'　'+rankOf26(lv168(N.who)),mind167(N.who).habit+'　'+(o?known119({n:N.who,o}):'生面孔'))+(say||'<p class="say26">'+fill141(out?SAY141.keep:SAY141.why[N.why==='hoard'&&mind167(N.who).habit==='偽君子'?'lie':N.why],N)+'</p>')+
-  '<p>布包裡　'+N.got.map(thing174).join('、')+'</p>'+(J?row(findIcon(J.v),'還要　'+thing174(J.v),'出價 '+cash174(J.p)+'　你有 '+held72(J.v.k),btn('談談','talk174('+J.id+')',m?prime:'btn'))+(m<J.v.n?trip141(M,N,J):''):N.why==='hoard'?'':'<p class="say26">'+fill141(SAY141.full,N)+'</p>')+(N.why==='hoard'?'<p class="say26">'+fill141(out?SAY141.left:SAY141.next,N,{v:itemTitles[ware141(s.life112,N,N.r)]})+'</p>':'')+
+ show(out?'櫃邊 · 寄存的布包':'廊下 · 抱布包的人',row(face119(N.who,o),N.who+rank174(N.who),look174(N.who,o))+(say||'<p class="say26">'+fill141(out?J?SAY141.keep:SAY141.keep0:SAY141.why[N.why==='hoard'&&mind167(N.who).habit==='偽君子'?'lie':N.why==='hoard'&&!J?'idle':N.why],N)+'</p>')+
+  '<p>布包裡　'+N.got.map(thing174).join('、')+'</p>'+(J?row(findIcon(J.v),'還要　'+thing174(J.v),'出價 '+cash174(J.p)+'　你有 '+held72(J.v.k),btn('談談','talk174('+J.id+')',m?prime:'btn'))+(m<J.v.n?trip141(M,N,J):''):N.why==='hoard'||out?'':'<p class="say26">'+fill141(SAY141.full,N)+'</p>')+(N.why==='hoard'&&!out?'<p class="say26">'+fill141(SAY141.next,N,{v:itemTitles[ware141(s.life112,N,N.r)]})+'</p>':'')+
   (X?row(face119(X.who,s.folk43[X.who]),X.who,fill141(SAY141.tell,N,{y:X.who,at:TRADE174.place[X.at].name}),btn(fill141(out?SAY141.leave:SAY141.go,N),'tell141()')):N.note?'<p class="say26">'+fill141(SAY141.wait,N)+'</p>':'')+btn('回貨棧','market174()','btn wide'));save()
 }
 // 肯不肯分，看他是什麼人、為什麼買。只分對方等的那一種，數量不夠就有幾件算幾件；全是同一種就自己留一件
@@ -36364,14 +36391,14 @@ function swap141(L,N,X,D,t){ // 真的換手：回他給你幾成茶錢；X 是�
  if(tea){earn26(sand174(tea));M.you.even+=sand174(tea)}return tea
 }
 const sour141=N=>['記仇','貪婪','偽君子'].includes(mind167(N.who).habit)
-function feel141(N,X,D,o,w){ // 他和等貨的人怎麼看你；沒見過面的（話是掌櫃轉的）不記
+function feel141(N,X,D,o,w){ // 他和等貨的人怎麼看你；等貨的人要當面在場才記（w），東西由掌櫃轉手的不記
  if(!D){if(o&&sour141(N))rel115(o,-2);return}
  if(w){rel115(w,3);sayLog43(w,X.who,'tell141',TRADE174.place[X.at].name)}if(o?.rel<12)rel115(o,1)
 }
 function tell141(){
  if(fight||run||real64!==null)return;tick112();const L=s.life112,M=book174(),N=now141(),t=clock112(),X=N&&!N.told&&N.at===M.at&&other141(M,N);if(!X)return ask141();N.told=1
  if(gone141(N.who)){N.note={x:X.id,y:X.who,go:back141(L,N,t)};sound('step');save();return ask141('<p class="say26">'+fill141(SAY141.kept,N)+'</p>')}
- const o=meet141(N),D=split141(L,N,X,t),tea=D?swap141(L,N,X,D,t):0;feel141(N,X,D,o,D&&meet174(X));const say=D?fill141(SAY141.yes,N,{y:X.who,v:thing174(D.g)})+(M.L.includes(X)?fill141(SAY141.part,N,{y:X.who,v:thing174(X.v)}):'')+(tea?fill141(SAY141.tea,N):''):fill141(SAY141[sour141(N)?'sour':'no'],N)
+ const o=meet141(N),D=split141(L,N,X,t),tea=D?swap141(L,N,X,D,t):0;feel141(N,X,D,o,D&&X.at===M.at&&meet174(X));const say=D?fill141(SAY141.yes,N,{y:X.who,v:thing174(D.g)})+(M.L.includes(X)?fill141(SAY141.part,N,{y:X.who,v:thing174(X.v)}):'')+(tea?fill141(SAY141.tea,N):''):fill141(SAY141[sour141(N)?'sour':'no'],N)
  hud();sound(D?'coin':'step');save();ask141('<p class="say26">'+say+'</p>')
 }
 Object.assign(SAY43,{tell141:['在{x}缺貨時，你替其帶過話']})
@@ -37894,7 +37921,7 @@ const SAY155={
  some:['他打量了你兩眼，又去看四周。','他把兵器往身前挪了挪，沒有拔出來。','他站在十步外，不遠也不近。'],
  deep:'你收回神識時忽然覺得，他方才的呼吸一次也沒有亂過。'
 }
-const RUMOR155={green:'頭幾回進山，還沒和人真正動過手',fled:'被攔過好些回，每回都走得脫',scar:'身上帶著舊傷，那一回險些沒能下山',kill:'和他動過手的人，有幾個沒有再下山',old:'在這座山裡走了許多年，什麼場面都見過',some:'和人動過幾回手，有輸有贏'}
+const RUMOR155={green:'頭幾回進山，還沒和人真正動過手',fled:'被攔過好些回，每回都走得脫',scar:'身上帶著舊傷，那一回險些沒能下山',kill:'動過手的人，有幾個沒有再下山',old:'在這座山裡走了許多年，什麼場面都見過',some:'和人動過幾回手，有輸有贏'}
 const kind155=f=>f.n<=1?'green':f.kill>=3?'kill':f.fled>=4?'fled':f.n>=12?'old':f.scar?'scar':'some'
 function look155(n){
  const f=DEEDS155.on&&him155(n);if(!f)return ''
@@ -37904,7 +37931,7 @@ function look155(n){
 function rumor155(a,j){
  if(!DEEDS155.on||a.dead)return ''
  const L=a.deeds155?.last,o=L?.o===s.name?'你':L?.o
- return '<br><small>'+pron41({name:a.name},L?{won:'前些時候把'+o+'逼退過一回',fled:'前些時候從'+o+'手下走脫',kill:'聽說'+o+'是死在他手上的'}[L.k]:'聽說他'+RUMOR155[kind155(fact155(a.name,j,a.deeds155))])+'</small>'
+ return '<br><small>'+pron41({name:a.name},L?{won:'前些時候把'+o+'逼退過一回',fled:'前些時候從'+o+'手下走脫',kill:'聽說'+o+'是死在他手上的'}[L.k]:(k=>(k==='kill'?'聽說和他':'聽說他')+RUMOR155[k])(kind155(fact155(a.name,j,a.deeds155))))+'</small>'
 }
 
 // 同一份存檔同一時間只有一頁能寫（WD-GUARD131-SAME-MS-01；設計見 LINE_A 第 92 節）
@@ -53377,17 +53404,17 @@ if(renderer){
  const draw=renderer.render;renderer.render=(...a)=>{const was=rest310;rest310=REST310;try{return draw(...a)}finally{rest310=was}}
 }
 
-// 環境聲與採集擬音（總表 8.124，第一版）：洞府、坊市、野外各有一層一直都在的聲音，隔一陣子有一聲鳥、風鈴、蟲；採草、採礦、翻袋各三種不重複的聲音
+// 環境聲與採集擬音（總表 8.124，第一版）：洞府、野外各有一層一直都在的聲音，隔一陣子有一聲鳥、蟲；坊市沒有環境聲（製作人 2027-01-01）；採草、採礦、翻袋各三種不重複的聲音
 // 全部程式合成，沒有錄音檔。只出聲：不讀、不洩漏誰在哪裡（遠處的聲音都不是真的人或妖獸），不碰共用亂數、不寫存檔。網址加 ?amb=0 這次關掉
 // 底聲先在背景算成一段首尾相接的聲音，播放時只有一個聲源；短聲算一次留著重用。靜音、音量、說話時壓低都沿用 audio.js 原本那幾關
 const AMB350={on:new URLSearchParams(location.search).get('amb')!=='0',
  sec:14,seam:2,rate:24000,fade:.9,keep:2,       // 一段幾秒、頭尾重疊幾秒、取樣率、換地方漸變（時間常數）、最多留幾段在記憶體
  hold:6,                                        // 剛進遊戲先等幾秒才開始算第一段：載入正忙、第一下操作要跟手
- loud:{town:.05,home:.034,wild:.05},fight:.45,  // 各處底聲的平均音量；交手時剩幾成，不蓋過預警
- every:{town:[5,8],home:[5,9],wild:[4,7]},      // 隔幾秒一聲（起、再加多少）
- far:{town:['bell','knock','bell'],home:['bird','bird','creak'],wild:['cricket','bird','cricket','crow']},
+ loud:{home:.034,wild:.05},fight:.45,           // 各處底聲的平均音量；交手時剩幾成，不蓋過預警
+ every:{home:[5,9],wild:[4,7]},                 // 隔幾秒一聲（起、再加多少）
+ far:{home:['bird','bird','creak'],wild:['cricket','bird','cricket','crow']},
  act:{actHerb:.2,actHerbEnd:.34,actOre:.34,actOreEnd:.46,actBag:.14,actBagEnd:.24}, // 短聲的最大音量
- far1:{bell:.05,knock:.05,bird:.045,creak:.035,cricket:.03,crow:.035}}
+ far1:{bird:.045,creak:.035,cricket:.03,crow:.035}}
 const amb350=(()=>{
  let seed=350;const R=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296,rnd=(a,b)=>a+R()*(b-a),SR=32000 // 自己的亂數
  // ── 短聲：一粒一粒的碎響（grain）、會響的硬東西（ring） ──
@@ -53405,8 +53432,6 @@ const amb350=(()=>{
   actOreEnd:[1,d=>{const p=rnd(.9,1.06);grain(d,0,.05,900,3.2,.6);grain(d,0,.01,3600,2.4,.7);for(const [f,g,t] of [[610,.7,.04],[1010,.5,.03],[1720,.35,.02]])ring(d,0,f*p,g,t);ring(d,0,84,1.3,.07,.6);for(let i=0;i<8;i++){const t=.1+i*rnd(.05,.09);ring(d,t,rnd(700,1900),.3*(1-i*.09),.01);grain(d,t,.012,rnd(900,2600),.9*(1-i*.09),1.4)}crumbs(d,.08,.75,46,900,4200,.7)}], // 裂開、大塊落地、碎石滾
   actBag:[.4,d=>{const s=rnd(.17,.25),f=rnd(650,1000);for(let i=0;i<24;i++){const k=i/24;grain(d,k*s,rnd(.02,.04),f*(1+k*rnd(.5,1.1)),Math.sin(pi*k)*rnd(.4,1),.9)}for(let i=0;i<1+(R()*2|0);i++){const t=s*rnd(.4,1),q=rnd(.9,1.1),jade=R()<.5;for(const [m,g] of jade?[[2650,.12],[4310,.06]]:[[880,.2],[1460,.1]])ring(d,t,m*q,g,jade?.035:.014)}}], // 布袋摩擦、裡頭的東西輕碰
   actBagEnd:[.6,d=>{for(let i=0;i<20;i++)grain(d,i*.009,.026,900+i*95,.35+i*.03,1);grain(d,.21,.05,520,1.6,.8);ring(d,.21,rnd(125,150),1,.035,.4);for(const [m,g] of [[2380,.1],[3890,.05]])ring(d,.23,m*rnd(.96,1.04),g,.05);for(let i=0;i<8;i++)grain(d,.32+i*.012,.02,rnd(1300,2300),.3,1.2)}], // 收口、東西落進袋裡
-  bell:[3,d=>{const p=rnd(.92,1.12);for(let i=0,t=0;i<2+(R()*2|0);i++,t+=rnd(.22,.5))for(const [f,g,l] of [[1480,.6,.8],[2210,.5,.6],[3560,.25,.4],[4810,.1,.25]])ring(d,t,f*p*(i%2?1.122:1),g*(1-i*.25),l)}], // 檐下風鈴
-  knock:[.8,d=>{const p=rnd(.9,1.1);for(const t of [0,.19,.38+rnd(0,.04)]){ring(d,t,620*p,.8,.03,.1);ring(d,t,1490*p,.3,.018);grain(d,t,.01,1800,.7,1)}}], // 遠處梆子、木作
   bird:[1.6,d=>{const f=rnd(2700,3900),n=2+(R()*4|0);let t=.02;for(let i=0;i<n;i++){const len=rnd(.05,.13),a=f*rnd(.9,1.15),b=a*rnd(.8,1.25),at=t*SR|0;let ph=0;for(let j=0;j<len*SR&&at+j<d.length;j++){const k=j/(len*SR);ph+=tau*(a+(b-a)*k+120*Math.sin(k*20))/SR;d[at+j]+=Math.sin(ph)*Math.sin(pi*k)**.8*rnd(.75,.95)}t+=len+rnd(.04,.16)}}],
   creak:[1,d=>{const f=rnd(210,290);for(let i=0,t=0;i<20;i++,t+=rnd(.022,.045)){ring(d,t,f*(1+i*.012),.5*Math.sin(pi*(i+.5)/20),.012);grain(d,t,.008,1100+i*22,.5*Math.sin(pi*(i+.5)/20),3)}}], // 竹竿相磨
   cricket:[1.3,d=>{const f=rnd(4100,4700);for(let c=0,t=0;c<3;c++,t+=rnd(.36,.42))for(let i=0;i<4;i++){const at=(t+i*.034)*SR|0,n=.026*SR|0;for(let j=0;j<n&&at+j<d.length;j++)d[at+j]+=Math.sin(tau*f*j/SR)*Math.sin(pi*j/n)}}],
@@ -53424,7 +53449,7 @@ const amb350=(()=>{
  const act=(name,out,at)=>AMB350.on&&AMB350.act[name]?(play(name,out,at,AMB350.act[name]),true):false // audio.js 的 sound() 先問這裡，沒有才用原本的合成聲
  // ── 底聲：OfflineAudioContext 在背景算；自己要算的部分每滿 3 毫秒就讓畫面先走，慢的手機自然切得更細 ──
  const beds=new Map,rest=()=>new Promise(r=>setTimeout(r)),each=async(n,f)=>{for(let i=0;i<n;){const t=performance.now();while(i<n&&performance.now()-t<3)for(const z=Math.min(n,i+1000);i<z;i++)f(i);await rest()}}
- const C0={town:3501,home:3502,wild:3503}
+ const C0={home:3502,wild:3503}
  async function bed(place,seed){
   if(!seed&&beds.has(place)){const b=beds.get(place);beds.delete(place);beds.set(place,b);return b}
   let q0=seed??C0[place];const R=()=>(q0=(Math.imul(q0,1664525)+1013904223)>>>0)/4294967296,rnd=(a,b)=>a+R()*(b-a) // 每個地方固定一份亂數：算幾次都是同一段，測到的就是玩家聽到的
@@ -53434,14 +53459,7 @@ const amb350=(()=>{
   const pan=(v,x)=>{const q=A.createStereoPanner?.();if(!q)return v;q.pan.value=x;v.connect(q);return q}
   const hiss=(f,Q,g,x,type='bandpass',out=main)=>{const o=A.createBufferSource(),b=A.createBiquadFilter(),v=A.createGain();o.buffer=noise;o.loop=true;b.type=type;b.frequency.value=f;b.Q.value=Q;v.gain.value=g;o.connect(b);b.connect(v);pan(v,x).connect(out);o.start(0,rnd(0,T));return {b,v,f,g}}
   const gust=(L,lo,hi,step)=>{for(const {b,v,f,g} of L)v.gain.setValueAtTime(g*lo,0);for(let t=0;t<T;){const d=rnd(step*.6,step*1.4),k=rnd(lo,hi);t+=d;for(const {b,v,f,g} of L){v.gain.linearRampToValueAtTime(g*k,t);b.frequency.linearRampToValueAtTime(f*(.75+k*.35),t)}}} // 一陣一陣的風
-  if(place==='town'){
-   gust([hiss(480,.7,.16,-.4),hiss(640,.7,.16,.4)],.6,1,1.6)
-   const wash=A.createGain();wash.connect(main);wash.gain.value=.9;const C1=A.createConvolver(),n=.8*C.rate|0,ir=A.createBuffer(2,n,C.rate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);await each(n,i=>{d[i]=(R()*2-1)*Math.exp(-i/n*5)})}C1.buffer=ir;await rest();C1.connect(main);await rest() // 街巷的回響：人聲聽得出是人，聽不出說什麼
-   for(let m=0;m<7;m++){const o=A.createOscillator(),v=A.createGain(),F=[[rnd(420,680),5,1],[rnd(1000,1500),7,.5]].map(([f,Q,g])=>{const b=A.createBiquadFilter(),w=A.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=Q;w.gain.value=g;o.connect(b);b.connect(w);w.connect(v);return b}),f0=m%2?rnd(170,235):rnd(95,140),low=A.createBiquadFilter();o.type='sawtooth';low.frequency.value=rnd(1100,1900);v.gain.value=0;v.connect(low);const q=pan(low,rnd(-.8,.8));q.connect(wash);q.connect(C1)
-    for(let t=rnd(0,1.5);t<T-.3;){await rest();const say=3+(R()*8|0),far=rnd(.35,1);for(let i=0;i<say&&t<T-.3;i++){const d=rnd(.11,.23);o.frequency.setTargetAtTime(f0*rnd(.88,1.2)*(1-i/say*.12),t,.03);F[0].frequency.setTargetAtTime(rnd(320,760),t,.025);F[1].frequency.setTargetAtTime(rnd(900,1900),t,.025);v.gain.setTargetAtTime(.5*far*rnd(.5,1),t,.02);v.gain.setTargetAtTime(.02,t+d*.7,.03);t+=d}v.gain.setTargetAtTime(0,t,.04);t+=rnd(.5,2.6)}o.start();await rest()}
-   const S=A.createBuffer(1,T*C.rate,C.rate),d=S.getChannelData(0);for(let m=0;m<3;m++){let j=0;for(let t=rnd(0,2),k=rnd(.46,.6);t<T-.2;t+=k*rnd(.95,1.05)){if(j++%8===0)await rest();if(R()<.08)t+=rnd(.8,2);const at=t*C.rate|0,g=rnd(.07,.16);let y=0;for(let i=0;i<.07*C.rate;i++){y+=.12*((R()*2-1)-y);d[at+i]+=y*g*Math.exp(-i/(.018*C.rate))*6}}} // 來往的腳步
-   const o=A.createBufferSource();o.buffer=S;o.connect(wash);o.start()
-  }else if(place==='home'){
+  if(place==='home'){
    gust([hiss(430,.8,.4,-.5),hiss(560,.8,.4,.5)],.4,1,2);gust([hiss(2900,.7,1.5,-.6),hiss(3500,.7,1.4,.6),hiss(5200,.8,.9,.1)],.08,1,1.3) // 風過竹葉
   }else{
    gust([hiss(420,.9,.7,-.5),hiss(540,.9,.7,.5),hiss(860,1.4,.5,0)],.3,1,1.9);gust([hiss(2100,.6,.9,.6),hiss(1700,.6,.9,-.6)],.12,1,1.4) // 曠野的風、草浪
@@ -53452,7 +53470,7 @@ const amb350=(()=>{
   const k=C.loud[place]/Math.sqrt(e/n/2);for(let c=0;c<2;c++){const d=D[c];await each(n,i=>{d[i]=Math.tanh(d[i]*k*3)/3});b.copyToChannel(d,c)}if(seed)return b;beds.set(place,b);while(beds.size>C.keep)beds.delete(beds.keys().next().value);return b
  }
  // ── 現在在哪裡、該多大聲 ──
- const place=()=>!worldUp84||title26?.isConnected||document.getElementById('boot84')?'':fight?fight.wild26?'wild':'':run?'wild':home.inside?'home':'town' // 演武、切磋、心魔：這一版不加
+ const place=()=>!worldUp84||title26?.isConnected||document.getElementById('boot84')?'':fight?fight.wild26?'wild':'':run?'wild':home.inside?'home':'' // 坊市安靜；演武、切磋、心魔：這一版不加
  const warm=w=>{for(const n of [...AMB350.far[w],...(w==='wild'?Object.keys(AMB350.act):[])])for(let k=0;k<3;k++)if(!bank[n]?.[k])return clip(n,k)} // 一次只先算一聲，要用的時候就不必等
  let now='',live=null,busy='',next=0,off='',from=0
  const drop=()=>{if(!live)return;const {o,g}=live,t=ac.currentTime;live=null;now='';g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,AMB350.fade/2);o.stop(t+AMB350.fade*3);o.onended=()=>g.disconnect()}
