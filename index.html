@@ -1855,6 +1855,11 @@ html #shell #field.trial28 #stick:not(#_){background:radial-gradient(circle at 5
 #enter318.art318 b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #enter318.art318 p{font-size:20px;text-shadow:0 1px 3px #000,0 0 8px #000}#enter318.art318 button{background:#0b0e12c9}
 
+.pre329 .ln329{display:grid;grid-template-columns:5.2em 1fr auto;gap:10px;align-items:center;min-height:50px;border-top:1px solid #b9985633;padding:2px 0;text-align:left}
+.pre329 .ln329 .btn{min-width:84px;margin:0}.pre329 .ln329 b{font-weight:400;color:#d8c493}.pre329 .ln329 em{font-style:normal;color:#efe6cf}.pre329 .bad em{color:#e59a6d}.pre329 p{margin:0 0 4px}
+.cyc33 p{margin:0}#shell #panel:has(.cyc33){max-height:704px;padding-bottom:22px}
+@media(max-height:480px){.cyc33 svg{width:min(62vw,262px)}}
+
 </style>
 <script type="application/octet-stream" id="asset-yun.glb" data-src="art/5d41305c2879.glb"></script><script type="application/octet-stream" id="asset-wushu.glb" data-src="art/9756b0b996ea.glb"></script><script type="application/octet-stream" id="asset-courtyard.glb" data-src="art/e64eb5eae38d.glb"></script><script type="application/octet-stream" id="asset-moss.glb" data-src="art/7c970aef03af.glb"></script><script type="application/octet-stream" id="asset-slate.jpg" data-src="art/040a01291df2.jpg"></script><script type="application/octet-stream" id="asset-relief.jpg" data-src="art/ff642ad32acd.jpg"></script><script type="application/octet-stream" id="asset-bank.jpg" data-src="art/951306e92abc.jpg"></script><script type="application/octet-stream" id="asset-ford.glb" data-src="art/24cba29fe658.glb"></script><script>/*The MIT License
 
@@ -3102,14 +3107,14 @@ h=gem69('hunt')+'<small>獵殺妖獸後可收取屍身，取丹煉藥。擊敗�
 case 9:
 h='<div class="center" style="--size:145px">'+art(3)+'<h3>月白靈狐 · '+(s.pet?s.pet+' 階':'未結契')+'</h3>隨行助戰，攻擊 +'+3*s.pet+'</div>'+btn(s.pet>=30?'圓滿':(s.pet?'餵養':'結契')+' · '+(5+s.pet)+' 靈石','pet()',wide,s.pet>=30);break
 case 10:
-h=q?'<h3>'+q[0]+'</h3>'+bar(Math.min(q[1],q[2]),q[2])+'<p>'+(['回洞府開始修煉，累積十秒。','修為圓滿後點擊突破境界。','在青竹林狩獵蒼牙狼。','到百草堂學丹方，辨藥、引地火，凝成一爐丹。','前往雲津渡，邀一位修士切磋取勝，點到為止。','煉氣三層可選擇宗門。','以靈石與月白靈狐結契。'][s.q]||'九層圓滿並擊敗當境妖王，方可突破。')+'</p><em>獎勵　靈石 18</em>'+(q[1]>=q[2]?btn('領取獎勵','claim()',wide):go('前往'+pages[q[3]],q[3],wide)):'仙途圓滿，你已位列仙班。';break
+h=q?'<h3>'+q[0]+'</h3>'+bar(Math.min(q[1],q[2]),q[2])+'<p>'+(['回洞府開始修煉，累積十秒。','修為圓滿後點擊突破境界。','在青竹林狩獵蒼牙狼。','到百草堂學丹方，辨藥、引地火，凝成一爐丹。','前往雲津渡，邀一位修士切磋取勝，點到為止。','煉氣三層可選擇宗門。','以靈石與月白靈狐結契。'][s.q]||(s.q<9?'九層圓滿就能衝關，不必先斬妖王。手頭缺什麼，可進沉星谷找、到雲津渡結識人。':'九層圓滿並擊敗當境妖王，方可突破。'))+'</p><em>獎勵　靈石 18</em>'+(q[1]>=q[2]?btn('領取獎勵','claim()',wide):(s.q>6&&s.q<9?go329()+(can329()?'<div class="choices">'+btn('進沉星谷','openPage(3);riftGate()','btn')+go('往雲津渡',8,'btn')+'</div>':''):'')+go('前往'+pages[q[3]],q[3],wide)):'仙途圓滿，你已位列仙班。';break
 case 11:h=logs(80).split('</div>').reverse().join('</div>');break
 case 12:
 h='<h3>姓名</h3><input id="nick" maxlength="6" value="'+s.name+'">'+btn('更改姓名','rename()',wide)+(s.lv>=9?'<h3>道號</h3><input id="dao26" maxlength="6" value="'+(s.dao26||'')+'" placeholder="築基修士可自取道號">'+btn(s.dao26?'更改道號':'取道號','renameDao26()',wide):'<p><small>道號是修士的稱號，築基之後才能取。</small></p>')+'<p>《萬劫問道》V2.4.1 凌霄問丹 · '+(storage?cloud52.who?'自動儲存於此瀏覽器，並同步到雲端帳號「'+cloud52.who.name+'」':'自動儲存於此瀏覽器':'瀏覽器不允許儲存')+'。清除網站資料將失去進度，建議偶爾匯出存檔字串備份。</p><p>萬一遊戲臨時換回上一版，那一版還不認得的事（例如一樁正在進行的尋仇）可能會中斷；人物、裝備、物品和別的往事都會留著。先匯出一份，換回新版後貼回來，就回到匯出的那一刻。</p>'+btn('立即存檔','cloudSave52()',wide)+tag52()+btn('匯出存檔字串','saveCode26()',wide)+btn('匯入存檔字串','loadCode26()','btn wide')+other131()+'<p><small>回城後氣血和靈力會自動回復，秘境裡請備妥丹藥。修為滿時停止累積，每次突破後請重新開始修煉。大境界需先擊敗妖王，再通過天劫。靈石可由奪寶與歷練取得，碎靈砂是零錢，可由靈石破開。</small>'+go('境界一覽',16,'btn wide');break
 case 13:
 if(s.lv>=capLevel)return openPage(16)
 let locked=boss()&&st>=2&&!s.won[st] // 升築基、金丹不必先勝妖王
-h=gem69('rise')+'<div class="center"><h3>'+realm()+'　→　'+(boss()?realms[st+1]+(st===8?'':'一層'):realms[st]+num[s.lv%9+1]+'層')+'</h3>'+bar(s.xp,need())+'<p>氣血 +18　靈力 +5　攻擊 +4</p>'+(locked?'尚需擊敗'+zones[st]+'妖王'+go('前往歷練',7,wide):full()?cycleUse33()?btn(boss()?'周天衝關':'凝氣突破',"rise169('cycle')",wide)+(zhujiOk33()?btn('服築基丹再衝關（持有 '+s.zhuji33+'）',"rise169('pill')",wide):''):btn('迎戰天劫',"rise169('trib')",wide):go('回洞府修煉',0,wide))+(locked?'':door169())+row181(st,locked)+'</div>';break
+h=gem69('rise')+'<div class="center"><h3>'+realm()+'　→　'+(boss()?realms[st+1]+(st===8?'':'一層'):realms[st]+num[s.lv%9+1]+'層')+'</h3>'+bar(s.xp,need())+'<p>氣血 +18　靈力 +5　攻擊 +4</p>'+(locked?'尚需擊敗'+zones[st]+'妖王'+go('前往歷練',7,wide):full()?cycleUse33()?btn(boss()?'周天衝關':'凝氣突破',"rise169('cycle')",wide)+(zhujiOk33()?btn('服築基丹再衝關（持有 '+s.zhuji33+'）',"rise169('pill')",wide):''):btn('迎戰天劫',"rise169('trib')",wide):go('回洞府修煉',0,wide))+(locked?'':door169()+go329())+row181(st,locked)+'</div>';break
 case 16:h=realms.map((x,j)=>row(svg(7),x,j===9?'飛升成仙':zones[j]+' · '+foes[j],j<st?'已突破':j===st?realm():'未至')).join('');break
 }
 if(i===1)h=go('神識 '+senseSeen()+' · 養神',23,wide)+go('命格 · '+(fate26()?fateSummary26():L.root<0?'尚未定命':roots[L.root]+' · '+bodies[L.body]),17,'btn wide')+h
@@ -28914,7 +28919,9 @@ const BIND41={
  },
  swipes:['swU','swL','swR','swD']
 }
-let bindKey41='support',bindCat41='spell',bindAsk41=null // bindAsk41：等再點一次才付學費的術法
+let bindKey41='support',bindCat41='spell',bindAsk41=null // bindAsk41：等再點一次才付錢的那一項。只在問出口的那張清單上算數（ask206）
+// 換頁、關掉、切分類都會換一張清單，記的那張不在了就不算；同一頁自己重畫（開輪盤）要帶著走，用 bindDraw41
+const ask206=()=>{const a=bindAsk41;return a&&panel.open&&a.on.isConnected&&a.key===bindKey41&&a.cat===bindCat41?a.i:null}
 const bindFree41=()=>free26.includes(s.stance||0) // 這把兵器的招式一可以自配術法
 const bindCats41=k=>k==='k1'&&bindFree41()?['spell','weapon']:BIND41.keys[k][4]
 const bindSwipe41=v=>({2:formsBook[myArts26(s.stance||0)[0]][0],32:formsBook[myArts26(s.stance||0)[1]][0],128:formsBook[study.slots[2]][0],8:stepsBook[s.step][0],256:relicBook[s.relic][0],65536:off57()<0?'還沒帶副手':'換成'+forms6[off57()].name})[v]||''
@@ -28944,21 +28951,23 @@ function bindItems41(cat,k){
  const [book,at,g]={step:[stepsBook,s.step,'step'],relic:[relicBook,s.relic,'relic'],charm:[charmBook,s.charm,'charm']}[cat]
  return book.map(([n,d],i)=>[i,glyph26(g+i,n),n+(g==='charm'?' ×'+s.charms[i]:''),d,i===at])
 }
-function bindOpen41(){
+function bindOpen41(){bindAsk41=null;bindDraw41()} // 從外面進來：上回問到一半的不算
+function bindDraw41(ask=ask206()){
  if(fight||run)return
  page=31
  const list=document.querySelector('.bindList41'),keep=list?.dataset.cat===bindCat41?list.scrollTop:0,k=bindKey41
  const key=(id,style='')=>{const [name,kb]=BIND41.keys[id],[img,now]=bindNow41(id)
   return '<button type="button" class="bindKey41'+(id===k?' on':'')+(id==='k0'?' big':BIND41.swipes.includes(id)||id==='reserve'?' pill41':'')+'" data-k="'+id+'" aria-pressed="'+(id===k)+'" style="'+style+'" onclick="bindPick41(\''+id+'\')">'+img+'<b>'+now+'</b><small>'+name+(kb&&!mobileGPU?' '+kb:'')+'</small></button>'}
  const at=id=>'left:'+BIND41.keys[id][2]+'%;top:'+BIND41.keys[id][3]+'%'
- const items=bindItems41(bindCat41,k).map(([i,img,name,desc,on,fee,lock])=>'<button type="button" class="bindItem41'+(on?' on':'')+(lock?' lock':'')+'" data-i="'+i+'" onclick="bindSet41('+i+')">'+img+'<span><b>'+name+(on?' <em>使用中</em>':'')+'</b><small>'+(lock?'<em>'+(i===bindAsk41?'再點一次：付 ':bindCat41==='spell'?'拜師 ':'未擁有 · 購買 ')+fee+' 靈石</em> ':'')+desc+'</small></span></button>').join('')
+ const items=bindItems41(bindCat41,k).map(([i,img,name,desc,on,fee,lock])=>'<button type="button" class="bindItem41'+(on?' on':'')+(lock?' lock':'')+'" data-i="'+i+'" onclick="bindSet41('+i+')">'+img+'<span><b>'+name+(on?' <em>使用中</em>':'')+'</b><small>'+(lock?'<em>'+(i===ask?'再點一次：付 ':bindCat41==='spell'?'拜師 ':'未擁有 · 購買 ')+fee+' 靈石</em> ':'')+desc+'</small></span></button>').join('')
  const pad=Object.keys(BIND41.keys).filter(id=>id!=='reserve'||stage()>2)
  show('傳功堂',schoolNav(7)+
   '<div class="bind41"><div><div class="bindCats41">'+Object.entries(BIND41.cats).map(([c,n])=>btn(n,"bindCat41set('"+c+"')",c===bindCat41?'chosen':'')).join('')+'</div>'+
   '<div class="bindTip41"><span>'+bindTip41(k)+'</span>'+(k==='off'&&off57()>=0?btn('師長指點 · '+WU57.tutor.fee+' 碎靈砂','tutor57()','btn'):'')+btn('自由試招','trialPage64()','btn')+btn('▷ 操作教學','dojoList()','btn')+'</div><div class="bindList41" data-cat="'+bindCat41+'">'+items+'</div></div>'+
   '<div><div class="bindPad41">'+bindDisc41+pad.map(id=>key(id,at(id))).join('')+(s.touch.wheel?'':btn('滑動輪盤未開 · 開啟','bindWheel41()','btn wheelOff41'))+'</div></div></div>')
  panel.classList.add('wider','bind41p')
- document.querySelector('.bindList41').scrollTop=keep
+ const now=document.querySelector('.bindList41');now.scrollTop=keep
+ bindAsk41=ask===null?null:{i:ask,key:k,cat:bindCat41,on:now}
 }
 // 陣法盤：雙環、刻度與八卦爻（只畫一次）
 const bindDisc41=(()=>{
@@ -28976,24 +28985,24 @@ function bindTip41(k){
 function bindPick41(k){bindAsk41=null;bindKey41=k;if(!bindCats41(k).includes(bindCat41)||k==='k1')bindCat41=bindCats41(k)[0];bindOpen41()}
 // 先點類別也行：自動跳到放得下這一類的鍵
 function bindCat41set(c){bindAsk41=null;bindCat41=c;if(!bindCats41(bindKey41).includes(c))bindKey41=Object.keys(BIND41.keys).find(k=>bindCats41(k)[0]===c&&(k!=='k1'));bindOpen41()}
-function bindWheel41(){s.touch.wheel=1;save();bindOpen41()}
+function bindWheel41(){s.touch.wheel=1;save();bindDraw41()}
 function bindSet41(i){
  if(fight||run)return
- const k=bindKey41,c=bindCat41
+ const k=bindKey41,c=bindCat41,ask=ask206();bindAsk41=null // 不管這一下點的是什麼，上一個問到一半的都不算了
  if((c==='weapon'||c==='off')&&i>=0&&!own63(i)){
-  if(bindAsk41!==i){bindAsk41=i;return bindOpen41()}
-  bindAsk41=null;if(!armBuy63(i))return
+  if(ask!==i)return bindDraw41(i)
+  if(!armBuy63(i))return bindDraw41()
  }
  if(c==='spell'){
   if(!study.known.includes(i)){
-   if(bindAsk41!==i){bindAsk41=i;return bindOpen41()}
-   bindAsk41=null;if(!learnBuy41(i))return
+   if(ask!==i)return bindDraw41(i)
+   if(!learnBuy41(i))return bindDraw41()
   }
   if(k==='k1')(study.first26??={})[s.stance||0]=i
   else{ // 術法鍵與備招互斥：選到另一格的那招就對調
    const [L,o]=k==='reserve'?[study.reserve,study.slots]:[study.slots,study.reserve]
    if(k==='reserve'&&L[2]===i)L[2]=null // 再點一次取下備招
-   else if(o[2]===i){if(k==='reserve'&&L[2]==null)return toast('這招已在術法鍵上');o[2]=L[2];L[2]=i}
+   else if(o[2]===i){if(k==='reserve'&&L[2]==null){bindDraw41();return toast('這招已在術法鍵上')}o[2]=L[2];L[2]=i}
    else L[2]=i
   }
  }else if(c==='swipe'){s.touch[k]=i;s.touch.wheel=1}
@@ -29209,7 +29218,7 @@ function slotInfo26(i){
  }catch{return null}
 }
 let title26=null
-const VER83='0101 · 42a46b0' // 發行檔由 tools/make_play.py 換成日期與來源短碼
+const VER83='0101 · a41abc5' // 發行檔由 tools/make_play.py 換成日期與來源短碼
 function titleShow26(sec){
  title26??=Object.assign(document.createElement('div'),{id:'title26'})
  if(!title26.isConnected)document.body.append(title26)
@@ -31812,7 +31821,7 @@ const GUIDE69={
  hunt:{name:'斬妖歷練',back:()=>openPage(7),
   brief(){return ['一對一獵妖：勝了得修為與妖獸屍身，敗了不掉東西。','狩獵打尋常妖獸，妖王更強，但有內丹與稱號。','紅圈落下前要閃開。']},
   body(){return [
-   ['目的',['到各地獵妖，累積修為與材料，斬妖王取得突破資格。']],
+   ['目的',['到各地獵妖，累積修為與材料，到'+realms[2]+'後，斬當地妖王取得升大境界的資格。']],
    ['進場條件',['共 '+zones.length+' 處地點，每升一個大境界開放一處，目前到'+zones[Math.min(stage(),zones.length-1)]+'。','不收費用，以目前的氣血、靈力入場。']],
    ['規則',['一對一，不限時間。紅圈是落點預警，重擊的圈較大。',WEAK69(),VARYHUNT69(),...NOTE141(),'狩獵：斬妖越多，下一隻會略強，之後又從頭輪起。',...LAIRS69(),...NOTE140(),'妖王：等級較高，招式更多，傷勢越重越凶。',GUIDE148()]],
    ['階段',['「'+realms[2]+'」起，突破大境界前要先斬殺當地妖王。']],
@@ -31834,7 +31843,7 @@ const GUIDE69={
  rise:{name:'突破',back:()=>openPage(13),
   body(){const c=CYCLE33;return [
    ['目的',['修為圓滿後衝關，升上下一層或下一個大境界。']],
-   ['進場條件',['修為圓滿，回洞府衝關。',realms[2]+'起，升大境界前要先斬殺當地妖王，再渡天劫。']],
+   ['進場條件',['修為圓滿，回洞府衝關。升'+realms[1]+'、'+realms[2]+'不必先斬妖王；突破頁的「'+realms[1]+'之前」寫著手頭還差什麼、去哪裡補。',realms[2]+'起，升大境界前要先斬殺當地妖王，再渡天劫。']],
    ['規則',['周天運氣：靈珠落在金區時按「運氣」（或空白鍵），得一周天。','按到心魔區：倒退一周天，並損 '+pct69(c.hurt)+' 氣血上限。按在兩區之外沒有影響。','主修心法越高，金區越寬；神識心法越高，心魔傷害越輕、走得越慢。','九霄天劫：與雷劫化身一戰，勝了才能突破。']],
    ['階段',['小境界：滿 '+c.need+' 周天，心魔不動。','升'+realms[1]+'、'+realms[2]+'：滿 '+c.needBig+' 周天，靈珠更快，心魔會沿經脈游走。','升'+realms[3]+'起的大境界：改渡九霄天劫。']],
    ['撤離',['運氣途中關閉就作罷，修為不減；已損的氣血、已服的築基丹不退。','天劫中暫停後可離開，沒有損失，之後再渡。']],
@@ -49572,9 +49581,9 @@ function cycleTap33(){
  document.getElementById('count33').textContent=c.n+' / '+c.need;hud()
 }
 function cycleFail33(){
- cyc33=null;s.hp=Math.max(1,s.hp);s.xp=Math.floor(s.xp*(1-CYCLE33.lose));s.scar33=Math.min(CYCLE33.scarCap,s.scar33+1);s.scarAt33=0
- note('衝關失敗，靈氣逆衝，經脈受損！修為倒退兩成，添一層衝關暗傷。','走火');save();hud()
- show('衝關失敗','<div class="center"><p class="r33">靈氣逆衝，經脈受損！修為倒退兩成。</p><p>衝關暗傷 '+s.scar33+' 層（閉關每 '+CYCLE33.scarHeal+' 息退一層，或服王級妖丹）。回洞府打坐補回修為再試。</p>'+go('回洞府',0,'btn wide')+'</div>')
+ const more=s.scar33<CYCLE33.scarCap;cyc33=null;s.hp=Math.max(1,s.hp);s.xp=Math.floor(s.xp*(1-CYCLE33.lose));s.scar33=Math.min(CYCLE33.scarCap,s.scar33+1);s.scarAt33=0
+ note('衝關失敗，靈氣逆衝，經脈受損！修為倒退兩成，'+(more?'添一層衝關暗傷。':'暗傷已到 '+CYCLE33.scarCap+' 層，沒有再添。'),'走火');save();hud()
+ show('衝關失敗','<div class="center"><p class="r33">靈氣逆衝，經脈受損！修為倒退兩成。</p><p>'+(more?'這次添了一層，':'已經到頂，這次沒有再添，')+'衝關暗傷共 '+s.scar33+' 層，下回靈珠快 '+pc329(s.scar33*CYCLE33.scarFast)+'（閉關每 '+CYCLE33.scarHeal+' 息退一層，或服王級妖丹）。回洞府打坐補回修為再試。</p>'+go329()+go('回洞府',0,'btn wide')+'</div>')
  panel.classList.add('quake33');setTimeout(()=>panel.classList.remove('quake33'),500) // 靈氣逆衝：面板一震
 }
 // 閉關休養：每 300 息退一層暗傷（retreat.js 每息呼叫）
@@ -49588,6 +49597,24 @@ function kingPill33(){if(!s.king33)return;s.king33--;s.hp=Math.max(1,s.hp-Math.c
 addEventListener('keydown',e=>{if(cyc33&&(e.code==='Space'||e.code==='KeyJ')&&!e.repeat&&document.getElementById('cyc33')){e.preventDefault();cycleTap33()}})
 // 傳功堂保底：築基丹終身限購一顆
 function buyZhuji33(){if(s.zhujiBuy33||!pay('gem',ZHUJI33.price))return;s.zhujiBuy33=1;s.zhuji33++;refresh('購得築基丹一顆')}
+
+// 築基之前（REQUESTS 3.29，WD-PREBREAK-45-01）：把衝關真的會用到的幾樣放在一頁。只讀現有的值，不寫存檔、不改判定
+// 數字和 cycleOpen33、cycleFrame33 用同一份設定（CYCLE33）；測試拿真的開起來的那一場來對。心魔值照舊不露
+const see329=(pill=0)=>{const m=mindStage33(0),q=mindStage33(2);return {gold:CYCLE33.gold+m*CYCLE33.goldPer+(pill?CYCLE33.pillGold:0),main:m,mind:q,fast:s.scar33*CYCLE33.scarFast,drift:Math.min(1,q*CYCLE33.driftCut),hurt:Math.max(CYCLE33.hurtMin,CYCLE33.hurt-q*CYCLE33.hurtCut)}}
+const can329=()=>s.lv<capLevel&&stage()<2&&real64===null,name329=()=>realms[stage()+1]+'之前'
+const pc329=v=>+(v*100).toFixed(1)+'%'
+const rows329=()=>{const A=see329(),z=stage()===0,at=j=>{const m=s.paths29.slots[j];return m==null?'還沒修':paths29.book[m][0]+'・'+paths29.stages[paths29.stage(m)]},L=[]
+ L.push({k:'xp',bad:!full(),t:'修為',v:s.xp+' / '+need(),d:full()?'滿了，隨時可以衝':'要滿才能衝',go:full()?'':btn('回蒲團','openPage(0)','btn')})
+ L.push({k:'scar',bad:s.scar33>0,t:'衝關暗傷',v:s.scar33?s.scar33+' 層':'沒有',d:s.scar33?'靈珠快 '+pc329(A.fast)+'；再閉關 '+(CYCLE33.scarHeal-s.scarAt33)+' 息退一層'+(s.king33?'，王級妖丹也能退':''):'真氣走得穩',go:s.scar33?btn('去養傷','closePanel();openPage(0)','btn'):''})
+ L.push({k:'main',bad:!A.main,t:'主修心法',v:at(0),d:'金區 '+A.gold+'°'+(A.main<5?'；再進一重寬 '+CYCLE33.goldPer+'°':''),go:btn('看功法','openPage(3);paths29.open()','btn')})
+ L.push({k:'mind',bad:!A.mind,t:'神識心法',v:at(2),d:(boss()&&A.drift?'心魔遊走慢 '+pc329(A.drift)+'；':'')+'碰上心魔扣氣血 '+pc329(A.hurt),go:btn('看功法','openPage(3);paths29.open()','btn')})
+ if(z)L.push({k:'pill',bad:!s.zhuji33,t:'築基丹',v:s.zhuji33?s.zhuji33+' 顆':'沒有',d:'服了金區再寬 '+CYCLE33.pillGold+'°、擋一次心魔',go:s.zhuji33?'':btn(s.zhujiBuy33?'進沉星谷':'傳功堂',s.zhujiBuy33?'openPage(3);riftGate()':'openPage(3);academy(3)','btn')})
+ const f=any169()&&!!book169(),w=f&&with169();if(f)L.push({k:'door',bad:!w,t:'護法',v:w||'沒有人',d:w?'有人守在門外':'有仇的人可能上門；交情夠的才請得動',go:w||!full()?'':btn('請人','doors169()','btn')})
+ return L}
+const word329=L=>{const b=L.find(r=>r.bad);return !b?'該備的都備了。':({xp:'還差修為。趁這段時間，下面幾樣也可以先備。',scar:'最拖累的是暗傷：靈珠轉得急，金區一閃就過。',main:s.paths29.slots[0]==null?'沒有主修心法，金區只有原本那麼寬。':'主修心法還在'+paths29.stages[0]+'，再進一重，金區才會變寬。',mind:s.paths29.slots[2]==null?'神識心法還沒修，碰上心魔傷得重。':'神識心法還在'+paths29.stages[0]+'，再進一重，碰上心魔才傷得輕。',pill:'還能穩一點：手上沒有築基丹。不服也能衝。',door:'門外沒人守。沒人守也能衝。'})[b.k]}
+const go329=()=>can329()?btn(name329()+' · 看看還差什麼','open329()','btn wide'):''
+function open329(say=''){if(!can329()||fight||run)return;page=329;const L=rows329() // 自己的頁碼：突破頁（13）在氣血回復時每秒重畫，借它的會看到一半被換走
+ show(name329(),'<div class="pre329"><p class="say26">'+(say||word329(L))+'</p>'+L.map(r=>'<div class="ln329'+(r.bad?' bad':'')+'" data-k="'+r.k+'"><b>'+r.t+'</b><span><em>'+r.v+'</em>　'+r.d+'</span>'+r.go+'</div>').join('')+btn('回突破頁','openPage(13)','btn wide')+'</div>')}
 
 // 研丹與丹師攤位共用的確定性藥理。純計算，不讀寫世界或背包。
 const HERBAL={
